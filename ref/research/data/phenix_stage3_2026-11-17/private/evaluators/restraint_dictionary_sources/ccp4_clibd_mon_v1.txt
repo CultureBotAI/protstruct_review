@@ -1,0 +1,1 @@
+synthetic_restraint_dictionary:ccp4_clibd_mon_v1:static_ccp4_monomer_library

@@ -95,6 +95,7 @@ from phenix_stage3_intake import (  # noqa: E402
 )
 from phenix_stage3_rsleep import (  # noqa: E402
     _normalize_and_validate_allowed_restraints,
+    _retained_resolution_metrics,
 )
 
 SYNTHETIC_SOURCE_POOL_SCHEMA = "phenix_stage3_synthetic_source_pool_v1"
@@ -1006,11 +1007,13 @@ def _enumerate_allowed_asu_hkls_up_to_inv_d2(
                 asu_key = (int(asu_raw[0]), int(asu_raw[1]), int(asu_raw[2]))
                 if asu_key in seen_asu:
                     continue
-                inv_d2 = float(checked_cell.calculate_1_d2(hkl_list))
+                inv_d2, d_val = _retained_resolution_metrics(
+                    checked_cell,
+                    hkl_list,
+                )
                 if inv_d2 > max_inv_d2_bound:
                     continue
                 seen_asu.add(asu_key)
-                d_val = float(checked_cell.calculate_d(hkl_list))
                 reso_dec = Decimal(f"{inv_d2:.12f}")
                 entries.append((inv_d2, d_val, reso_dec, (h, k, l_idx)))
 
@@ -1193,8 +1196,8 @@ def extract_serialized_mtz_resolution_summary(
     - ``CELL`` / ``DCELL`` and ``SYMINF`` / ``SYMM`` header records parsed by
       :func:`mtz_crystallographic_context`,
     - ``RESO`` 12-decimal inverse-square resolution limits in the MTZ header,
-    - Stored HKL reflection rows evaluated with ``gemmi.UnitCell.calculate_1_d2`` and
-      ``gemmi.UnitCell.calculate_d``, and
+    - Stored HKL reflection rows evaluated under the retained orthogonal binary64 FMA
+      resolution convention v1 via :func:`_retained_resolution_metrics`, and
     - Exhaustive enumeration of all symmetry-allowed unique reciprocal-ASU reflections
       of the serialized unit cell and space group inside the observed resolution interval
       ``[min_inv_d2, max_inv_d2]`` (and ``[d_min, d_max]``).
@@ -1292,8 +1295,9 @@ def extract_serialized_mtz_resolution_summary(
                 f"Serialized MTZ contains duplicate reciprocal-ASU reflection {asu_key}."
             )
         observed_asu_set.add(asu_key)
-        inv_d2_vals.append(float(unit_cell.calculate_1_d2(hkl_list)))
-        d_vals.append(float(unit_cell.calculate_d(hkl_list)))
+        inv_d2, d_val = _retained_resolution_metrics(unit_cell, hkl_list)
+        inv_d2_vals.append(inv_d2)
+        d_vals.append(d_val)
 
     min_inv_d2 = min(inv_d2_vals)
     max_inv_d2 = max(inv_d2_vals)

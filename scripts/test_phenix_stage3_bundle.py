@@ -191,6 +191,7 @@ from phenix_stage3_synthetic import (  # noqa: E402
 )
 from test_phenix_stage3_00_retained_portability import (  # noqa: E402
     format_bundle_inventory_and_carrier_diagnostics,
+    invoke_bundle_verifier_with_diagnostics,
 )
 
 _AA3_TO_1: dict[str, str] = dict(_STANDARD_AA_RING)
@@ -5284,8 +5285,13 @@ class TestStage3HumanIntegrationAndBundlePackaging(unittest.TestCase):
             any(v.get("kind") == "symlink" for v in before_snap.values())
         )
 
-        verified_manifest = verify_stage3_bundle(
-            default_dir, repo_root=REPO_ROOT
+        verified_manifest = invoke_bundle_verifier_with_diagnostics(
+            verify_stage3_bundle,
+            default_dir,
+            payloads=self.payloads,
+            on_disk_file_relpaths=on_disk_file_relpaths,
+            manifest_filename=BUNDLE_MANIFEST_FILENAME,
+            repo_root=REPO_ROOT,
         )
         self.assertEqual(
             TestReadonlyCheckerInventoryAndSymlinkImmutability._snapshot_tree_lstat(
@@ -5445,6 +5451,143 @@ class TestPrimaryRefinerWithinTierIndexHelper(unittest.TestCase):
             r"Serialized MTZ contains non-finite or non-positive selected SIGFOBS observation \(0\.0\) at reflection",
         ):
             extract_serialized_mtz_resolution_summary(all_zero_sigf_mtz)
+
+    def test_bundle_verifier_failure_note_helper_preserves_value_error_and_formats_manifest_leaf_diff(
+        self,
+    ) -> None:
+        """Verify invoke_bundle_verifier_with_diagnostics attaches single-leaf manifest diff and preserves original ValueError identity (#1682)."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            bundle_dir = Path(tmpdir)
+            manifest_rel = BUNDLE_MANIFEST_FILENAME
+            source_pool_rel = "private/source_pool/source_pool_summary.json"
+            (bundle_dir / "private" / "source_pool").mkdir(
+                parents=True, exist_ok=True
+            )
+
+            expected_manifest_bytes = canonical_json_bytes(
+                {
+                    "component_summary_digests": {
+                        "source_pool_manifest_sha256": "a" * 64,
+                    },
+                    "manifest_sha256": "1" * 64,
+                }
+            )
+            actual_disk_manifest_bytes = canonical_json_bytes(
+                {
+                    "component_summary_digests": {
+                        "source_pool_manifest_sha256": "b" * 64,
+                    },
+                    "manifest_sha256": "1" * 64,
+                }
+            )
+            expected_pool_bytes = canonical_json_bytes(
+                {
+                    "source_pool_manifest_sha256": "a" * 64,
+                    "target_digests": [
+                        {"target_id": "T009", "d_min": 0.9999994}
+                    ],
+                }
+            )
+            actual_disk_pool_bytes = canonical_json_bytes(
+                {
+                    "source_pool_manifest_sha256": "b" * 64,
+                    "target_digests": [
+                        {"target_id": "T009", "d_min": 0.9999995}
+                    ],
+                }
+            )
+            (bundle_dir / manifest_rel).write_bytes(actual_disk_manifest_bytes)
+            (bundle_dir / source_pool_rel).write_bytes(actual_disk_pool_bytes)
+
+            payloads = {
+                manifest_rel: expected_manifest_bytes,
+                source_pool_rel: expected_pool_bytes,
+            }
+            on_disk_relpaths = sorted(payloads.keys())
+
+            original_err = ValueError(
+                "bundle_manifest.json byte mismatch against regenerated payload"
+            )
+
+            def _failing_verifier(
+                target_dir: Path, *, repo_root: Path
+            ) -> dict[str, Any]:
+                self.assertEqual(target_dir, bundle_dir)
+                self.assertEqual(repo_root, REPO_ROOT)
+                raise original_err
+
+            with self.assertRaises(ValueError) as err_ctx:
+                invoke_bundle_verifier_with_diagnostics(
+                    _failing_verifier,
+                    bundle_dir,
+                    payloads=payloads,
+                    on_disk_file_relpaths=on_disk_relpaths,
+                    manifest_filename=manifest_rel,
+                    repo_root=REPO_ROOT,
+                )
+
+            self.assertIs(err_ctx.exception, original_err)
+            notes_joined = "\n".join(getattr(original_err, "__notes__", []))
+            self.assertIn(
+                "Manifest Byte Comparison Orientation: expected=generated_in_memory_payload vs actual=committed_on_disk_file",
+                notes_joined,
+            )
+            self.assertIn(
+                "Note on Carrier Diagnostic Orientation Below:",
+                notes_joined,
+            )
+            self.assertIn(
+                "$bundle_manifest.json.component_summary_digests.source_pool_manifest_sha256",
+                notes_joined,
+            )
+            self.assertIn(
+                sha256_bytes(
+                    expected_manifest_bytes, field_name="expected_manifest"
+                ),
+                notes_joined,
+            )
+            self.assertIn(
+                sha256_bytes(
+                    actual_disk_manifest_bytes, field_name="actual_manifest"
+                ),
+                notes_joined,
+            )
+            self.assertIn(
+                "differing_target_digests (1): ['T009']",
+                notes_joined,
+            )
+
+            original_err_2 = ValueError(
+                "verifier rejection preserved when diagnostic builder raises"
+            )
+
+            def _failing_verifier_2(
+                target_dir: Path, *, repo_root: Path
+            ) -> dict[str, Any]:
+                raise original_err_2
+
+            def _raising_diag_builder(**_kwargs: Any) -> str:
+                raise RuntimeError("simulated_diagnostic_builder_failure")
+
+            with self.assertRaises(ValueError) as err_ctx_2:
+                invoke_bundle_verifier_with_diagnostics(
+                    _failing_verifier_2,
+                    bundle_dir,
+                    payloads=payloads,
+                    on_disk_file_relpaths=on_disk_relpaths,
+                    manifest_filename=manifest_rel,
+                    repo_root=REPO_ROOT,
+                    diagnostics_builder=_raising_diag_builder,
+                )
+
+            self.assertIs(err_ctx_2.exception, original_err_2)
+            notes_2_joined = "\n".join(
+                getattr(original_err_2, "__notes__", [])
+            )
+            self.assertIn(
+                "Bundle verification diagnostic construction failed (RuntimeError: simulated_diagnostic_builder_failure)",
+                notes_2_joined,
+            )
 
 
 class TestPackagedDedupByteCarrierCodec(unittest.TestCase):

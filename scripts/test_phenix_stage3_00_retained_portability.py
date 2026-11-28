@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 import platform
 import struct
+import subprocess
 import sys
 import tempfile
 import types
@@ -1036,6 +1037,155 @@ def format_bundle_inventory_and_carrier_diagnostics(
     return "\n".join(lines)
 
 
+_PRODUCTION_MANIFEST_REPLAY_FLAG = "--production-manifest-replay"
+
+
+def format_manifest_and_carrier_mismatch_diagnostics(
+    *,
+    expected_generated_manifest_bytes: bytes,
+    actual_committed_manifest_bytes: bytes,
+    default_dir: Path,
+    payloads: Mapping[str, bytes],
+    on_disk_file_relpaths: Sequence[str],
+    repo_root: Path = REPO_ROOT,
+) -> str:
+    """Format bundle_manifest.json (expected=generated_in_memory vs actual=committed_on_disk) plus explicitly labeled carrier diagnostics."""
+    manifest_section = format_bytes_diff_diagnostics(
+        expected_generated_manifest_bytes,
+        actual_committed_manifest_bytes,
+        label="bundle_manifest.json",
+        is_mtz=False,
+        is_json=True,
+    )
+    carrier_section = format_bundle_inventory_and_carrier_diagnostics(
+        default_dir,
+        payloads,
+        on_disk_file_relpaths=on_disk_file_relpaths,
+        repo_root=repo_root,
+    )
+    return (
+        "Manifest Byte Comparison Orientation: "
+        "expected=generated_in_memory_payload vs actual=committed_on_disk_file\n"
+        f"{manifest_section}\n"
+        "Note on Carrier Diagnostic Orientation Below: "
+        "format_bundle_inventory_and_carrier_diagnostics reports committed on-disk "
+        "files as 'expected/disk' and generated in-memory payloads as 'actual/mem' "
+        "(reverse of the bundle_manifest.json expected=generated vs actual=committed "
+        "orientation above).\n"
+        f"{carrier_section}"
+    )
+
+
+def attach_bundle_verification_failure_note(
+    exc: ValueError,
+    *,
+    default_dir: Path,
+    payloads: Mapping[str, bytes],
+    on_disk_file_relpaths: Sequence[str],
+    manifest_filename: str = "bundle_manifest.json",
+    repo_root: Path = REPO_ROOT,
+    diagnostics_builder: Any = format_manifest_and_carrier_mismatch_diagnostics,
+) -> ValueError:
+    """Attach bounded manifest (expected=generated, actual=on_disk) and carrier diagnostics to exc without hiding exc if diagnostics fail."""
+    try:
+        expected_manifest_bytes = payloads[manifest_filename]
+        actual_manifest_bytes = (default_dir / manifest_filename).read_bytes()
+        note_text = diagnostics_builder(
+            expected_generated_manifest_bytes=expected_manifest_bytes,
+            actual_committed_manifest_bytes=actual_manifest_bytes,
+            default_dir=default_dir,
+            payloads=payloads,
+            on_disk_file_relpaths=on_disk_file_relpaths,
+            repo_root=repo_root,
+        )
+        exc.add_note(note_text)
+    except Exception as diag_exc:
+        exc.add_note(
+            f"Bundle verification diagnostic construction failed "
+            f"({type(diag_exc).__name__}: {diag_exc})"
+        )
+    return exc
+
+
+def invoke_bundle_verifier_with_diagnostics(
+    verifier_fn: Any,
+    default_dir: Path,
+    *,
+    payloads: Mapping[str, bytes],
+    on_disk_file_relpaths: Sequence[str],
+    manifest_filename: str = "bundle_manifest.json",
+    repo_root: Path = REPO_ROOT,
+    diagnostics_builder: Any = format_manifest_and_carrier_mismatch_diagnostics,
+) -> dict[str, Any]:
+    """Call verifier_fn(default_dir, repo_root=repo_root); on ValueError attach bounded manifest/carrier diagnostics and re-raise the exact ValueError."""
+    try:
+        return verifier_fn(default_dir, repo_root=repo_root)
+    except ValueError as exc:
+        attach_bundle_verification_failure_note(
+            exc,
+            default_dir=default_dir,
+            payloads=payloads,
+            on_disk_file_relpaths=on_disk_file_relpaths,
+            manifest_filename=manifest_filename,
+            repo_root=repo_root,
+            diagnostics_builder=diagnostics_builder,
+        )
+        raise
+
+
+def _assert_production_manifest_replay_subprocess_result(
+    proc: subprocess.CompletedProcess[str],
+    *,
+    cmd: Sequence[str],
+) -> None:
+    """Assert returncode == 0 for the cold-process production manifest replay, including captured stdout/stderr on failure."""
+    if proc.returncode != 0:
+        raise AssertionError(
+            "Cold-process production manifest replay failed "
+            f"(returncode={proc.returncode}, cmd={list(cmd)!r}):\n"
+            f"--- child stdout ---\n{proc.stdout}\n"
+            f"--- child stderr ---\n{proc.stderr}"
+        )
+
+
+def _run_production_manifest_replay_in_cold_process(
+    repo_root: Path = REPO_ROOT,
+) -> None:
+    """Import build_phenix_stage3_bundle cold in a fresh Python process, build production payloads once, and verify exact committed bundle_manifest.json bytes."""
+    from build_phenix_stage3_bundle import (  # noqa: PLC0415
+        BUNDLE_MANIFEST_FILENAME,
+        DEFAULT_OUTPUT_RELPATH,
+        build_stage3_bundle_payloads,
+    )
+
+    default_dir = repo_root / DEFAULT_OUTPUT_RELPATH
+    manifest_path = default_dir / BUNDLE_MANIFEST_FILENAME
+    actual_committed_bytes = manifest_path.read_bytes()
+    payloads = build_stage3_bundle_payloads(repo_root=repo_root)
+    expected_generated_bytes = payloads[BUNDLE_MANIFEST_FILENAME]
+    on_disk_file_relpaths = sorted(
+        p.relative_to(default_dir).as_posix()
+        for p in default_dir.rglob("*")
+        if not p.is_symlink() and p.is_file()
+    )
+    if (
+        expected_generated_bytes != actual_committed_bytes
+        or on_disk_file_relpaths != sorted(payloads.keys())
+    ):
+        diag = format_manifest_and_carrier_mismatch_diagnostics(
+            expected_generated_manifest_bytes=expected_generated_bytes,
+            actual_committed_manifest_bytes=actual_committed_bytes,
+            default_dir=default_dir,
+            payloads=payloads,
+            on_disk_file_relpaths=on_disk_file_relpaths,
+            repo_root=repo_root,
+        )
+        raise AssertionError(
+            "Committed Stage 3 bundle_manifest.json disagreed with cold-process "
+            f"build_stage3_bundle_payloads() replay:\n{diag}"
+        )
+
+
 class TestStage3RetainedPortabilityDiagnostics(unittest.TestCase):
     """Independent early T001 retained-artifact portability replay and bounded failure diagnostics (#1682)."""
 
@@ -1493,6 +1643,147 @@ class TestStage3RetainedPortabilityDiagnostics(unittest.TestCase):
             )
             self.assertNotIn("public_target_id=(None", inv_diag)
 
+        # Single-leaf manifest mismatch diagnostic + failure-note helper regression (#1682).
+        with tempfile.TemporaryDirectory() as tmpdir_manifest:
+            manifest_bundle_dir = Path(tmpdir_manifest)
+            manifest_rel = "bundle_manifest.json"
+            source_pool_rel = "private/source_pool/source_pool_summary.json"
+            (manifest_bundle_dir / "private" / "source_pool").mkdir(
+                parents=True, exist_ok=True
+            )
+            expected_manifest_bytes = json.dumps(
+                {
+                    "component_summary_digests": {
+                        "source_pool_manifest_sha256": "a" * 64,
+                    },
+                    "manifest_sha256": "1" * 64,
+                },
+                sort_keys=True,
+                indent=2,
+            ).encode("utf-8")
+            actual_disk_manifest_bytes = json.dumps(
+                {
+                    "component_summary_digests": {
+                        "source_pool_manifest_sha256": "b" * 64,
+                    },
+                    "manifest_sha256": "1" * 64,
+                },
+                sort_keys=True,
+                indent=2,
+            ).encode("utf-8")
+            expected_pool_bytes = json.dumps(
+                {
+                    "source_pool_manifest_sha256": "a" * 64,
+                    "target_digests": [
+                        {"target_id": "T009", "d_min": 0.9999994}
+                    ],
+                },
+                sort_keys=True,
+                indent=2,
+            ).encode("utf-8")
+            actual_disk_pool_bytes = json.dumps(
+                {
+                    "source_pool_manifest_sha256": "b" * 64,
+                    "target_digests": [
+                        {"target_id": "T009", "d_min": 0.9999995}
+                    ],
+                },
+                sort_keys=True,
+                indent=2,
+            ).encode("utf-8")
+            (manifest_bundle_dir / manifest_rel).write_bytes(
+                actual_disk_manifest_bytes
+            )
+            (manifest_bundle_dir / source_pool_rel).write_bytes(
+                actual_disk_pool_bytes
+            )
+            manifest_payloads = {
+                manifest_rel: expected_manifest_bytes,
+                source_pool_rel: expected_pool_bytes,
+            }
+            manifest_relpaths = sorted(manifest_payloads.keys())
+            original_manifest_err = ValueError(
+                "bundle_manifest.json byte mismatch against regenerated payload"
+            )
+
+            def _failing_manifest_verifier(
+                target_dir: Path, *, repo_root: Path
+            ) -> dict[str, Any]:
+                self.assertEqual(target_dir, manifest_bundle_dir)
+                self.assertEqual(repo_root, REPO_ROOT)
+                raise original_manifest_err
+
+            with self.assertRaises(ValueError) as manifest_err_ctx:
+                invoke_bundle_verifier_with_diagnostics(
+                    _failing_manifest_verifier,
+                    manifest_bundle_dir,
+                    payloads=manifest_payloads,
+                    on_disk_file_relpaths=manifest_relpaths,
+                    manifest_filename=manifest_rel,
+                    repo_root=REPO_ROOT,
+                )
+            self.assertIs(manifest_err_ctx.exception, original_manifest_err)
+            manifest_notes = "\n".join(
+                getattr(original_manifest_err, "__notes__", [])
+            )
+            self.assertIn(
+                "Manifest Byte Comparison Orientation: expected=generated_in_memory_payload vs actual=committed_on_disk_file",
+                manifest_notes,
+            )
+            self.assertIn(
+                "Note on Carrier Diagnostic Orientation Below:",
+                manifest_notes,
+            )
+            self.assertIn(
+                "$bundle_manifest.json.component_summary_digests.source_pool_manifest_sha256",
+                manifest_notes,
+            )
+            self.assertIn(
+                _sha256_hex(expected_manifest_bytes),
+                manifest_notes,
+            )
+            self.assertIn(
+                _sha256_hex(actual_disk_manifest_bytes),
+                manifest_notes,
+            )
+            self.assertIn(
+                "differing_target_digests (1): ['T009']",
+                manifest_notes,
+            )
+
+            original_manifest_err_2 = ValueError(
+                "verifier rejection preserved when diagnostic builder raises"
+            )
+
+            def _failing_manifest_verifier_2(
+                target_dir: Path, *, repo_root: Path
+            ) -> dict[str, Any]:
+                raise original_manifest_err_2
+
+            def _raising_manifest_diag_builder(**_kwargs: Any) -> str:
+                raise RuntimeError("simulated_diagnostic_builder_failure")
+
+            with self.assertRaises(ValueError) as manifest_err_ctx_2:
+                invoke_bundle_verifier_with_diagnostics(
+                    _failing_manifest_verifier_2,
+                    manifest_bundle_dir,
+                    payloads=manifest_payloads,
+                    on_disk_file_relpaths=manifest_relpaths,
+                    manifest_filename=manifest_rel,
+                    repo_root=REPO_ROOT,
+                    diagnostics_builder=_raising_manifest_diag_builder,
+                )
+            self.assertIs(
+                manifest_err_ctx_2.exception, original_manifest_err_2
+            )
+            manifest_notes_2 = "\n".join(
+                getattr(original_manifest_err_2, "__notes__", [])
+            )
+            self.assertIn(
+                "Bundle verification diagnostic construction failed (RuntimeError: simulated_diagnostic_builder_failure)",
+                manifest_notes_2,
+            )
+
     def test_04_owned_orthogonal_resolution_arithmetic_and_product_sum_controls(
         self,
     ) -> None:
@@ -1902,6 +2193,193 @@ class TestStage3RetainedPortabilityDiagnostics(unittest.TestCase):
                         expected_parent_mtz_sha256=expected_parent_sha,
                     )
 
+    def test_07_committed_sensitive_source_extrema_and_hash_witness_replay(
+        self,
+    ) -> None:
+        """Verify the 8 fusion-sensitive synthetic source targets against literal d_min/d_max hex vectors and committed source_pool_summary.json hash witnesses (#1682)."""
+        from phenix_stage3_contracts import (  # noqa: PLC0415
+            parse_strict_json_bytes,
+        )
+        from phenix_stage3_synthetic import (  # noqa: PLC0415
+            build_synthetic_stage3_target_source_tuple,
+            extract_serialized_mtz_resolution_summary,
+        )
+
+        # Grounded in committed ref/research/data/phenix_stage3_2026-11-17/private/source_pool/source_pool_summary.json
+        # (SHA-256 71478ad8653c3281e81bdcffa2b70227142eb37140d02f9521f3fac609c4e2bf).
+        sensitive_target_vectors: tuple[
+            tuple[int, str, str, str, str], ...
+        ] = (
+            (
+                9,
+                "T009",
+                "0x1.ffffecaf96b14p-1",
+                "0x1.2fba4004f0620p+3",
+                "90869cb6de51970ec7b84a73f5c57350f90576bdf3f4d08c6f9ba29f2be2a17d",
+            ),
+            (
+                10,
+                "T010",
+                "0x1.051ed66c6bb51p+0",
+                "0x1.36ca99a6f9197p+3",
+                "5b1aff0a98004914e0a65135a8465105188e4b64ec1c070717b05ef73e7a7988",
+            ),
+            (
+                14,
+                "T014",
+                "0x1.266673e9e17bap+0",
+                "0x1.566c61a7ba0f7p+3",
+                "f73dd3ba15b981d1fcc4180cbccc1cb675034f256e0389d7e7181487884b36aa",
+            ),
+            (
+                21,
+                "T021",
+                "0x1.5c28d79d5c374p+0",
+                "0x1.9ca4322f3bfb5p+3",
+                "38046ce4f089eee7b8e61093261a409ac67e3b0fb18f69f8e17f4324d756f5a5",
+            ),
+            (
+                33,
+                "T033",
+                "0x1.2cccd58817d01p+1",
+                "0x1.68175ce46f191p+4",
+                "f07fd8e349a91fab6335acbe986d6283e5992d43cd563a22a89fbfa003eae422",
+            ),
+            (
+                41,
+                "T041",
+                "0x1.86665751a79ebp+1",
+                "0x1.c8c50969e32c2p+4",
+                "6aba071affe5ef2c398967199bb57d6fcc351c171052cfcc76fa179bcac3308c",
+            ),
+            (
+                42,
+                "T042",
+                "0x1.8ccce12afbcbap+1",
+                "0x1.d061ee3ea1832p+4",
+                "5d2912ddcb494db4de8b24ea3715c8774e9016d85436a6535b37258357976d1d",
+            ),
+            (
+                43,
+                "T043",
+                "0x1.933331ea4afbbp+1",
+                "0x1.d9b53033c5400p+4",
+                "c4bc4ce6a1f891a78452b5ac48267c318bd0d696942fe0014948c2c04afccd7a",
+            ),
+        )
+
+        bundle_dir = REPO_ROOT / DEFAULT_BUNDLE_RELPATH
+        pool_summary_raw = (
+            bundle_dir / "private/source_pool/source_pool_summary.json"
+        ).read_bytes()
+        pool_summary_doc = parse_strict_json_bytes(
+            pool_summary_raw,
+            field_name="private/source_pool/source_pool_summary.json",
+        )
+        committed_rows_by_tid = {
+            str(row["target_id"]): row
+            for row in pool_summary_doc["target_digests"]
+            if isinstance(row, Mapping) and "target_id" in row
+        }
+
+        for (
+            target_idx,
+            target_id,
+            exp_d_min_hex,
+            exp_d_max_hex,
+            exp_parent_mtz_sha256,
+        ) in sensitive_target_vectors:
+            with self.subTest(target_id=target_id):
+                committed_row = committed_rows_by_tid[target_id]
+                tup = build_synthetic_stage3_target_source_tuple(target_idx)
+                self.assertEqual(tup["target_id"], target_id)
+                self.assertIsInstance(tup["d_min"], float)
+                self.assertIsInstance(tup["d_max"], float)
+                self.assertEqual(tup["d_min"].hex(), exp_d_min_hex)
+                self.assertEqual(tup["d_max"].hex(), exp_d_max_hex)
+                self.assertEqual(
+                    float(committed_row["d_min"]).hex(),
+                    exp_d_min_hex,
+                )
+                self.assertEqual(
+                    float(committed_row["d_max"]).hex(),
+                    exp_d_max_hex,
+                )
+
+                parent_sha = _sha256_hex(tup["mtz_bytes"])
+                meta_sha = _sha256_hex(tup["metadata_bytes"])
+                self.assertEqual(parent_sha, exp_parent_mtz_sha256)
+                self.assertEqual(parent_sha, tup["parent_mtz_sha256"])
+                self.assertEqual(
+                    parent_sha,
+                    committed_row["parent_mtz_sha256"],
+                )
+                self.assertEqual(meta_sha, tup["metadata_sha256"])
+                self.assertEqual(
+                    meta_sha,
+                    committed_row["metadata_sha256"],
+                )
+                self.assertEqual(
+                    tup["target_source_summary_sha256"],
+                    committed_row["target_source_summary_sha256"],
+                )
+
+                reso_summary = extract_serialized_mtz_resolution_summary(
+                    tup["mtz_bytes"]
+                )
+                self.assertEqual(
+                    float(reso_summary["d_min"]).hex(),
+                    exp_d_min_hex,
+                )
+                self.assertEqual(
+                    float(reso_summary["d_max"]).hex(),
+                    exp_d_max_hex,
+                )
+
+    def test_08_cold_process_production_manifest_portability_replay(
+        self,
+    ) -> None:
+        """Verify subprocess output propagation on child failure and run cold-import build_stage3_bundle_payloads() manifest replay (#1682)."""
+        failing_child = subprocess.CompletedProcess(
+            args=[
+                sys.executable,
+                "-B",
+                str(Path(__file__).resolve()),
+                _PRODUCTION_MANIFEST_REPLAY_FLAG,
+            ],
+            returncode=1,
+            stdout="child_stdout_diagnostic_line\n",
+            stderr="AssertionError: child_stderr_manifest_leaf_mismatch\n",
+        )
+        with self.assertRaises(AssertionError) as fail_ctx:
+            _assert_production_manifest_replay_subprocess_result(
+                failing_child,
+                cmd=failing_child.args,
+            )
+        fail_msg = str(fail_ctx.exception)
+        self.assertIn("child_stdout_diagnostic_line", fail_msg)
+        self.assertIn("child_stderr_manifest_leaf_mismatch", fail_msg)
+
+        resolved_this_test_file = str(Path(__file__).resolve())
+        cmd = [
+            sys.executable,
+            "-B",
+            resolved_this_test_file,
+            _PRODUCTION_MANIFEST_REPLAY_FLAG,
+        ]
+        proc = subprocess.run(
+            cmd,
+            shell=False,
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        _assert_production_manifest_replay_subprocess_result(proc, cmd=cmd)
+
 
 if __name__ == "__main__":
-    unittest.main()
+    if sys.argv[1:] == [_PRODUCTION_MANIFEST_REPLAY_FLAG]:
+        _run_production_manifest_replay_in_cold_process(REPO_ROOT)
+    else:
+        unittest.main()

@@ -36,14 +36,15 @@ Scope and epistemic boundary:
   7. In-memory payload assembly (:func:`build_stage3_bundle_payloads`), recursive safe
      directory preflight and bundle writer (:func:`write_stage3_bundle`), read-only
      verifier (:func:`verify_stage3_bundle`), and CLI (``--output-dir``, ``--check``).
-- Every receipt, manifest, and summary preserves:
+- Every receipt, manifest, and summary preserves the common readiness fields:
   ``registration_status = "selected_decisions_recorded"``,
-  ``development_frozen = False``,
   ``held_out_enrolled = False``,
   ``frozen_result_free = False``,
   ``execution_authorized = False``,
   ``outcomes_included = False``,
-  ``selected_identifier = None``.
+  ``selected_identifier = None``;
+  and the root bundle manifest (`bundle_manifest.json`) additionally preserves the
+  root-manifest-only field ``development_frozen = False``.
 - Loaded-generation contract and explicit interpreter boundary:
   - Supported cold-import contract: :mod:`build_phenix_stage3_bundle` requires a cold import
     in which none of the 13 declared ``STAGE3_MODULE_SPECS`` modules are preloaded in
@@ -7329,7 +7330,9 @@ def verify_stage3_source_contract_assemblies(
         intake.get("dev_exclusions_receipt")
     )
     if (
-        intake.get("dev_exclusions_receipt") != replayed_dev_excl
+        not _strict_value_and_type_equal(
+            intake.get("dev_exclusions_receipt"), replayed_dev_excl
+        )
         or reverified_stored_dev_excl["manifest_sha256"]
         != COMMITTED_DEV_EXCLUSIONS_MANIFEST_SHA256
         or intake.get("dev_exclusions_manifest_sha256")
@@ -7361,7 +7364,9 @@ def verify_stage3_source_contract_assemblies(
         extract_intake_cohort_candidates(pool),
         dev_exclusions=replayed_dev_excl,
     )
-    if intake.get("cohort_quota_receipt") != replayed_quota_receipt:
+    if not _strict_value_and_type_equal(
+        intake.get("cohort_quota_receipt"), replayed_quota_receipt
+    ):
         raise ValueError(
             "intake_and_quota.cohort_quota_receipt disagrees with replay from source_pool and dev_exclusions."
         )
@@ -7373,7 +7378,9 @@ def verify_stage3_source_contract_assemblies(
         pool["targets"], intake["candidate_receipts"], strict=True
     ):
         tid = tup["target_id"]
-        if intake["candidate_receipts_by_target_id"].get(tid) != in_rec:
+        if not _strict_value_and_type_equal(
+            intake["candidate_receipts_by_target_id"].get(tid), in_rec
+        ):
             raise ValueError(
                 f"intake_and_quota.candidate_receipts_by_target_id[{tid!r}] disagrees with candidate_receipts list entry."
             )
@@ -7393,14 +7400,19 @@ def verify_stage3_source_contract_assemblies(
                 "parent_ligand_cif_sha256"
             ),
         )
-        if replayed_in_rec != in_rec:
+        if not _strict_value_and_type_equal(replayed_in_rec, in_rec):
             raise ValueError(
                 f"intake_and_quota candidate receipt for {tid!r} disagrees with audit_candidate replay from raw source bytes."
             )
         if (
             validate_strict_bool(
-                replayed_in_rec.get("synthetic_fixture"),
+                in_rec.get("synthetic_fixture"),
                 field_name=f"intake_and_quota.{tid}.synthetic_fixture",
+            )
+            is not True
+            or validate_strict_bool(
+                replayed_in_rec.get("synthetic_fixture"),
+                field_name=f"intake_and_quota.{tid}.replayed_synthetic_fixture",
             )
             is not True
         ):
@@ -7411,14 +7423,24 @@ def verify_stage3_source_contract_assemblies(
         in_holo = replayed_in_rec["holo_metal_classification"]
         in_poly = replayed_in_rec["polymer_evidence"]
         if (
-            tup.get("polymer_chain_ids") != in_poly.get("polymer_chain_ids")
-            or holo_spec.get("is_holo_or_metalloprotein")
-            != in_holo.get("is_holo_or_metalloprotein")
-            or holo_spec.get("category") != in_holo.get("category")
-            or holo_spec.get("bound_component_ids")
-            != in_holo.get("bound_component_ids")
-            or holo_spec.get("evidence_summary")
-            != in_holo.get("evidence_summary")
+            not _strict_value_and_type_equal(
+                tup.get("polymer_chain_ids"), in_poly.get("polymer_chain_ids")
+            )
+            or not _strict_value_and_type_equal(
+                holo_spec.get("is_holo_or_metalloprotein"),
+                in_holo.get("is_holo_or_metalloprotein"),
+            )
+            or not _strict_value_and_type_equal(
+                holo_spec.get("category"), in_holo.get("category")
+            )
+            or not _strict_value_and_type_equal(
+                holo_spec.get("bound_component_ids"),
+                in_holo.get("bound_component_ids"),
+            )
+            or not _strict_value_and_type_equal(
+                holo_spec.get("evidence_summary"),
+                in_holo.get("evidence_summary"),
+            )
             or holo_spec.get("has_organic_ligand")
             is not (
                 in_holo.get("category") in ("holo", "holo_metalloprotein")
@@ -7435,16 +7457,32 @@ def verify_stage3_source_contract_assemblies(
         mtz_reso = recomputed_mtz_reso_by_tid[tid]
         q_rec = quota_by_tid[tid]
         if (
-            in_rec["accession"] != expected_private_acc_by_tid[tid]
-            or in_rec["d_min"] != mtz_reso["d_min"]
-            or in_rec["resolution_tier"] != mtz_reso["resolution_tier"]
-            or in_rec["parent_model_sha256"] != tup["parent_model_sha256"]
-            or in_rec["parent_mtz_sha256"] != tup["parent_mtz_sha256"]
-            or in_rec["metadata_sha256"] != tup["metadata_sha256"]
-            or in_rec["parent_ligand_cif_sha256"]
-            != q_rec["parent_ligand_cif_sha256"]
-            or in_rec["candidate_contract_sha256"]
-            != q_rec["candidate_contract_sha256"]
+            not _strict_value_and_type_equal(
+                in_rec["accession"], expected_private_acc_by_tid[tid]
+            )
+            or not _strict_value_and_type_equal(
+                in_rec["d_min"], mtz_reso["d_min"]
+            )
+            or not _strict_value_and_type_equal(
+                in_rec["resolution_tier"], mtz_reso["resolution_tier"]
+            )
+            or not _strict_value_and_type_equal(
+                in_rec["parent_model_sha256"], tup["parent_model_sha256"]
+            )
+            or not _strict_value_and_type_equal(
+                in_rec["parent_mtz_sha256"], tup["parent_mtz_sha256"]
+            )
+            or not _strict_value_and_type_equal(
+                in_rec["metadata_sha256"], tup["metadata_sha256"]
+            )
+            or not _strict_value_and_type_equal(
+                in_rec["parent_ligand_cif_sha256"],
+                q_rec["parent_ligand_cif_sha256"],
+            )
+            or not _strict_value_and_type_equal(
+                in_rec["candidate_contract_sha256"],
+                q_rec["candidate_contract_sha256"],
+            )
         ):
             raise ValueError(
                 f"Cross-component SHA-256 join mismatch on target {tid!r}."

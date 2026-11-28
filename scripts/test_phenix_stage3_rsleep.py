@@ -10267,6 +10267,612 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
                 transformation_manifest=self.transformation_manifest,
             )
 
+        self._assert_task4581_cif_deposition_entry_id_tag_masking_regressions(
+            fx=fx,
+            valid_packet=valid_packet,
+            valid_bytes_map=valid_bytes_map,
+        )
+
+    def _assert_task4581_cif_deposition_entry_id_tag_masking_regressions(
+        self,
+        *,
+        fx: Mapping[str, Any],
+        valid_packet: Mapping[str, Any],
+        valid_bytes_map: Mapping[str, bytes],
+    ) -> None:
+        """Task 4581 (#1433): reject _struct.entry_id, _cell.entry_id, _symmetry.entry_id, _exptl.entry_id, and _<category>.entry_id aliases without optional blacklists while preserving legitimate _cell.* and _symmetry.* tags."""
+
+        def _build_restraint_bundle_4581(
+            case_id: str,
+            restraint_bytes: bytes,
+        ) -> tuple[dict[str, Any], dict[str, Any], dict[str, bytes]]:
+            parsed_cif = gemmi.cif.read_string(restraint_bytes.decode("utf-8"))
+            self.assertGreater(len(parsed_cif), 0)
+            r_sha = hashlib.sha256(restraint_bytes).hexdigest()
+            r_len = len(restraint_bytes)
+            r_specs = [
+                {
+                    "restraint_id": "LIG1",
+                    "relpath": "restraints/LIG1.cif",
+                    "sha256": r_sha,
+                    "byte_length": r_len,
+                }
+            ]
+            r_map = {"LIG1": restraint_bytes}
+            rebuilt_seal = build_rsleep_custodian_seal(
+                seal_id=f"seal_4581_restraint_{case_id}",
+                target_id=self.target_id,
+                custodian_id=self.custodian_id,
+                seal_nonce=f"nonce_4581_restraint_{case_id}",
+                synthetic_hmac_key=self.hmac_key,
+                parent_mtz_bytes=self.parent_bytes,
+                common_analysis_derivative_bytes=self.deriv_bytes,
+                hygiene_matched_pre_rsleep_control_bytes=self.ctrl_bytes,
+                starting_model_bytes=self.starting_model_bytes,
+                comparative_schedule=fx["schedule"],
+                allowed_restraints=r_specs,
+                allowed_restraint_bytes_by_id=r_map,
+                plan_receipt=self.plan_receipt,
+                transformation_manifest=self.transformation_manifest,
+            )
+            verified_rebuilt = verify_rsleep_custodian_seal(
+                rebuilt_seal,
+                expected_custodian_id=self.custodian_id,
+                expected_synthetic_hmac_key=self.hmac_key,
+                expected_schedule=fx["schedule"],
+                parent_mtz_bytes=self.parent_bytes,
+                common_analysis_derivative_bytes=self.deriv_bytes,
+                hygiene_matched_pre_rsleep_control_bytes=self.ctrl_bytes,
+                starting_model_bytes=self.starting_model_bytes,
+                allowed_restraint_bytes_by_id=r_map,
+                plan_receipt=self.plan_receipt,
+                transformation_manifest=self.transformation_manifest,
+            )
+            self.assertEqual(verified_rebuilt, rebuilt_seal)
+            pkt = copy.deepcopy(dict(valid_packet))
+            pkt["artifacts"][2]["sha256"] = r_sha
+            pkt["artifacts"][2]["byte_length"] = r_len
+            b_map = dict(valid_bytes_map)
+            b_map["restraints/LIG1.cif"] = restraint_bytes
+            return rebuilt_seal, pkt, b_map
+
+        def _build_mmcif_model_bundle_4581(
+            case_id: str,
+            model_bytes: bytes,
+        ) -> tuple[dict[str, Any], dict[str, Any], dict[str, bytes]]:
+            parsed_cif = gemmi.cif.read_string(model_bytes.decode("utf-8"))
+            self.assertGreater(len(parsed_cif), 0)
+            m_sha = hashlib.sha256(model_bytes).hexdigest()
+            m_len = len(model_bytes)
+            rebuilt_seal = build_rsleep_custodian_seal(
+                seal_id=f"seal_4581_model_{case_id}",
+                target_id=self.target_id,
+                custodian_id=self.custodian_id,
+                seal_nonce=f"nonce_4581_model_{case_id}",
+                synthetic_hmac_key=self.hmac_key,
+                parent_mtz_bytes=self.parent_bytes,
+                common_analysis_derivative_bytes=self.deriv_bytes,
+                hygiene_matched_pre_rsleep_control_bytes=self.ctrl_bytes,
+                starting_model_bytes=model_bytes,
+                comparative_schedule=fx["schedule"],
+                allowed_restraints=self.restraint_specs,
+                allowed_restraint_bytes_by_id=self.restraint_bytes_by_id,
+                plan_receipt=self.plan_receipt,
+                transformation_manifest=self.transformation_manifest,
+            )
+            verified_rebuilt = verify_rsleep_custodian_seal(
+                rebuilt_seal,
+                expected_custodian_id=self.custodian_id,
+                expected_synthetic_hmac_key=self.hmac_key,
+                expected_schedule=fx["schedule"],
+                parent_mtz_bytes=self.parent_bytes,
+                common_analysis_derivative_bytes=self.deriv_bytes,
+                hygiene_matched_pre_rsleep_control_bytes=self.ctrl_bytes,
+                starting_model_bytes=model_bytes,
+                allowed_restraint_bytes_by_id=self.restraint_bytes_by_id,
+                plan_receipt=self.plan_receipt,
+                transformation_manifest=self.transformation_manifest,
+            )
+            self.assertEqual(verified_rebuilt, rebuilt_seal)
+            pkt = copy.deepcopy(dict(valid_packet))
+            pkt["artifacts"][1]["relpath"] = "inputs/starting_model.cif"
+            pkt["artifacts"][1]["sha256"] = m_sha
+            pkt["artifacts"][1]["byte_length"] = m_len
+            b_map = {
+                "inputs/common_analysis_derivative.mtz": self.deriv_bytes,
+                "inputs/starting_model.cif": model_bytes,
+                "restraints/LIG1.cif": self.restraint_bytes_by_id["LIG1"],
+            }
+            return rebuilt_seal, pkt, b_map
+
+        # 1. Negative cases on allowed_restraint carrier:
+        #    Confirmed four tags (_struct.entry_id, _cell.entry_id, _symmetry.entry_id, _exptl.entry_id)
+        #    carrying 1ABC in pair and loop_ forms, mixed case, nested save_ frames, and existing _entry.id,
+        #    with forbidden_pdb_accessions=None and forbidden_pdb_accessions=().
+        restraint_negative_cases: tuple[tuple[str, bytes, str], ...] = (
+            (
+                "pair_struct_entry_id",
+                (
+                    b"data_comp_LIG\n"
+                    b"_chem_comp_atom.comp_id LIG\n"
+                    b"_struct.entry_id 1ABC\n"
+                ),
+                "_struct.entry_id",
+            ),
+            (
+                "pair_cell_entry_id",
+                (
+                    b"data_comp_LIG\n"
+                    b"_chem_comp_atom.comp_id LIG\n"
+                    b"_cell.entry_id 1ABC\n"
+                ),
+                "_cell.entry_id",
+            ),
+            (
+                "pair_symmetry_entry_id",
+                (
+                    b"data_comp_LIG\n"
+                    b"_chem_comp_atom.comp_id LIG\n"
+                    b"_symmetry.entry_id 1ABC\n"
+                ),
+                "_symmetry.entry_id",
+            ),
+            (
+                "pair_exptl_entry_id",
+                (
+                    b"data_comp_LIG\n"
+                    b"_chem_comp_atom.comp_id LIG\n"
+                    b"_exptl.entry_id 1ABC\n"
+                ),
+                "_exptl.entry_id",
+            ),
+            (
+                "loop_struct_entry_id",
+                (
+                    b"data_comp_LIG\n"
+                    b"_chem_comp_atom.comp_id LIG\n"
+                    b"loop_\n"
+                    b"_struct.entry_id\n"
+                    b"1ABC\n"
+                ),
+                "_struct.entry_id",
+            ),
+            (
+                "loop_cell_entry_id",
+                (
+                    b"data_comp_LIG\n"
+                    b"_chem_comp_atom.comp_id LIG\n"
+                    b"loop_\n"
+                    b"_cell.entry_id\n"
+                    b"1ABC\n"
+                ),
+                "_cell.entry_id",
+            ),
+            (
+                "loop_symmetry_entry_id",
+                (
+                    b"data_comp_LIG\n"
+                    b"_chem_comp_atom.comp_id LIG\n"
+                    b"loop_\n"
+                    b"_symmetry.entry_id\n"
+                    b"1ABC\n"
+                ),
+                "_symmetry.entry_id",
+            ),
+            (
+                "loop_exptl_entry_id",
+                (
+                    b"data_comp_LIG\n"
+                    b"_chem_comp_atom.comp_id LIG\n"
+                    b"loop_\n"
+                    b"_exptl.entry_id\n"
+                    b"1ABC\n"
+                ),
+                "_exptl.entry_id",
+            ),
+            (
+                "mixed_case_pair_struct_entry_id",
+                (
+                    b"data_comp_LIG\n"
+                    b"_chem_comp_atom.comp_id LIG\n"
+                    b"_Struct.Entry_Id 1ABC\n"
+                ),
+                "_Struct.Entry_Id",
+            ),
+            (
+                "mixed_case_same_line_pair_cell_entry_id",
+                (
+                    b"data_comp_LIG\n"
+                    b"_chem_comp_atom.comp_id LIG _CELL.ENTRY_ID 1ABC\n"
+                ),
+                "_CELL.ENTRY_ID",
+            ),
+            (
+                "mixed_case_loop_symmetry_entry_id",
+                (
+                    b"data_comp_LIG\n"
+                    b"loop_ _chem_comp_atom.comp_id _Symmetry.Entry_ID\n"
+                    b"LIG 1ABC\n"
+                ),
+                "_Symmetry.Entry_ID",
+            ),
+            (
+                "mixed_case_loop_exptl_entry_id",
+                (
+                    b"data_comp_LIG\n"
+                    b"LOOP_ _EXPTL.entry_id\n"
+                    b"1ABC\n"
+                ),
+                "_EXPTL.entry_id",
+            ),
+            (
+                "save_frame_pair_cell_entry_id",
+                (
+                    b"data_comp_LIG\n"
+                    b"_chem_comp_atom.comp_id LIG\n"
+                    b"save_subframe\n"
+                    b"_cell.entry_id 1ABC\n"
+                    b"save_\n"
+                ),
+                "_cell.entry_id",
+            ),
+            (
+                "save_frame_loop_symmetry_entry_id",
+                (
+                    b"data_comp_LIG\n"
+                    b"_chem_comp_atom.comp_id LIG\n"
+                    b"save_subframe\n"
+                    b"loop_ _Symmetry.Entry_Id\n"
+                    b"1ABC\n"
+                    b"save_\n"
+                ),
+                "_Symmetry.Entry_Id",
+            ),
+            (
+                "existing_entry_dot_id_pair",
+                (
+                    b"data_comp_LIG\n"
+                    b"_chem_comp_atom.comp_id LIG\n"
+                    b"_entry.id 1ABC\n"
+                ),
+                "_entry.id",
+            ),
+        )
+        for neg_case_id, neg_cif_bytes, expected_tag in restraint_negative_cases:
+            neg_seal, neg_pkt, neg_b_map = _build_restraint_bundle_4581(
+                neg_case_id, neg_cif_bytes
+            )
+            expected_err_re = (
+                rf"identifying_pdb_and_header_masking violation in allowed_restraint\[LIG1\] "
+                rf"\('restraints/LIG1\.cif'\).*unmasked mmCIF identifying category/tag "
+                rf"\('{re.escape(expected_tag)}'\)"
+            )
+            for forbidden_list in (None, ()):
+                for entry_mode, pkt_input in (
+                    ("mapping", neg_pkt),
+                    ("json_bytes", canonical_json_bytes(neg_pkt)),
+                ):
+                    with self.subTest(
+                        task4581_restraint_negative=neg_case_id,
+                        forbidden_pdb_accessions=forbidden_list,
+                        entry_mode=entry_mode,
+                    ):
+                        with self.assertRaisesRegex(ValueError, expected_err_re):
+                            audit_rsleep_comparative_packet(
+                                pkt_input,
+                                artifact_bytes_by_relpath=neg_b_map,
+                                custodian_seal=neg_seal,
+                                expected_custodian_id=self.custodian_id,
+                                expected_synthetic_hmac_key=self.hmac_key,
+                                expected_schedule=fx["schedule"],
+                                parent_mtz_bytes=self.parent_bytes,
+                                common_analysis_derivative_bytes=self.deriv_bytes,
+                                hygiene_matched_pre_rsleep_control_bytes=self.ctrl_bytes,
+                                starting_model_bytes=self.starting_model_bytes,
+                                allowed_restraint_bytes_by_id={
+                                    "LIG1": neg_cif_bytes
+                                },
+                                plan_receipt=self.plan_receipt,
+                                transformation_manifest=self.transformation_manifest,
+                                forbidden_pdb_accessions=forbidden_list,
+                            )
+
+        # 2. Negative cases on coordinate-model carrier (starting_model):
+        base_mmcif_atoms = (
+            b"data_anon_model\n"
+            b"loop_ _atom_site.group_PDB _atom_site.id _atom_site.type_symbol "
+            b"_atom_site.Cartn_x _atom_site.Cartn_y _atom_site.Cartn_z\n"
+            b"ATOM 1 N 10.000 11.000 12.000\n"
+        )
+        model_negative_cases: tuple[tuple[str, bytes, str], ...] = (
+            (
+                "model_pair_struct_entry_id",
+                base_mmcif_atoms + b"_struct.entry_id 1ABC\n",
+                "_struct.entry_id",
+            ),
+            (
+                "model_pair_cell_entry_id",
+                base_mmcif_atoms + b"_cell.entry_id 1ABC\n",
+                "_cell.entry_id",
+            ),
+            (
+                "model_pair_symmetry_entry_id",
+                base_mmcif_atoms + b"_symmetry.entry_id 1ABC\n",
+                "_symmetry.entry_id",
+            ),
+            (
+                "model_pair_exptl_entry_id",
+                base_mmcif_atoms + b"_exptl.entry_id 1ABC\n",
+                "_exptl.entry_id",
+            ),
+            (
+                "model_loop_cell_entry_id",
+                base_mmcif_atoms
+                + b"loop_ _cell.entry_id _cell.length_a\n1ABC 50.000\n",
+                "_cell.entry_id",
+            ),
+            (
+                "model_mixed_case_symmetry_entry_id",
+                base_mmcif_atoms + b"_Symmetry.Entry_Id 1ABC\n",
+                "_Symmetry.Entry_Id",
+            ),
+            (
+                "model_save_frame_exptl_entry_id",
+                base_mmcif_atoms
+                + b"save_frame_meta _Exptl.Entry_Id 1ABC save_\n",
+                "_Exptl.Entry_Id",
+            ),
+            (
+                "model_existing_entry_dot_id",
+                base_mmcif_atoms + b"_entry.id 1ABC\n",
+                "_entry.id",
+            ),
+        )
+        for neg_model_id, neg_model_bytes, expected_tag in model_negative_cases:
+            neg_m_seal, neg_m_pkt, neg_m_map = _build_mmcif_model_bundle_4581(
+                neg_model_id, neg_model_bytes
+            )
+            expected_model_err_re = (
+                rf"identifying_pdb_and_header_masking violation in starting_model "
+                rf"\('inputs/starting_model\.cif'\).*unmasked mmCIF identifying category/tag "
+                rf"\('{re.escape(expected_tag)}'\)"
+            )
+            for forbidden_list in (None, ()):
+                for entry_mode, pkt_input in (
+                    ("mapping", neg_m_pkt),
+                    ("json_bytes", canonical_json_bytes(neg_m_pkt)),
+                ):
+                    with self.subTest(
+                        task4581_model_negative=neg_model_id,
+                        forbidden_pdb_accessions=forbidden_list,
+                        entry_mode=entry_mode,
+                    ):
+                        with self.assertRaisesRegex(
+                            ValueError, expected_model_err_re
+                        ):
+                            audit_rsleep_comparative_packet(
+                                pkt_input,
+                                artifact_bytes_by_relpath=neg_m_map,
+                                custodian_seal=neg_m_seal,
+                                expected_custodian_id=self.custodian_id,
+                                expected_synthetic_hmac_key=self.hmac_key,
+                                expected_schedule=fx["schedule"],
+                                parent_mtz_bytes=self.parent_bytes,
+                                common_analysis_derivative_bytes=self.deriv_bytes,
+                                hygiene_matched_pre_rsleep_control_bytes=self.ctrl_bytes,
+                                starting_model_bytes=neg_model_bytes,
+                                allowed_restraint_bytes_by_id=self.restraint_bytes_by_id,
+                                plan_receipt=self.plan_receipt,
+                                transformation_manifest=self.transformation_manifest,
+                                forbidden_pdb_accessions=forbidden_list,
+                            )
+
+        # 3. Positive cases on allowed_restraint and starting_model carriers:
+        #    Legitimate _cell.* dimensions, _symmetry.* space-group names/numbers, near-match
+        #    tag names (_chem_comp.entry_id_note, _cell.sub_entry_id, _symmetry.parent_entry_id,
+        #    _exptl.entry_identifier, _entry_id.custom_field), and _<category>.entry_id spellings
+        #    in comments and single/double/multiline quoted values.
+        restraint_positive_cases: tuple[tuple[str, bytes], ...] = (
+            (
+                "legitimate_cell_and_symmetry_tags",
+                (
+                    b"data_comp_LIG\n"
+                    b"_chem_comp_atom.comp_id LIG\n"
+                    b"_chem_comp_atom.atom_id C1\n"
+                    b"_cell.length_a 50.000\n"
+                    b"_cell.length_b 60.000\n"
+                    b"_cell.length_c 70.000\n"
+                    b"_cell.angle_alpha 90.00\n"
+                    b"_cell.angle_beta 90.00\n"
+                    b"_cell.angle_gamma 90.00\n"
+                    b"_symmetry.space_group_name_H-M 'P 21 21 21'\n"
+                    b"_symmetry.Int_Tables_number 19\n"
+                ),
+            ),
+            (
+                "near_match_entry_id_tag_names",
+                (
+                    b"data_comp_LIG\n"
+                    b"_chem_comp_atom.comp_id LIG\n"
+                    b"_chem_comp.entry_id_note 'safe_note'\n"
+                    b"_chem_comp.entry_id_ref 'safe_ref'\n"
+                    b"_cell.sub_entry_id 'sub_01'\n"
+                    b"_symmetry.parent_entry_id 'anon_parent'\n"
+                    b"_exptl.entry_identifier 'anon_exptl'\n"
+                    b"_entry_id.custom_field 'anon_custom'\n"
+                    b"loop_\n"
+                    b"_chem_comp_atom.atom_id\n"
+                    b"_chem_comp_atom.entry_id_alias\n"
+                    b"C1 alias_1\n"
+                ),
+            ),
+            (
+                "entry_id_spellings_in_comments_and_quoted_or_multiline_values",
+                (
+                    b"data_comp_LIG\n"
+                    b"# _struct.entry_id 1ABC and _cell.entry_id 1ABC stripped for blinding\n"
+                    b"_chem_comp_atom.comp_id LIG # inline comment _symmetry.entry_id 1ABC\n"
+                    b"_chem_comp_atom.atom_id C1\n"
+                    b"_audit.redacted_pair_1 '_struct.entry_id'\n"
+                    b'_audit.redacted_pair_2 "_cell.entry_id"\n'
+                    b"loop_\n"
+                    b"_audit.redacted_tag\n"
+                    b"'_symmetry.entry_id'\n"
+                    b'"_exptl.entry_id"\n'
+                    b"_audit.note\n"
+                    b";_struct.entry_id and _cell.entry_id and _symmetry.entry_id\n"
+                    b"and _exptl.entry_id were stripped prior to comparative audit\n"
+                    b";\n"
+                ),
+            ),
+        )
+        for pos_case_id, pos_cif_bytes in restraint_positive_cases:
+            pos_seal, pos_pkt, pos_b_map = _build_restraint_bundle_4581(
+                pos_case_id, pos_cif_bytes
+            )
+            for forbidden_list in (None, ()):
+                for entry_mode, pkt_input in (
+                    ("mapping", pos_pkt),
+                    ("json_bytes", canonical_json_bytes(pos_pkt)),
+                ):
+                    with self.subTest(
+                        task4581_restraint_positive=pos_case_id,
+                        forbidden_pdb_accessions=forbidden_list,
+                        entry_mode=entry_mode,
+                    ):
+                        res = audit_rsleep_comparative_packet(
+                            pkt_input,
+                            artifact_bytes_by_relpath=pos_b_map,
+                            custodian_seal=pos_seal,
+                            expected_custodian_id=self.custodian_id,
+                            expected_synthetic_hmac_key=self.hmac_key,
+                            expected_schedule=fx["schedule"],
+                            parent_mtz_bytes=self.parent_bytes,
+                            common_analysis_derivative_bytes=self.deriv_bytes,
+                            hygiene_matched_pre_rsleep_control_bytes=self.ctrl_bytes,
+                            starting_model_bytes=self.starting_model_bytes,
+                            allowed_restraint_bytes_by_id={"LIG1": pos_cif_bytes},
+                            plan_receipt=self.plan_receipt,
+                            transformation_manifest=self.transformation_manifest,
+                            forbidden_pdb_accessions=forbidden_list,
+                        )
+                        self.assertTrue(
+                            res["redaction_obligations"][
+                                "identifying_pdb_and_header_masking"
+                            ]["passed"]
+                        )
+                        self.assertEqual(
+                            res["unsupported_raw_byte_masking_status"],
+                            "unassessed_not_proven_from_hashes",
+                        )
+
+        legitimate_mmcif_model = (
+            base_mmcif_atoms
+            + b"# _struct.entry_id and _cell.entry_id removed\n"
+            + b"_cell.length_a 50.000\n"
+            + b"_cell.length_b 60.000\n"
+            + b"_cell.length_c 70.000\n"
+            + b"_cell.angle_alpha 90.00\n"
+            + b"_cell.angle_beta 90.00\n"
+            + b"_cell.angle_gamma 90.00\n"
+            + b"_symmetry.space_group_name_H-M 'P 21 21 21'\n"
+            + b"_symmetry.Int_Tables_number 19\n"
+            + b"_cell.sub_entry_id 'anon_sub'\n"
+            + b"_audit.note '_exptl.entry_id'\n"
+        )
+        pos_m_seal, pos_m_pkt, pos_m_map = _build_mmcif_model_bundle_4581(
+            "legitimate_cell_symmetry_model", legitimate_mmcif_model
+        )
+        for forbidden_list in (None, ()):
+            for entry_mode, pkt_input in (
+                ("mapping", pos_m_pkt),
+                ("json_bytes", canonical_json_bytes(pos_m_pkt)),
+            ):
+                with self.subTest(
+                    task4581_model_positive="legitimate_cell_symmetry_model",
+                    forbidden_pdb_accessions=forbidden_list,
+                    entry_mode=entry_mode,
+                ):
+                    res_m = audit_rsleep_comparative_packet(
+                        pkt_input,
+                        artifact_bytes_by_relpath=pos_m_map,
+                        custodian_seal=pos_m_seal,
+                        expected_custodian_id=self.custodian_id,
+                        expected_synthetic_hmac_key=self.hmac_key,
+                        expected_schedule=fx["schedule"],
+                        parent_mtz_bytes=self.parent_bytes,
+                        common_analysis_derivative_bytes=self.deriv_bytes,
+                        hygiene_matched_pre_rsleep_control_bytes=self.ctrl_bytes,
+                        starting_model_bytes=legitimate_mmcif_model,
+                        allowed_restraint_bytes_by_id=self.restraint_bytes_by_id,
+                        plan_receipt=self.plan_receipt,
+                        transformation_manifest=self.transformation_manifest,
+                        forbidden_pdb_accessions=forbidden_list,
+                    )
+                    self.assertTrue(
+                        res_m["redaction_obligations"][
+                            "identifying_pdb_and_header_masking"
+                        ]["passed"]
+                    )
+                    self.assertEqual(
+                        res_m["unsupported_raw_byte_masking_status"],
+                        "unassessed_not_proven_from_hashes",
+                    )
+
+    def test_task4581_cif_deposition_entry_id_tags_and_scientific_category_boundaries_1433(
+        self,
+    ) -> None:
+        """Task 4581 (#1433): standalone public-audit regression for _struct.entry_id, _cell.entry_id, _symmetry.entry_id, _exptl.entry_id, and _<category>.entry_id masking vs legitimate _cell.* and _symmetry.* categories."""
+        fx = self._build_complete_valid_fixture()
+        deriv_sha = hashlib.sha256(self.deriv_bytes).hexdigest()
+        model_sha = hashlib.sha256(self.starting_model_bytes).hexdigest()
+        lig_bytes = self.restraint_bytes_by_id["LIG1"]
+        lig_sha = hashlib.sha256(lig_bytes).hexdigest()
+        valid_packet = {
+            "schema": RSLEEP_COMPARATIVE_PACKET_SCHEMA,
+            "packet_id": "pkt_anon_t01_1a_4581",
+            "target_id": self.target_id,
+            "trajectory_id": "traj_1a_clean",
+            "arm_id": "1a",
+            "track_id": "clean_null",
+            "session_id": None,
+            "artifacts": [
+                {
+                    "role": "common_analysis_derivative",
+                    "relpath": "inputs/common_analysis_derivative.mtz",
+                    "sha256": deriv_sha,
+                    "byte_length": len(self.deriv_bytes),
+                },
+                {
+                    "role": "starting_model",
+                    "relpath": "inputs/starting_model.pdb",
+                    "sha256": model_sha,
+                    "byte_length": len(self.starting_model_bytes),
+                },
+                {
+                    "role": "allowed_restraint",
+                    "restraint_id": "LIG1",
+                    "relpath": "restraints/LIG1.cif",
+                    "sha256": lig_sha,
+                    "byte_length": len(lig_bytes),
+                },
+            ],
+            "packet_metadata": {
+                "tier_id": "T2",
+                "anonymized_bundle_version": "v1",
+            },
+        }
+        valid_bytes_map = {
+            "inputs/common_analysis_derivative.mtz": self.deriv_bytes,
+            "inputs/starting_model.pdb": self.starting_model_bytes,
+            "restraints/LIG1.cif": lig_bytes,
+        }
+        self._assert_task4581_cif_deposition_entry_id_tag_masking_regressions(
+            fx=fx,
+            valid_packet=valid_packet,
+            valid_bytes_map=valid_bytes_map,
+        )
+
     def test_task2912_cif_identifying_tag_masking_across_line_layouts_and_safe_quoted_or_comment_values(
         self,
     ) -> None:

@@ -11497,8 +11497,11 @@ def derive_active_site_supplied_image_population_geometry(
 
     sym_contract_sha = str(verified_sym["symmetry_context_contract_sha256"])
 
-    # Reject identity-transform supplied images in population geometry because
-    # ASU parent atoms are already included as the base ASU population.
+    # Reject identity-transform supplied images and unsupported same-parent
+    # coordinate collisions (an image coinciding with its own ASU parent, or two
+    # supplied images of the same parent coinciding at the same physical
+    # represented position despite different operation keys) before any 5.0 A
+    # population, coordination, ligand geometry, or B-shell work.
     for img_entry in verified_sup["supplied_images"]:
         if bool(img_entry.get("is_asu_identity_transform", False)):
             raise ValueError(
@@ -11507,6 +11510,72 @@ def derive_active_site_supplied_image_population_geometry(
                 f"the base ASU parent atom {img_entry['parent_atom_identity_key']} "
                 f"already present in the active-site population."
             )
+
+    seen_image_by_parent_cart: dict[
+        tuple[AtomIdentityKey, tuple[float, float, float]], dict[str, Any]
+    ] = {}
+    seen_image_by_parent_frac: dict[
+        tuple[AtomIdentityKey, tuple[float, float, float]], dict[str, Any]
+    ] = {}
+    for img_entry in verified_sup["supplied_images"]:
+        parent_key_col: AtomIdentityKey = tuple(
+            img_entry["parent_atom_identity_key"]
+        )
+        img_cart = (
+            float(img_entry["x"]),
+            float(img_entry["y"]),
+            float(img_entry["z"]),
+        )
+        parent_cart_raw = img_entry["parent_cartesian_coordinates"]
+        parent_cart = (
+            float(parent_cart_raw[0]),
+            float(parent_cart_raw[1]),
+            float(parent_cart_raw[2]),
+        )
+        img_frac_raw = img_entry["translated_fractional_coordinates"]
+        img_frac = (
+            float(img_frac_raw[0]),
+            float(img_frac_raw[1]),
+            float(img_frac_raw[2]),
+        )
+        parent_frac_raw = img_entry["parent_fractional_coordinates"]
+        parent_frac = (
+            float(parent_frac_raw[0]),
+            float(parent_frac_raw[1]),
+            float(parent_frac_raw[2]),
+        )
+        if img_cart == parent_cart or img_frac == parent_frac:
+            raise ValueError(
+                f"Unsupported same-parent coordinate collision at population "
+                f"geometry boundary: supplied image "
+                f"{img_entry['canonical_image_key']} coincides with its own ASU "
+                f"parent atom {img_entry['parent_atom_identity_key']} at "
+                f"derived Cartesian coordinates {list(img_cart)} "
+                f"(parent_cartesian_coordinates={list(parent_cart)}, "
+                f"translated_fractional_coordinates={list(img_frac)}, "
+                f"parent_fractional_coordinates={list(parent_frac)}); "
+                f"colliding special-position / fixed-point copies cannot be "
+                f"admitted as distinct active-site population members "
+                f"(special_position_merging_applied=False)."
+            )
+        prior_img = seen_image_by_parent_cart.get(
+            (parent_key_col, img_cart)
+        ) or seen_image_by_parent_frac.get((parent_key_col, img_frac))
+        if prior_img is not None:
+            raise ValueError(
+                f"Unsupported same-parent supplied-image coordinate collision "
+                f"at population geometry boundary: supplied image "
+                f"{img_entry['canonical_image_key']} coincides with supplied "
+                f"image {prior_img['canonical_image_key']} of the same ASU "
+                f"parent atom {img_entry['parent_atom_identity_key']} at "
+                f"derived Cartesian coordinates {list(img_cart)} "
+                f"(translated_fractional_coordinates={list(img_frac)}); "
+                f"colliding same-parent images cannot be admitted as distinct "
+                f"active-site population members "
+                f"(special_position_merging_applied=False)."
+            )
+        seen_image_by_parent_cart[(parent_key_col, img_cart)] = img_entry
+        seen_image_by_parent_frac[(parent_key_col, img_frac)] = img_entry
 
     centroid_policy = conventions["ligand_centroid_convention"][
         "selected_policy"

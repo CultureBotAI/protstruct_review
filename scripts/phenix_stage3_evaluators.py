@@ -4923,6 +4923,15 @@ PROBE_PINNED_VERSION = "2.26.021123"
 T05_HYDROGEN_REGIME_STANDARDIZED = "standardized_reduce_nuclear_noflip"
 T05_HYDROGEN_REGIME_AS_OUTPUT = "as_output_unmodified"
 
+T05_CLASSIFIER_SCOPE_STANDARDIZED_NON_WATER = (
+    "all_non_water_atoms_with_standardized_nuclear_h"
+)
+T05_CLASSIFIER_SCOPE_AS_OUTPUT_NON_WATER = "all_non_water_atoms_as_output"
+RECOGNIZED_T05_NON_WATER_CLASSIFIER_SCOPES: tuple[str, str] = (
+    T05_CLASSIFIER_SCOPE_STANDARDIZED_NON_WATER,
+    T05_CLASSIFIER_SCOPE_AS_OUTPUT_NON_WATER,
+)
+
 T05_TRANSFORMATION_LINEAGE_STATUS_HASH_ONLY = (
     "declared_precursor_hash_lineage_only_not_reduce_execution_proof"
 )
@@ -5549,6 +5558,52 @@ def _normalize_t05_branch_declaration(
                 f"({validated_inc}) + excluded_atom_count ({validated_exc}) != "
                 f"total_model_atom_count ({validated_tot})."
             )
+
+    if coord_bytes_verified and active_bytes is not None:
+        try:
+            branch_inv = derive_parent_atom_inventory_from_pdb_bytes(
+                bytes(active_bytes),
+                model_format="pdb",
+                expected_parent_model_sha256=coord_sha,
+            )
+        except ValueError as exc:
+            raise ValueError(
+                f"{context} coordinate bytes failed PDB atom-inventory validation: {exc}"
+            ) from exc
+        actual_total_atoms = int(branch_inv["atom_count"])
+        actual_water_atoms = sum(
+            1
+            for atom in branch_inv["atoms"]
+            if bool(atom.get("is_water"))
+            or str(atom.get("resname", "")) in WATER_RESNAMES
+        )
+        actual_non_water_atoms = actual_total_atoms - actual_water_atoms
+
+        if validated_tot is not None and validated_tot != actual_total_atoms:
+            raise ValueError(
+                f"{context}.total_model_atom_count ({validated_tot}) does not match "
+                f"supplied coordinate PDB inventory atom_count ({actual_total_atoms})."
+            )
+        if classifier_scope in RECOGNIZED_T05_NON_WATER_CLASSIFIER_SCOPES:
+            if denom != actual_non_water_atoms:
+                raise ValueError(
+                    f"{context}.contact_atom_denominator ({denom}) does not match "
+                    f"supplied coordinate non-water atom count ({actual_non_water_atoms}) "
+                    f"for atom_classifier_scope={classifier_scope!r} "
+                    f"(total_atoms={actual_total_atoms}, water_atoms={actual_water_atoms})."
+                )
+            if validated_inc is not None and validated_inc != actual_non_water_atoms:
+                raise ValueError(
+                    f"{context}.included_atom_count ({validated_inc}) does not match "
+                    f"supplied coordinate non-water atom count ({actual_non_water_atoms}) "
+                    f"for atom_classifier_scope={classifier_scope!r}."
+                )
+            if validated_exc is not None and validated_exc != actual_water_atoms:
+                raise ValueError(
+                    f"{context}.excluded_atom_count ({validated_exc}) does not match "
+                    f"supplied coordinate water atom count ({actual_water_atoms}) "
+                    f"for atom_classifier_scope={classifier_scope!r}."
+                )
 
     policy_state = validate_non_empty_str(
         raw_branch.get(

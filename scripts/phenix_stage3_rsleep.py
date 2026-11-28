@@ -5060,6 +5060,19 @@ _MMCIF_IDENTIFYING_PREFIXES: tuple[str, ...] = (
     "_struct_keywords.",
     "_pdbx_database_status.",
 )
+
+
+def _is_mmcif_identifying_tag(raw_tag: str) -> bool:
+    """Return True iff raw_tag matches _MMCIF_IDENTIFYING_PREFIXES or an exact _<category>.entry_id CIF tag (#1433)."""
+    tag_low = str(raw_tag).strip().lower()
+    if not tag_low.startswith("_"):
+        return False
+    if any(tag_low.startswith(prefix) for prefix in _MMCIF_IDENTIFYING_PREFIXES):
+        return True
+    category_part, sep, field_part = tag_low.partition(".")
+    return sep == "." and len(category_part) > 1 and field_part == "entry_id"
+
+
 _REMARK_IDENTIFYING_TOKEN_RE = re.compile(
     r"\b(?:PDB\s*ID|DEPOSITION|RCSB|WWPDB|DOI|PUBMED|PMID|AUTHOR)\b",
     re.IGNORECASE,
@@ -5667,9 +5680,7 @@ def _inspect_cif_block_for_identifying_tags(
             tag_low = tag.strip().lower()
             if tag_low.startswith("_atom_site."):
                 has_cif_atoms = True
-            if any(
-                tag_low.startswith(prefix) for prefix in _MMCIF_IDENTIFYING_PREFIXES
-            ):
+            if _is_mmcif_identifying_tag(tag):
                 raise ValueError(
                     f"identifying_pdb_and_header_masking violation in {loc}: "
                     f"unmasked mmCIF identifying category/tag ({tag!r})."
@@ -5682,10 +5693,7 @@ def _inspect_cif_block_for_identifying_tags(
                 tag_low = tag.strip().lower()
                 if tag_low.startswith("_atom_site."):
                     has_cif_atoms = True
-                if any(
-                    tag_low.startswith(prefix)
-                    for prefix in _MMCIF_IDENTIFYING_PREFIXES
-                ):
+                if _is_mmcif_identifying_tag(tag):
                     raise ValueError(
                         f"identifying_pdb_and_header_masking violation in {loc}: "
                         f"unmasked mmCIF identifying category/tag ({tag!r})."
@@ -5723,9 +5731,10 @@ def _inspect_text_artifact_for_separate_redaction_obligations(
     - CIF/mmCIF artifacts are parsed with ``gemmi.cif.read_string`` so actual CIF tags
       (whether at line start, inline after ``loop_``, in multi-pair same-line records,
       or inside ``save_`` frames) and ``data_`` / ``save_`` block headers are checked
-      for ``_MMCIF_IDENTIFYING_PREFIXES`` and 4-character PDB accessions independently
-      of physical line wrapping, while harmless quoted values (``'...'``, ``"..."``,
-      ``;...;``) and ``#`` comments are not treated as CIF tags.
+      via ``_is_mmcif_identifying_tag`` (``_MMCIF_IDENTIFYING_PREFIXES`` plus exact
+      ``_<category>.entry_id`` deposition-identifier tags) and 4-character PDB accessions
+      independently of physical line wrapping, while harmless quoted values (``'...'``,
+      ``"..."``, ``;...;``) and ``#`` comments are not treated as CIF tags.
     - Non-PDB / restraint / ``.cif`` / ``.mmcif`` artifacts that are not valid CIF
       documents parseable by ``gemmi.cif`` are rejected explicitly after token-level
       identifying-tag checks.
@@ -5854,9 +5863,7 @@ def _inspect_text_artifact_for_separate_redaction_obligations(
         code_part = line.split("#", 1)[0]
         for tok in code_part.split():
             tok_low = tok.lower()
-            if any(
-                tok_low.startswith(prefix) for prefix in _MMCIF_IDENTIFYING_PREFIXES
-            ):
+            if _is_mmcif_identifying_tag(tok):
                 raise ValueError(
                     f"identifying_pdb_and_header_masking violation in {loc}: "
                     f"unmasked mmCIF identifying category/tag ({tok!r})."

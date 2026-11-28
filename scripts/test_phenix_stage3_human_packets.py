@@ -7,8 +7,10 @@ import copy
 import hashlib
 import hmac
 import json
+import re
 import shlex
 import unittest
+import unittest.mock
 from typing import Any
 
 from phenix_stage3_contracts import (
@@ -4337,6 +4339,1151 @@ class HumanBlindedSessionPacketProjectionTests(unittest.TestCase):
                     s001_bundle, **rebound_mtz_kwargs
                 )
 
+    def _rebind_s001_bundle_for_target_state(
+        self,
+        **replay_kwargs: Any,
+    ) -> dict[str, Any]:
+        """Build an authoritative session projection bundle from complete replay_kwargs while suppressing only _find_artifact_allocation_or_toolkit_disclosure during fixture construction."""
+        with unittest.mock.patch(
+            "phenix_stage3_human_packets._find_artifact_allocation_or_toolkit_disclosure",
+            return_value=None,
+        ):
+            return build_human_session_packet_projections(**replay_kwargs)
+
+    def test_rebound_artifact_arm_toolkit_and_role_disclosures_rejected_across_public_projections(
+        self,
+    ) -> None:
+        # 1. Exact #1583 recurrence ("REMARK 900 arm_id=2 human Coot") and isolated arm,
+        # toolkit/human/U13, and role/participation disclosures in coherently rebound PDB starting models
+        for (
+            pdb_case_tag,
+            leaked_pdb_line,
+            expected_category,
+            expected_marker,
+        ) in (
+            (
+                "exact_issue_1583_remark",
+                b"REMARK 900 arm_id=2 human Coot\n",
+                "comparative_arm_assignment",
+                "arm_id=2",
+            ),
+            (
+                "arm_id_eq_2",
+                b"REMARK 900 arm_id=2\n",
+                "comparative_arm_assignment",
+                "arm_id=2",
+            ),
+            (
+                "arm_colon_2",
+                b"REMARK 900 arm:2\n",
+                "comparative_arm_assignment",
+                "arm:2",
+            ),
+            (
+                "arm_underscore_2",
+                b"REMARK 900 arm_2\n",
+                "comparative_arm_assignment",
+                "arm_2",
+            ),
+            (
+                "arm_space_2",
+                b"REMARK 900 arm 2\n",
+                "comparative_arm_assignment",
+                "arm 2",
+            ),
+            (
+                "arm_eq_1a",
+                b"REMARK 900 arm=1a\n",
+                "comparative_arm_assignment",
+                "arm=1a",
+            ),
+            (
+                "arm3_compact",
+                b"REMARK 900 arm3\n",
+                "comparative_arm_assignment",
+                "arm3",
+            ),
+            (
+                "human_token",
+                b"REMARK 900 human\n",
+                "toolkit_or_human_arm_marker",
+                "human",
+            ),
+            (
+                "u13_token",
+                b"REMARK 900 U13\n",
+                "toolkit_or_human_arm_marker",
+                "U13",
+            ),
+            (
+                "coot_token",
+                b"REMARK 900 Coot\n",
+                "toolkit_or_human_arm_marker",
+                "Coot",
+            ),
+            (
+                "phenix_refine_token",
+                b"REMARK 900 phenix.refine\n",
+                "toolkit_or_human_arm_marker",
+                "phenix.refine",
+            ),
+            (
+                "phenix_ligandfit_token",
+                b"REMARK 900 phenix.ligandfit\n",
+                "toolkit_or_human_arm_marker",
+                "phenix.ligandfit",
+            ),
+            (
+                "pending_human_session_token",
+                b"REMARK 900 pending_human_session\n",
+                "toolkit_or_human_arm_marker",
+                "pending_human_session",
+            ),
+            (
+                "role_eq_primary",
+                b"REMARK 900 role=primary\n",
+                "role_or_participation_assignment",
+                "role=primary",
+            ),
+            (
+                "role_colon_overlap",
+                b"REMARK 900 role:overlap\n",
+                "role_or_participation_assignment",
+                "role:overlap",
+            ),
+            (
+                "role_eq_repeat",
+                b"REMARK 900 role=repeat\n",
+                "role_or_participation_assignment",
+                "role=repeat",
+            ),
+            (
+                "participation_kind_eq_overlap",
+                b"REMARK 900 participation_kind=overlap\n",
+                "role_or_participation_assignment",
+                "participation_kind=overlap",
+            ),
+            (
+                "primary_owner_token",
+                b"REMARK 900 primary_owner\n",
+                "role_or_participation_assignment",
+                "primary_owner",
+            ),
+            (
+                "overlap_participant_token",
+                b"REMARK 900 overlap_participant\n",
+                "role_or_participation_assignment",
+                "overlap_participant",
+            ),
+            (
+                "blinded_repeat_token",
+                b"REMARK 900 blinded_repeat\n",
+                "role_or_participation_assignment",
+                "blinded_repeat",
+            ),
+            (
+                "repeat_of_assignment",
+                b"REMARK 900 repeat_of=primary\n",
+                "role_or_participation_assignment",
+                "repeat_of=primary",
+            ),
+            (
+                "json_quoted_arm_id_str_2",
+                b'REMARK 900 {"arm_id": "2"}\n',
+                "comparative_arm_assignment",
+                'arm_id": "2',
+            ),
+            (
+                "json_single_quoted_arm_id_int_2",
+                b"REMARK 900 {'arm_id': 2}\n",
+                "comparative_arm_assignment",
+                "arm_id': 2",
+            ),
+            (
+                "json_quoted_arm_1a",
+                b'REMARK 900 {"arm": "1a"}\n',
+                "comparative_arm_assignment",
+                'arm": "1a',
+            ),
+            (
+                "json_quoted_role_primary",
+                b'REMARK 900 {"role": "primary"}\n',
+                "role_or_participation_assignment",
+                'role": "primary',
+            ),
+            (
+                "json_single_quoted_role_overlap",
+                b"REMARK 900 {'role': 'overlap'}\n",
+                "role_or_participation_assignment",
+                "role': 'overlap",
+            ),
+            (
+                "json_quoted_participation_kind_overlap",
+                b'REMARK 900 {"participation_kind": "overlap"}\n',
+                "role_or_participation_assignment",
+                'participation_kind": "overlap',
+            ),
+            (
+                "json_quoted_repeat_of_primary",
+                b'REMARK 900 {"repeat_of": "primary"}\n',
+                "role_or_participation_assignment",
+                'repeat_of": "primary',
+            ),
+            (
+                "het_descriptive_text_coot",
+                b"HET    U13  A   2      10     BUILT WITH COOT\n",
+                "toolkit_or_human_arm_marker",
+                "COOT",
+            ),
+            (
+                "hetnam_descriptive_text_u13_panel",
+                b"HETNAM     U13 BUILT FOR U13 PANEL\n",
+                "toolkit_or_human_arm_marker",
+                "U13",
+            ),
+            (
+                "hetsyn_descriptive_text_human",
+                b"HETSYN     U13 HUMAN REFINED LIGAND\n",
+                "toolkit_or_human_arm_marker",
+                "HUMAN",
+            ),
+            (
+                "formul_trailing_arm2",
+                b"FORMUL   2  U13    C10 H15 N2 O3 arm_id=2\n",
+                "comparative_arm_assignment",
+                "arm_id=2",
+            ),
+            (
+                "seqres_trailing_role_primary",
+                b"SEQRES   1 A    4  ALA GLY U13 LEU role=primary\n",
+                "role_or_participation_assignment",
+                "role=primary",
+            ),
+            (
+                "ter_trailing_arm2",
+                b"TER      10      U13 A   2 arm_id=2\n",
+                "comparative_arm_assignment",
+                "arm_id=2",
+            ),
+        ):
+            bad_model_bytes = (
+                leaked_pdb_line
+                + self.target_inputs["T001"]["starting_model_bytes"]
+            )
+            rebound_targets = copy.deepcopy(self.target_inputs)
+            rebound_targets["T001"]["starting_model_bytes"] = bad_model_bytes
+            rebound_contract = (
+                build_private_human_allocation_and_schedule_contract(
+                    contract_id=f"human_alloc_role_pdb_{pdb_case_tag}",
+                    independent_authority=self.authority,
+                    target_inputs_by_id=rebound_targets,
+                    refiner_qualifications=self.qualifications,
+                    forbidden_pdb_accessions=self.forbidden_accessions,
+                )
+            )
+            rebound_seal = build_rsleep_custodian_seal(
+                seal_id=f"seal_t001_role_pdb_{pdb_case_tag}",
+                target_id="T001",
+                custodian_id=self.custodian_id,
+                seal_nonce=f"nonce_t001_role_pdb_{pdb_case_tag}",
+                synthetic_hmac_key=self.hmac_key,
+                parent_mtz_bytes=self.t001_parent_mtz_bytes,
+                common_analysis_derivative_bytes=self.t001_deriv_mtz_bytes,
+                hygiene_matched_pre_rsleep_control_bytes=self.t001_ctrl_mtz_bytes,
+                starting_model_bytes=bad_model_bytes,
+                comparative_schedule=rebound_contract["schedules_by_target_id"][
+                    "T001"
+                ],
+                allowed_restraints=rebound_targets["T001"]["allowed_restraints"],
+                allowed_restraint_bytes_by_id=rebound_targets["T001"][
+                    "allowed_restraint_bytes_by_id"
+                ],
+                plan_receipt=self.t001_plan_receipt,
+                transformation_manifest=self.t001_transformation_manifest,
+            )
+            expected_err_re = (
+                rf"artifact_identity_screening violation in starting_model\[models/T001_starting_model\.pdb\] "
+                rf"\(pdb_descriptive_line\[1\]\): delivered artifact descriptive metadata exposes "
+                rf"forbidden {re.escape(expected_category)} marker {re.escape(repr(expected_marker))}"
+            )
+            rebound_kwargs = self._t001_replay_kwargs(
+                "S001",
+                allocation_contract=rebound_contract,
+                target_inputs_by_id=rebound_targets,
+                custodian_seal=rebound_seal,
+            )
+            rebound_pdb_bundle = self._rebind_s001_bundle_for_target_state(
+                **rebound_kwargs
+            )
+            with self.assertRaisesRegex(ValueError, expected_err_re):
+                build_human_session_packet_projections(**rebound_kwargs)
+            with self.assertRaisesRegex(ValueError, expected_err_re):
+                verify_human_executor_packet_projection(
+                    rebound_pdb_bundle["executor_packet"], **rebound_kwargs
+                )
+            with self.assertRaisesRegex(ValueError, expected_err_re):
+                verify_human_assessor_packet_projection(
+                    rebound_pdb_bundle["assessor_packet"], **rebound_kwargs
+                )
+            with self.assertRaisesRegex(ValueError, expected_err_re):
+                verify_human_session_packet_projections(
+                    rebound_pdb_bundle, **rebound_kwargs
+                )
+
+        # 2. Coherently rebound CIF starting_model (including comment-leading multiline/loop CIF)
+        # and allowed_restraint CIF disclosures
+        base_mmcif_model = (
+            b"data_model_neutral\n"
+            b"loop_\n"
+            b"_atom_site.group_PDB\n"
+            b"_atom_site.id\n"
+            b"_atom_site.type_symbol\n"
+            b"_atom_site.label_atom_id\n"
+            b"_atom_site.label_comp_id\n"
+            b"_atom_site.label_asym_id\n"
+            b"_atom_site.label_seq_id\n"
+            b"_atom_site.Cartn_x\n"
+            b"_atom_site.Cartn_y\n"
+            b"_atom_site.Cartn_z\n"
+            b"_atom_site.occupancy\n"
+            b"_atom_site.B_iso_or_equiv\n"
+            b"ATOM 1 U U13 ALA A 2 11.104 13.207 10.000 1.00 20.00\n"
+        )
+        for (
+            cif_model_tag,
+            model_relpath,
+            bad_mmcif_bytes,
+            expected_carrier_re,
+            expected_cat,
+            expected_mkr,
+        ) in (
+            (
+                "mmcif_comment_arm2",
+                "models/T001_starting_model.cif",
+                b"# header comment arm_id=2\n" + base_mmcif_model,
+                r"cif_comment_line\[1\]",
+                "comparative_arm_assignment",
+                "arm_id=2",
+            ),
+            (
+                "mmcif_comment_json_quoted_arm2",
+                "models/T001_starting_model.cif",
+                b'# header comment {"arm_id": "2"}\n' + base_mmcif_model,
+                r"cif_comment_line\[1\]",
+                "comparative_arm_assignment",
+                'arm_id": "2',
+            ),
+            (
+                "mmcif_tag_coot",
+                "models/T001_starting_model.cif",
+                base_mmcif_model + b"_software.name 'Coot'\n",
+                r"cif_tag_value\[_software\.name\]",
+                "toolkit_or_human_arm_marker",
+                "Coot",
+            ),
+            (
+                "mmcif_tag_role_primary",
+                "models/T001_starting_model.cif",
+                base_mmcif_model + b"_audit.role primary\n",
+                r"cif_tag_value\[_audit\.role\]",
+                "role_or_participation_assignment",
+                "role=primary",
+            ),
+            (
+                "comment_leading_multiline_arm2",
+                "models/T001_starting_model.cif",
+                b"# neutral leading comment\n"
+                + base_mmcif_model
+                + b"_audit.arm_id\n2\n",
+                r"cif_tag_value\[_audit\.arm_id\]",
+                "comparative_arm_assignment",
+                "arm_id=2",
+            ),
+            (
+                "comment_leading_multiline_role_primary",
+                "models/T001_starting_model.cif",
+                b"# neutral leading comment\n"
+                + base_mmcif_model
+                + b"_audit.role\nprimary\n",
+                r"cif_tag_value\[_audit\.role\]",
+                "role_or_participation_assignment",
+                "role=primary",
+            ),
+            (
+                "comment_leading_loop_arm2",
+                "models/T001_starting_model.cif",
+                b"# neutral leading comment\n"
+                + base_mmcif_model
+                + b"loop_\n_audit.arm_id\n2\n",
+                r"cif_loop_value\[_audit\.arm_id\]",
+                "comparative_arm_assignment",
+                "arm_id=2",
+            ),
+            (
+                "mmcif_atom_site_pdbx_toolkit_u13",
+                "models/T001_starting_model.cif",
+                base_mmcif_model + b"_atom_site.pdbx_toolkit U13\n",
+                r"cif_tag_value\[_atom_site\.pdbx_toolkit\]",
+                "toolkit_or_human_arm_marker",
+                "U13",
+            ),
+            (
+                "mmcif_cell_pdbx_toolkit_u13",
+                "models/T001_starting_model.cif",
+                base_mmcif_model + b"_cell.pdbx_toolkit U13\n",
+                r"cif_tag_value\[_cell\.pdbx_toolkit\]",
+                "toolkit_or_human_arm_marker",
+                "U13",
+            ),
+            (
+                "mmcif_nonpoly_scheme_pdbx_toolkit_u13",
+                "models/T001_starting_model.cif",
+                base_mmcif_model + b"_pdbx_nonpoly_scheme.pdbx_toolkit U13\n",
+                r"cif_tag_value\[_pdbx_nonpoly_scheme\.pdbx_toolkit\]",
+                "toolkit_or_human_arm_marker",
+                "U13",
+            ),
+            (
+                "mmcif_poly_seq_scheme_pdbx_toolkit_u13",
+                "models/T001_starting_model.cif",
+                base_mmcif_model + b"_pdbx_poly_seq_scheme.pdbx_toolkit U13\n",
+                r"cif_tag_value\[_pdbx_poly_seq_scheme\.pdbx_toolkit\]",
+                "toolkit_or_human_arm_marker",
+                "U13",
+            ),
+        ):
+            rebound_mmcif_targets = copy.deepcopy(self.target_inputs)
+            rebound_mmcif_targets["T001"]["starting_model_relpath"] = (
+                model_relpath
+            )
+            rebound_mmcif_targets["T001"]["starting_model_bytes"] = (
+                bad_mmcif_bytes
+            )
+            rebound_mmcif_contract = (
+                build_private_human_allocation_and_schedule_contract(
+                    contract_id=f"human_alloc_mmcif_{cif_model_tag}",
+                    independent_authority=self.authority,
+                    target_inputs_by_id=rebound_mmcif_targets,
+                    refiner_qualifications=self.qualifications,
+                    forbidden_pdb_accessions=self.forbidden_accessions,
+                )
+            )
+            rebound_mmcif_seal = build_rsleep_custodian_seal(
+                seal_id=f"seal_t001_mmcif_{cif_model_tag}",
+                target_id="T001",
+                custodian_id=self.custodian_id,
+                seal_nonce=f"nonce_t001_mmcif_{cif_model_tag}",
+                synthetic_hmac_key=self.hmac_key,
+                parent_mtz_bytes=self.t001_parent_mtz_bytes,
+                common_analysis_derivative_bytes=self.t001_deriv_mtz_bytes,
+                hygiene_matched_pre_rsleep_control_bytes=self.t001_ctrl_mtz_bytes,
+                starting_model_bytes=bad_mmcif_bytes,
+                comparative_schedule=rebound_mmcif_contract[
+                    "schedules_by_target_id"
+                ]["T001"],
+                allowed_restraints=rebound_mmcif_targets["T001"][
+                    "allowed_restraints"
+                ],
+                allowed_restraint_bytes_by_id=rebound_mmcif_targets["T001"][
+                    "allowed_restraint_bytes_by_id"
+                ],
+                plan_receipt=self.t001_plan_receipt,
+                transformation_manifest=self.t001_transformation_manifest,
+            )
+            expected_mmcif_err_re = (
+                rf"artifact_identity_screening violation in starting_model\[{re.escape(model_relpath)}\] "
+                rf"\({expected_carrier_re}\): delivered artifact descriptive metadata exposes "
+                rf"forbidden {re.escape(expected_cat)} marker {re.escape(repr(expected_mkr))}"
+            )
+            rebound_mmcif_kwargs = self._t001_replay_kwargs(
+                "S001",
+                allocation_contract=rebound_mmcif_contract,
+                target_inputs_by_id=rebound_mmcif_targets,
+                custodian_seal=rebound_mmcif_seal,
+            )
+            rebound_mmcif_bundle = self._rebind_s001_bundle_for_target_state(
+                **rebound_mmcif_kwargs
+            )
+            with self.assertRaisesRegex(ValueError, expected_mmcif_err_re):
+                build_human_session_packet_projections(**rebound_mmcif_kwargs)
+            with self.assertRaisesRegex(ValueError, expected_mmcif_err_re):
+                verify_human_executor_packet_projection(
+                    rebound_mmcif_bundle["executor_packet"],
+                    **rebound_mmcif_kwargs,
+                )
+            with self.assertRaisesRegex(ValueError, expected_mmcif_err_re):
+                verify_human_assessor_packet_projection(
+                    rebound_mmcif_bundle["assessor_packet"],
+                    **rebound_mmcif_kwargs,
+                )
+            with self.assertRaisesRegex(ValueError, expected_mmcif_err_re):
+                verify_human_session_packet_projections(
+                    rebound_mmcif_bundle, **rebound_mmcif_kwargs
+                )
+
+        for (
+            rest_case_tag,
+            bad_rest_bytes,
+            expected_rest_carrier_re,
+            expected_rest_cat,
+            expected_rest_mkr,
+        ) in (
+            (
+                "restraint_comment_human",
+                b"# generated for human U13\n"
+                + self.target_inputs["T001"]["allowed_restraint_bytes_by_id"][
+                    "lig_t001"
+                ],
+                r"cif_comment_line\[1\]",
+                "toolkit_or_human_arm_marker",
+                "human",
+            ),
+            (
+                "restraint_block_arm2",
+                b"data_comp_arm_2\n_chem_comp_atom.comp_id L01\n_chem_comp_atom.atom_id C1\n",
+                r"cif_data_block_header\[comp_arm_2\]",
+                "comparative_arm_assignment",
+                "arm_2",
+            ),
+            (
+                "restraint_value_phenix_ready_set",
+                self.target_inputs["T001"]["allowed_restraint_bytes_by_id"][
+                    "lig_t001"
+                ]
+                + b"_chem_comp.pdbx_synonyms 'phenix.ready_set'\n",
+                r"cif_tag_value\[_chem_comp\.pdbx_synonyms\]",
+                "toolkit_or_human_arm_marker",
+                "phenix.ready_set",
+            ),
+            (
+                "restraint_value_blinded_repeat",
+                self.target_inputs["T001"]["allowed_restraint_bytes_by_id"][
+                    "lig_t001"
+                ]
+                + b"_chem_comp.details 'blinded_repeat'\n",
+                r"cif_tag_value\[_chem_comp\.details\]",
+                "role_or_participation_assignment",
+                "blinded_repeat",
+            ),
+            (
+                "restraint_descriptive_name_u13",
+                self.target_inputs["T001"]["allowed_restraint_bytes_by_id"][
+                    "lig_t001"
+                ]
+                + b"_chem_comp.name 'U13'\n",
+                r"cif_tag_value\[_chem_comp\.name\]",
+                "toolkit_or_human_arm_marker",
+                "U13",
+            ),
+            (
+                "restraint_descriptive_loop_details_u13",
+                b"data_comp_neutral_lig_001\n"
+                b"loop_\n"
+                b"_chem_comp.id\n"
+                b"_chem_comp.details\n"
+                b"U13 'U13'\n",
+                r"cif_loop_value\[_chem_comp\.details\]",
+                "toolkit_or_human_arm_marker",
+                "U13",
+            ),
+            (
+                "restraint_scalar_chem_comp_atom_pdbx_toolkit_u13",
+                self.target_inputs["T001"]["allowed_restraint_bytes_by_id"][
+                    "lig_t001"
+                ]
+                + b"_chem_comp_atom.pdbx_toolkit U13\n",
+                r"cif_tag_value\[_chem_comp_atom\.pdbx_toolkit\]",
+                "toolkit_or_human_arm_marker",
+                "U13",
+            ),
+            (
+                "restraint_loop_chem_comp_atom_pdbx_toolkit_u13",
+                b"data_comp_neutral_lig_001\n"
+                b"loop_\n"
+                b"_chem_comp_atom.comp_id\n"
+                b"_chem_comp_atom.atom_id\n"
+                b"_chem_comp_atom.pdbx_toolkit\n"
+                b"U13 U13 U13\n",
+                r"cif_loop_value\[_chem_comp_atom\.pdbx_toolkit\]",
+                "toolkit_or_human_arm_marker",
+                "U13",
+            ),
+        ):
+            rebound_rest_targets = copy.deepcopy(self.target_inputs)
+            rebound_rest_targets["T001"]["allowed_restraint_bytes_by_id"] = {
+                "lig_t001": bad_rest_bytes
+            }
+            rebound_rest_targets["T001"]["allowed_restraints"] = [
+                {
+                    "restraint_id": "lig_t001",
+                    "relpath": "restraints/lig_t001.cif",
+                    "sha256": hashlib.sha256(bad_rest_bytes).hexdigest(),
+                    "byte_length": len(bad_rest_bytes),
+                }
+            ]
+            rebound_rest_contract = (
+                build_private_human_allocation_and_schedule_contract(
+                    contract_id=f"human_alloc_rest_role_{rest_case_tag}",
+                    independent_authority=self.authority,
+                    target_inputs_by_id=rebound_rest_targets,
+                    refiner_qualifications=self.qualifications,
+                    forbidden_pdb_accessions=self.forbidden_accessions,
+                )
+            )
+            rebound_rest_seal = build_rsleep_custodian_seal(
+                seal_id=f"seal_t001_rest_role_{rest_case_tag}",
+                target_id="T001",
+                custodian_id=self.custodian_id,
+                seal_nonce=f"nonce_t001_rest_role_{rest_case_tag}",
+                synthetic_hmac_key=self.hmac_key,
+                parent_mtz_bytes=self.t001_parent_mtz_bytes,
+                common_analysis_derivative_bytes=self.t001_deriv_mtz_bytes,
+                hygiene_matched_pre_rsleep_control_bytes=self.t001_ctrl_mtz_bytes,
+                starting_model_bytes=rebound_rest_targets["T001"][
+                    "starting_model_bytes"
+                ],
+                comparative_schedule=rebound_rest_contract[
+                    "schedules_by_target_id"
+                ]["T001"],
+                allowed_restraints=rebound_rest_targets["T001"][
+                    "allowed_restraints"
+                ],
+                allowed_restraint_bytes_by_id=rebound_rest_targets["T001"][
+                    "allowed_restraint_bytes_by_id"
+                ],
+                plan_receipt=self.t001_plan_receipt,
+                transformation_manifest=self.t001_transformation_manifest,
+            )
+            expected_rest_err_re = (
+                rf"artifact_identity_screening violation in allowed_restraint\[lig_t001\] "
+                rf"\({expected_rest_carrier_re}\): delivered artifact descriptive metadata exposes "
+                rf"forbidden {re.escape(expected_rest_cat)} marker {re.escape(repr(expected_rest_mkr))}"
+            )
+            rebound_rest_kwargs = self._t001_replay_kwargs(
+                "S001",
+                allocation_contract=rebound_rest_contract,
+                target_inputs_by_id=rebound_rest_targets,
+                custodian_seal=rebound_rest_seal,
+            )
+            rebound_rest_bundle = self._rebind_s001_bundle_for_target_state(
+                **rebound_rest_kwargs
+            )
+            with self.assertRaisesRegex(ValueError, expected_rest_err_re):
+                build_human_session_packet_projections(**rebound_rest_kwargs)
+            with self.assertRaisesRegex(ValueError, expected_rest_err_re):
+                verify_human_executor_packet_projection(
+                    rebound_rest_bundle["executor_packet"],
+                    **rebound_rest_kwargs,
+                )
+            with self.assertRaisesRegex(ValueError, expected_rest_err_re):
+                verify_human_assessor_packet_projection(
+                    rebound_rest_bundle["assessor_packet"],
+                    **rebound_rest_kwargs,
+                )
+            with self.assertRaisesRegex(ValueError, expected_rest_err_re):
+                verify_human_session_packet_projections(
+                    rebound_rest_bundle, **rebound_rest_kwargs
+                )
+
+        # 3. Coherently rebound MTZ header / quote-split / JSON-quoted disclosures
+        for (
+            mtz_role_tag,
+            bad_mtz_title,
+            expected_mtz_carrier_re,
+            expected_mtz_cat,
+            expected_mtz_mkr,
+        ) in (
+            (
+                "mtz_title_arm_id_2",
+                "TITLE arm_id=2",
+                r"mtz_header_card\[1\]",
+                "comparative_arm_assignment",
+                "arm_id=2",
+            ),
+            (
+                "mtz_title_json_quoted_arm_id_2",
+                'TITLE {"arm_id": "2"}',
+                r"mtz_header_card\[1\]",
+                "comparative_arm_assignment",
+                'arm_id": "2',
+            ),
+            (
+                "mtz_title_json_quoted_role_primary",
+                'TITLE {"role": "primary"}',
+                r"mtz_header_card\[1\]",
+                "role_or_participation_assignment",
+                'role": "primary',
+            ),
+            (
+                "mtz_title_coot",
+                "TITLE refined_with_Coot",
+                r"mtz_header_card\[1\]",
+                "toolkit_or_human_arm_marker",
+                "Coot",
+            ),
+            (
+                "mtz_title_role_overlap",
+                "TITLE role:overlap",
+                r"mtz_header_card\[1\]",
+                "role_or_participation_assignment",
+                "role:overlap",
+            ),
+            (
+                "mtz_title_quoted_eq_arm",
+                "TITLE 'arm_id='2",
+                r"mtz_header_card\[1\]",
+                "comparative_arm_assignment",
+                "arm_id='2",
+            ),
+            (
+                "mtz_title_decoded_split_coot",
+                "TITLE C'oo't",
+                r"mtz_header_decoded_token\[1\]",
+                "toolkit_or_human_arm_marker",
+                "Coot",
+            ),
+            (
+                "mtz_title_decoded_split_arm",
+                "TITLE a'rm_id'=2",
+                r"mtz_header_decoded_token\[1\]",
+                "comparative_arm_assignment",
+                "arm_id=2",
+            ),
+        ):
+            bad_parent_mtz = build_complete_gemmi_mtz_bytes(
+                work_rows=1040,
+                free_rows=60,
+                nan_f_padding_rows=2,
+                nonpositive_sigf_padding_rows=2,
+                include_ancillary_columns=True,
+                cell_params=(40.0, 50.0, 60.0, 90.0, 90.0, 90.0),
+                title_card=bad_mtz_title,
+            )
+            bad_mtz_bundle = transform_rsleep_mtz_derivative(
+                bad_parent_mtz,
+                input_labels=("FOBS", "SIGFOBS", "R-free-flags"),
+                flag_values=[1, 0],
+                free_value=0,
+                synthetic_fixture=True,
+            )
+            bad_deriv_mtz = bad_mtz_bundle["common_analysis_derivative_bytes"]
+            bad_ctrl_mtz = bad_mtz_bundle[
+                "hygiene_matched_pre_rsleep_control_bytes"
+            ]
+            rebound_mtz_targets = copy.deepcopy(self.target_inputs)
+            rebound_mtz_targets["T001"]["common_analysis_derivative_bytes"] = (
+                bad_deriv_mtz
+            )
+            rebound_mtz_contract = (
+                build_private_human_allocation_and_schedule_contract(
+                    contract_id=f"human_alloc_mtz_role_{mtz_role_tag}",
+                    independent_authority=self.authority,
+                    target_inputs_by_id=rebound_mtz_targets,
+                    refiner_qualifications=self.qualifications,
+                    forbidden_pdb_accessions=self.forbidden_accessions,
+                )
+            )
+            rebound_mtz_seal = build_rsleep_custodian_seal(
+                seal_id=f"seal_t001_mtz_role_{mtz_role_tag}",
+                target_id="T001",
+                custodian_id=self.custodian_id,
+                seal_nonce=f"nonce_t001_mtz_role_{mtz_role_tag}",
+                synthetic_hmac_key=self.hmac_key,
+                parent_mtz_bytes=bad_parent_mtz,
+                common_analysis_derivative_bytes=bad_deriv_mtz,
+                hygiene_matched_pre_rsleep_control_bytes=bad_ctrl_mtz,
+                starting_model_bytes=rebound_mtz_targets["T001"][
+                    "starting_model_bytes"
+                ],
+                comparative_schedule=rebound_mtz_contract[
+                    "schedules_by_target_id"
+                ]["T001"],
+                allowed_restraints=rebound_mtz_targets["T001"][
+                    "allowed_restraints"
+                ],
+                allowed_restraint_bytes_by_id=rebound_mtz_targets["T001"][
+                    "allowed_restraint_bytes_by_id"
+                ],
+                plan_receipt=bad_mtz_bundle["plan_receipt"],
+                transformation_manifest=bad_mtz_bundle[
+                    "transformation_manifest"
+                ],
+            )
+            expected_mtz_err_re = (
+                rf"artifact_identity_screening violation in common_analysis_derivative\[derivatives/T001_common_analysis\.mtz\] "
+                rf"\({expected_mtz_carrier_re}\): delivered artifact descriptive metadata exposes "
+                rf"forbidden {re.escape(expected_mtz_cat)} marker {re.escape(repr(expected_mtz_mkr))}"
+            )
+            rebound_mtz_kwargs = self._t001_replay_kwargs(
+                "S001",
+                allocation_contract=rebound_mtz_contract,
+                target_inputs_by_id=rebound_mtz_targets,
+                custodian_seal=rebound_mtz_seal,
+                parent_mtz_bytes=bad_parent_mtz,
+                hygiene_matched_pre_rsleep_control_bytes=bad_ctrl_mtz,
+                plan_receipt=bad_mtz_bundle["plan_receipt"],
+                transformation_manifest=bad_mtz_bundle[
+                    "transformation_manifest"
+                ],
+            )
+            rebound_mtz_bundle = self._rebind_s001_bundle_for_target_state(
+                **rebound_mtz_kwargs
+            )
+            with self.assertRaisesRegex(ValueError, expected_mtz_err_re):
+                build_human_session_packet_projections(**rebound_mtz_kwargs)
+            with self.assertRaisesRegex(ValueError, expected_mtz_err_re):
+                verify_human_executor_packet_projection(
+                    rebound_mtz_bundle["executor_packet"], **rebound_mtz_kwargs
+                )
+            with self.assertRaisesRegex(ValueError, expected_mtz_err_re):
+                verify_human_assessor_packet_projection(
+                    rebound_mtz_bundle["assessor_packet"], **rebound_mtz_kwargs
+                )
+            with self.assertRaisesRegex(ValueError, expected_mtz_err_re):
+                verify_human_session_packet_projections(
+                    rebound_mtz_bundle, **rebound_mtz_kwargs
+                )
+
+        # 4. Positive controls:
+        # (a) PDB with scientific numbers 2 and 7200, chain/atom/residue labels (1a, LEU13, U13)
+        #     across HET, populated TER, SEQRES, HETNAM, and FORMUL, benign chemical phrases
+        #     ("primary amine", "repeat unit", "overlap integral"), and CIF restraint with scalar
+        #     and loop atom/comp identifier "U13" and "C1a" routed through _rebind_s001_bundle_for_target_state
+        #     and compared against unpatched build_human_session_packet_projections + full verification
+        benign_model_bytes = (
+            b"REMARK 300 LIGAND CONTAINS PRIMARY AMINE AND REPEAT UNIT WITH OVERLAP INTEGRAL 2.00 AND 7200SAMPLES\n"
+            b"SEQRES   1 A    4  ALA GLY U13 LEU\n"
+            b"HET    U13  A   2      10     SYNTHETIC NEUTRAL LIGAND\n"
+            b"HETNAM     U13 PRIMARY AMINE REPEAT UNIT\n"
+            b"FORMUL   2  U13    C10 H15 N2 O3\n"
+            b"CRYST1   40.000   50.000   60.000  90.00  90.00  90.00 P 21 21 21    2\n"
+            b"ATOM      2  N   LEU A  13      11.104  13.207  72.000  1.00 72.00           N\n"
+            b"HETATM    3 U13  U13 A   2      12.104  14.207  72.000  1.00 72.00           U\n"
+            b"TER       4      U13 A   2\n"
+            b"END\n"
+        )
+        benign_cif_bytes = (
+            b"# comment describing primary amine repeat unit and overlap integral 2 vs 7200\n"
+            b"data_comp_neutral_lig_001\n"
+            b"_chem_comp.id U13\n"
+            b"_chem_comp.name 'primary amine repeat unit 1a'\n"
+            b"_chem_comp.formula_weight 7200.000\n"
+            b"_chem_comp_atom.comp_id U13\n"
+            b"_chem_comp_atom.atom_id U13\n"
+            b"_chem_comp_atom.alt_atom_id C1a\n"
+            b"_chem_comp_atom.type_symbol U\n"
+            b"_chem_comp_atom.partial_charge 2\n"
+            b"_pdbx_poly_seq_scheme.mon_id U13\n"
+            b"_pdbx_poly_seq_scheme.pdb_mon_id U13\n"
+            b"_pdbx_poly_seq_scheme.auth_mon_id U13\n"
+            b"loop_\n"
+            b"_chem_comp_bond.comp_id\n"
+            b"_chem_comp_bond.atom_id_1\n"
+            b"_chem_comp_bond.atom_id_2\n"
+            b"_chem_comp_bond.value_order\n"
+            b"_chem_comp_bond.value_dist\n"
+            b"U13 U13 C1a SING 1.450\n"
+            b"loop_\n"
+            b"_pdbx_nonpoly_scheme.mon_id\n"
+            b"_pdbx_nonpoly_scheme.pdb_mon_id\n"
+            b"_pdbx_nonpoly_scheme.auth_mon_id\n"
+            b"U13 U13 U13\n"
+        )
+        benign_targets = copy.deepcopy(self.target_inputs)
+        benign_targets["T001"]["starting_model_bytes"] = benign_model_bytes
+        benign_targets["T001"]["allowed_restraint_bytes_by_id"] = {
+            "lig_t001": benign_cif_bytes
+        }
+        benign_targets["T001"]["allowed_restraints"] = [
+            {
+                "restraint_id": "lig_t001",
+                "relpath": "restraints/lig_t001.cif",
+                "sha256": hashlib.sha256(benign_cif_bytes).hexdigest(),
+                "byte_length": len(benign_cif_bytes),
+            }
+        ]
+        benign_contract = build_private_human_allocation_and_schedule_contract(
+            contract_id="human_alloc_benign_scientific_v1",
+            independent_authority=self.authority,
+            target_inputs_by_id=benign_targets,
+            refiner_qualifications=self.qualifications,
+            forbidden_pdb_accessions=self.forbidden_accessions,
+        )
+        benign_seal = build_rsleep_custodian_seal(
+            seal_id="seal_t001_benign_scientific_v1",
+            target_id="T001",
+            custodian_id=self.custodian_id,
+            seal_nonce="nonce_t001_benign_scientific_v1",
+            synthetic_hmac_key=self.hmac_key,
+            parent_mtz_bytes=self.t001_parent_mtz_bytes,
+            common_analysis_derivative_bytes=self.t001_deriv_mtz_bytes,
+            hygiene_matched_pre_rsleep_control_bytes=self.t001_ctrl_mtz_bytes,
+            starting_model_bytes=benign_model_bytes,
+            comparative_schedule=benign_contract["schedules_by_target_id"][
+                "T001"
+            ],
+            allowed_restraints=benign_targets["T001"]["allowed_restraints"],
+            allowed_restraint_bytes_by_id=benign_targets["T001"][
+                "allowed_restraint_bytes_by_id"
+            ],
+            plan_receipt=self.t001_plan_receipt,
+            transformation_manifest=self.t001_transformation_manifest,
+        )
+        benign_kwargs = self._t001_replay_kwargs(
+            "S001",
+            allocation_contract=benign_contract,
+            target_inputs_by_id=benign_targets,
+            custodian_seal=benign_seal,
+        )
+        helper_benign_bundle = self._rebind_s001_bundle_for_target_state(
+            **benign_kwargs
+        )
+        benign_bundle = build_human_session_packet_projections(**benign_kwargs)
+        self.assertEqual(helper_benign_bundle, benign_bundle)
+        self.assertEqual(
+            verify_human_executor_packet_projection(
+                helper_benign_bundle["executor_packet"], **benign_kwargs
+            ),
+            benign_bundle["executor_packet"],
+        )
+        self.assertEqual(
+            verify_human_assessor_packet_projection(
+                helper_benign_bundle["assessor_packet"], **benign_kwargs
+            ),
+            benign_bundle["assessor_packet"],
+        )
+        self.assertEqual(
+            verify_human_session_packet_projections(
+                helper_benign_bundle, **benign_kwargs
+            ),
+            benign_bundle,
+        )
+        self.assertIn("allowed_toolkit", benign_bundle["executor_packet"])
+        self.assertEqual(
+            benign_bundle["private_session_audit"]["arm_id"], "2"
+        )
+        self.assertEqual(
+            benign_bundle["private_session_audit"]["role"], "primary"
+        )
+        self.assertEqual(
+            benign_bundle["private_session_audit"]["participation_kind"],
+            "primary_owner",
+        )
+        self.assertFalse(
+            benign_bundle["private_session_audit"][
+                "artifact_identity_screening"
+            ]["structural_or_pretraining_anonymity_proven"]
+        )
+
+        # (b) Clean comment-leading CIF on supported .cif starting_model path (with scalar and loop
+        #     _pdbx_nonpoly_scheme / _pdbx_poly_seq_scheme mon_id, pdb_mon_id, and auth_mon_id U13) passes
+        clean_comment_leading_cif_model = (
+            b"# neutral leading comment before data_ block\n"
+            + base_mmcif_model
+            + b"_pdbx_nonpoly_scheme.mon_id U13\n"
+            b"_pdbx_nonpoly_scheme.pdb_mon_id U13\n"
+            b"_pdbx_nonpoly_scheme.auth_mon_id U13\n"
+            b"loop_\n"
+            b"_pdbx_poly_seq_scheme.mon_id\n"
+            b"_pdbx_poly_seq_scheme.pdb_mon_id\n"
+            b"_pdbx_poly_seq_scheme.auth_mon_id\n"
+            b"U13 U13 U13\n"
+        )
+        comment_leading_pos_targets = copy.deepcopy(benign_targets)
+        comment_leading_pos_targets["T001"]["starting_model_relpath"] = (
+            "models/T001_starting_model.cif"
+        )
+        comment_leading_pos_targets["T001"]["starting_model_bytes"] = (
+            clean_comment_leading_cif_model
+        )
+        comment_leading_pos_contract = (
+            build_private_human_allocation_and_schedule_contract(
+                contract_id="human_alloc_comment_leading_cif_pos_v1",
+                independent_authority=self.authority,
+                target_inputs_by_id=comment_leading_pos_targets,
+                refiner_qualifications=self.qualifications,
+                forbidden_pdb_accessions=self.forbidden_accessions,
+            )
+        )
+        comment_leading_pos_seal = build_rsleep_custodian_seal(
+            seal_id="seal_t001_comment_leading_cif_pos_v1",
+            target_id="T001",
+            custodian_id=self.custodian_id,
+            seal_nonce="nonce_t001_comment_leading_cif_pos_v1",
+            synthetic_hmac_key=self.hmac_key,
+            parent_mtz_bytes=self.t001_parent_mtz_bytes,
+            common_analysis_derivative_bytes=self.t001_deriv_mtz_bytes,
+            hygiene_matched_pre_rsleep_control_bytes=self.t001_ctrl_mtz_bytes,
+            starting_model_bytes=clean_comment_leading_cif_model,
+            comparative_schedule=comment_leading_pos_contract[
+                "schedules_by_target_id"
+            ]["T001"],
+            allowed_restraints=comment_leading_pos_targets["T001"][
+                "allowed_restraints"
+            ],
+            allowed_restraint_bytes_by_id=comment_leading_pos_targets["T001"][
+                "allowed_restraint_bytes_by_id"
+            ],
+            plan_receipt=self.t001_plan_receipt,
+            transformation_manifest=self.t001_transformation_manifest,
+        )
+        comment_leading_pos_kwargs = self._t001_replay_kwargs(
+            "S001",
+            allocation_contract=comment_leading_pos_contract,
+            target_inputs_by_id=comment_leading_pos_targets,
+            custodian_seal=comment_leading_pos_seal,
+        )
+        comment_leading_pos_bundle = build_human_session_packet_projections(
+            **comment_leading_pos_kwargs
+        )
+        self.assertEqual(
+            verify_human_assessor_packet_projection(
+                comment_leading_pos_bundle["assessor_packet"],
+                **comment_leading_pos_kwargs,
+            ),
+            comment_leading_pos_bundle["assessor_packet"],
+        )
+        self.assertEqual(
+            verify_human_session_packet_projections(
+                comment_leading_pos_bundle, **comment_leading_pos_kwargs
+            ),
+            comment_leading_pos_bundle,
+        )
+
+        # (c) Benign empty-restraints control routed through _rebind_s001_bundle_for_target_state
+        #     matches unpatched production builder and passes unpatched full verification, and
+        #     malicious empty-restraints negative reaches artifact_identity_screening (#1681)
+        empty_rest_benign_targets = copy.deepcopy(benign_targets)
+        empty_rest_benign_targets["T001"]["allowed_restraints"] = []
+        empty_rest_benign_targets["T001"][
+            "allowed_restraint_bytes_by_id"
+        ] = {}
+        empty_rest_benign_contract = (
+            build_private_human_allocation_and_schedule_contract(
+                contract_id="human_alloc_empty_restraints_benign_v1",
+                independent_authority=self.authority,
+                target_inputs_by_id=empty_rest_benign_targets,
+                refiner_qualifications=self.qualifications,
+                forbidden_pdb_accessions=self.forbidden_accessions,
+            )
+        )
+        empty_rest_benign_seal = build_rsleep_custodian_seal(
+            seal_id="seal_t001_empty_restraints_benign_v1",
+            target_id="T001",
+            custodian_id=self.custodian_id,
+            seal_nonce="nonce_t001_empty_restraints_benign_v1",
+            synthetic_hmac_key=self.hmac_key,
+            parent_mtz_bytes=self.t001_parent_mtz_bytes,
+            common_analysis_derivative_bytes=self.t001_deriv_mtz_bytes,
+            hygiene_matched_pre_rsleep_control_bytes=self.t001_ctrl_mtz_bytes,
+            starting_model_bytes=benign_model_bytes,
+            comparative_schedule=empty_rest_benign_contract[
+                "schedules_by_target_id"
+            ]["T001"],
+            allowed_restraints=[],
+            allowed_restraint_bytes_by_id={},
+            plan_receipt=self.t001_plan_receipt,
+            transformation_manifest=self.t001_transformation_manifest,
+        )
+        empty_rest_benign_kwargs = self._t001_replay_kwargs(
+            "S001",
+            allocation_contract=empty_rest_benign_contract,
+            target_inputs_by_id=empty_rest_benign_targets,
+            custodian_seal=empty_rest_benign_seal,
+        )
+        helper_empty_rest_benign_bundle = (
+            self._rebind_s001_bundle_for_target_state(
+                **empty_rest_benign_kwargs
+            )
+        )
+        unpatched_empty_rest_benign_bundle = (
+            build_human_session_packet_projections(**empty_rest_benign_kwargs)
+        )
+        self.assertEqual(
+            helper_empty_rest_benign_bundle, unpatched_empty_rest_benign_bundle
+        )
+        self.assertEqual(
+            verify_human_assessor_packet_projection(
+                helper_empty_rest_benign_bundle["assessor_packet"],
+                **empty_rest_benign_kwargs,
+            ),
+            unpatched_empty_rest_benign_bundle["assessor_packet"],
+        )
+        self.assertEqual(
+            verify_human_session_packet_projections(
+                helper_empty_rest_benign_bundle, **empty_rest_benign_kwargs
+            ),
+            unpatched_empty_rest_benign_bundle,
+        )
+
+        empty_rest_bad_model = (
+            b"REMARK 900 arm_id=2 human Coot\n"
+            + self.target_inputs["T001"]["starting_model_bytes"]
+        )
+        empty_rest_targets = copy.deepcopy(self.target_inputs)
+        empty_rest_targets["T001"]["starting_model_bytes"] = (
+            empty_rest_bad_model
+        )
+        empty_rest_targets["T001"]["allowed_restraints"] = []
+        empty_rest_targets["T001"]["allowed_restraint_bytes_by_id"] = {}
+        empty_rest_contract = (
+            build_private_human_allocation_and_schedule_contract(
+                contract_id="human_alloc_empty_restraints_role_pdb",
+                independent_authority=self.authority,
+                target_inputs_by_id=empty_rest_targets,
+                refiner_qualifications=self.qualifications,
+                forbidden_pdb_accessions=self.forbidden_accessions,
+            )
+        )
+        empty_rest_seal = build_rsleep_custodian_seal(
+            seal_id="seal_t001_empty_restraints_role_pdb",
+            target_id="T001",
+            custodian_id=self.custodian_id,
+            seal_nonce="nonce_t001_empty_restraints_role_pdb",
+            synthetic_hmac_key=self.hmac_key,
+            parent_mtz_bytes=self.t001_parent_mtz_bytes,
+            common_analysis_derivative_bytes=self.t001_deriv_mtz_bytes,
+            hygiene_matched_pre_rsleep_control_bytes=self.t001_ctrl_mtz_bytes,
+            starting_model_bytes=empty_rest_bad_model,
+            comparative_schedule=empty_rest_contract[
+                "schedules_by_target_id"
+            ]["T001"],
+            allowed_restraints=[],
+            allowed_restraint_bytes_by_id={},
+            plan_receipt=self.t001_plan_receipt,
+            transformation_manifest=self.t001_transformation_manifest,
+        )
+        empty_rest_kwargs = self._t001_replay_kwargs(
+            "S001",
+            allocation_contract=empty_rest_contract,
+            target_inputs_by_id=empty_rest_targets,
+            custodian_seal=empty_rest_seal,
+        )
+        empty_rest_bundle = self._rebind_s001_bundle_for_target_state(
+            **empty_rest_kwargs
+        )
+        self.assertEqual(
+            empty_rest_bundle["assessor_packet"][
+                "allowed_restraints_digest_sha256"
+            ],
+            canonical_json_sha256({"restraints": []}),
+        )
+        empty_rest_err_re = (
+            r"artifact_identity_screening violation in starting_model\[models/T001_starting_model\.pdb\] "
+            r"\(pdb_descriptive_line\[1\]\): delivered artifact descriptive metadata exposes "
+            r"forbidden comparative_arm_assignment marker 'arm_id=2'"
+        )
+        with self.assertRaisesRegex(ValueError, empty_rest_err_re):
+            build_human_session_packet_projections(**empty_rest_kwargs)
+        with self.assertRaisesRegex(ValueError, empty_rest_err_re):
+            verify_human_assessor_packet_projection(
+                empty_rest_bundle["assessor_packet"], **empty_rest_kwargs
+            )
+        with self.assertRaisesRegex(ValueError, empty_rest_err_re):
+            verify_human_session_packet_projections(
+                empty_rest_bundle, **empty_rest_kwargs
+            )
+
     def test_derive_session_public_projection_aliases_keyword_hmac_and_stdlib_recomputation(
         self,
     ) -> None:
@@ -7215,6 +8362,679 @@ class HumanIdentityAuthorityAndArtifactScreeningHelperTests(unittest.TestCase):
                     forbidden_identity_tokens=denylist_tokens,
                     forbidden_pdb_accessions=denylist_accs,
                 )
+
+    def test_artifact_screening_contextual_arm_toolkit_and_role_disclosures(
+        self,
+    ) -> None:
+        derived = validate_and_derive_human_identity_authority(
+            self.identity_authority,
+            verified_allocation_contract=self.allocation_contract,
+        )
+        denylist_tokens = derived["derived_forbidden_identity_tokens"]
+        denylist_accs = derived["derived_forbidden_pdb_accessions"]
+
+        # 1. PDB descriptive records across arm, toolkit, and role/participation variants
+        for pdb_line, expected_cat, expected_mkr in (
+            (
+                b"REMARK 900 arm_id=2 human Coot\n",
+                "comparative_arm_assignment",
+                "arm_id=2",
+            ),
+            (
+                b"REMARK 900 ARM_ID: 1A\n",
+                "comparative_arm_assignment",
+                "ARM_ID: 1A",
+            ),
+            (
+                b"REMARK 900 arm-1b\n",
+                "comparative_arm_assignment",
+                "arm-1b",
+            ),
+            (
+                b"REMARK 900 arm_3a\n",
+                "comparative_arm_assignment",
+                "arm_3a",
+            ),
+            (
+                b"REMARK 900 arm 3b\n",
+                "comparative_arm_assignment",
+                "arm 3b",
+            ),
+            (
+                b"REMARK 900 arm=3c\n",
+                "comparative_arm_assignment",
+                "arm=3c",
+            ),
+            (
+                b"REMARK 900 arm1\n",
+                "comparative_arm_assignment",
+                "arm1",
+            ),
+            (
+                b"REMARK 900 arm2\n",
+                "comparative_arm_assignment",
+                "arm2",
+            ),
+            (
+                b"REMARK 900 arm3\n",
+                "comparative_arm_assignment",
+                "arm3",
+            ),
+            (
+                b"REMARK 900 HUMAN\n",
+                "toolkit_or_human_arm_marker",
+                "HUMAN",
+            ),
+            (
+                b"REMARK 900 u13\n",
+                "toolkit_or_human_arm_marker",
+                "u13",
+            ),
+            (
+                b"REMARK 900 COOT\n",
+                "toolkit_or_human_arm_marker",
+                "COOT",
+            ),
+            (
+                b"REMARK 900 phenix.xtriage\n",
+                "toolkit_or_human_arm_marker",
+                "phenix.xtriage",
+            ),
+            (
+                b"REMARK 900 phenix.ready_set\n",
+                "toolkit_or_human_arm_marker",
+                "phenix.ready_set",
+            ),
+            (
+                b"REMARK 900 phenix.refine\n",
+                "toolkit_or_human_arm_marker",
+                "phenix.refine",
+            ),
+            (
+                b"REMARK 900 phenix.ligandfit\n",
+                "toolkit_or_human_arm_marker",
+                "phenix.ligandfit",
+            ),
+            (
+                b"REMARK 900 phenix.pdbtools\n",
+                "toolkit_or_human_arm_marker",
+                "phenix.pdbtools",
+            ),
+            (
+                b"REMARK 900 pending_human_session\n",
+                "toolkit_or_human_arm_marker",
+                "pending_human_session",
+            ),
+            (
+                b"REMARK 900 role=primary\n",
+                "role_or_participation_assignment",
+                "role=primary",
+            ),
+            (
+                b"REMARK 900 ROLE: OVERLAP\n",
+                "role_or_participation_assignment",
+                "ROLE: OVERLAP",
+            ),
+            (
+                b"REMARK 900 role=repeat\n",
+                "role_or_participation_assignment",
+                "role=repeat",
+            ),
+            (
+                b"REMARK 900 participation_kind=overlap\n",
+                "role_or_participation_assignment",
+                "participation_kind=overlap",
+            ),
+            (
+                b"REMARK 900 primary_owner\n",
+                "role_or_participation_assignment",
+                "primary_owner",
+            ),
+            (
+                b"REMARK 900 overlap_participant\n",
+                "role_or_participation_assignment",
+                "overlap_participant",
+            ),
+            (
+                b"REMARK 900 blinded_repeat\n",
+                "role_or_participation_assignment",
+                "blinded_repeat",
+            ),
+            (
+                b"REMARK 900 repeat_of=primary\n",
+                "role_or_participation_assignment",
+                "repeat_of=primary",
+            ),
+            (
+                b'REMARK 900 {"arm_id": "2"}\n',
+                "comparative_arm_assignment",
+                'arm_id": "2',
+            ),
+            (
+                b"REMARK 900 {'arm_id': 2}\n",
+                "comparative_arm_assignment",
+                "arm_id': 2",
+            ),
+            (
+                b'REMARK 900 {"arm": "1a"}\n',
+                "comparative_arm_assignment",
+                'arm": "1a',
+            ),
+            (
+                b'REMARK 900 {"role": "primary"}\n',
+                "role_or_participation_assignment",
+                'role": "primary',
+            ),
+            (
+                b"REMARK 900 {'role': 'overlap'}\n",
+                "role_or_participation_assignment",
+                "role': 'overlap",
+            ),
+            (
+                b'REMARK 900 {"participation_kind": "overlap"}\n',
+                "role_or_participation_assignment",
+                'participation_kind": "overlap',
+            ),
+            (
+                b'REMARK 900 {"repeat_of": "primary"}\n',
+                "role_or_participation_assignment",
+                'repeat_of": "primary',
+            ),
+            (
+                b'REMARK 900 {"wall_clock_seconds": 7200}\n',
+                "toolkit_or_human_arm_marker",
+                'wall_clock_seconds": 7200',
+            ),
+            (
+                b"HET    U13  A   2      10     BUILT WITH COOT\n",
+                "toolkit_or_human_arm_marker",
+                "COOT",
+            ),
+            (
+                b"HETNAM     U13 BUILT FOR U13 PANEL\n",
+                "toolkit_or_human_arm_marker",
+                "U13",
+            ),
+            (
+                b"HETSYN     U13 HUMAN REFINED LIGAND\n",
+                "toolkit_or_human_arm_marker",
+                "HUMAN",
+            ),
+            (
+                b"FORMUL   2  U13    C10 H15 N2 O3 arm_id=2\n",
+                "comparative_arm_assignment",
+                "arm_id=2",
+            ),
+            (
+                b"SEQRES   1 A    4  ALA GLY U13 LEU role=primary\n",
+                "role_or_participation_assignment",
+                "role=primary",
+            ),
+            (
+                b"TER      10      U13 A   2 arm_id=2\n",
+                "comparative_arm_assignment",
+                "arm_id=2",
+            ),
+        ):
+            with self.assertRaisesRegex(
+                ValueError,
+                rf"artifact_identity_screening violation in starting_model\[starting_model\] "
+                rf"\(pdb_descriptive_line\[1\]\): delivered artifact descriptive metadata exposes "
+                rf"forbidden {re.escape(expected_cat)} marker {re.escape(repr(expected_mkr))}",
+            ):
+                screen_delivered_artifacts_against_identity_denylist(
+                    common_analysis_derivative_bytes=self.neutral_mtz_bytes,
+                    starting_model_bytes=pdb_line + self.neutral_model_bytes,
+                    allowed_restraint_bytes_by_id=self.neutral_restraints_by_id,
+                    forbidden_identity_tokens=denylist_tokens,
+                    forbidden_pdb_accessions=denylist_accs,
+                )
+
+        # Actual forbidden identity tokens inside HET / SEQRES / HETNAM / FORMUL / TER scientific slots
+        # remain rejected by the full-text actual-identity denylist
+        for id_leaked_pdb_line, expected_id_tok in (
+            (b"HET    R01  A   2      10     NEUTRAL LIGAND\n", "R01"),
+            (b"SEQRES   1 A    4  ALA GLY R01 LEU\n", "R01"),
+            (b"HETNAM     R01 NEUTRAL LIGAND\n", "R01"),
+            (b"FORMUL   2  R01    C10 H15 N2 O3\n", "R01"),
+            (b"TER      10      R01 A   2\n", "R01"),
+        ):
+            with self.assertRaisesRegex(
+                ValueError,
+                rf"artifact_identity_screening violation in starting_model\[starting_model\] "
+                rf"\(utf8_coordinate_text\): raw artifact text/metadata exposes forbidden identity token '{expected_id_tok}'",
+            ):
+                screen_delivered_artifacts_against_identity_denylist(
+                    common_analysis_derivative_bytes=self.neutral_mtz_bytes,
+                    starting_model_bytes=id_leaked_pdb_line
+                    + self.neutral_model_bytes,
+                    allowed_restraint_bytes_by_id=self.neutral_restraints_by_id,
+                    forbidden_identity_tokens=denylist_tokens,
+                    forbidden_pdb_accessions=denylist_accs,
+                )
+
+        # 2. CIF comments, data_ block headers, save_ frame headers, tag-value pairs, and loop values
+        for cif_bytes, expected_carrier_re, expected_cat, expected_mkr in (
+            (
+                b"# comment arm_id=2\n"
+                + self.neutral_restraints_by_id["lig_neutral"],
+                r"cif_comment_line\[1\]",
+                "comparative_arm_assignment",
+                "arm_id=2",
+            ),
+            (
+                b'# comment {"arm_id": "2"}\n'
+                + self.neutral_restraints_by_id["lig_neutral"],
+                r"cif_comment_line\[1\]",
+                "comparative_arm_assignment",
+                'arm_id": "2',
+            ),
+            (
+                b'# comment {"role": "primary"}\n'
+                + self.neutral_restraints_by_id["lig_neutral"],
+                r"cif_comment_line\[1\]",
+                "role_or_participation_assignment",
+                'role": "primary',
+            ),
+            (
+                b"data_comp_arm_1a\n_chem_comp_atom.comp_id x\n",
+                r"cif_data_block_header\[comp_arm_1a\]",
+                "comparative_arm_assignment",
+                "arm_1a",
+            ),
+            (
+                b"data_comp_neutral\nsave_frame_primary_owner\n_chem_comp_atom.comp_id x\nsave_\n",
+                r"cif_save_frame_header\[frame_primary_owner\]",
+                "role_or_participation_assignment",
+                "primary_owner",
+            ),
+            (
+                self.neutral_restraints_by_id["lig_neutral"]
+                + b"_audit.arm_id 2\n",
+                r"cif_tag_value\[_audit\.arm_id\]",
+                "comparative_arm_assignment",
+                "arm_id=2",
+            ),
+            (
+                self.neutral_restraints_by_id["lig_neutral"]
+                + b"_audit.role overlap\n",
+                r"cif_tag_value\[_audit\.role\]",
+                "role_or_participation_assignment",
+                "role=overlap",
+            ),
+            (
+                self.neutral_restraints_by_id["lig_neutral"]
+                + b"_chem_comp.name 'U13'\n",
+                r"cif_tag_value\[_chem_comp\.name\]",
+                "toolkit_or_human_arm_marker",
+                "U13",
+            ),
+            (
+                self.neutral_restraints_by_id["lig_neutral"]
+                + b"_chem_comp.details 'U13'\n",
+                r"cif_tag_value\[_chem_comp\.details\]",
+                "toolkit_or_human_arm_marker",
+                "U13",
+            ),
+            (
+                self.neutral_restraints_by_id["lig_neutral"]
+                + b"_atom_site.pdbx_toolkit U13\n",
+                r"cif_tag_value\[_atom_site\.pdbx_toolkit\]",
+                "toolkit_or_human_arm_marker",
+                "U13",
+            ),
+            (
+                self.neutral_restraints_by_id["lig_neutral"]
+                + b"_chem_comp_atom.pdbx_toolkit U13\n",
+                r"cif_tag_value\[_chem_comp_atom\.pdbx_toolkit\]",
+                "toolkit_or_human_arm_marker",
+                "U13",
+            ),
+            (
+                self.neutral_restraints_by_id["lig_neutral"]
+                + b"_cell.pdbx_toolkit U13\n",
+                r"cif_tag_value\[_cell\.pdbx_toolkit\]",
+                "toolkit_or_human_arm_marker",
+                "U13",
+            ),
+            (
+                self.neutral_restraints_by_id["lig_neutral"]
+                + b"_pdbx_nonpoly_scheme.pdbx_toolkit U13\n",
+                r"cif_tag_value\[_pdbx_nonpoly_scheme\.pdbx_toolkit\]",
+                "toolkit_or_human_arm_marker",
+                "U13",
+            ),
+            (
+                self.neutral_restraints_by_id["lig_neutral"]
+                + b"_pdbx_poly_seq_scheme.pdbx_toolkit U13\n",
+                r"cif_tag_value\[_pdbx_poly_seq_scheme\.pdbx_toolkit\]",
+                "toolkit_or_human_arm_marker",
+                "U13",
+            ),
+            (
+                b"data_comp_neutral\nloop_\n_chem_comp.id\n_chem_comp.details\nL01 'phenix.pdbtools'\n",
+                r"cif_loop_value\[_chem_comp\.details\]",
+                "toolkit_or_human_arm_marker",
+                "phenix.pdbtools",
+            ),
+            (
+                b"data_comp_neutral\nloop_\n_chem_comp.id\n_chem_comp.name\nU13 'U13'\n",
+                r"cif_loop_value\[_chem_comp\.name\]",
+                "toolkit_or_human_arm_marker",
+                "U13",
+            ),
+            (
+                b"data_comp_neutral\nloop_\n_atom_site.label_atom_id\n_atom_site.pdbx_toolkit\nU13 U13\n",
+                r"cif_loop_value\[_atom_site\.pdbx_toolkit\]",
+                "toolkit_or_human_arm_marker",
+                "U13",
+            ),
+            (
+                b"data_comp_neutral\nloop_\n_chem_comp_atom.atom_id\n_chem_comp_atom.pdbx_toolkit\nU13 U13\n",
+                r"cif_loop_value\[_chem_comp_atom\.pdbx_toolkit\]",
+                "toolkit_or_human_arm_marker",
+                "U13",
+            ),
+            (
+                b"data_comp_neutral\nloop_\n_cell.entry_id\n_cell.pdbx_toolkit\nL01 U13\n",
+                r"cif_loop_value\[_cell\.pdbx_toolkit\]",
+                "toolkit_or_human_arm_marker",
+                "U13",
+            ),
+            (
+                b"data_comp_neutral\nloop_\n_pdbx_nonpoly_scheme.pdb_mon_id\n_pdbx_nonpoly_scheme.pdbx_toolkit\nU13 U13\n",
+                r"cif_loop_value\[_pdbx_nonpoly_scheme\.pdbx_toolkit\]",
+                "toolkit_or_human_arm_marker",
+                "U13",
+            ),
+            (
+                b"data_comp_neutral\nloop_\n_pdbx_poly_seq_scheme.pdb_mon_id\n_pdbx_poly_seq_scheme.pdbx_toolkit\nU13 U13\n",
+                r"cif_loop_value\[_pdbx_poly_seq_scheme\.pdbx_toolkit\]",
+                "toolkit_or_human_arm_marker",
+                "U13",
+            ),
+            (
+                b"data_comp_neutral\nloop_\n_audit.arm_id\n2\n",
+                r"cif_loop_value\[_audit\.arm_id\]",
+                "comparative_arm_assignment",
+                "arm_id=2",
+            ),
+        ):
+            with self.assertRaisesRegex(
+                ValueError,
+                rf"artifact_identity_screening violation in allowed_restraint\[lig_neutral\] "
+                rf"\({expected_carrier_re}\): delivered artifact descriptive metadata exposes "
+                rf"forbidden {re.escape(expected_cat)} marker {re.escape(repr(expected_mkr))}",
+            ):
+                screen_delivered_artifacts_against_identity_denylist(
+                    common_analysis_derivative_bytes=self.neutral_mtz_bytes,
+                    starting_model_bytes=self.neutral_model_bytes,
+                    allowed_restraint_bytes_by_id={"lig_neutral": cif_bytes},
+                    forbidden_identity_tokens=denylist_tokens,
+                    forbidden_pdb_accessions=denylist_accs,
+                )
+
+        # Actual forbidden identity tokens inside CIF _pdbx_nonpoly_scheme / _pdbx_poly_seq_scheme
+        # monomer fields remain rejected by the full-text actual-identity denylist
+        for id_leaked_cif_tail, expected_id_tok in (
+            (b"_pdbx_nonpoly_scheme.pdb_mon_id R01\n", "R01"),
+            (b"_pdbx_nonpoly_scheme.auth_mon_id R01\n", "R01"),
+            (b"_pdbx_poly_seq_scheme.pdb_mon_id R01\n", "R01"),
+            (b"_pdbx_poly_seq_scheme.auth_mon_id R01\n", "R01"),
+        ):
+            with self.assertRaisesRegex(
+                ValueError,
+                rf"artifact_identity_screening violation in allowed_restraint\[lig_neutral\] "
+                rf"\(utf8_cif_text\): raw artifact text/metadata exposes forbidden identity token '{expected_id_tok}'",
+            ):
+                screen_delivered_artifacts_against_identity_denylist(
+                    common_analysis_derivative_bytes=self.neutral_mtz_bytes,
+                    starting_model_bytes=self.neutral_model_bytes,
+                    allowed_restraint_bytes_by_id={
+                        "lig_neutral": self.neutral_restraints_by_id[
+                            "lig_neutral"
+                        ]
+                        + id_leaked_cif_tail
+                    },
+                    forbidden_identity_tokens=denylist_tokens,
+                    forbidden_pdb_accessions=denylist_accs,
+                )
+
+        # 3. Default extensionless starting_model path with comment-leading multiline CIF
+        base_extless_cif = (
+            b"# neutral comment line 1\n"
+            b"   # neutral indented comment line 2\n"
+            b"data_model_neutral\n"
+            b"_atom_site.group_PDB ATOM\n"
+            b"_atom_site.id 1\n"
+            b"_atom_site.type_symbol U\n"
+            b"_atom_site.label_atom_id U13\n"
+            b"_atom_site.label_comp_id U13\n"
+            b"_atom_site.label_asym_id 1a\n"
+            b"_atom_site.label_seq_id 2\n"
+            b"_atom_site.Cartn_x 11.104\n"
+            b"_atom_site.Cartn_y 13.207\n"
+            b"_atom_site.Cartn_z 7200.000\n"
+            b"_pdbx_nonpoly_scheme.mon_id U13\n"
+            b"_pdbx_nonpoly_scheme.pdb_mon_id U13\n"
+            b"_pdbx_nonpoly_scheme.auth_mon_id U13\n"
+            b"_pdbx_poly_seq_scheme.mon_id U13\n"
+            b"_pdbx_poly_seq_scheme.pdb_mon_id U13\n"
+            b"_pdbx_poly_seq_scheme.auth_mon_id U13\n"
+        )
+        for extless_cif_bytes, expected_carrier_re, expected_cat, expected_mkr in (
+            (
+                base_extless_cif + b"_audit.arm_id\n2\n",
+                r"cif_tag_value\[_audit\.arm_id\]",
+                "comparative_arm_assignment",
+                "arm_id=2",
+            ),
+            (
+                base_extless_cif + b"_audit.role\nprimary\n",
+                r"cif_tag_value\[_audit\.role\]",
+                "role_or_participation_assignment",
+                "role=primary",
+            ),
+            (
+                base_extless_cif + b"_audit.role\n;\noverlap\n;\n",
+                r"cif_tag_value\[_audit\.role\]",
+                "role_or_participation_assignment",
+                "role=overlap",
+            ),
+            (
+                base_extless_cif + b"loop_\n_audit.arm_id\n2\n",
+                r"cif_loop_value\[_audit\.arm_id\]",
+                "comparative_arm_assignment",
+                "arm_id=2",
+            ),
+            (
+                base_extless_cif + b"_atom_site.pdbx_toolkit U13\n",
+                r"cif_tag_value\[_atom_site\.pdbx_toolkit\]",
+                "toolkit_or_human_arm_marker",
+                "U13",
+            ),
+            (
+                base_extless_cif + b"_cell.pdbx_toolkit U13\n",
+                r"cif_tag_value\[_cell\.pdbx_toolkit\]",
+                "toolkit_or_human_arm_marker",
+                "U13",
+            ),
+            (
+                base_extless_cif + b"_pdbx_nonpoly_scheme.pdbx_toolkit U13\n",
+                r"cif_tag_value\[_pdbx_nonpoly_scheme\.pdbx_toolkit\]",
+                "toolkit_or_human_arm_marker",
+                "U13",
+            ),
+            (
+                base_extless_cif + b"_pdbx_poly_seq_scheme.pdbx_toolkit U13\n",
+                r"cif_tag_value\[_pdbx_poly_seq_scheme\.pdbx_toolkit\]",
+                "toolkit_or_human_arm_marker",
+                "U13",
+            ),
+        ):
+            with self.assertRaisesRegex(
+                ValueError,
+                rf"artifact_identity_screening violation in starting_model\[starting_model\] "
+                rf"\({expected_carrier_re}\): delivered artifact descriptive metadata exposes "
+                rf"forbidden {re.escape(expected_cat)} marker {re.escape(repr(expected_mkr))}",
+            ):
+                screen_delivered_artifacts_against_identity_denylist(
+                    common_analysis_derivative_bytes=self.neutral_mtz_bytes,
+                    starting_model_bytes=extless_cif_bytes,
+                    allowed_restraint_bytes_by_id=self.neutral_restraints_by_id,
+                    forbidden_identity_tokens=denylist_tokens,
+                    forbidden_pdb_accessions=denylist_accs,
+                )
+
+        # 4. MTZ quoted header card vs decoded-only quote-split disclosures (#1594)
+        for (
+            split_title,
+            expected_mtz_carrier_re,
+            expected_cat,
+            expected_mkr,
+        ) in (
+            (
+                "TITLE 'arm_id='2",
+                r"mtz_header_card\[1\]",
+                "comparative_arm_assignment",
+                "arm_id='2",
+            ),
+            (
+                "TITLE 'role='primary",
+                r"mtz_header_card\[1\]",
+                "role_or_participation_assignment",
+                "role='primary",
+            ),
+            (
+                "TITLE C'oo't",
+                r"mtz_header_decoded_token\[1\]",
+                "toolkit_or_human_arm_marker",
+                "Coot",
+            ),
+            (
+                "TITLE a'rm_id'=2",
+                r"mtz_header_decoded_token\[1\]",
+                "comparative_arm_assignment",
+                "arm_id=2",
+            ),
+            (
+                "TITLE r'ole'=primary",
+                r"mtz_header_decoded_token\[1\]",
+                "role_or_participation_assignment",
+                "role=primary",
+            ),
+        ):
+            split_mtz = _replace_single_mtz_header_card_in_place(
+                self.neutral_mtz_bytes,
+                "TITLE synthetic_neutral_fixture",
+                split_title,
+            )
+            with self.assertRaisesRegex(
+                ValueError,
+                rf"artifact_identity_screening violation in common_analysis_derivative\[common_analysis_derivative\.mtz\] "
+                rf"\({expected_mtz_carrier_re}\): delivered artifact descriptive metadata exposes "
+                rf"forbidden {re.escape(expected_cat)} marker {re.escape(repr(expected_mkr))}",
+            ):
+                screen_delivered_artifacts_against_identity_denylist(
+                    common_analysis_derivative_bytes=split_mtz,
+                    starting_model_bytes=self.neutral_model_bytes,
+                    allowed_restraint_bytes_by_id=self.neutral_restraints_by_id,
+                    forbidden_identity_tokens=denylist_tokens,
+                    forbidden_pdb_accessions=denylist_accs,
+                )
+
+        # 5. Positive controls:
+        # (a) PDB (including HET, populated TER, SEQRES, HETNAM, and FORMUL with component U13)
+        #     + CIF scalar and loop with colliding scientific labels (U13, 1a, 2, 7200)
+        #     and benign chemical phrases ("primary amine", "repeat unit", "overlap integral") pass
+        benign_pdb = (
+            b"REMARK 300 PRIMARY AMINE AND REPEAT UNIT WITH OVERLAP INTEGRAL 2.00 AND 7200.00\n"
+            b"SEQRES   1 A    4  ALA GLY U13 LEU\n"
+            b"HET    U13  A   2      10     SYNTHETIC NEUTRAL LIGAND\n"
+            b"HETNAM     U13 PRIMARY AMINE REPEAT UNIT\n"
+            b"FORMUL   2  U13    C10 H15 N2 O3\n"
+            b"CRYST1   40.000   50.000   60.000  90.00  90.00  90.00 P 21 21 21    2\n"
+            b"ATOM      2  N   LEU A  13      11.104  13.207  72.000  1.00 72.00           N\n"
+            b"HETATM    3 U13  U13 A   2      12.104  14.207  72.000  1.00 72.00           U\n"
+            b"TER       4      U13 A   2\n"
+            b"END\n"
+        )
+        benign_cif = (
+            b"# primary amine, repeat unit, overlap integral, value 2 and 7200\n"
+            b"data_comp_neutral_lig\n"
+            b"_chem_comp.id U13\n"
+            b"_chem_comp.three_letter_code U13\n"
+            b"_chem_comp.name 'primary amine repeat unit 1a'\n"
+            b"_chem_comp.formula_weight 7200.000\n"
+            b"_chem_comp_atom.comp_id U13\n"
+            b"_chem_comp_atom.atom_id U13\n"
+            b"_chem_comp_atom.alt_atom_id C1a\n"
+            b"_chem_comp_atom.partial_charge 2\n"
+            b"_pdbx_poly_seq_scheme.mon_id U13\n"
+            b"_pdbx_poly_seq_scheme.pdb_mon_id U13\n"
+            b"_pdbx_poly_seq_scheme.auth_mon_id U13\n"
+            b"loop_\n"
+            b"_chem_comp_bond.comp_id\n"
+            b"_chem_comp_bond.atom_id_1\n"
+            b"_chem_comp_bond.atom_id_2\n"
+            b"_chem_comp_bond.value_order\n"
+            b"U13 U13 C1a SING\n"
+            b"loop_\n"
+            b"_pdbx_nonpoly_scheme.mon_id\n"
+            b"_pdbx_nonpoly_scheme.pdb_mon_id\n"
+            b"_pdbx_nonpoly_scheme.auth_mon_id\n"
+            b"U13 U13 U13\n"
+        )
+        import gemmi
+
+        self.assertEqual(
+            len(gemmi.cif.read_string(benign_cif.decode("utf-8"))), 1
+        )
+        pos_summary = screen_delivered_artifacts_against_identity_denylist(
+            common_analysis_derivative_bytes=self.neutral_mtz_bytes,
+            starting_model_bytes=benign_pdb,
+            allowed_restraint_bytes_by_id={"lig_neutral": benign_cif},
+            forbidden_identity_tokens=denylist_tokens,
+            forbidden_pdb_accessions=denylist_accs,
+        )
+        self.assertTrue(pos_summary["passed"])
+        self.assertFalse(
+            pos_summary["structural_or_pretraining_anonymity_proven"]
+        )
+
+        # (b) Clean comment-leading CIF on default extensionless starting_model path (with scalar and loop U13) passes
+        extless_loop_cif = (
+            base_extless_cif
+            + b"data_model_neutral_loop\n"
+            b"loop_\n"
+            b"_chem_comp_atom.comp_id\n"
+            b"_chem_comp_atom.atom_id\n"
+            b"_chem_comp_atom.alt_atom_id\n"
+            b"U13 U13 1a\n"
+            b"loop_\n"
+            b"_pdbx_nonpoly_scheme.mon_id\n"
+            b"_pdbx_nonpoly_scheme.pdb_mon_id\n"
+            b"_pdbx_nonpoly_scheme.auth_mon_id\n"
+            b"U13 U13 U13\n"
+            b"loop_\n"
+            b"_pdbx_poly_seq_scheme.mon_id\n"
+            b"_pdbx_poly_seq_scheme.pdb_mon_id\n"
+            b"_pdbx_poly_seq_scheme.auth_mon_id\n"
+            b"U13 U13 U13\n"
+        )
+        self.assertEqual(
+            len(gemmi.cif.read_string(extless_loop_cif.decode("utf-8"))), 2
+        )
+        extless_pos_summary = (
+            screen_delivered_artifacts_against_identity_denylist(
+                common_analysis_derivative_bytes=self.neutral_mtz_bytes,
+                starting_model_bytes=extless_loop_cif,
+                allowed_restraint_bytes_by_id={"lig_neutral": benign_cif},
+                forbidden_identity_tokens=denylist_tokens,
+                forbidden_pdb_accessions=denylist_accs,
+            )
+        )
+        self.assertTrue(extless_pos_summary["passed"])
 
 
 if __name__ == "__main__":

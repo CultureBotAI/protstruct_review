@@ -189,6 +189,9 @@ from phenix_stage3_synthetic import (  # noqa: E402
     extract_intake_cohort_candidates,
     extract_serialized_mtz_resolution_summary,
 )
+from test_phenix_stage3_00_retained_portability import (  # noqa: E402
+    format_bundle_inventory_and_carrier_diagnostics,
+)
 
 _AA3_TO_1: dict[str, str] = dict(_STANDARD_AA_RING)
 
@@ -2564,6 +2567,42 @@ class TestStage3SourceContractAssemblies(unittest.TestCase):
         ):
             verify_stage3_source_contract_assemblies(nested_enrolled_asm)
 
+        # #1624: Optional development_frozen remains absent by default, accepts strict False without output promotion, and rejects True / non-bool aliases
+        self.assertNotIn("development_frozen", self.assemblies)
+        self.assertNotIn("development_frozen", verified_summary)
+        optional_false_dev_frozen_asm = copy.deepcopy(self.assemblies)
+        optional_false_dev_frozen_asm["development_frozen"] = False
+        optional_false_dev_frozen_asm["rsleep"]["development_frozen"] = False
+        verified_optional_false_summary = (
+            verify_stage3_source_contract_assemblies(
+                optional_false_dev_frozen_asm
+            )
+        )
+        self.assertEqual(
+            verified_optional_false_summary,
+            self.assemblies["summary_receipt"],
+        )
+        self.assertNotIn(
+            "development_frozen", verified_optional_false_summary
+        )
+
+        for bad_dev_frozen in (True, 0, 1, None, "false", "true"):
+            outer_dev_frozen_asm = copy.deepcopy(self.assemblies)
+            outer_dev_frozen_asm["development_frozen"] = bad_dev_frozen
+            with self.assertRaisesRegex(
+                ValueError,
+                rf"assemblies cannot assert development_frozen={re.escape(repr(bad_dev_frozen))}",
+            ):
+                verify_stage3_source_contract_assemblies(outer_dev_frozen_asm)
+
+        nested_dev_frozen_asm = copy.deepcopy(self.assemblies)
+        nested_dev_frozen_asm["rsleep"]["development_frozen"] = True
+        with self.assertRaisesRegex(
+            ValueError,
+            r"assemblies\.rsleep cannot assert development_frozen=True",
+        ):
+            verify_stage3_source_contract_assemblies(nested_dev_frozen_asm)
+
         stale_outer_sum_asm = copy.deepcopy(self.assemblies)
         stale_outer_sum_asm["summary_receipt"][
             "source_contract_assemblies_sha256"
@@ -3486,6 +3525,270 @@ class TestStage3SourceContractAssemblies(unittest.TestCase):
             r"evaluators\.t16\.T002_HOMODIMER\.synthetic_homodimer_derivation_lineage\.enrolled_cohort_target must be a strict bool",
         ):
             verify_stage3_source_contract_assemblies(hd_lineage_int_asm)
+
+    def test_aggregate_intake_receipt_strict_value_and_type_equality(
+        self,
+    ) -> None:
+        """Verify strict value and runtime type equality across aggregate intake/quota/exclusion receipts and detached list/map views (#1623, #1674)."""
+        # 1. Clean aggregate positive control and baseline shared-receipt aliasing check
+        self.assertIs(
+            self.assemblies["intake_and_quota"]["candidate_receipts"][0],
+            self.assemblies["intake_and_quota"][
+                "candidate_receipts_by_target_id"
+            ]["T001"],
+        )
+        self.assertEqual(
+            verify_stage3_source_contract_assemblies(self.assemblies),
+            self.assemblies["summary_receipt"],
+        )
+
+        # 2. Receipt dictionary key-ordering invariance positive control while target-map canonical order remains strict
+        reordered_receipt_keys_asm = copy.deepcopy(self.assemblies)
+        reordered_intake = reordered_receipt_keys_asm["intake_and_quota"]
+        orig_t1_rec = self.assemblies["intake_and_quota"][
+            "candidate_receipts"
+        ][0]
+        reordered_t1_rec = {
+            k: copy.deepcopy(v)
+            for k, v in reversed(list(orig_t1_rec.items()))
+        }
+        self.assertNotEqual(
+            list(reordered_t1_rec.keys()), list(orig_t1_rec.keys())
+        )
+        self.assertEqual(
+            canonical_json_bytes(reordered_t1_rec),
+            canonical_json_bytes(orig_t1_rec),
+        )
+        reordered_intake["candidate_receipts"][0] = reordered_t1_rec
+        reordered_intake["candidate_receipts_by_target_id"]["T001"] = (
+            copy.deepcopy(reordered_t1_rec)
+        )
+        orig_quota = self.assemblies["intake_and_quota"][
+            "cohort_quota_receipt"
+        ]
+        reordered_intake["cohort_quota_receipt"] = {
+            k: copy.deepcopy(v) for k, v in reversed(list(orig_quota.items()))
+        }
+        orig_excl = self.assemblies["intake_and_quota"][
+            "dev_exclusions_receipt"
+        ]
+        reordered_intake["dev_exclusions_receipt"] = {
+            k: copy.deepcopy(v) for k, v in reversed(list(orig_excl.items()))
+        }
+        self.assertEqual(
+            verify_stage3_source_contract_assemblies(
+                reordered_receipt_keys_asm
+            ),
+            self.assemblies["summary_receipt"],
+        )
+
+        noncanonical_target_map_asm = copy.deepcopy(self.assemblies)
+        noncanonical_target_map_asm["intake_and_quota"][
+            "candidate_receipts_by_target_id"
+        ] = dict(
+            reversed(
+                list(
+                    noncanonical_target_map_asm["intake_and_quota"][
+                        "candidate_receipts_by_target_id"
+                    ].items()
+                )
+            )
+        )
+        with self.assertRaisesRegex(
+            ValueError,
+            r"intake_and_quota candidate_receipts list and candidate_receipts_by_target_id map must both enumerate all 48 targets in canonical T001\.\.T048 order",
+        ):
+            verify_stage3_source_contract_assemblies(
+                noncanonical_target_map_asm
+            )
+
+        # 3. Coherent list+map bool/int alias negatives on candidate_receipts, cohort_quota_receipt, and dev_exclusions_receipt
+        # (a) synthetic_fixture: True -> 1 with unchanged self-digest
+        bad_syn_alias_asm = copy.deepcopy(self.assemblies)
+        t1_syn_rec = bad_syn_alias_asm["intake_and_quota"][
+            "candidate_receipts"
+        ][0]
+        self.assertIs(
+            t1_syn_rec,
+            bad_syn_alias_asm["intake_and_quota"][
+                "candidate_receipts_by_target_id"
+            ]["T001"],
+        )
+        t1_syn_rec["synthetic_fixture"] = 1
+        self.assertIs(
+            type(
+                bad_syn_alias_asm["intake_and_quota"][
+                    "candidate_receipts_by_target_id"
+                ]["T001"]["synthetic_fixture"]
+            ),
+            int,
+        )
+        with self.assertRaisesRegex(
+            ValueError,
+            r"intake_and_quota candidate receipt for 'T001' disagrees with audit_candidate replay from raw source bytes",
+        ):
+            verify_stage3_source_contract_assemblies(bad_syn_alias_asm)
+
+        # (b) quota_contract_valid: True -> 1 with unchanged self-digest
+        bad_quota_alias_asm = copy.deepcopy(self.assemblies)
+        bad_quota_alias_asm["intake_and_quota"]["cohort_quota_receipt"][
+            "quota_contract_valid"
+        ] = 1
+        with self.assertRaisesRegex(
+            ValueError,
+            r"intake_and_quota\.cohort_quota_receipt disagrees with replay from source_pool and dev_exclusions",
+        ):
+            verify_stage3_source_contract_assemblies(bad_quota_alias_asm)
+
+        # (c) diffraction_dataset_count: 1 -> True with unchanged self-digest
+        bad_diff_cnt_alias_asm = copy.deepcopy(self.assemblies)
+        t1_diff_rec = bad_diff_cnt_alias_asm["intake_and_quota"][
+            "candidate_receipts"
+        ][0]
+        self.assertIs(
+            t1_diff_rec,
+            bad_diff_cnt_alias_asm["intake_and_quota"][
+                "candidate_receipts_by_target_id"
+            ]["T001"],
+        )
+        t1_diff_rec["diffraction_dataset_count"] = True
+        self.assertIs(
+            type(
+                bad_diff_cnt_alias_asm["intake_and_quota"][
+                    "candidate_receipts_by_target_id"
+                ]["T001"]["diffraction_dataset_count"]
+            ),
+            bool,
+        )
+        with self.assertRaisesRegex(
+            ValueError,
+            r"intake_and_quota candidate receipt for 'T001' disagrees with audit_candidate replay from raw source bytes",
+        ):
+            verify_stage3_source_contract_assemblies(bad_diff_cnt_alias_asm)
+
+        # (d) Nested candidate_receipts bool/int aliases (polymer_evidence, holo_metal_classification, deposition_r_free)
+        for sub_key, leaf_key, alias_val in (
+            ("polymer_evidence", "has_standard_polymer_chains", 1),
+            ("polymer_evidence", "ca_only", 0),
+            ("holo_metal_classification", "is_holo_or_metalloprotein", 1),
+            (
+                "deposition_r_free",
+                "refmac_substituted_for_deposited_r_free",
+                0,
+            ),
+        ):
+            bad_nested_alias_asm = copy.deepcopy(self.assemblies)
+            bad_nested_alias_asm["intake_and_quota"]["candidate_receipts"][0][
+                sub_key
+            ][leaf_key] = alias_val
+            with self.assertRaisesRegex(
+                ValueError,
+                r"intake_and_quota candidate receipt for 'T001' disagrees with audit_candidate replay from raw source bytes",
+            ):
+                verify_stage3_source_contract_assemblies(bad_nested_alias_asm)
+
+        # (e) Existing rejection controls on rehashed dev_exclusions_receipt bool/int aliases
+        #     (bound_exclusions_receipt_sha256 already distinguishes these from replayed_dev_excl;
+        #     the unchanged-self-hash candidate/quota cases above and detached list/map cases below
+        #     isolate the newly strict _strict_value_and_type_equal comparison)
+        for excl_sub_key, excl_leaf_key, excl_alias_val in (
+            ("source_roles", "onesar_local_bytes_verified", 1),
+            ("counts", "separate_1sar_accessions", True),
+        ):
+            bad_excl_alias_asm = copy.deepcopy(self.assemblies)
+            bad_excl_rec = bad_excl_alias_asm["intake_and_quota"][
+                "dev_exclusions_receipt"
+            ]
+            bad_excl_rec[excl_sub_key][excl_leaf_key] = excl_alias_val
+            bad_excl_rec["bound_exclusions_receipt_sha256"] = (
+                canonical_json_sha256(
+                    {
+                        k: v
+                        for k, v in bad_excl_rec.items()
+                        if k != "bound_exclusions_receipt_sha256"
+                    }
+                )
+            )
+            with self.assertRaisesRegex(
+                ValueError,
+                r"intake_and_quota: dev_exclusions_receipt disagrees with replayed dev_exclusions_source_bytes",
+            ):
+                verify_stage3_source_contract_assemblies(bad_excl_alias_asm)
+
+        # 4. Independently detached list-only and map-only mismatch negatives (explicitly detaching with deepcopy first)
+        for view_kind in ("list_only", "map_only"):
+            for mut_key, mut_val, expected_orig_type in (
+                ("synthetic_fixture", 1, bool),
+                ("diffraction_dataset_count", True, int),
+                ("d_min", 1.25, float),
+            ):
+                detached_asm = copy.deepcopy(self.assemblies)
+                det_intake = detached_asm["intake_and_quota"]
+                if view_kind == "list_only":
+                    det_intake["candidate_receipts"][0] = copy.deepcopy(
+                        det_intake["candidate_receipts"][0]
+                    )
+                    target_rec = det_intake["candidate_receipts"][0]
+                    untouched_rec = det_intake[
+                        "candidate_receipts_by_target_id"
+                    ]["T001"]
+                else:
+                    det_intake["candidate_receipts_by_target_id"]["T001"] = (
+                        copy.deepcopy(
+                            det_intake["candidate_receipts_by_target_id"][
+                                "T001"
+                            ]
+                        )
+                    )
+                    target_rec = det_intake[
+                        "candidate_receipts_by_target_id"
+                    ]["T001"]
+                    untouched_rec = det_intake["candidate_receipts"][0]
+                self.assertIsNot(target_rec, untouched_rec)
+                target_rec[mut_key] = mut_val
+                self.assertIs(type(untouched_rec[mut_key]), expected_orig_type)
+                self.assertEqual(
+                    untouched_rec[mut_key],
+                    self.assemblies["intake_and_quota"]["candidate_receipts"][
+                        0
+                    ][mut_key],
+                )
+                with self.assertRaisesRegex(
+                    ValueError,
+                    r"intake_and_quota\.candidate_receipts_by_target_id\['T001'\] disagrees with candidate_receipts list entry",
+                ):
+                    verify_stage3_source_contract_assemblies(detached_asm)
+
+        # 5. Coherent list+map exact value mutation controls on candidate_receipts and cohort_quota_receipt
+        coherent_val_asm = copy.deepcopy(self.assemblies)
+        coherent_val_asm["intake_and_quota"]["candidate_receipts"][0][
+            "d_min"
+        ] = 1.25
+        with self.assertRaisesRegex(
+            ValueError,
+            r"intake_and_quota candidate receipt for 'T001' disagrees with audit_candidate replay from raw source bytes",
+        ):
+            verify_stage3_source_contract_assemblies(coherent_val_asm)
+
+        coherent_sha_asm = copy.deepcopy(self.assemblies)
+        coherent_sha_asm["intake_and_quota"]["candidate_receipts"][0][
+            "candidate_contract_sha256"
+        ] = ("0" * 64)
+        with self.assertRaisesRegex(
+            ValueError,
+            r"intake_and_quota candidate receipt for 'T001' disagrees with audit_candidate replay from raw source bytes",
+        ):
+            verify_stage3_source_contract_assemblies(coherent_sha_asm)
+
+        coherent_quota_val_asm = copy.deepcopy(self.assemblies)
+        coherent_quota_val_asm["intake_and_quota"]["cohort_quota_receipt"][
+            "total_candidates"
+        ] = 47
+        with self.assertRaisesRegex(
+            ValueError,
+            r"intake_and_quota\.cohort_quota_receipt disagrees with replay from source_pool and dev_exclusions",
+        ):
+            verify_stage3_source_contract_assemblies(coherent_quota_val_asm)
 
 
 class TestStage3HumanIntegrationAndBundlePackaging(unittest.TestCase):
@@ -4910,7 +5213,7 @@ class TestStage3HumanIntegrationAndBundlePackaging(unittest.TestCase):
             manifest_path.write_bytes(canonical_json_bytes(promoted_doc))
             with self.assertRaisesRegex(
                 ValueError,
-                r"must keep development_frozen=False",
+                r"bundle_manifest\.json cannot assert development_frozen=True",
             ):
                 verify_stage3_bundle(out_dir)
 
@@ -4955,9 +5258,27 @@ class TestStage3HumanIntegrationAndBundlePackaging(unittest.TestCase):
         on_disk_file_relpaths = sorted(
             k for k, v in before_snap.items() if v.get("kind") == "file"
         )
-        self.assertEqual(len(on_disk_file_relpaths), 131)
+        expected_file_relpaths = sorted(self.payloads.keys())
+        inventory_diag_msg = (
+            format_bundle_inventory_and_carrier_diagnostics(
+                default_dir,
+                self.payloads,
+                on_disk_file_relpaths=on_disk_file_relpaths,
+                repo_root=REPO_ROOT,
+            )
+            if (
+                len(on_disk_file_relpaths) != 131
+                or on_disk_file_relpaths != expected_file_relpaths
+            )
+            else None
+        )
         self.assertEqual(
-            on_disk_file_relpaths, sorted(self.payloads.keys())
+            len(on_disk_file_relpaths), 131, msg=inventory_diag_msg
+        )
+        self.assertEqual(
+            on_disk_file_relpaths,
+            expected_file_relpaths,
+            msg=inventory_diag_msg,
         )
         self.assertFalse(
             any(v.get("kind") == "symlink" for v in before_snap.values())
@@ -8618,7 +8939,7 @@ class TestReadonlyCheckerInventoryAndSymlinkImmutability(unittest.TestCase):
             ):
                 with self.assertRaisesRegex(
                     ValueError,
-                    r"must keep development_frozen=False",
+                    r"bundle_manifest\.json cannot assert development_frozen=True",
                 ):
                     fn()
                 self.assertEqual(self._snapshot_tree_lstat(out_dir), before_gov)

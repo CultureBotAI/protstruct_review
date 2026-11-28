@@ -4497,6 +4497,650 @@ class T05AndCovalentGeometryEvaluatorsTest(unittest.TestCase):
                     },
                 )
 
+    def test_14b_t05_bound_coordinate_atom_counts_and_water_scope_guards_1680(
+        self,
+    ) -> None:
+        """Task 4582 (#1680): bind T05 declared atom counts and known-scope denominators to supplied coordinate bytes at builder and verifier."""
+        # Build an owned 285-atom precursor PDB (284 non-water atoms + 1 HOH water atom)
+        # and its 288-atom standardized nuclear-H counterpart (287 non-water atoms + 1 HOH water atom)
+        # matching the exact PRIMARY4567-t05-count-probe / #1680 geometry:
+        polymer_lines: list[str] = []
+        serial = 1
+        for resseq in range(1, 56):
+            x_base = float(resseq) * 3.8
+            for atom_name, dx, dy, dz, elem in (
+                ("N", 0.0, 0.0, 0.0, "N"),
+                ("CA", 1.1, 0.0, 0.0, "C"),
+                ("C", 1.85, 1.3, 0.0, "C"),
+                ("O", 1.35, 2.4, 0.0, "O"),
+                ("CB", 1.7, -1.1, -0.9, "C"),
+            ):
+                polymer_lines.append(
+                    _pdb_line(
+                        record_type="ATOM",
+                        serial=serial,
+                        atom_name=atom_name,
+                        resname="ALA",
+                        chain_id="A",
+                        resseq=resseq,
+                        x=x_base + dx,
+                        y=2.5 + dy,
+                        z=3.75 + dz,
+                        occupancy=1.00,
+                        b_iso=20.0,
+                        element=elem,
+                    )
+                )
+                serial += 1
+        ter_line = f"TER   {serial:>5d}      ALA A  55"
+        serial += 1
+
+        het_lines: list[str] = []
+        for idx in range(1, 9):
+            het_lines.append(
+                _pdb_line(
+                    record_type="HETATM",
+                    serial=serial,
+                    atom_name=f"C{idx}",
+                    resname="LIG",
+                    chain_id="A",
+                    resseq=101,
+                    x=10.0 + float(idx) * 1.4,
+                    y=12.0,
+                    z=14.0,
+                    occupancy=1.00,
+                    b_iso=25.0,
+                    element="C",
+                )
+            )
+            serial += 1
+        het_lines.append(
+            _pdb_line(
+                record_type="HETATM",
+                serial=serial,
+                atom_name="ZN",
+                resname="ZN",
+                chain_id="A",
+                resseq=201,
+                x=5.0,
+                y=5.0,
+                z=5.0,
+                occupancy=1.00,
+                b_iso=30.0,
+                element="ZN",
+            )
+        )
+        serial += 1
+        het_lines.append(
+            _pdb_line(
+                record_type="HETATM",
+                serial=serial,
+                atom_name="O",
+                resname="HOH",
+                chain_id="A",
+                resseq=301,
+                x=15.0,
+                y=16.0,
+                z=17.0,
+                occupancy=1.00,
+                b_iso=28.0,
+                element="O",
+            )
+        )
+        as_out_285_pdb = (
+            "\n".join([*polymer_lines, ter_line, *het_lines, "END"]) + "\n"
+        ).encode("ascii")
+
+        h_lines = [
+            _pdb_line(
+                record_type="ATOM",
+                serial=1,
+                atom_name=h_name,
+                resname="ALA",
+                chain_id="A",
+                resseq=1,
+                x=3.8 + 0.15 * float(h_idx),
+                y=2.1,
+                z=3.2,
+                occupancy=1.00,
+                b_iso=18.0,
+                element="H",
+            )
+            for h_idx, h_name in enumerate(("H1", "H2", "H3"), start=1)
+        ]
+        raw_std_288_lines = [
+            *polymer_lines[:5],
+            *h_lines,
+            *polymer_lines[5:],
+            ter_line,
+            *het_lines,
+            "END",
+        ]
+        renumbered_std_lines: list[str] = []
+        next_serial = 1
+        for line in raw_std_288_lines:
+            if line[:6] in ("ATOM  ", "HETATM") or line[:3] == "TER":
+                renumbered_std_lines.append(
+                    f"{line[:6]}{next_serial:>5d}{line[11:]}"
+                )
+                next_serial += 1
+            else:
+                renumbered_std_lines.append(line)
+        std_288_pdb = ("\n".join(renumbered_std_lines) + "\n").encode("ascii")
+
+        as_out_285_inv = derive_parent_atom_inventory_from_pdb_bytes(
+            as_out_285_pdb,
+            model_format="pdb",
+        )
+        std_288_inv = derive_parent_atom_inventory_from_pdb_bytes(
+            std_288_pdb,
+            model_format="pdb",
+        )
+        self.assertEqual(as_out_285_inv["atom_count"], 285)
+        self.assertEqual(
+            sum(1 for a in as_out_285_inv["atoms"] if a["is_water"]),
+            1,
+        )
+        self.assertEqual(
+            sum(1 for a in as_out_285_inv["atoms"] if not a["is_water"]),
+            284,
+        )
+        self.assertEqual(std_288_inv["atom_count"], 288)
+        self.assertEqual(
+            sum(1 for a in std_288_inv["atoms"] if a["is_water"]),
+            1,
+        )
+        self.assertEqual(
+            sum(1 for a in std_288_inv["atoms"] if not a["is_water"]),
+            287,
+        )
+
+        as_out_285_sha = sha256_bytes(as_out_285_pdb)
+        std_288_sha = sha256_bytes(std_288_pdb)
+        dict_sha_cdl = sha256_bytes(b"phenix-cdl-restraint-dictionary-v1")
+        dict_sha_mon = sha256_bytes(b"ccp4-clibd-mon-restraint-dictionary-v1")
+
+        honest_285_branches = {
+            T05_BRANCH_STANDARDIZED_REDUCE_PROBE: {
+                "input_coordinate_sha256": std_288_sha,
+                "transformation_input_coordinate_sha256": as_out_285_sha,
+                "transformation_output_coordinate_sha256": std_288_sha,
+                "reprotonation_applied": True,
+                "reprotonation_tool": REDUCE_TOOL_NAME,
+                "reprotonation_version": REDUCE_PINNED_VERSION,
+                "reprotonation_flags": list(REDUCE_PINNED_FLAGS),
+                "contact_tool": PROBE_TOOL_NAME,
+                "contact_tool_version": PROBE_PINNED_VERSION,
+                "contact_flags": ["-u", "-Explicit"],
+                "restraint_dictionary_id": "phenix_mon_lib_nuclear_v1",
+                "restraint_dictionary_sha256": dict_sha_cdl,
+                "atom_classifier_scope": (
+                    "all_non_water_atoms_with_standardized_nuclear_h"
+                ),
+                "contact_atom_denominator": 287,
+                "included_atom_count": 287,
+                "excluded_atom_count": 1,
+                "total_model_atom_count": 288,
+            },
+            T05_BRANCH_AS_OUTPUT_COORDINATES: {
+                "input_coordinate_sha256": as_out_285_sha,
+                "reprotonation_applied": False,
+                "reprotonation_tool": None,
+                "reprotonation_version": None,
+                "reprotonation_flags": [],
+                "contact_tool": PROBE_TOOL_NAME,
+                "contact_tool_version": PROBE_PINNED_VERSION,
+                "contact_flags": ["-u", "-Explicit"],
+                "restraint_dictionary_id": "phenix_mon_lib_as_output_v1",
+                "restraint_dictionary_sha256": dict_sha_cdl,
+                "atom_classifier_scope": "all_non_water_atoms_as_output",
+                "contact_atom_denominator": 284,
+                "included_atom_count": 284,
+                "excluded_atom_count": 1,
+                "total_model_atom_count": 285,
+            },
+        }
+        covalent_285_channels = {
+            COVALENT_CHANNEL_PHENIX_CDL: {
+                "tool_version": "2.0-5936",
+                "restraint_library_id": RESTRAINT_LIBRARY_CDL,
+                "restraint_dictionary_id": "phenix_cdl_v1",
+                "restraint_dictionary_sha256": dict_sha_cdl,
+                "input_coordinate_sha256": as_out_285_sha,
+            },
+            COVALENT_CHANNEL_GEMMI_CLIBD_MON: {
+                "tool_version": "0.7.1",
+                "restraint_library_id": RESTRAINT_LIBRARY_CLIBD_MON,
+                "restraint_dictionary_id": "ccp4_clibd_mon_v1",
+                "restraint_dictionary_sha256": dict_sha_mon,
+                "input_coordinate_sha256": as_out_285_sha,
+            },
+        }
+
+        # 1. Honest known scopes with water and standardized nuclear H pass builder, byte-backed verifier,
+        #    and declared-only -> byte-backed replay (#1680, #1545):
+        honest_contract_bytes = (
+            build_t05_and_covalent_geometry_evaluator_contract(
+                target_id="1SAR",
+                t05_branches=honest_285_branches,
+                covalent_geometry_channels=covalent_285_channels,
+                standardized_coordinate_bytes=std_288_pdb,
+                as_output_coordinate_bytes=as_out_285_pdb,
+            )
+        )
+        _assert_result_free_invariants(self, honest_contract_bytes)
+        self.assertEqual(
+            honest_contract_bytes["t05_denominator_audit"][
+                "standardized_branch_contact_atom_denominator"
+            ],
+            287,
+        )
+        self.assertEqual(
+            honest_contract_bytes["t05_denominator_audit"][
+                "as_output_branch_contact_atom_denominator"
+            ],
+            284,
+        )
+        self.assertEqual(
+            honest_contract_bytes["t05_denominator_audit"][
+                "denominator_delta_standardized_minus_as_output"
+            ],
+            3,
+        )
+        honest_verify_bytes = (
+            verify_t05_and_covalent_geometry_evaluator_contract(
+                honest_contract_bytes,
+                standardized_coordinate_bytes=std_288_pdb,
+                as_output_coordinate_bytes=as_out_285_pdb,
+                expected_target_id="1SAR",
+            )
+        )
+        _assert_result_free_invariants(self, honest_verify_bytes)
+        self.assertIs(
+            honest_verify_bytes["standardized_coordinate_bytes_verified"],
+            True,
+        )
+        self.assertIs(
+            honest_verify_bytes["as_output_coordinate_bytes_verified"],
+            True,
+        )
+
+        honest_declared_only = (
+            build_t05_and_covalent_geometry_evaluator_contract(
+                target_id="1SAR",
+                t05_branches=honest_285_branches,
+                covalent_geometry_channels=covalent_285_channels,
+            )
+        )
+        honest_replayed = verify_t05_and_covalent_geometry_evaluator_contract(
+            honest_declared_only,
+            standardized_coordinate_bytes=std_288_pdb,
+            as_output_coordinate_bytes=as_out_285_pdb,
+            expected_target_id="1SAR",
+        )
+        self.assertIs(
+            honest_replayed["standardized_coordinate_bytes_verified"],
+            True,
+        )
+        self.assertIs(
+            honest_replayed["as_output_coordinate_bytes_verified"],
+            True,
+        )
+
+        # Honest known scopes with omitted optional accounting triple preserve None fields:
+        omitted_triple_branches = copy.deepcopy(honest_285_branches)
+        for bid in REQUIRED_T05_BRANCH_IDS:
+            for opt_key in (
+                "included_atom_count",
+                "excluded_atom_count",
+                "total_model_atom_count",
+            ):
+                del omitted_triple_branches[bid][opt_key]
+        omitted_triple_contract = (
+            build_t05_and_covalent_geometry_evaluator_contract(
+                target_id="1SAR",
+                t05_branches=omitted_triple_branches,
+                covalent_geometry_channels=covalent_285_channels,
+                standardized_coordinate_bytes=std_288_pdb,
+                as_output_coordinate_bytes=as_out_285_pdb,
+            )
+        )
+        for br in omitted_triple_contract["t05_branches"]:
+            self.assertIsNone(br["included_atom_count"])
+            self.assertIsNone(br["excluded_atom_count"])
+            self.assertIsNone(br["total_model_atom_count"])
+        verify_t05_and_covalent_geometry_evaluator_contract(
+            omitted_triple_contract,
+            standardized_coordinate_bytes=std_288_pdb,
+            as_output_coordinate_bytes=as_out_285_pdb,
+            expected_target_id="1SAR",
+        )
+
+        # 2. Exact confirmed #1680 / PRIMARY4567-t05-count-probe counterexample:
+        #    bound 285-atom PDB (284 non-water, 1 water) with as-output total=2, included=1,
+        #    excluded=1, contact_atom_denominator=1 and false denominator delta 286 rejects at
+        #    both builder and verifier:
+        wrong_1_1_1_2_branches = copy.deepcopy(honest_285_branches)
+        wrong_1_1_1_2_branches[T05_BRANCH_AS_OUTPUT_COORDINATES][
+            "contact_atom_denominator"
+        ] = 1
+        wrong_1_1_1_2_branches[T05_BRANCH_AS_OUTPUT_COORDINATES][
+            "included_atom_count"
+        ] = 1
+        wrong_1_1_1_2_branches[T05_BRANCH_AS_OUTPUT_COORDINATES][
+            "excluded_atom_count"
+        ] = 1
+        wrong_1_1_1_2_branches[T05_BRANCH_AS_OUTPUT_COORDINATES][
+            "total_model_atom_count"
+        ] = 2
+
+        # Without coordinate bytes, declared-only path remains allowed (recording unverified bytes):
+        declared_only_wrong_1_1_1_2 = (
+            build_t05_and_covalent_geometry_evaluator_contract(
+                target_id="1SAR",
+                t05_branches=wrong_1_1_1_2_branches,
+                covalent_geometry_channels=covalent_285_channels,
+            )
+        )
+        self.assertIs(
+            declared_only_wrong_1_1_1_2["t05_branches"][1][
+                "input_coordinate_bytes_verified"
+            ],
+            False,
+        )
+        self.assertEqual(
+            declared_only_wrong_1_1_1_2["t05_denominator_audit"][
+                "denominator_delta_standardized_minus_as_output"
+            ],
+            286,
+        )
+
+        with self.subTest("confirmed_1680_wrong_1_1_1_2_rejected_at_builder"):
+            with self.assertRaisesRegex(
+                ValueError,
+                r"t05_branches\['as_output_coordinates'\]\.total_model_atom_count \(2\) "
+                r"does not match supplied coordinate PDB inventory atom_count \(285\)",
+            ):
+                build_t05_and_covalent_geometry_evaluator_contract(
+                    target_id="1SAR",
+                    t05_branches=wrong_1_1_1_2_branches,
+                    covalent_geometry_channels=covalent_285_channels,
+                    standardized_coordinate_bytes=std_288_pdb,
+                    as_output_coordinate_bytes=as_out_285_pdb,
+                )
+
+        with self.subTest(
+            "confirmed_1680_wrong_1_1_1_2_rejected_at_verifier_on_declared_only_replay"
+        ):
+            with self.assertRaisesRegex(
+                ValueError,
+                r"t05_branches\['as_output_coordinates'\]\.total_model_atom_count \(2\) "
+                r"does not match supplied coordinate PDB inventory atom_count \(285\)",
+            ):
+                verify_t05_and_covalent_geometry_evaluator_contract(
+                    declared_only_wrong_1_1_1_2,
+                    standardized_coordinate_bytes=std_288_pdb,
+                    as_output_coordinate_bytes=as_out_285_pdb,
+                    expected_target_id="1SAR",
+                )
+
+        forged_byte_verified_wrong_1_1_1_2 = copy.deepcopy(
+            declared_only_wrong_1_1_1_2
+        )
+        forged_byte_verified_wrong_1_1_1_2["t05_branches"][0][
+            "input_coordinate_bytes_verified"
+        ] = True
+        forged_byte_verified_wrong_1_1_1_2["t05_branches"][1][
+            "input_coordinate_bytes_verified"
+        ] = True
+        forged_byte_verified_wrong_1_1_1_2["t05_precursor_lineage"][
+            "heavy_atom_precursor_invariance_verified_from_bytes"
+        ] = True
+        forged_byte_verified_wrong_1_1_1_2["t05_precursor_lineage"][
+            "transformation_lineage_status"
+        ] = T05_TRANSFORMATION_LINEAGE_STATUS_HEAVY_INVARIANT_VERIFIED
+        forged_no_sha = {
+            k: v
+            for k, v in forged_byte_verified_wrong_1_1_1_2.items()
+            if k != "contract_receipt_sha256"
+        }
+        forged_byte_verified_wrong_1_1_1_2["contract_receipt_sha256"] = (
+            canonical_json_sha256(forged_no_sha)
+        )
+        with self.subTest(
+            "confirmed_1680_wrong_1_1_1_2_rejected_at_verifier_on_rehashed_byte_verified_contract"
+        ):
+            with self.assertRaisesRegex(
+                ValueError,
+                r"t05_branches\['as_output_coordinates'\]\.total_model_atom_count \(2\) "
+                r"does not match supplied coordinate PDB inventory atom_count \(285\)",
+            ):
+                verify_t05_and_covalent_geometry_evaluator_contract(
+                    forged_byte_verified_wrong_1_1_1_2,
+                    standardized_coordinate_bytes=std_288_pdb,
+                    as_output_coordinate_bytes=as_out_285_pdb,
+                    expected_target_id="1SAR",
+                )
+
+        # 3. Wrong total_model_atom_count on standardized branch and wrong included/excluded split
+        #    with matching total_model_atom_count=285 fail closed:
+        wrong_std_total_branches = copy.deepcopy(honest_285_branches)
+        wrong_std_total_branches[T05_BRANCH_STANDARDIZED_REDUCE_PROBE][
+            "contact_atom_denominator"
+        ] = 10
+        wrong_std_total_branches[T05_BRANCH_STANDARDIZED_REDUCE_PROBE][
+            "included_atom_count"
+        ] = 10
+        wrong_std_total_branches[T05_BRANCH_STANDARDIZED_REDUCE_PROBE][
+            "excluded_atom_count"
+        ] = 1
+        wrong_std_total_branches[T05_BRANCH_STANDARDIZED_REDUCE_PROBE][
+            "total_model_atom_count"
+        ] = 11
+        with self.subTest("wrong_standardized_total_rejected"):
+            with self.assertRaisesRegex(
+                ValueError,
+                r"t05_branches\['standardized_reduce_nuclear_noflip_probe'\]\."
+                r"total_model_atom_count \(11\) does not match supplied coordinate "
+                r"PDB inventory atom_count \(288\)",
+            ):
+                build_t05_and_covalent_geometry_evaluator_contract(
+                    target_id="1SAR",
+                    t05_branches=wrong_std_total_branches,
+                    covalent_geometry_channels=covalent_285_channels,
+                    standardized_coordinate_bytes=std_288_pdb,
+                    as_output_coordinate_bytes=as_out_285_pdb,
+                )
+
+        wrong_split_same_total_branches = copy.deepcopy(honest_285_branches)
+        wrong_split_same_total_branches[T05_BRANCH_AS_OUTPUT_COORDINATES][
+            "contact_atom_denominator"
+        ] = 283
+        wrong_split_same_total_branches[T05_BRANCH_AS_OUTPUT_COORDINATES][
+            "included_atom_count"
+        ] = 283
+        wrong_split_same_total_branches[T05_BRANCH_AS_OUTPUT_COORDINATES][
+            "excluded_atom_count"
+        ] = 2
+        wrong_split_same_total_branches[T05_BRANCH_AS_OUTPUT_COORDINATES][
+            "total_model_atom_count"
+        ] = 285
+        with self.subTest("wrong_non_water_water_split_with_matching_total_rejected"):
+            with self.assertRaisesRegex(
+                ValueError,
+                r"t05_branches\['as_output_coordinates'\]\.contact_atom_denominator \(283\) "
+                r"does not match supplied coordinate non-water atom count \(284\)",
+            ):
+                build_t05_and_covalent_geometry_evaluator_contract(
+                    target_id="1SAR",
+                    t05_branches=wrong_split_same_total_branches,
+                    covalent_geometry_channels=covalent_285_channels,
+                    standardized_coordinate_bytes=std_288_pdb,
+                    as_output_coordinate_bytes=as_out_285_pdb,
+                )
+
+        # 4. Wrong known-scope contact_atom_denominator rejects even when optional accounting triple is omitted:
+        for branch_key, bad_denom, expected_non_water in (
+            (T05_BRANCH_AS_OUTPUT_COORDINATES, 1, 284),
+            (T05_BRANCH_AS_OUTPUT_COORDINATES, 285, 284),
+            (T05_BRANCH_STANDARDIZED_REDUCE_PROBE, 288, 287),
+        ):
+            bad_omitted_triple = copy.deepcopy(omitted_triple_branches)
+            bad_omitted_triple[branch_key]["contact_atom_denominator"] = (
+                bad_denom
+            )
+            declared_bad_omitted = (
+                build_t05_and_covalent_geometry_evaluator_contract(
+                    target_id="1SAR",
+                    t05_branches=bad_omitted_triple,
+                    covalent_geometry_channels=covalent_285_channels,
+                )
+            )
+            expected_re = (
+                rf"t05_branches\['{re.escape(branch_key)}'\]\.contact_atom_denominator "
+                rf"\({bad_denom}\) does not match supplied coordinate non-water atom count "
+                rf"\({expected_non_water}\)"
+            )
+            with self.subTest(
+                branch_id=branch_key,
+                bad_denom_without_accounting_triple=bad_denom,
+            ):
+                with self.assertRaisesRegex(ValueError, expected_re):
+                    build_t05_and_covalent_geometry_evaluator_contract(
+                        target_id="1SAR",
+                        t05_branches=bad_omitted_triple,
+                        covalent_geometry_channels=covalent_285_channels,
+                        standardized_coordinate_bytes=std_288_pdb,
+                        as_output_coordinate_bytes=as_out_285_pdb,
+                    )
+                with self.assertRaisesRegex(ValueError, expected_re):
+                    verify_t05_and_covalent_geometry_evaluator_contract(
+                        declared_bad_omitted,
+                        standardized_coordinate_bytes=std_288_pdb,
+                        as_output_coordinate_bytes=as_out_285_pdb,
+                        expected_target_id="1SAR",
+                    )
+
+        # 5. Unknown classifier scope: raw total_model_atom_count is checked against actual inventory
+        #    atom_count when supplied, while no native Probe occupancy/altloc/contact mask is inferred:
+        unknown_scope_honest_total = copy.deepcopy(honest_285_branches)
+        unknown_scope_honest_total[T05_BRANCH_AS_OUTPUT_COORDINATES][
+            "atom_classifier_scope"
+        ] = "custom_unassessed_probe_selection_scope"
+        unknown_scope_honest_total[T05_BRANCH_AS_OUTPUT_COORDINATES][
+            "contact_atom_denominator"
+        ] = 200
+        unknown_scope_honest_total[T05_BRANCH_AS_OUTPUT_COORDINATES][
+            "included_atom_count"
+        ] = 200
+        unknown_scope_honest_total[T05_BRANCH_AS_OUTPUT_COORDINATES][
+            "excluded_atom_count"
+        ] = 85
+        unknown_scope_honest_total[T05_BRANCH_AS_OUTPUT_COORDINATES][
+            "total_model_atom_count"
+        ] = 285
+        unknown_scope_contract = (
+            build_t05_and_covalent_geometry_evaluator_contract(
+                target_id="1SAR",
+                t05_branches=unknown_scope_honest_total,
+                covalent_geometry_channels=covalent_285_channels,
+                standardized_coordinate_bytes=std_288_pdb,
+                as_output_coordinate_bytes=as_out_285_pdb,
+            )
+        )
+        self.assertEqual(
+            unknown_scope_contract["t05_branches"][1]["atom_classifier_scope"],
+            "custom_unassessed_probe_selection_scope",
+        )
+        self.assertEqual(
+            unknown_scope_contract["t05_branches"][1][
+                "contact_atom_denominator"
+            ],
+            200,
+        )
+        verify_t05_and_covalent_geometry_evaluator_contract(
+            unknown_scope_contract,
+            standardized_coordinate_bytes=std_288_pdb,
+            as_output_coordinate_bytes=as_out_285_pdb,
+            expected_target_id="1SAR",
+        )
+
+        unknown_scope_bad_total = copy.deepcopy(unknown_scope_honest_total)
+        unknown_scope_bad_total[T05_BRANCH_AS_OUTPUT_COORDINATES][
+            "contact_atom_denominator"
+        ] = 80
+        unknown_scope_bad_total[T05_BRANCH_AS_OUTPUT_COORDINATES][
+            "included_atom_count"
+        ] = 80
+        unknown_scope_bad_total[T05_BRANCH_AS_OUTPUT_COORDINATES][
+            "excluded_atom_count"
+        ] = 20
+        unknown_scope_bad_total[T05_BRANCH_AS_OUTPUT_COORDINATES][
+            "total_model_atom_count"
+        ] = 100
+        declared_unknown_bad_total = (
+            build_t05_and_covalent_geometry_evaluator_contract(
+                target_id="1SAR",
+                t05_branches=unknown_scope_bad_total,
+                covalent_geometry_channels=covalent_285_channels,
+            )
+        )
+        with self.subTest("unknown_scope_wrong_total_rejected"):
+            with self.assertRaisesRegex(
+                ValueError,
+                r"t05_branches\['as_output_coordinates'\]\.total_model_atom_count \(100\) "
+                r"does not match supplied coordinate PDB inventory atom_count \(285\)",
+            ):
+                build_t05_and_covalent_geometry_evaluator_contract(
+                    target_id="1SAR",
+                    t05_branches=unknown_scope_bad_total,
+                    covalent_geometry_channels=covalent_285_channels,
+                    standardized_coordinate_bytes=std_288_pdb,
+                    as_output_coordinate_bytes=as_out_285_pdb,
+                )
+            with self.assertRaisesRegex(
+                ValueError,
+                r"t05_branches\['as_output_coordinates'\]\.total_model_atom_count \(100\) "
+                r"does not match supplied coordinate PDB inventory atom_count \(285\)",
+            ):
+                verify_t05_and_covalent_geometry_evaluator_contract(
+                    declared_unknown_bad_total,
+                    standardized_coordinate_bytes=std_288_pdb,
+                    as_output_coordinate_bytes=as_out_285_pdb,
+                    expected_target_id="1SAR",
+                )
+
+        # 6. Unsupported supplied coordinate shape (mmCIF text bytes with matching SHA-256)
+        #    is rejected contextually using the existing PDB inventory parser:
+        mmcif_bytes = (
+            b"data_anon_model\n"
+            b"loop_ _atom_site.group_PDB _atom_site.id _atom_site.type_symbol\n"
+            b"ATOM 1 N\n"
+        )
+        mmcif_sha = sha256_bytes(mmcif_bytes)
+        mmcif_branches = copy.deepcopy(honest_285_branches)
+        mmcif_branches[T05_BRANCH_AS_OUTPUT_COORDINATES][
+            "input_coordinate_sha256"
+        ] = mmcif_sha
+        mmcif_branches[T05_BRANCH_STANDARDIZED_REDUCE_PROBE][
+            "transformation_input_coordinate_sha256"
+        ] = mmcif_sha
+        mmcif_covalent = copy.deepcopy(covalent_285_channels)
+        for cid in REQUIRED_COVALENT_GEOMETRY_CHANNEL_IDS:
+            mmcif_covalent[cid]["input_coordinate_sha256"] = mmcif_sha
+        with self.subTest("unsupported_mmcif_coordinate_shape_rejected_contextually"):
+            with self.assertRaisesRegex(
+                ValueError,
+                r"t05_branches\['as_output_coordinates'\] coordinate bytes failed "
+                r"PDB atom-inventory validation: .*mmCIF is rejected",
+            ):
+                build_t05_and_covalent_geometry_evaluator_contract(
+                    target_id="1SAR",
+                    t05_branches=mmcif_branches,
+                    covalent_geometry_channels=mmcif_covalent,
+                    as_output_coordinate_bytes=mmcif_bytes,
+                )
+
     @staticmethod
     def _build_t16_homodimer_pdb_bytes(
         *,

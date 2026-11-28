@@ -13743,6 +13743,683 @@ class TestTask2320SymmetryPopulationAndRegistryContract(unittest.TestCase):
                     supplied_images_document=le_stack["sup_doc"],
                 )
 
+    def test_task4580_reject_same_parent_supplied_image_coordinate_collisions(
+        self,
+    ) -> None:
+        """Task 4580 (issue 1679): reject non-identity fixed-point and duplicate same-parent supplied-image coordinate collisions."""
+        ctx_fixture = TestStage3ActiveSiteSymmetryContextContract()
+        zn_key = [1, "A", 201, "", "ZN", "ZN", ""]
+
+        def _build_12_atom_collision_probe_stack(
+            *,
+            pdb_bytes: bytes | None = None,
+            unit_cell: list[float],
+            space_group_symbol: str,
+            space_group_operations: list[str],
+            image_requests: list[dict[str, Any]],
+        ) -> dict[str, Any]:
+            (
+                raw_pdb,
+                inv,
+                ann_doc,
+                cls_rec,
+                sel_doc,
+                _,
+                meta_doc,
+                _,
+                _,
+            ) = ctx_fixture._build_symmetry_context_fixture_bundle(
+                pdb_bytes=pdb_bytes,
+                unit_cell=unit_cell,
+                space_group_symbol=space_group_symbol,
+                space_group_operations=space_group_operations,
+            )
+            sel_doc["conventions"][
+                "solvent_and_other_hetatm_eligibility_policy"
+            ] = "include_water_and_other_hetatm"
+            sel_rec = validate_active_site_selection_contract(
+                sel_doc,
+                inventory_record=inv,
+                classification_record=cls_rec,
+                annotation_document=ann_doc,
+                parent_model_bytes=raw_pdb,
+                require_resolved=True,
+                expected_parent_dataset_id="SYNTH_T01_DS01",
+                expected_parent_mtz_sha256="b" * 64,
+            )
+            meta_rec = validate_active_site_target_metadata_contract(
+                meta_doc,
+                inventory_record=inv,
+                selection_contract_record=sel_rec,
+            )
+            sym_doc = build_active_site_symmetry_context_document(
+                target_id="SYNTH_T01",
+                parent_model_sha256=inv["parent_model_sha256"],
+                inventory_sha256=inv["inventory_sha256"],
+                annotation_document_sha256=cls_rec[
+                    "annotation_document_sha256"
+                ],
+                classification_contract_sha256=cls_rec[
+                    "classification_contract_sha256"
+                ],
+                selection_document_sha256=sel_rec["selection_document_sha256"],
+                selection_contract_sha256=sel_rec["selection_contract_sha256"],
+                target_metadata_sha256=meta_rec["target_metadata_sha256"],
+                target_metadata_contract_sha256=meta_rec[
+                    "target_metadata_contract_sha256"
+                ],
+                parent_dataset_id=meta_rec["parent_dataset_id"],
+                parent_mtz_sha256=meta_rec["parent_mtz_sha256"],
+                unit_cell=unit_cell,
+                space_group_symbol=space_group_symbol,
+                space_group_operations=space_group_operations,
+                coordinate_setting=SYMMETRY_COORDINATE_SETTING_STANDARD,
+                synthetic_example_convention_only=True,
+            )
+            sym_rec = validate_active_site_symmetry_context_contract(
+                sym_doc,
+                parent_model_bytes=raw_pdb,
+                annotation_document=ann_doc,
+                selection_document=sel_doc,
+                target_metadata_document=meta_doc,
+                inventory_record=inv,
+                classification_record=cls_rec,
+                selection_contract_record=sel_rec,
+                target_metadata_contract_record=meta_rec,
+            )
+            sup_doc = build_active_site_supplied_symmetry_images_document(
+                target_id="SYNTH_T01",
+                parent_model_sha256=inv["parent_model_sha256"],
+                inventory_sha256=inv["inventory_sha256"],
+                annotation_document_sha256=cls_rec[
+                    "annotation_document_sha256"
+                ],
+                classification_contract_sha256=cls_rec[
+                    "classification_contract_sha256"
+                ],
+                selection_document_sha256=sel_rec["selection_document_sha256"],
+                selection_contract_sha256=sel_rec["selection_contract_sha256"],
+                target_metadata_sha256=meta_rec["target_metadata_sha256"],
+                target_metadata_contract_sha256=meta_rec[
+                    "target_metadata_contract_sha256"
+                ],
+                symmetry_context_sha256=sym_rec["symmetry_context_sha256"],
+                symmetry_context_contract_sha256=sym_rec[
+                    "symmetry_context_contract_sha256"
+                ],
+                parent_dataset_id=meta_rec["parent_dataset_id"],
+                parent_mtz_sha256=meta_rec["parent_mtz_sha256"],
+                image_requests=image_requests,
+                synthetic_example_convention_only=True,
+            )
+            sup_rec = derive_active_site_supplied_symmetry_images(
+                sup_doc,
+                parent_model_bytes=raw_pdb,
+                annotation_document=ann_doc,
+                selection_document=sel_doc,
+                target_metadata_document=meta_doc,
+                symmetry_context_document=sym_doc,
+                inventory_record=inv,
+                classification_record=cls_rec,
+                selection_contract_record=sel_rec,
+                target_metadata_contract_record=meta_rec,
+                symmetry_context_record=sym_rec,
+            )
+            return {
+                "pdb_bytes": raw_pdb,
+                "inv": inv,
+                "ann": ann_doc,
+                "cls": cls_rec,
+                "sel_doc": sel_doc,
+                "sel_rec": sel_rec,
+                "meta_doc": meta_doc,
+                "meta_rec": meta_rec,
+                "sym_doc": sym_doc,
+                "sym_rec": sym_rec,
+                "sup_doc": sup_doc,
+                "sup_rec": sup_rec,
+            }
+
+        def _assert_all_population_registry_and_replay_routes_reject(
+            bad_stack: dict[str, Any],
+            *,
+            valid_pop_template: dict[str, Any],
+            valid_reg_template: dict[str, Any],
+            expected_pattern: str,
+        ) -> None:
+            source_kwargs = {
+                "parent_model_bytes": bad_stack["pdb_bytes"],
+                "annotation_document": bad_stack["ann"],
+                "selection_document": bad_stack["sel_doc"],
+                "target_metadata_document": bad_stack["meta_doc"],
+                "symmetry_context_document": bad_stack["sym_doc"],
+                "supplied_images_document": bad_stack["sup_doc"],
+            }
+            record_kwargs = {
+                "inventory_record": bad_stack["inv"],
+                "classification_record": bad_stack["cls"],
+                "selection_contract_record": bad_stack["sel_rec"],
+                "target_metadata_contract_record": bad_stack["meta_rec"],
+                "symmetry_context_record": bad_stack["sym_rec"],
+                "supplied_images_record": bad_stack["sup_rec"],
+            }
+            for pop_fn in (
+                derive_active_site_supplied_image_population_geometry,
+                validate_active_site_supplied_image_population_geometry_contract,
+            ):
+                with self.assertRaisesRegex(ValueError, expected_pattern):
+                    pop_fn(**source_kwargs)
+                with self.assertRaisesRegex(ValueError, expected_pattern):
+                    pop_fn(**source_kwargs, **record_kwargs)
+
+            for reg_fn in (
+                derive_active_site_result_free_registry,
+                build_active_site_result_free_registry,
+                validate_active_site_result_free_registry_contract,
+            ):
+                with self.assertRaisesRegex(ValueError, expected_pattern):
+                    reg_fn(**source_kwargs)
+                with self.assertRaisesRegex(ValueError, expected_pattern):
+                    reg_fn(**source_kwargs, **record_kwargs)
+
+            # Re-pin and rehash valid template receipts to match bad_stack["sup_rec"] so outer digest
+            # checks pass and replay verifiers must reach the population collision guard.
+            rehashed_pop = copy.deepcopy(valid_pop_template)
+            rehashed_pop["supplied_images_document_sha256"] = bad_stack[
+                "sup_rec"
+            ]["supplied_images_document_sha256"]
+            rehashed_pop["supplied_images_contract_sha256"] = bad_stack[
+                "sup_rec"
+            ]["supplied_images_contract_sha256"]
+            rehashed_pop["supplied_image_count"] = bad_stack["sup_rec"][
+                "supplied_image_count"
+            ]
+            without_pop_sha = {
+                k: v
+                for k, v in rehashed_pop.items()
+                if k != "local_geometry_contract_sha256"
+            }
+            rehashed_pop["local_geometry_contract_sha256"] = (
+                canonical_json_sha256(
+                    stamp_result_free_receipt(without_pop_sha)
+                )
+            )
+            for candidate_pop in (valid_pop_template, rehashed_pop):
+                with self.assertRaisesRegex(ValueError, expected_pattern):
+                    verify_active_site_supplied_image_population_geometry_record(
+                        candidate_pop,
+                        **source_kwargs,
+                    )
+                with self.assertRaisesRegex(ValueError, expected_pattern):
+                    verify_active_site_supplied_image_population_geometry_record(
+                        candidate_pop,
+                        **source_kwargs,
+                        **record_kwargs,
+                    )
+
+            rehashed_reg = copy.deepcopy(valid_reg_template)
+            rehashed_reg["supplied_images_document_sha256"] = bad_stack[
+                "sup_rec"
+            ]["supplied_images_document_sha256"]
+            rehashed_reg["supplied_images_contract_sha256"] = bad_stack[
+                "sup_rec"
+            ]["supplied_images_contract_sha256"]
+            rehashed_reg["supplied_image_count"] = bad_stack["sup_rec"][
+                "supplied_image_count"
+            ]
+            rehashed_reg["source_and_contract_pins"][
+                "supplied_images_document_sha256"
+            ] = bad_stack["sup_rec"]["supplied_images_document_sha256"]
+            rehashed_reg["source_and_contract_pins"][
+                "supplied_images_contract_sha256"
+            ] = bad_stack["sup_rec"]["supplied_images_contract_sha256"]
+            rehashed_reg["component_status_reports"][
+                "image_transform_validity"
+            ]["supplied_image_count"] = bad_stack["sup_rec"][
+                "supplied_image_count"
+            ]
+            without_reg_sha = {
+                k: v
+                for k, v in rehashed_reg.items()
+                if k != "registry_contract_sha256"
+            }
+            rehashed_reg["registry_contract_sha256"] = canonical_json_sha256(
+                stamp_result_free_receipt(without_reg_sha)
+            )
+            for candidate_reg in (valid_reg_template, rehashed_reg):
+                with self.assertRaisesRegex(ValueError, expected_pattern):
+                    verify_active_site_result_free_registry_record(
+                        candidate_reg,
+                        **source_kwargs,
+                    )
+                with self.assertRaisesRegex(ValueError, expected_pattern):
+                    verify_active_site_result_free_registry_record(
+                        candidate_reg,
+                        **source_kwargs,
+                        **record_kwargs,
+                    )
+
+        # 1. Orthogonal 10 A P 1 2 1 cell, Zn(5, 5, 5):
+        #    - without_image passes with 2 inner-sphere ASU members and 3 4A B-shell members (denom 2.55)
+        #    - non-identity fixed-point request (-x,y,-z + [1, 0, 1] -> (5, 5, 5)) remains valid at
+        #      coordinate-only transform derivation, but rejects at population/registry/replay boundaries
+        #    - literal identity ('x,y,z' + [0, 0, 0]) remains rejected with the existing identity error.
+        p121_cell = [10.0, 10.0, 10.0, 90.0, 90.0, 90.0]
+        p121_ops = ["x,y,z", "-x,y,-z"]
+        p121_fixed_req = {
+            "parent_atom_identity_key": zn_key,
+            "symmetry_operation": "-x,y,-z",
+            "operation_index": 1,
+            "lattice_translation": [1, 0, 1],
+        }
+        p121_id_req = {
+            "parent_atom_identity_key": zn_key,
+            "symmetry_operation": "x,y,z",
+            "operation_index": 0,
+            "lattice_translation": [0, 0, 0],
+        }
+
+        p121_empty = _build_12_atom_collision_probe_stack(
+            unit_cell=p121_cell,
+            space_group_symbol="P 1 2 1",
+            space_group_operations=p121_ops,
+            image_requests=[],
+        )
+        p121_empty_pop = derive_active_site_supplied_image_population_geometry(
+            parent_model_bytes=p121_empty["pdb_bytes"],
+            annotation_document=p121_empty["ann"],
+            selection_document=p121_empty["sel_doc"],
+            target_metadata_document=p121_empty["meta_doc"],
+            symmetry_context_document=p121_empty["sym_doc"],
+            supplied_images_document=p121_empty["sup_doc"],
+        )
+        p121_empty_reg = derive_active_site_result_free_registry(
+            parent_model_bytes=p121_empty["pdb_bytes"],
+            annotation_document=p121_empty["ann"],
+            selection_document=p121_empty["sel_doc"],
+            target_metadata_document=p121_empty["meta_doc"],
+            symmetry_context_document=p121_empty["sym_doc"],
+            supplied_images_document=p121_empty["sup_doc"],
+            population_geometry_record=p121_empty_pop,
+        )
+        p121_empty_metal = p121_empty_pop["modeled_metal_site_geometries"][0]
+        self.assertEqual(p121_empty_metal["member_atom_count"], 2)
+        self.assertEqual(p121_empty_metal["asu_member_atom_count"], 2)
+        self.assertEqual(
+            p121_empty_metal["supplied_image_member_atom_count"], 0
+        )
+        self.assertEqual(
+            p121_empty_metal["local_b_factor_shell_4a"]["member_atom_count"], 3
+        )
+        self.assertEqual(
+            p121_empty_metal["local_b_factor_shell_4a"][
+                "occupancy_denominator"
+            ],
+            2.55,
+        )
+        self.assertIs(p121_empty_pop["special_position_merging_applied"], False)
+        self.assertIs(p121_empty_pop["prefreeze_ready"], False)
+        self.assertIsNone(p121_empty_pop["selected_identifier"])
+
+        p121_fixed = _build_12_atom_collision_probe_stack(
+            unit_cell=p121_cell,
+            space_group_symbol="P 1 2 1",
+            space_group_operations=p121_ops,
+            image_requests=[p121_fixed_req],
+        )
+        # Coordinate-only supplied-image transform derivation and replay remain valid:
+        self.assertEqual(p121_fixed["sup_rec"]["supplied_image_count"], 1)
+        fixed_img = p121_fixed["sup_rec"]["supplied_images"][0]
+        self.assertIs(fixed_img["is_asu_identity_transform"], False)
+        self.assertEqual(
+            fixed_img["parent_cartesian_coordinates"], [5.0, 5.0, 5.0]
+        )
+        self.assertEqual(fixed_img["coordinates"], [5.0, 5.0, 5.0])
+        self.assertEqual(
+            fixed_img["parent_fractional_coordinates"], [0.5, 0.5, 0.5]
+        )
+        self.assertEqual(
+            fixed_img["translated_fractional_coordinates"], [0.5, 0.5, 0.5]
+        )
+        verify_active_site_supplied_symmetry_images_record(
+            p121_fixed["sup_rec"],
+            parent_model_bytes=p121_fixed["pdb_bytes"],
+            annotation_document=p121_fixed["ann"],
+            selection_document=p121_fixed["sel_doc"],
+            target_metadata_document=p121_fixed["meta_doc"],
+            symmetry_context_document=p121_fixed["sym_doc"],
+            supplied_images_document=p121_fixed["sup_doc"],
+        )
+        _assert_all_population_registry_and_replay_routes_reject(
+            p121_fixed,
+            valid_pop_template=p121_empty_pop,
+            valid_reg_template=p121_empty_reg,
+            expected_pattern=(
+                r"Unsupported same-parent coordinate collision.*coincides with its own ASU parent atom"
+            ),
+        )
+
+        p121_identity = _build_12_atom_collision_probe_stack(
+            unit_cell=p121_cell,
+            space_group_symbol="P 1 2 1",
+            space_group_operations=p121_ops,
+            image_requests=[p121_id_req],
+        )
+        self.assertIs(
+            p121_identity["sup_rec"]["supplied_images"][0][
+                "is_asu_identity_transform"
+            ],
+            True,
+        )
+        _assert_all_population_registry_and_replay_routes_reject(
+            p121_identity,
+            valid_pop_template=p121_empty_pop,
+            valid_reg_template=p121_empty_reg,
+            expected_pattern=r"uses the ASU identity transform",
+        )
+
+        # 2. Owned geometric control: change only the Zn source x coordinate to 5.125 and rebuild every
+        #    source pin; the same P 1 2 1 request (-x,y,-z + [1, 0, 1]) yields x=4.875, a distinct
+        #    same-parent symmetry neighbor at distance 0.25 A, which remains admissible across
+        #    population geometry, result-free registry, and source replay.
+        pdb_zn_5125 = _build_positive_12_atom_pdb_bytes().replace(
+            b"   5.000   5.000   5.000",
+            b"   5.125   5.000   5.000",
+            1,
+        )
+        self.assertNotEqual(pdb_zn_5125, _build_positive_12_atom_pdb_bytes())
+        p121_shifted = _build_12_atom_collision_probe_stack(
+            pdb_bytes=pdb_zn_5125,
+            unit_cell=p121_cell,
+            space_group_symbol="P 1 2 1",
+            space_group_operations=p121_ops,
+            image_requests=[p121_fixed_req],
+        )
+        shifted_img = p121_shifted["sup_rec"]["supplied_images"][0]
+        self.assertEqual(
+            shifted_img["parent_cartesian_coordinates"], [5.125, 5.0, 5.0]
+        )
+        self.assertEqual(len(shifted_img["parent_fractional_coordinates"]), 3)
+        for actual_pf, expected_pf in zip(
+            shifted_img["parent_fractional_coordinates"],
+            (0.5125, 0.5, 0.5),
+            strict=True,
+        ):
+            self.assertAlmostEqual(actual_pf, expected_pf, places=12)
+        self.assertEqual(
+            len(shifted_img["translated_fractional_coordinates"]), 3
+        )
+        for actual_tf, expected_tf in zip(
+            shifted_img["translated_fractional_coordinates"],
+            (0.4875, 0.5, 0.5),
+            strict=True,
+        ):
+            self.assertAlmostEqual(actual_tf, expected_tf, places=12)
+        self.assertEqual(len(shifted_img["coordinates"]), 3)
+        for actual_c, expected_c in zip(
+            shifted_img["coordinates"],
+            (4.875, 5.0, 5.0),
+            strict=True,
+        ):
+            self.assertAlmostEqual(actual_c, expected_c, places=12)
+        self.assertAlmostEqual(shifted_img["x"], 4.875, places=12)
+        self.assertEqual(shifted_img["y"], 5.0)
+        self.assertEqual(shifted_img["z"], 5.0)
+        self.assertNotEqual(
+            shifted_img["coordinates"],
+            shifted_img["parent_cartesian_coordinates"],
+        )
+        self.assertNotEqual(
+            shifted_img["translated_fractional_coordinates"],
+            shifted_img["parent_fractional_coordinates"],
+        )
+
+        p121_shifted_pop = derive_active_site_supplied_image_population_geometry(
+            parent_model_bytes=p121_shifted["pdb_bytes"],
+            annotation_document=p121_shifted["ann"],
+            selection_document=p121_shifted["sel_doc"],
+            target_metadata_document=p121_shifted["meta_doc"],
+            symmetry_context_document=p121_shifted["sym_doc"],
+            supplied_images_document=p121_shifted["sup_doc"],
+            inventory_record=p121_shifted["inv"],
+            classification_record=p121_shifted["cls"],
+            selection_contract_record=p121_shifted["sel_rec"],
+            target_metadata_contract_record=p121_shifted["meta_rec"],
+            symmetry_context_record=p121_shifted["sym_rec"],
+            supplied_images_record=p121_shifted["sup_rec"],
+            expected_parent_model_sha256=p121_shifted["inv"][
+                "parent_model_sha256"
+            ],
+            expected_inventory_sha256=p121_shifted["inv"]["inventory_sha256"],
+            expected_annotation_document_sha256=p121_shifted["cls"][
+                "annotation_document_sha256"
+            ],
+            expected_classification_contract_sha256=p121_shifted["cls"][
+                "classification_contract_sha256"
+            ],
+            expected_selection_document_sha256=p121_shifted["sel_rec"][
+                "selection_document_sha256"
+            ],
+            expected_selection_contract_sha256=p121_shifted["sel_rec"][
+                "selection_contract_sha256"
+            ],
+            expected_target_metadata_sha256=p121_shifted["meta_rec"][
+                "target_metadata_sha256"
+            ],
+            expected_target_metadata_contract_sha256=p121_shifted["meta_rec"][
+                "target_metadata_contract_sha256"
+            ],
+            expected_symmetry_context_sha256=p121_shifted["sym_rec"][
+                "symmetry_context_sha256"
+            ],
+            expected_symmetry_context_contract_sha256=p121_shifted["sym_rec"][
+                "symmetry_context_contract_sha256"
+            ],
+            expected_supplied_images_document_sha256=p121_shifted["sup_rec"][
+                "supplied_images_document_sha256"
+            ],
+            expected_supplied_images_contract_sha256=p121_shifted["sup_rec"][
+                "supplied_images_contract_sha256"
+            ],
+        )
+        self.assertEqual(p121_shifted_pop["admitted_supplied_image_count"], 1)
+        shifted_metal = p121_shifted_pop["modeled_metal_site_geometries"][0]
+        self.assertEqual(
+            shifted_metal["anchor_coordinates_xyz"], [5.125, 5.0, 5.0]
+        )
+        self.assertEqual(shifted_metal["member_atom_count"], 3)
+        self.assertEqual(shifted_metal["asu_member_atom_count"], 2)
+        self.assertEqual(shifted_metal["supplied_image_member_atom_count"], 1)
+        shifted_img_member = [
+            m for m in shifted_metal["member_atoms"] if m["is_symmetry_image"]
+        ][0]
+        self.assertEqual(len(shifted_img_member["coordinates_xyz"]), 3)
+        for actual_mc, expected_mc in zip(
+            shifted_img_member["coordinates_xyz"],
+            (4.875, 5.0, 5.0),
+            strict=True,
+        ):
+            self.assertAlmostEqual(actual_mc, expected_mc, places=12)
+        self.assertAlmostEqual(
+            shifted_img_member["distance_a"], 0.25, places=12
+        )
+        self.assertEqual(
+            shifted_metal["local_b_factor_shell_4a"]["member_atom_count"], 4
+        )
+        self.assertAlmostEqual(
+            shifted_metal["local_b_factor_shell_4a"]["occupancy_denominator"],
+            3.55,
+            places=12,
+        )
+        self.assertIs(
+            p121_shifted_pop["special_position_merging_applied"], False
+        )
+        self.assertIs(p121_shifted_pop["prefreeze_ready"], False)
+        self.assertIsNone(p121_shifted_pop["selected_identifier"])
+
+        verified_shifted_pop = (
+            verify_active_site_supplied_image_population_geometry_record(
+                p121_shifted_pop,
+                parent_model_bytes=p121_shifted["pdb_bytes"],
+                annotation_document=p121_shifted["ann"],
+                selection_document=p121_shifted["sel_doc"],
+                target_metadata_document=p121_shifted["meta_doc"],
+                symmetry_context_document=p121_shifted["sym_doc"],
+                supplied_images_document=p121_shifted["sup_doc"],
+            )
+        )
+        self.assertEqual(verified_shifted_pop, p121_shifted_pop)
+        p121_shifted_reg = derive_active_site_result_free_registry(
+            parent_model_bytes=p121_shifted["pdb_bytes"],
+            annotation_document=p121_shifted["ann"],
+            selection_document=p121_shifted["sel_doc"],
+            target_metadata_document=p121_shifted["meta_doc"],
+            symmetry_context_document=p121_shifted["sym_doc"],
+            supplied_images_document=p121_shifted["sup_doc"],
+            population_geometry_record=p121_shifted_pop,
+        )
+        verified_shifted_reg = verify_active_site_result_free_registry_record(
+            p121_shifted_reg,
+            parent_model_bytes=p121_shifted["pdb_bytes"],
+            annotation_document=p121_shifted["ann"],
+            selection_document=p121_shifted["sel_doc"],
+            target_metadata_document=p121_shifted["meta_doc"],
+            symmetry_context_document=p121_shifted["sym_doc"],
+            supplied_images_document=p121_shifted["sup_doc"],
+            population_geometry_record=p121_shifted_pop,
+        )
+        self.assertEqual(verified_shifted_reg, p121_shifted_reg)
+
+        # 3. Orthogonal 2 A P 2 2 2 cell, Zn(5, 5, 5):
+        #    - req_a ('-x,-y,z' + [5, 5, -1]) and req_b ('x,-y,-z' + [0, 5, 4]) both map Zn to (5, 5, 3)
+        #    - single-image positive ([req_a] and [req_b] individually) passes across population, registry, and replay
+        #    - duplicate same-parent image pair ([req_a, req_b]) and its reversed ordering ([req_b, req_a])
+        #      remain valid at coordinate-only transform derivation, but reject at population, registry, and replay boundaries.
+        p222_cell = [2.0, 2.0, 2.0, 90.0, 90.0, 90.0]
+        p222_ops = ["x,y,z", "-x,-y,z", "x,-y,-z", "-x,y,-z"]
+        req_a = {
+            "parent_atom_identity_key": zn_key,
+            "symmetry_operation": "-x,-y,z",
+            "operation_index": 1,
+            "lattice_translation": [5, 5, -1],
+        }
+        req_b = {
+            "parent_atom_identity_key": zn_key,
+            "symmetry_operation": "x,-y,-z",
+            "operation_index": 2,
+            "lattice_translation": [0, 5, 4],
+        }
+
+        p222_one_pop: dict[str, Any] | None = None
+        p222_one_reg: dict[str, Any] | None = None
+        for single_req in (req_a, req_b):
+            p222_one = _build_12_atom_collision_probe_stack(
+                unit_cell=p222_cell,
+                space_group_symbol="P 2 2 2",
+                space_group_operations=p222_ops,
+                image_requests=[single_req],
+            )
+            one_img = p222_one["sup_rec"]["supplied_images"][0]
+            self.assertEqual(one_img["coordinates"], [5.0, 5.0, 3.0])
+            self.assertEqual(
+                one_img["translated_fractional_coordinates"], [2.5, 2.5, 1.5]
+            )
+            pop_single = derive_active_site_supplied_image_population_geometry(
+                parent_model_bytes=p222_one["pdb_bytes"],
+                annotation_document=p222_one["ann"],
+                selection_document=p222_one["sel_doc"],
+                target_metadata_document=p222_one["meta_doc"],
+                symmetry_context_document=p222_one["sym_doc"],
+                supplied_images_document=p222_one["sup_doc"],
+            )
+            reg_single = derive_active_site_result_free_registry(
+                parent_model_bytes=p222_one["pdb_bytes"],
+                annotation_document=p222_one["ann"],
+                selection_document=p222_one["sel_doc"],
+                target_metadata_document=p222_one["meta_doc"],
+                symmetry_context_document=p222_one["sym_doc"],
+                supplied_images_document=p222_one["sup_doc"],
+                population_geometry_record=pop_single,
+            )
+            verify_active_site_supplied_image_population_geometry_record(
+                pop_single,
+                parent_model_bytes=p222_one["pdb_bytes"],
+                annotation_document=p222_one["ann"],
+                selection_document=p222_one["sel_doc"],
+                target_metadata_document=p222_one["meta_doc"],
+                symmetry_context_document=p222_one["sym_doc"],
+                supplied_images_document=p222_one["sup_doc"],
+            )
+            verify_active_site_result_free_registry_record(
+                reg_single,
+                parent_model_bytes=p222_one["pdb_bytes"],
+                annotation_document=p222_one["ann"],
+                selection_document=p222_one["sel_doc"],
+                target_metadata_document=p222_one["meta_doc"],
+                symmetry_context_document=p222_one["sym_doc"],
+                supplied_images_document=p222_one["sup_doc"],
+                population_geometry_record=pop_single,
+            )
+            m_single = pop_single["modeled_metal_site_geometries"][0]
+            self.assertEqual(m_single["member_atom_count"], 3)
+            self.assertEqual(m_single["asu_member_atom_count"], 2)
+            self.assertEqual(m_single["supplied_image_member_atom_count"], 1)
+            img_member_single = [
+                m for m in m_single["member_atoms"] if m["is_symmetry_image"]
+            ][0]
+            self.assertEqual(
+                img_member_single["coordinates_xyz"], [5.0, 5.0, 3.0]
+            )
+            self.assertEqual(img_member_single["distance_a"], 2.0)
+            self.assertEqual(
+                m_single["local_b_factor_shell_4a"]["member_atom_count"], 4
+            )
+            self.assertEqual(
+                m_single["local_b_factor_shell_4a"]["occupancy_denominator"],
+                3.55,
+            )
+            self.assertIs(pop_single["special_position_merging_applied"], False)
+            self.assertIs(pop_single["prefreeze_ready"], False)
+            self.assertIsNone(pop_single["selected_identifier"])
+            if p222_one_pop is None:
+                p222_one_pop = pop_single
+                p222_one_reg = reg_single
+
+        assert p222_one_pop is not None and p222_one_reg is not None
+
+        for pair_requests in ([req_a, req_b], [req_b, req_a]):
+            p222_pair = _build_12_atom_collision_probe_stack(
+                unit_cell=p222_cell,
+                space_group_symbol="P 2 2 2",
+                space_group_operations=p222_ops,
+                image_requests=pair_requests,
+            )
+            # Coordinate-only transform derivation and replay remain valid for both orderings:
+            self.assertEqual(p222_pair["sup_rec"]["supplied_image_count"], 2)
+            for pair_img in p222_pair["sup_rec"]["supplied_images"]:
+                self.assertEqual(pair_img["coordinates"], [5.0, 5.0, 3.0])
+                self.assertEqual(
+                    pair_img["translated_fractional_coordinates"],
+                    [2.5, 2.5, 1.5],
+                )
+            verify_active_site_supplied_symmetry_images_record(
+                p222_pair["sup_rec"],
+                parent_model_bytes=p222_pair["pdb_bytes"],
+                annotation_document=p222_pair["ann"],
+                selection_document=p222_pair["sel_doc"],
+                target_metadata_document=p222_pair["meta_doc"],
+                symmetry_context_document=p222_pair["sym_doc"],
+                supplied_images_document=p222_pair["sup_doc"],
+            )
+            _assert_all_population_registry_and_replay_routes_reject(
+                p222_pair,
+                valid_pop_template=p222_one_pop,
+                valid_reg_template=p222_one_reg,
+                expected_pattern=(
+                    r"Unsupported same-parent supplied-image coordinate collision.*coincides with supplied image"
+                ),
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

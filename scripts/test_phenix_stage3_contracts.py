@@ -15,6 +15,7 @@ if str(_SCRIPTS_DIR) not in sys.path:
 
 from phenix_stage3_contracts import (  # noqa: E402
     REGISTRATION_STATUS,
+    RESULT_FREE_RECEIPT_FIELDS,
     assert_no_forged_status_claims,
     stamp_result_free_receipt,
     validate_pdb_accession,
@@ -91,6 +92,7 @@ class TestRecursiveStatusGuards(unittest.TestCase):
         valid_payload: dict[str, Any] = {
             "schema": "test_receipt_v1",
             "nested": {
+                "development_frozen": False,
                 "held_out_enrolled": False,
                 "frozen_result_free": False,
                 "execution_authorized": False,
@@ -105,6 +107,7 @@ class TestRecursiveStatusGuards(unittest.TestCase):
                 {
                     "subitems": [
                         {
+                            "development_frozen": False,
                             "held_out_enrolled": False,
                             "execution_authorized": False,
                             "outcomes_included": False,
@@ -123,10 +126,28 @@ class TestRecursiveStatusGuards(unittest.TestCase):
         assert_no_forged_status_claims(valid_payload, context="test_ctx")
         self.assertEqual(valid_payload, snapshot)
 
+        self.assertEqual(
+            set(RESULT_FREE_RECEIPT_FIELDS.keys()),
+            {
+                "registration_status",
+                "held_out_enrolled",
+                "frozen_result_free",
+                "execution_authorized",
+                "outcomes_included",
+                "selected_identifier",
+            },
+        )
+        self.assertNotIn("development_frozen", RESULT_FREE_RECEIPT_FIELDS)
+
         stamped = stamp_result_free_receipt(valid_payload)
         self.assertEqual(valid_payload, snapshot)
+        self.assertNotIn("development_frozen", stamped)
         self.assertIs(stamped["held_out_enrolled"], False)
+        self.assertIs(stamped["nested"]["development_frozen"], False)
         self.assertIs(stamped["nested"]["held_out_enrolled"], False)
+        self.assertIs(
+            stamped["items"][0]["subitems"][0]["development_frozen"], False
+        )
         self.assertIs(
             stamped["items"][0]["subitems"][0]["execution_authorized"], False
         )
@@ -138,11 +159,32 @@ class TestRecursiveStatusGuards(unittest.TestCase):
             stamped["items"][0]["subitems"][0]["selected_identifier"]
         )
 
+        # Optional top-level development_frozen=False is accepted while missing remains valid
+        top_level_false = {
+            "schema": "test_receipt_v1",
+            "development_frozen": False,
+        }
+        assert_no_forged_status_claims(top_level_false, context="test_ctx")
+        stamped_top_false = stamp_result_free_receipt(top_level_false)
+        self.assertIs(stamped_top_false["development_frozen"], False)
+
     def test_rejects_nested_forged_boolean_flags_registration_and_selection_aliases(
         self,
     ) -> None:
-        # Exact reproduction cases from #1421 plus all reserved keys at multiple depths
+        # Exact reproduction cases from #1421 and #1624 plus all reserved keys at multiple depths
         nested_cases: list[tuple[dict[str, Any], str]] = [
+            (
+                {"development_frozen": True},
+                r"receipt_payload cannot assert development_frozen=True",
+            ),
+            (
+                {"nested": {"development_frozen": True}},
+                r"receipt_payload\.nested cannot assert development_frozen=True",
+            ),
+            (
+                {"items": [{"development_frozen": True}]},
+                r"receipt_payload\.items\[0\] cannot assert development_frozen=True",
+            ),
             (
                 {"nested": {"held_out_enrolled": True}},
                 r"receipt_payload\.nested cannot assert held_out_enrolled=True",
@@ -213,8 +255,9 @@ class TestRecursiveStatusGuards(unittest.TestCase):
                 self.assertEqual(payload, before)
 
     def test_rejects_nested_non_bool_false_aliases_and_invalid_types(self) -> None:
-        false_aliases: list[Any] = [0, 0.0, "", None, [], {}]
+        false_aliases: list[Any] = [0, 1, 0.0, "", "false", "true", None, [], {}]
         for flag_key in (
+            "development_frozen",
             "held_out_enrolled",
             "frozen_result_free",
             "execution_authorized",

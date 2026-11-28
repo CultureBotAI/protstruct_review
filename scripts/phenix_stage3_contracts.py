@@ -328,6 +328,7 @@ def canonical_json_sha256(record: Mapping[str, Any]) -> str:
 
 
 _RESERVED_FALSE_STATUS_FLAGS: tuple[str, ...] = (
+    "development_frozen",
     "held_out_enrolled",
     "frozen_result_free",
     "execution_authorized",

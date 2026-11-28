@@ -62,6 +62,8 @@ import re
 import shlex
 from typing import Any
 
+import gemmi
+
 from phenix_stage3_contracts import (
     REGISTRATION_STATUS,
     assert_no_forged_status_claims,
@@ -4205,6 +4207,543 @@ def _assert_text_free_of_identity_denylist(
             )
 
 
+_ARTIFACT_OPT_QUOTES_RE_FRAGMENT = r"[\x22\x27\x60\\]*"
+_ARTIFACT_KEY_VAL_SEP_RE_FRAGMENT = (
+    rf"(?:\s*{_ARTIFACT_OPT_QUOTES_RE_FRAGMENT}\s*[:=]\s*{_ARTIFACT_OPT_QUOTES_RE_FRAGMENT}\s*"
+    rf"|\s*{_ARTIFACT_OPT_QUOTES_RE_FRAGMENT}\s+[_\s-]*{_ARTIFACT_OPT_QUOTES_RE_FRAGMENT}"
+    rf"|[_\s-]+)"
+)
+
+_ARTIFACT_EXPLICIT_ARM_DISCLOSURE_RE = re.compile(
+    rf"(?<![a-z0-9])(?:comparative[_\s-]*)?arm"
+    rf"(?:(?:[_\s-]*id)?{_ARTIFACT_KEY_VAL_SEP_RE_FRAGMENT}|(?=[0-9]))"
+    r"(?:1a|1b|3a|3b|3c|1|2|3)(?![a-z0-9])",
+    re.IGNORECASE,
+)
+
+_ARTIFACT_TOOLKIT_OR_HUMAN_MARKER_RE = re.compile(
+    rf"(?<![a-z0-9])(?:"
+    r"pending[_\s-]+human[_\s-]+session"
+    r"|allowed[_\s-]+toolkit"
+    r"|phenix(?:\.|[_\s-]+)(?:xtriage|ready[_\s-]*set|refine|ligandfit|pdbtools)"
+    r"|human"
+    r"|u13"
+    r"|coot"
+    rf"|(?:wall[_\s-]*clock(?:[_\s-]*seconds)?|time[_\s-]*budget)\s*{_ARTIFACT_OPT_QUOTES_RE_FRAGMENT}\s*[:=]\s*{_ARTIFACT_OPT_QUOTES_RE_FRAGMENT}\s*7200"
+    r")(?![a-z0-9])",
+    re.IGNORECASE,
+)
+
+_ARTIFACT_ROLE_OR_PARTICIPATION_DISCLOSURE_RE = re.compile(
+    rf"(?<![a-z0-9])(?:"
+    r"primary[_\s-]+owner"
+    r"|overlap[_\s-]+participant"
+    r"|blinded[_\s-]+repeat"
+    rf"|(?:session[_\s-]*)?role{_ARTIFACT_KEY_VAL_SEP_RE_FRAGMENT}"
+    r"(?:primary(?:[_\s-]+owner)?|overlap(?:[_\s-]+participant)?|repeat|blinded[_\s-]+repeat)"
+    rf"|participation(?:[_\s-]*kind)?{_ARTIFACT_KEY_VAL_SEP_RE_FRAGMENT}"
+    r"(?:primary(?:[_\s-]+owner)?|overlap(?:[_\s-]+participant)?|repeat|blinded[_\s-]+repeat)"
+    rf"|repeat_of(?:\s*{_ARTIFACT_OPT_QUOTES_RE_FRAGMENT}\s*[:=]\s*{_ARTIFACT_OPT_QUOTES_RE_FRAGMENT}\s*[a-z0-9_-]+)?"
+    rf"|repeat[_\s-]+of\s*{_ARTIFACT_OPT_QUOTES_RE_FRAGMENT}\s*[:=]\s*{_ARTIFACT_OPT_QUOTES_RE_FRAGMENT}\s*[a-z0-9_-]+"
+    r")(?![a-z0-9])",
+    re.IGNORECASE,
+)
+
+_ARTIFACT_ALLOCATION_OR_TOOLKIT_DISCLOSURE_PATTERNS: tuple[
+    tuple[str, re.Pattern[str]], ...
+] = (
+    ("comparative_arm_assignment", _ARTIFACT_EXPLICIT_ARM_DISCLOSURE_RE),
+    ("toolkit_or_human_arm_marker", _ARTIFACT_TOOLKIT_OR_HUMAN_MARKER_RE),
+    (
+        "role_or_participation_assignment",
+        _ARTIFACT_ROLE_OR_PARTICIPATION_DISCLOSURE_RE,
+    ),
+)
+
+_CIF_ASSIGNMENT_TAG_SUFFIX_RE = re.compile(
+    r"(?:arm(?:[_\s-]*id)?|role|participation(?:[_\s-]*kind)?|"
+    r"repeat[_\s-]*of|wall[_\s-]*clock(?:[_\s-]*seconds)?|time[_\s-]*budget)\Z",
+    re.IGNORECASE,
+)
+
+_CIF_PURE_NUMERIC_VALUE_RE = re.compile(
+    r"\A[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?(?:\(\d+\))?\Z"
+)
+
+_CIF_DESCRIPTIVE_OR_METADATA_FIELDS: frozenset[str] = frozenset(
+    {
+        "details",
+        "description",
+        "name",
+        "common_name",
+        "systematic_name",
+        "text",
+        "comment",
+        "comments",
+        "note",
+        "notes",
+        "title",
+        "synonym",
+        "synonyms",
+        "pdbx_synonyms",
+        "method",
+        "creation_method",
+        "software",
+        "program",
+        "toolkit",
+        "history",
+        "remark",
+        "remarks",
+        "author",
+        "authors",
+        "status",
+        "disposition",
+        "panel",
+        "track",
+        "session",
+        "trajectory",
+        "summary",
+        "keywords",
+        "descriptor",
+        "pdbx_descriptor",
+    }
+)
+
+_CIF_SCIENTIFIC_IDENTIFIER_CATEGORIES: frozenset[str] = frozenset(
+    {
+        "_atom_site",
+        "_atom_site_anisotrop",
+        "_chem_comp",
+        "_chem_comp_atom",
+        "_chem_comp_bond",
+        "_chem_comp_angle",
+        "_chem_comp_tor",
+        "_chem_comp_tor_value",
+        "_chem_comp_chir",
+        "_chem_comp_chir_atom",
+        "_chem_comp_plane",
+        "_chem_comp_plane_atom",
+        "_chem_link",
+        "_chem_link_bond",
+        "_chem_link_angle",
+        "_chem_link_tor",
+        "_chem_link_chir",
+        "_chem_link_plane",
+        "_entity",
+        "_entity_poly",
+        "_entity_poly_seq",
+        "_pdbx_poly_seq_scheme",
+        "_pdbx_nonpoly_scheme",
+        "_struct_asym",
+        "_struct_conn",
+        "_struct_site",
+        "_struct_site_gen",
+        "_atom_type",
+    }
+)
+
+_CIF_SCIENTIFIC_IDENTIFIER_FIELDS: frozenset[str] = frozenset(
+    {
+        "id",
+        "comp_id",
+        "atom_id",
+        "alt_atom_id",
+        "atom_id_1",
+        "atom_id_2",
+        "atom_id_3",
+        "atom_id_4",
+        "atom_id_centre",
+        "label_atom_id",
+        "auth_atom_id",
+        "label_alt_id",
+        "label_comp_id",
+        "auth_comp_id",
+        "mon_id",
+        "three_letter_code",
+        "one_letter_code",
+        "label_asym_id",
+        "auth_asym_id",
+        "asym_id",
+        "label_entity_id",
+        "entity_id",
+        "label_seq_id",
+        "auth_seq_id",
+        "seq_id",
+        "num",
+        "pdbx_pdb_ins_code",
+        "ins_code",
+        "type_symbol",
+        "symbol",
+        "formula",
+        "plane_id",
+        "chir_id",
+        "tor_id",
+        "link_id",
+        "group_pdb",
+        "value_order",
+        "volume_sign",
+        "pdbx_stereo_config",
+        "pdbx_aromatic_flag",
+        "pdbx_leaving_atom_flag",
+        "mon_nstd_flag",
+        "ptnr1_label_atom_id",
+        "ptnr2_label_atom_id",
+        "ptnr1_auth_atom_id",
+        "ptnr2_auth_atom_id",
+        "ptnr1_label_comp_id",
+        "ptnr2_label_comp_id",
+        "ptnr1_auth_comp_id",
+        "ptnr2_auth_comp_id",
+        "ptnr1_label_asym_id",
+        "ptnr2_label_asym_id",
+        "ptnr1_auth_asym_id",
+        "ptnr2_auth_asym_id",
+    }
+)
+
+_CIF_SCIENTIFIC_IDENTIFIER_TOKEN_RE = re.compile(
+    r"\A[A-Za-z0-9'*+-]{1,6}\Z"
+)
+
+_PDB_COORDINATE_RECORD_PREFIXES: tuple[str, ...] = (
+    "ATOM  ",
+    "HETATM",
+    "ANISOU",
+    "SIGATM",
+    "SIGUIJ",
+)
+
+_PDB_FIXED_SCIENTIFIC_ID_SLOTS_BY_RECORD: dict[
+    str, tuple[tuple[int, int], ...]
+] = {
+    "TER   ": ((17, 20), (21, 22)),
+    "HET   ": ((7, 10), (12, 13)),
+    "HETNAM": ((11, 14),),
+    "HETSYN": ((11, 14),),
+    "FORMUL": ((12, 15),),
+    "SEQRES": ((11, 12), *((pos, pos + 3) for pos in range(19, 70, 4))),
+    "MODRES": ((12, 15), (16, 17), (24, 27)),
+    "LINK  ": ((12, 16), (17, 20), (21, 22), (42, 46), (47, 50), (51, 52)),
+    "SSBOND": ((11, 14), (15, 16), (25, 28), (29, 30)),
+    "CISPEP": ((11, 14), (15, 16), (25, 28), (29, 30)),
+    "SITE  ": (
+        (11, 14),
+        (18, 21),
+        (22, 23),
+        (29, 32),
+        (33, 34),
+        (40, 43),
+        (44, 45),
+        (51, 54),
+        (55, 56),
+    ),
+    "HELIX ": ((15, 18), (19, 20), (27, 30), (31, 32)),
+    "SHEET ": (
+        (17, 20),
+        (21, 22),
+        (28, 31),
+        (32, 33),
+        (45, 48),
+        (49, 50),
+        (60, 63),
+        (64, 65),
+    ),
+}
+
+
+def _is_pdb_or_cif_scientific_identifier_token(token: str) -> bool:
+    if _CIF_SCIENTIFIC_IDENTIFIER_TOKEN_RE.fullmatch(token) is None:
+        return False
+    if token.casefold() in {"human", "coot"}:
+        return False
+    if _ARTIFACT_EXPLICIT_ARM_DISCLOSURE_RE.search(token) is not None:
+        return False
+    if _ARTIFACT_ROLE_OR_PARTICIPATION_DISCLOSURE_RE.search(token) is not None:
+        return False
+    return True
+
+
+_CIF_PDBX_SCHEME_MONOMER_ALIAS_CATEGORIES: frozenset[str] = frozenset(
+    {
+        "_pdbx_nonpoly_scheme",
+        "_pdbx_poly_seq_scheme",
+    }
+)
+
+_CIF_PDBX_SCHEME_MONOMER_ALIAS_FIELDS: frozenset[str] = frozenset(
+    {
+        "pdb_mon_id",
+        "auth_mon_id",
+    }
+)
+
+
+def _is_cif_scientific_identifier_value(tag: str, val_str: str) -> bool:
+    """Return True iff ``(tag, val_str)`` is an explicitly supported scientific identifier category+field and short identifier token (such as atom/comp ID ``U13``) rather than descriptive, unknown, or assignment metadata (#1583)."""
+    tag_low = str(tag).strip().lower()
+    category, sep, field = tag_low.partition(".")
+    if sep != ".":
+        return False
+    if (
+        _CIF_ASSIGNMENT_TAG_SUFFIX_RE.search(tag) is not None
+        or field in _CIF_DESCRIPTIVE_OR_METADATA_FIELDS
+    ):
+        return False
+    is_supported_sci_field = (
+        category in _CIF_SCIENTIFIC_IDENTIFIER_CATEGORIES
+        and field in _CIF_SCIENTIFIC_IDENTIFIER_FIELDS
+    ) or (
+        category in _CIF_PDBX_SCHEME_MONOMER_ALIAS_CATEGORIES
+        and field in _CIF_PDBX_SCHEME_MONOMER_ALIAS_FIELDS
+    )
+    if not is_supported_sci_field:
+        return False
+    return _is_pdb_or_cif_scientific_identifier_token(val_str)
+
+
+def _mask_pdb_fixed_column_scientific_identifiers(raw_line: str) -> str:
+    """Mask validated fixed-column scientific component/residue/atom/chain identifiers on standard PDB records while preserving descriptive text and trailing columns (#1583)."""
+    if len(raw_line) < 6:
+        return raw_line
+    rec_prefix = raw_line[:6]
+    slots = _PDB_FIXED_SCIENTIFIC_ID_SLOTS_BY_RECORD.get(rec_prefix)
+    if slots is None:
+        return raw_line
+    chars = list(raw_line)
+    line_len = len(raw_line)
+    for start, end in slots:
+        if start >= line_len:
+            continue
+        eff_end = min(end, line_len)
+        if start > 0 and raw_line[start - 1] != " ":
+            continue
+        if eff_end < line_len and raw_line[eff_end] != " ":
+            continue
+        slot_token = raw_line[start:eff_end].strip()
+        if slot_token and _is_pdb_or_cif_scientific_identifier_token(slot_token):
+            for idx in range(start, eff_end):
+                chars[idx] = " "
+    return "".join(chars)
+
+
+def _first_non_comment_line_lower(text: str) -> str:
+    """Return the lowercased first non-empty, non-``#``-comment line of ``text``."""
+    for raw_line in text.splitlines():
+        stripped = raw_line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        return stripped.lower()
+    return ""
+
+
+def _find_artifact_allocation_or_toolkit_disclosure(
+    text: str,
+) -> tuple[str, str] | None:
+    """Return ``(disclosure_category, matched_marker)`` if ``text`` discloses arm, toolkit, or session role (#1583).
+
+    Designed for descriptive metadata on delivered public artifacts so that:
+    - Explicit arm assignments (``arm_id=2``, ``arm:2``, ``arm_2``, ``arm 2``, ``arm1``..``arm3``,
+      ``arm=1a``..``3c``, and quoted JSON/key-value forms ``"arm_id": "2"``), human/U13/toolkit
+      markers (``human``, ``U13``, ``Coot``, ``phenix.xtriage``, ``phenix.ready_set``,
+      ``phenix.refine``, ``phenix.ligandfit``, ``phenix.pdbtools``, ``pending_human_session``),
+      and explicit session role/participation markers (``role=primary``, ``role:overlap``,
+      ``role=repeat``, ``"role": "primary"``, ``participation_kind=overlap``, ``primary_owner``,
+      ``overlap_participant``, ``blinded_repeat``, ``repeat_of=...``) fail closed.
+    - Bare scientific numbers (``2``, ``7200``), chain/atom/insertion identifiers (``1a`` without
+      ``arm``), and benign scientific phrases (``primary amine``, ``repeat unit``,
+      ``overlap integral``) remain admissible.
+    """
+    best_match: tuple[int, int, str, str] | None = None
+    for pat_idx, (category, pattern) in enumerate(
+        _ARTIFACT_ALLOCATION_OR_TOOLKIT_DISCLOSURE_PATTERNS
+    ):
+        m = pattern.search(text)
+        if m is not None:
+            candidate = (m.start(), pat_idx, category, m.group(0))
+            if best_match is None or candidate[:2] < best_match[:2]:
+                best_match = candidate
+    if best_match is None:
+        return None
+    return best_match[2], best_match[3]
+
+
+def _assert_text_free_of_allocation_or_toolkit_disclosure(
+    text: str,
+    *,
+    artifact_label: str,
+    carrier_kind: str,
+) -> None:
+    found = _find_artifact_allocation_or_toolkit_disclosure(text)
+    if found is not None:
+        category, matched_marker = found
+        raise ValueError(
+            f"artifact_identity_screening violation in {artifact_label} "
+            f"({carrier_kind}): delivered artifact descriptive metadata exposes "
+            f"forbidden {category} marker {matched_marker!r}."
+        )
+
+
+def _screen_pdb_text_for_allocation_or_toolkit_disclosure(
+    model_text: str,
+    *,
+    artifact_label: str,
+) -> None:
+    """Screen non-coordinate PDB descriptive records (such as REMARK/header lines) while masking fixed-column scientific component/residue/atom IDs on standard records and skipping numeric ATOM/HETATM columns (#1583)."""
+    for line_no, raw_line in enumerate(model_text.splitlines(), start=1):
+        if raw_line.startswith(_PDB_COORDINATE_RECORD_PREFIXES):
+            if len(raw_line) > 80 and raw_line[80:].strip():
+                _assert_text_free_of_allocation_or_toolkit_disclosure(
+                    raw_line[80:],
+                    artifact_label=artifact_label,
+                    carrier_kind=f"pdb_coordinate_trailing_text[line {line_no}]",
+                )
+            continue
+        screened_line = _mask_pdb_fixed_column_scientific_identifiers(raw_line)
+        _assert_text_free_of_allocation_or_toolkit_disclosure(
+            screened_line,
+            artifact_label=artifact_label,
+            carrier_kind=f"pdb_descriptive_line[{line_no}]",
+        )
+
+
+def _screen_cif_block_for_allocation_or_toolkit_disclosure(
+    block: gemmi.cif.Block,
+    *,
+    artifact_label: str,
+    is_save_frame: bool = False,
+) -> None:
+    header_carrier = (
+        f"cif_save_frame_header[{block.name}]"
+        if is_save_frame
+        else f"cif_data_block_header[{block.name}]"
+    )
+    _assert_text_free_of_allocation_or_toolkit_disclosure(
+        str(block.name),
+        artifact_label=artifact_label,
+        carrier_kind=header_carrier,
+    )
+    for item in block:
+        pair = item.pair
+        if pair is not None:
+            tag = str(pair[0])
+            raw_val = str(pair[1])
+            val_str = gemmi.cif.as_string(raw_val)
+            _assert_text_free_of_allocation_or_toolkit_disclosure(
+                tag,
+                artifact_label=artifact_label,
+                carrier_kind=f"cif_tag[{tag}]",
+            )
+            if (
+                val_str not in {".", "?"}
+                and _CIF_PURE_NUMERIC_VALUE_RE.fullmatch(val_str) is None
+                and not _is_cif_scientific_identifier_value(tag, val_str)
+            ):
+                _assert_text_free_of_allocation_or_toolkit_disclosure(
+                    val_str,
+                    artifact_label=artifact_label,
+                    carrier_kind=f"cif_tag_value[{tag}]",
+                )
+            if _CIF_ASSIGNMENT_TAG_SUFFIX_RE.search(tag) is not None:
+                _assert_text_free_of_allocation_or_toolkit_disclosure(
+                    f"{tag}={val_str.strip()}",
+                    artifact_label=artifact_label,
+                    carrier_kind=f"cif_tag_value[{tag}]",
+                )
+        loop = item.loop
+        if loop is not None:
+            tags = [str(t) for t in loop.tags]
+            assignment_col_indices: list[tuple[int, str]] = []
+            for col_idx, tag in enumerate(tags):
+                _assert_text_free_of_allocation_or_toolkit_disclosure(
+                    tag,
+                    artifact_label=artifact_label,
+                    carrier_kind=f"cif_loop_tag[{tag}]",
+                )
+                if _CIF_ASSIGNMENT_TAG_SUFFIX_RE.search(tag) is not None:
+                    assignment_col_indices.append((col_idx, tag))
+            width = len(tags)
+            if width > 0:
+                vals = loop.values
+                for val_idx, raw_cell in enumerate(vals):
+                    col_idx = val_idx % width
+                    tag = tags[col_idx]
+                    cell_str = gemmi.cif.as_string(str(raw_cell))
+                    if (
+                        cell_str not in {".", "?"}
+                        and _CIF_PURE_NUMERIC_VALUE_RE.fullmatch(cell_str) is None
+                        and not _is_cif_scientific_identifier_value(tag, cell_str)
+                    ):
+                        _assert_text_free_of_allocation_or_toolkit_disclosure(
+                            cell_str,
+                            artifact_label=artifact_label,
+                            carrier_kind=f"cif_loop_value[{tag}]",
+                        )
+                if assignment_col_indices:
+                    row_count = len(vals) // width
+                    for row_idx in range(row_count):
+                        row_base = row_idx * width
+                        for col_idx, tag in assignment_col_indices:
+                            cell_str = gemmi.cif.as_string(
+                                str(vals[row_base + col_idx])
+                            )
+                            _assert_text_free_of_allocation_or_toolkit_disclosure(
+                                f"{tag}={cell_str.strip()}",
+                                artifact_label=artifact_label,
+                                carrier_kind=f"cif_loop_value[{tag}]",
+                            )
+        frame = item.frame
+        if frame is not None:
+            _screen_cif_block_for_allocation_or_toolkit_disclosure(
+                frame,
+                artifact_label=artifact_label,
+                is_save_frame=True,
+            )
+
+
+def _screen_cif_text_for_allocation_or_toolkit_disclosure(
+    cif_text: str,
+    *,
+    artifact_label: str,
+) -> None:
+    """Screen CIF comments, data_/save_ headers, tags, and descriptive values for arm/toolkit/role disclosure (#1583)."""
+    for line_no, raw_line in enumerate(cif_text.splitlines(), start=1):
+        comment_match = re.search(r"(?:^|(?<=\s))#(.*)$", raw_line)
+        if comment_match is not None:
+            _assert_text_free_of_allocation_or_toolkit_disclosure(
+                comment_match.group(1),
+                artifact_label=artifact_label,
+                carrier_kind=f"cif_comment_line[{line_no}]",
+            )
+    try:
+        parsed_doc = gemmi.cif.read_string(cif_text)
+    except (ValueError, RuntimeError):
+        parsed_doc = None
+    if parsed_doc is not None and len(parsed_doc) > 0:
+        for block in parsed_doc:
+            _screen_cif_block_for_allocation_or_toolkit_disclosure(
+                block,
+                artifact_label=artifact_label,
+                is_save_frame=False,
+            )
+        return
+    non_comment_lines: list[str] = []
+    for line_no, raw_line in enumerate(cif_text.splitlines(), start=1):
+        _assert_text_free_of_allocation_or_toolkit_disclosure(
+            raw_line,
+            artifact_label=artifact_label,
+            carrier_kind=f"utf8_cif_line[{line_no}]",
+        )
+        code_part = re.sub(r"(?:^|(?<=\s))#.*$", "", raw_line).strip()
+        if code_part:
+            non_comment_lines.append(code_part)
+    if non_comment_lines:
+        _assert_text_free_of_allocation_or_toolkit_disclosure(
+            " ".join(non_comment_lines),
+            artifact_label=artifact_label,
+            carrier_kind="utf8_cif_text",
+        )
+
+
 def _screen_delivered_artifacts_against_identity_denylist(
     *,
     common_analysis_derivative_bytes: bytes,
@@ -4216,12 +4755,24 @@ def _screen_delivered_artifacts_against_identity_denylist(
     common_analysis_derivative_relpath: str = "common_analysis_derivative.mtz",
     **extra_kwargs: Any,
 ) -> dict[str, Any]:
-    """Screen delivered starting-model, restraint CIF, and derivative MTZ textual metadata against the derived identity denylist (#1586 / Task 3386).
+    """Screen delivered starting-model, restraint CIF, and derivative MTZ textual metadata against the derived identity denylist (#1586 / Task 3386) and contextual arm/toolkit/role disclosure (#1583).
 
     - Starting-model and restraint CIF artifacts are decoded as strict UTF-8 and scanned
       across their full original text (including PDB ``REMARK`` lines, CIF ``#`` comments,
       quoted string values, ``data_`` block headers, and ``save_`` frame headers) using
-      explicit case-insensitive substring matching.
+      explicit case-insensitive substring matching against ``forbidden_identity_tokens`` and
+      ``forbidden_pdb_accessions``.
+    - Descriptive metadata in starting models (non-coordinate PDB lines or CIF comments/headers/values),
+      restraint CIFs, and decoded MTZ headers/datasets/columns are additionally screened for
+      explicit comparative arm assignments (``arm_id=2``, ``arm:2``, ``arm_2``, ``arm1``..``arm3``,
+      ``arm=1a``..``3c``, ``"arm_id": "2"``), human/U13/toolkit markers (``human``, ``U13``, ``Coot``,
+      ``phenix.xtriage``, ``phenix.ready_set``, ``phenix.refine``, ``phenix.ligandfit``,
+      ``phenix.pdbtools``, ``pending_human_session``), and explicit session role/participation
+      markers (``role=primary``, ``"role": "primary"``, ``participation_kind=overlap``,
+      ``primary_owner``, ``overlap_participant``, ``blinded_repeat``, ``repeat_of=...``) without
+      matching bare scientific numbers (``2``, ``7200``), scientific CIF atom/component
+      identifiers (such as ``U13`` or ``1a`` in coordinate/restraint identifier columns), or
+      benign scientific terms (``primary amine``, ``repeat unit``, ``overlap integral``).
     - ``common_analysis_derivative_bytes`` is decoded via
       ``_extract_and_validate_mtz_transform_metadata`` from ``phenix_stage3_rsleep``, and
       every raw header card in ``meta["headers"]`` plus parsed textual dataset names
@@ -4271,12 +4822,26 @@ def _screen_delivered_artifacts_against_identity_denylist(
         raise ValueError(
             f"starting_model ({starting_model_relpath!r}) must be valid strict UTF-8 text."
         ) from exc
+    starting_model_label = f"starting_model[{starting_model_relpath}]"
     _assert_text_free_of_identity_denylist(
         model_text,
         normalized_tokens=normalized_token_pairs,
-        artifact_label=f"starting_model[{starting_model_relpath}]",
+        artifact_label=starting_model_label,
         carrier_kind="utf8_coordinate_text",
     )
+    first_non_comment_low = _first_non_comment_line_lower(model_text)
+    if str(starting_model_relpath).lower().endswith(
+        (".cif", ".mmcif")
+    ) or first_non_comment_low.startswith(("data_", "loop_", "save_", "_")):
+        _screen_cif_text_for_allocation_or_toolkit_disclosure(
+            model_text,
+            artifact_label=starting_model_label,
+        )
+    else:
+        _screen_pdb_text_for_allocation_or_toolkit_disclosure(
+            model_text,
+            artifact_label=starting_model_label,
+        )
 
     sorted_restraint_ids: list[str] = []
     if allowed_restraint_bytes_by_id is not None:
@@ -4298,11 +4863,16 @@ def _screen_delivered_artifacts_against_identity_denylist(
                 raise ValueError(
                     f"allowed_restraint[{checked_rid}] must be valid strict UTF-8 CIF text."
                 ) from exc
+            restraint_label = f"allowed_restraint[{checked_rid}]"
             _assert_text_free_of_identity_denylist(
                 cif_text,
                 normalized_tokens=normalized_token_pairs,
-                artifact_label=f"allowed_restraint[{checked_rid}]",
+                artifact_label=restraint_label,
                 carrier_kind="utf8_cif_text",
+            )
+            _screen_cif_text_for_allocation_or_toolkit_disclosure(
+                cif_text,
+                artifact_label=restraint_label,
             )
             sorted_restraint_ids.append(checked_rid)
 
@@ -4319,14 +4889,20 @@ def _screen_delivered_artifacts_against_identity_denylist(
     raw_headers = mtz_meta["headers"]
     datasets_by_id = mtz_meta["datasets_by_id"]
     columns = mtz_meta["columns"]
+    mtz_artifact_label = (
+        f"common_analysis_derivative[{common_analysis_derivative_relpath}]"
+    )
 
     for card_idx, card_str in enumerate(raw_headers):
         _assert_text_free_of_identity_denylist(
             card_str,
             normalized_tokens=normalized_token_pairs,
-            artifact_label=(
-                f"common_analysis_derivative[{common_analysis_derivative_relpath}]"
-            ),
+            artifact_label=mtz_artifact_label,
+            carrier_kind=f"mtz_header_card[{card_idx}]",
+        )
+        _assert_text_free_of_allocation_or_toolkit_disclosure(
+            card_str,
+            artifact_label=mtz_artifact_label,
             carrier_kind=f"mtz_header_card[{card_idx}]",
         )
         try:
@@ -4340,9 +4916,19 @@ def _screen_delivered_artifacts_against_identity_denylist(
             _assert_text_free_of_identity_denylist(
                 tok_piece,
                 normalized_tokens=normalized_token_pairs,
-                artifact_label=(
-                    f"common_analysis_derivative[{common_analysis_derivative_relpath}]"
-                ),
+                artifact_label=mtz_artifact_label,
+                carrier_kind=f"mtz_header_decoded_token[{card_idx}]",
+            )
+            _assert_text_free_of_allocation_or_toolkit_disclosure(
+                tok_piece,
+                artifact_label=mtz_artifact_label,
+                carrier_kind=f"mtz_header_decoded_token[{card_idx}]",
+            )
+        rejoined_unquoted = " ".join(unquoted_tokens)
+        if rejoined_unquoted != card_str:
+            _assert_text_free_of_allocation_or_toolkit_disclosure(
+                rejoined_unquoted,
+                artifact_label=mtz_artifact_label,
                 carrier_kind=f"mtz_header_decoded_token[{card_idx}]",
             )
 
@@ -4360,9 +4946,12 @@ def _screen_delivered_artifacts_against_identity_denylist(
             _assert_text_free_of_identity_denylist(
                 val_str,
                 normalized_tokens=normalized_token_pairs,
-                artifact_label=(
-                    f"common_analysis_derivative[{common_analysis_derivative_relpath}]"
-                ),
+                artifact_label=mtz_artifact_label,
+                carrier_kind=f"mtz_datasets_by_id[{ds_id}].{ds_field}",
+            )
+            _assert_text_free_of_allocation_or_toolkit_disclosure(
+                val_str,
+                artifact_label=mtz_artifact_label,
                 carrier_kind=f"mtz_datasets_by_id[{ds_id}].{ds_field}",
             )
 
@@ -4371,9 +4960,12 @@ def _screen_delivered_artifacts_against_identity_denylist(
         _assert_text_free_of_identity_denylist(
             col_label,
             normalized_tokens=normalized_token_pairs,
-            artifact_label=(
-                f"common_analysis_derivative[{common_analysis_derivative_relpath}]"
-            ),
+            artifact_label=mtz_artifact_label,
+            carrier_kind=f"mtz_column[{col_info['column_index']}].label",
+        )
+        _assert_text_free_of_allocation_or_toolkit_disclosure(
+            col_label,
+            artifact_label=mtz_artifact_label,
             carrier_kind=f"mtz_column[{col_info['column_index']}].label",
         )
 

@@ -51,6 +51,7 @@ from collections.abc import Mapping, Sequence
 import copy
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+from fractions import Fraction
 import hashlib
 import hmac
 import json
@@ -726,6 +727,212 @@ def _validate_and_resolve_mtz_symmetry(
     return unit_cell, sg_from_ops, group_ops, ops, reciprocal_asu, symmetry_summary
 
 
+def _binary64_product_sum(lhs: float, rhs: float, addend: float) -> float:
+    """Compute IEEE-754 binary64 single-rounding ``lhs * rhs + addend`` via ``Fraction.from_float``.
+
+    Each operand must be a finite Python ``float`` (strictly rejecting ``bool`` and non-float
+    types). The exact rational ``Fraction.from_float(lhs) * Fraction.from_float(rhs) +
+    Fraction.from_float(addend)`` is rounded once to IEEE-754 binary64 (round-ties-to-even)
+    via ``float(...)``, failing closed with :class:`ValueError` if any operand is non-finite,
+    rational-to-binary64 conversion raises :class:`OverflowError`, or the rounded result is
+    non-finite.
+    """
+    for field_name, val in (("lhs", lhs), ("rhs", rhs), ("addend", addend)):
+        if isinstance(val, bool) or not isinstance(val, float) or not math.isfinite(val):
+            raise ValueError(
+                f"_binary64_product_sum requires finite binary64 float for {field_name}, "
+                f"got {val!r}."
+            )
+    exact_product_sum = (
+        Fraction.from_float(lhs) * Fraction.from_float(rhs)
+        + Fraction.from_float(addend)
+    )
+    try:
+        result = float(exact_product_sum)
+    except OverflowError as exc:
+        raise ValueError(
+            f"_binary64_product_sum overflowed binary64 range for "
+            f"lhs={lhs!r}, rhs={rhs!r}, addend={addend!r}."
+        ) from exc
+    if not math.isfinite(result):
+        raise ValueError(
+            f"_binary64_product_sum overflowed to non-finite binary64 result {result!r} "
+            f"for lhs={lhs!r}, rhs={rhs!r}, addend={addend!r}."
+        )
+    return result
+
+
+def _retained_resolution_metrics(
+    unit_cell: Any,
+    hkl: Sequence[int],
+) -> tuple[float, float]:
+    """Compute ``(inv_d2, d_spacing)`` under the retained orthogonal binary64 FMA convention v1.
+
+    Domain and conventions:
+    - Exact right-angle domain (``alpha == 90.0 and beta == 90.0 and gamma == 90.0`` in
+      validated binary64 cell angles, with no ``eps``/``isclose``/approximate-``90``
+      tolerance): evaluates the orthogonal specialization corresponding to public Gemmi
+      ``0.7.5`` ``include/gemmi/unitcell.hpp`` at commit
+      ``5cc1c23c6007e0e6cbd69289c6f7c0bff50e943e`` (``UnitCell::calculate_properties``
+      lines 197-221 and ``UnitCell::calculate_1_d2_double`` / ``calculate_d`` lines 565-580)
+      under the deterministic nested binary64 single-rounding product-plus-sum schedule
+      that reproduces the retained Stage 3 reference artifacts across platforms:
+      1. Explicit scalar binary64 volume ``ab = float(a * b)``, ``V = float(ab * c)``, and
+         reciprocal lengths ``ar = float(float(b * c) / V)``, ``br = float(float(a * c) / V)``,
+         ``cr = float(ab / V)`` (without simplifying to ``1.0 / a`` or reinterpreting
+         original ``CELL`` decimal tokens).
+      2. Explicit binary64 scaled indices ``x = float(ar * float(h))``,
+         ``y = float(br * float(k))``, ``z = float(cr * float(l))``, and
+         ``yy = float(y * y)``.
+      3. Two separate single-rounding binary64 product-plus-sum steps via standard-library
+         :func:`_binary64_product_sum` (``Fraction.from_float``):
+         ``xy_fused = _binary64_product_sum(x, x, yy)`` and
+         ``inv_d2 = _binary64_product_sum(z, z, xy_fused)``.
+      4. ``d_spacing = float(1.0 / math.sqrt(inv_d2))`` from that same ``inv_d2``.
+    - Nonorthogonal domain (any validated cell where ``not (alpha == 90.0 and beta == 90.0
+      and gamma == 90.0)``): preserves the existing Gemmi native ``unit_cell.calculate_1_d2``
+      and ``unit_cell.calculate_d`` evaluation path unchanged. This helper defines the
+      named retained orthogonal binary64 FMA convention v1 for exact right-angle cells only
+      and makes no claim of universal nonorthogonal bitwise portability or observed wheel
+      compiler flags.
+    - Fails closed with :class:`ValueError` if required cell surface products
+      (``ab``, ``bc``, ``ac``), volume (``V``), reciprocal lengths (``ar``, ``br``,
+      ``cr``), or final resolution metrics (``inv_d2``, ``sqrt(inv_d2)``,
+      ``d_spacing``) are non-finite or non-positive, or if any intermediate overflows
+      or becomes non-finite (signed finite scaled indices ``x``, ``y``, ``z`` are
+      allowed, and individual squared terms ``yy`` or partial sums ``xy_fused`` may
+      be zero on axial or planar reflections when a remaining component makes
+      ``inv_d2 > 0.0``).
+    """
+    h_int, k_int, l_int = _validate_hkl_triplet(
+        hkl,
+        field_name="hkl",
+        allow_origin=False,
+    )
+    if unit_cell is None:
+        raise ValueError("unit_cell is required for resolution metric evaluation.")
+    raw_params: list[float] = []
+    for attr_name in ("a", "b", "c", "alpha", "beta", "gamma"):
+        if not hasattr(unit_cell, attr_name):
+            raise ValueError(
+                f"unit_cell is missing required crystallographic attribute {attr_name!r}."
+            )
+        raw_val = getattr(unit_cell, attr_name)
+        if isinstance(raw_val, bool) or not isinstance(raw_val, (int, float)):
+            raise ValueError(
+                f"unit_cell.{attr_name} must be a finite real number, got {raw_val!r}."
+            )
+        f_val = float(raw_val)
+        if not math.isfinite(f_val):
+            raise ValueError(
+                f"unit_cell.{attr_name} must be finite, got {raw_val!r}."
+            )
+        raw_params.append(f_val)
+    a, b, c, alpha, beta, gamma = raw_params
+    if (
+        a <= 0.0
+        or b <= 0.0
+        or c <= 0.0
+        or not (0.0 < alpha < 180.0)
+        or not (0.0 < beta < 180.0)
+        or not (0.0 < gamma < 180.0)
+    ):
+        raise ValueError(
+            f"Invalid unit_cell parameters for resolution metrics: "
+            f"{(a, b, c, alpha, beta, gamma)!r}."
+        )
+
+    hkl_tuple = (h_int, k_int, l_int)
+    if alpha == 90.0 and beta == 90.0 and gamma == 90.0:
+        ab = float(a * b)
+        volume = float(ab * c)
+        bc = float(b * c)
+        ac = float(a * c)
+        if (
+            not math.isfinite(ab)
+            or ab <= 0.0
+            or not math.isfinite(volume)
+            or volume <= 0.0
+            or not math.isfinite(bc)
+            or bc <= 0.0
+            or not math.isfinite(ac)
+            or ac <= 0.0
+        ):
+            raise ValueError(
+                f"Reflection {hkl_tuple} produced non-positive or non-finite resolution "
+                f"metrics: orthogonal cell volume/surface intermediate overflow or "
+                f"underflow (ab={ab!r}, bc={bc!r}, ac={ac!r}, volume={volume!r})."
+            )
+        ar = float(bc / volume)
+        br = float(ac / volume)
+        cr = float(ab / volume)
+        if (
+            not math.isfinite(ar)
+            or ar <= 0.0
+            or not math.isfinite(br)
+            or br <= 0.0
+            or not math.isfinite(cr)
+            or cr <= 0.0
+        ):
+            raise ValueError(
+                f"Reflection {hkl_tuple} produced non-positive or non-finite resolution "
+                f"metrics: orthogonal reciprocal lengths (ar={ar!r}, br={br!r}, cr={cr!r})."
+            )
+        h_f = float(h_int)
+        k_f = float(k_int)
+        l_f = float(l_int)
+        x = float(ar * h_f)
+        y = float(br * k_f)
+        z = float(cr * l_f)
+        yy = float(y * y)
+        if (
+            not math.isfinite(x)
+            or not math.isfinite(y)
+            or not math.isfinite(z)
+            or not math.isfinite(yy)
+        ):
+            raise ValueError(
+                f"Reflection {hkl_tuple} produced non-positive or non-finite resolution "
+                f"metrics: orthogonal scaled HKL intermediate overflow "
+                f"(x={x!r}, y={y!r}, z={z!r}, yy={yy!r})."
+            )
+        try:
+            xy_fused = _binary64_product_sum(x, x, yy)
+            inv_d2 = _binary64_product_sum(z, z, xy_fused)
+        except ValueError as exc:
+            raise ValueError(
+                f"Reflection {hkl_tuple} produced non-positive or non-finite resolution "
+                f"metrics: {exc}"
+            ) from exc
+        if not math.isfinite(inv_d2) or inv_d2 <= 0.0:
+            raise ValueError(
+                f"Reflection {hkl_tuple} produced non-positive or non-finite resolution "
+                f"metrics: 1/d^2={inv_d2!r}."
+            )
+        sqrt_inv_d2 = math.sqrt(inv_d2)
+        if not math.isfinite(sqrt_inv_d2) or sqrt_inv_d2 <= 0.0:
+            raise ValueError(
+                f"Reflection {hkl_tuple} produced non-positive or non-finite resolution "
+                f"metrics: sqrt(1/d^2)={sqrt_inv_d2!r}."
+            )
+        d_spacing = float(1.0 / sqrt_inv_d2)
+    else:
+        inv_d2 = float(unit_cell.calculate_1_d2([h_int, k_int, l_int]))
+        d_spacing = float(unit_cell.calculate_d([h_int, k_int, l_int]))
+
+    if (
+        not math.isfinite(inv_d2)
+        or inv_d2 <= 0.0
+        or not math.isfinite(d_spacing)
+        or d_spacing <= 0.0
+    ):
+        raise ValueError(
+            f"Reflection {hkl_tuple} produced non-positive or non-finite resolution "
+            f"metrics: 1/d^2={inv_d2!r}, d={d_spacing!r}."
+        )
+    return inv_d2, d_spacing
+
+
 def _validate_u01_reflection_gates(
     *,
     raw_rows: int,
@@ -957,8 +1164,10 @@ def plan_rsleep_partition(
             )
         flag_int = int(flag_val)
 
-        inv_d2 = float(unit_cell.calculate_1_d2([h_int, k_int, l_int]))
-        d_spacing = float(unit_cell.calculate_d([h_int, k_int, l_int]))
+        inv_d2, d_spacing = _retained_resolution_metrics(
+            unit_cell,
+            (h_int, k_int, l_int),
+        )
         if (
             not math.isfinite(inv_d2)
             or inv_d2 <= 0.0
@@ -2262,7 +2471,13 @@ def _extract_and_validate_mtz_transform_metadata(
         word_bytes_by_label = {
             col["label"]: word_bytes_tuple[col["column_index"]] for col in columns
         }
-        inv_d2 = float(unit_cell.calculate_1_d2([hkl[0], hkl[1], hkl[2]]))
+        try:
+            inv_d2, _d_spacing = _retained_resolution_metrics(unit_cell, hkl)
+        except ValueError as exc:
+            raise ValueError(
+                f"{role_label} MTZ reflection {hkl} produced non-positive or non-finite "
+                f"1/d^2: {exc}"
+            ) from exc
         if not math.isfinite(inv_d2) or inv_d2 <= 0.0:
             raise ValueError(
                 f"{role_label} MTZ reflection {hkl} produced non-positive or non-finite "

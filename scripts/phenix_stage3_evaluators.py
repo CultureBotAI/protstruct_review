@@ -157,6 +157,7 @@ from phenix_stage3_rsleep import (  # noqa: E402
     _parse_hkl_set_from_receipt,
     _read_mtz_observation_triplets,
     _reject_extra_kwargs,
+    _retained_resolution_metrics,
     _validate_and_resolve_mtz_symmetry,
     _validate_hkl_triplet,
     _validate_mtz_serialized_extent_and_trailer,
@@ -858,8 +859,10 @@ def extract_mtz_reciprocal_source_observations(
             )
         flag_int = int(flag_val)
 
-        inv_d2 = float(unit_cell.calculate_1_d2([h_int, k_int, l_int]))
-        d_spacing = float(unit_cell.calculate_d([h_int, k_int, l_int]))
+        inv_d2, d_spacing = _retained_resolution_metrics(
+            unit_cell,
+            (h_int, k_int, l_int),
+        )
         if (
             not math.isfinite(inv_d2)
             or inv_d2 <= 0.0

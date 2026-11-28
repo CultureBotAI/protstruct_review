@@ -1493,6 +1493,415 @@ class TestStage3RetainedPortabilityDiagnostics(unittest.TestCase):
             )
             self.assertNotIn("public_target_id=(None", inv_diag)
 
+    def test_04_owned_orthogonal_resolution_arithmetic_and_product_sum_controls(
+        self,
+    ) -> None:
+        """Verify literal T001 and cubic resolution metric hex vectors and _binary64_product_sum rounding/underflow controls (#1682)."""
+        import gemmi  # noqa: PLC0415
+        from phenix_stage3_rsleep import (  # noqa: PLC0415
+            _binary64_product_sum,
+            _retained_resolution_metrics,
+        )
+
+        t001_cell = gemmi.UnitCell(9.0574, 10.3053, 11.6904, 90.0, 90.0, 90.0)
+        t001_literal_vectors: tuple[tuple[tuple[int, int, int], str, str, str, str], ...] = (
+            (
+                (1, 2, 7),
+                "0x1.a2322d2723ac7p-2",
+                "0x1.a2322d2723ac6p-2",
+                "0x1.9097044f0a6c9p+0",
+                "0x1.9097044f0a6c9p+0",
+            ),
+            (
+                (1, 2, 10),
+                "0x1.9029c1cb0d2a5p-1",
+                "0x1.9029c1cb0d2a6p-1",
+                "0x1.2192683086853p+0",
+                "0x1.2192683086853p+0",
+            ),
+            (
+                (1, 7, 7),
+                "0x1.aa0c7c423328bp-1",
+                "0x1.aa0c7c423328ap-1",
+                "0x1.18a3219a51c29p+0",
+                "0x1.18a3219a51c29p+0",
+            ),
+            (
+                (2, 6, 5),
+                "0x1.242f3a5c0243dp-1",
+                "0x1.242f3a5c0243ep-1",
+                "0x1.52e15dca184c0p+0",
+                "0x1.52e15dca184c0p+0",
+            ),
+            (
+                (5, 3, 10),
+                "0x1.1f0722c91ce17p+0",
+                "0x1.1f0722c91ce16p+0",
+                "0x1.e388f5161de8fp-1",
+                "0x1.e388f5161de91p-1",
+            ),
+            (
+                (7, 5, 0),
+                "0x1.aa57e3cdadb4bp-1",
+                "0x1.aa57e3cdadb4ap-1",
+                "0x1.188a4f4cb8dacp+0",
+                "0x1.188a4f4cb8dacp+0",
+            ),
+            (
+                (7, 5, 5),
+                "0x1.0400581a15b54p+0",
+                "0x1.0400581a15b53p+0",
+                "0x1.fc0b827688154p-1",
+                "0x1.fc0b827688156p-1",
+            ),
+            (
+                (9, 1, 5),
+                "0x1.2e017c3d7024bp+0",
+                "0x1.2e017c3d7024cp+0",
+                "0x1.d76460b1e9740p-1",
+                "0x1.d76460b1e973ep-1",
+            ),
+        )
+        for (
+            hkl,
+            exp_inv_d2_hex,
+            unfused_inv_d2_hex,
+            exp_d_hex,
+            unfused_d_hex,
+        ) in t001_literal_vectors:
+            with self.subTest(t001_hkl=hkl):
+                inv_d2, d_spacing = _retained_resolution_metrics(
+                    t001_cell, hkl
+                )
+                self.assertEqual(inv_d2.hex(), exp_inv_d2_hex)
+                self.assertNotEqual(inv_d2.hex(), unfused_inv_d2_hex)
+                self.assertEqual(d_spacing.hex(), exp_d_hex)
+                if exp_d_hex != unfused_d_hex:
+                    self.assertNotEqual(d_spacing.hex(), unfused_d_hex)
+
+        # Sign-reflected HKL (-1, 2, -7) must produce identical binary64 metrics to (1, 2, 7).
+        neg_inv_d2, neg_d_spacing = _retained_resolution_metrics(
+            t001_cell, (-1, 2, -7)
+        )
+        self.assertEqual(neg_inv_d2.hex(), "0x1.a2322d2723ac7p-2")
+        self.assertEqual(neg_d_spacing.hex(), "0x1.9097044f0a6c9p+0")
+
+        # Eight cubic controls (two axial ties + six permutations of (1, 2, 3)).
+        cubic_cell = gemmi.UnitCell(50.0, 50.0, 50.0, 90.0, 90.0, 90.0)
+        cubic_literal_vectors: tuple[tuple[tuple[int, int, int], str, str], ...] = (
+            ((0, 1, 0), "0x1.a36e2eb1c432dp-12", "0x1.9000000000000p+5"),
+            ((1, 0, 0), "0x1.a36e2eb1c432dp-12", "0x1.9000000000000p+5"),
+            ((1, 2, 3), "0x1.6f0068db8bac7p-8", "0x1.ab9e346663881p+3"),
+            ((1, 3, 2), "0x1.6f0068db8bac7p-8", "0x1.ab9e346663881p+3"),
+            ((2, 1, 3), "0x1.6f0068db8bac7p-8", "0x1.ab9e346663881p+3"),
+            ((2, 3, 1), "0x1.6f0068db8bac7p-8", "0x1.ab9e346663881p+3"),
+            ((3, 1, 2), "0x1.6f0068db8bac7p-8", "0x1.ab9e346663881p+3"),
+            ((3, 2, 1), "0x1.6f0068db8bac7p-8", "0x1.ab9e346663881p+3"),
+        )
+        unsorted_cubic_hkls = [
+            (3, 2, 1),
+            (1, 0, 0),
+            (2, 3, 1),
+            (0, 1, 0),
+            (3, 1, 2),
+            (1, 3, 2),
+            (2, 1, 3),
+            (1, 2, 3),
+        ]
+        cubic_metrics_by_hkl: dict[tuple[int, int, int], tuple[float, float]] = {}
+        for hkl, exp_inv_d2_hex, exp_d_hex in cubic_literal_vectors:
+            with self.subTest(cubic_hkl=hkl):
+                c_inv_d2, c_d = _retained_resolution_metrics(cubic_cell, hkl)
+                self.assertEqual(c_inv_d2.hex(), exp_inv_d2_hex)
+                self.assertEqual(c_d.hex(), exp_d_hex)
+                cubic_metrics_by_hkl[hkl] = (c_inv_d2, c_d)
+
+        sorted_cubic = sorted(
+            unsorted_cubic_hkls,
+            key=lambda item: (
+                cubic_metrics_by_hkl[item][0],
+                item[0],
+                item[1],
+                item[2],
+            ),
+        )
+        self.assertEqual(
+            sorted_cubic,
+            [hkl for hkl, _, _ in cubic_literal_vectors],
+        )
+
+        # Three literal equal-multiplicand, nonnegative-accumulator FMA rounding controls.
+        fma_literal_cases: tuple[tuple[str, str, str, str, str], ...] = (
+            (
+                "0x1.0000000000000p-27",
+                "0x1.0000000000000p-27",
+                "0x1.0000000000000p-1",
+                "0x1.0000000000000p-1",
+                "0x1.0000000000000p-1",
+            ),
+            (
+                "0x1.0000000000000p-27",
+                "0x1.0000000000000p-27",
+                "0x1.0000000000001p-1",
+                "0x1.0000000000002p-1",
+                "0x1.0000000000002p-1",
+            ),
+            (
+                "0x1.0000002000000p+0",
+                "0x1.0000002000000p+0",
+                "0x1.0000000000000p-53",
+                "0x1.0000004000001p+0",
+                "0x1.0000004000000p+0",
+            ),
+        )
+        for lhs_hex, rhs_hex, add_hex, expected_hex, separate_hex in fma_literal_cases:
+            res = _binary64_product_sum(
+                float.fromhex(lhs_hex),
+                float.fromhex(rhs_hex),
+                float.fromhex(add_hex),
+            )
+            self.assertEqual(res.hex(), expected_hex)
+            if expected_hex != separate_hex:
+                self.assertNotEqual(res.hex(), separate_hex)
+
+        # Bounded square-underflow arithmetic-helper controls (equal multiplicands, +0.0 accumulator).
+        underflow_zero = _binary64_product_sum(
+            float.fromhex("0x1.0000000000000p-538"),
+            float.fromhex("0x1.0000000000000p-538"),
+            0.0,
+        )
+        self.assertEqual(underflow_zero.hex(), "0x0.0p+0")
+        self.assertEqual(math.copysign(1.0, underflow_zero), 1.0)
+
+        underflow_min_subnormal = _binary64_product_sum(
+            float.fromhex("0x1.0000000000000p-537"),
+            float.fromhex("0x1.0000000000000p-537"),
+            0.0,
+        )
+        self.assertEqual(
+            underflow_min_subnormal.hex(),
+            "0x0.0000000000001p-1022",
+        )
+
+        underflow_two_min_subnormal = _binary64_product_sum(
+            float.fromhex("0x1.4000000000000p-537"),
+            float.fromhex("0x1.4000000000000p-537"),
+            0.0,
+        )
+        self.assertEqual(
+            underflow_two_min_subnormal.hex(),
+            "0x0.0000000000002p-1022",
+        )
+
+        # Explicit fail-closed invalid-input and overflow checks.
+        for bad_args in (
+            (True, 1.0, 0.0),
+            (1, 1.0, 0.0),
+            (float("nan"), 1.0, 0.0),
+            (1.0, float("inf"), 0.0),
+            (1.0, 1.0, float("-inf")),
+            (
+                float.fromhex("0x1.fffffffffffffp+1023"),
+                float.fromhex("0x1.fffffffffffffp+1023"),
+                0.0,
+            ),
+        ):
+            with self.assertRaises(ValueError):
+                _binary64_product_sum(*bad_args)  # type: ignore[arg-type]
+
+        with self.assertRaisesRegex(
+            ValueError,
+            r"_binary64_product_sum overflowed",
+        ) as prod_overflow_ctx:
+            _binary64_product_sum(1e160, 1e160, 0.0)
+        self.assertIsInstance(prod_overflow_ctx.exception.__cause__, OverflowError)
+
+        overflow_ortho_cell = gemmi.UnitCell(
+            1e-160, 1e80, 1e80, 90.0, 90.0, 90.0
+        )
+        with self.assertRaisesRegex(
+            ValueError,
+            r"Reflection \(1, 0, 0\) produced non-positive or non-finite resolution metrics.*_binary64_product_sum overflowed",
+        ) as metrics_overflow_ctx:
+            _retained_resolution_metrics(overflow_ortho_cell, (1, 0, 0))
+        self.assertIsInstance(metrics_overflow_ctx.exception.__cause__, ValueError)
+
+        with self.assertRaises(ValueError):
+            _retained_resolution_metrics(t001_cell, (0, 0, 0))
+
+    def test_05_exact_right_angle_domain_dispatch_and_nonorthogonal_native_routing(
+        self,
+    ) -> None:
+        """Verify exact binary64 right-angle dispatch vs 1-ULP nextafter(90.0, +/-inf) and monoclinic native Gemmi routing (#1682)."""
+        from unittest import mock  # noqa: PLC0415
+
+        import gemmi  # noqa: PLC0415
+        import phenix_stage3_rsleep as rsleep_mod  # noqa: PLC0415
+        from phenix_stage3_rsleep import (  # noqa: PLC0415
+            _retained_resolution_metrics,
+        )
+
+        exact_ortho_cell = gemmi.UnitCell(
+            9.0574, 10.3053, 11.6904, 90.0, 90.0, 90.0
+        )
+        with mock.patch.object(
+            rsleep_mod,
+            "_binary64_product_sum",
+            side_effect=RuntimeError("entered_owned_orthogonal_fma"),
+        ):
+            with self.assertRaisesRegex(
+                RuntimeError, "entered_owned_orthogonal_fma"
+            ):
+                _retained_resolution_metrics(exact_ortho_cell, (1, 2, 7))
+
+        angle_plus = math.nextafter(90.0, math.inf)
+        angle_minus = math.nextafter(90.0, -math.inf)
+        self.assertNotEqual(angle_plus, 90.0)
+        self.assertNotEqual(angle_minus, 90.0)
+
+        nonorthogonal_cells: tuple[tuple[str, gemmi.UnitCell], ...] = (
+            (
+                "alpha_nextafter_plus_inf",
+                gemmi.UnitCell(40.0, 50.0, 60.0, angle_plus, 90.0, 90.0),
+            ),
+            (
+                "alpha_nextafter_minus_inf",
+                gemmi.UnitCell(40.0, 50.0, 60.0, angle_minus, 90.0, 90.0),
+            ),
+            (
+                "beta_nextafter_plus_inf",
+                gemmi.UnitCell(40.0, 50.0, 60.0, 90.0, angle_plus, 90.0),
+            ),
+            (
+                "beta_nextafter_minus_inf",
+                gemmi.UnitCell(40.0, 50.0, 60.0, 90.0, angle_minus, 90.0),
+            ),
+            (
+                "gamma_nextafter_plus_inf",
+                gemmi.UnitCell(40.0, 50.0, 60.0, 90.0, 90.0, angle_plus),
+            ),
+            (
+                "gamma_nextafter_minus_inf",
+                gemmi.UnitCell(40.0, 50.0, 60.0, 90.0, 90.0, angle_minus),
+            ),
+            (
+                "monoclinic_beta_101_5",
+                gemmi.UnitCell(40.0, 50.0, 60.0, 90.0, 101.5, 90.0),
+            ),
+        )
+        sample_hkls: tuple[tuple[int, int, int], ...] = (
+            (1, 2, 7),
+            (5, 3, 10),
+            (-2, 6, 5),
+        )
+        with mock.patch.object(
+            rsleep_mod,
+            "_binary64_product_sum",
+            side_effect=AssertionError(
+                "Nonorthogonal cell must not enter _binary64_product_sum"
+            ),
+        ):
+            for label, cell in nonorthogonal_cells:
+                self.assertFalse(
+                    float(cell.alpha) == 90.0
+                    and float(cell.beta) == 90.0
+                    and float(cell.gamma) == 90.0,
+                    msg=f"{label} unexpectedly preserved exact 90.0 angles",
+                )
+                for hkl in sample_hkls:
+                    with self.subTest(cell_case=label, hkl=hkl):
+                        inv_d2, d_spacing = _retained_resolution_metrics(
+                            cell, hkl
+                        )
+                        native_inv_d2 = float(
+                            cell.calculate_1_d2([hkl[0], hkl[1], hkl[2]])
+                        )
+                        native_d = float(
+                            cell.calculate_d([hkl[0], hkl[1], hkl[2]])
+                        )
+                        self.assertEqual(inv_d2.hex(), native_inv_d2.hex())
+                        self.assertEqual(d_spacing.hex(), native_d.hex())
+
+    def test_06_committed_t001_plan_one_ulp_shell_bound_tamper_rejected_with_recomputed_digest(
+        self,
+    ) -> None:
+        """Verify verify_rsleep_partition_plan rejects 1-ULP shell bound tampering even when plan_receipt_sha256 is recomputed (#1682)."""
+        import copy  # noqa: PLC0415
+
+        from phenix_stage3_contracts import (  # noqa: PLC0415
+            canonical_json_bytes,
+            canonical_json_sha256,
+            parse_strict_json_bytes,
+        )
+        from phenix_stage3_rsleep import (  # noqa: PLC0415
+            verify_rsleep_partition_plan,
+        )
+
+        bundle_dir = REPO_ROOT / DEFAULT_BUNDLE_RELPATH
+        parent_bytes = (
+            bundle_dir / "private/targets/T001/parent_reflections.mtz"
+        ).read_bytes()
+        plans_doc = parse_strict_json_bytes(
+            (
+                bundle_dir
+                / "private/rsleep/rsleep_partition_plans_by_target.json"
+            ).read_bytes(),
+            field_name="private/rsleep/rsleep_partition_plans_by_target.json",
+        )
+        retained = plans_doc["plans_by_target_id"]["T001"]
+        expected_parent_sha = retained["parent_mtz_sha256"]
+
+        verified = verify_rsleep_partition_plan(
+            retained,
+            parent_mtz_bytes=parent_bytes,
+            expected_parent_mtz_sha256=expected_parent_sha,
+        )
+        self.assertEqual(
+            canonical_json_bytes(verified),
+            canonical_json_bytes(retained),
+        )
+        self.assertTrue(_strict_json_equal(retained, verified))
+
+        for bound_field in ("inv_d2_min", "d_max_angstrom"):
+            with self.subTest(bound_field=bound_field):
+                tampered = copy.deepcopy(retained)
+                orig_val = float(tampered["shells"][1][bound_field])
+                shifted_val = math.nextafter(orig_val, math.inf)
+                self.assertNotEqual(orig_val.hex(), shifted_val.hex())
+                tampered["shells"][1][bound_field] = shifted_val
+                without_self_sha = {
+                    k: v
+                    for k, v in tampered.items()
+                    if k != "plan_receipt_sha256"
+                }
+                tampered["plan_receipt_sha256"] = canonical_json_sha256(
+                    without_self_sha
+                )
+                self.assertNotEqual(
+                    tampered["plan_receipt_sha256"],
+                    retained["plan_receipt_sha256"],
+                )
+
+                with self.assertRaisesRegex(
+                    ValueError,
+                    r"plan_receipt\.shells does not match deterministic replanning from parent_mtz_bytes",
+                ):
+                    verify_rsleep_partition_plan(
+                        tampered,
+                        parent_mtz_bytes=parent_bytes,
+                        expected_parent_mtz_sha256=expected_parent_sha,
+                    )
+
+                with self.assertRaisesRegex(
+                    ValueError,
+                    r"plan_receipt\.shells does not match deterministic replanning from parent_mtz_bytes",
+                ):
+                    verify_rsleep_partition_plan(
+                        canonical_json_bytes(tampered),
+                        parent_mtz_bytes=parent_bytes,
+                        expected_parent_mtz_sha256=expected_parent_sha,
+                    )
+
 
 if __name__ == "__main__":
     unittest.main()

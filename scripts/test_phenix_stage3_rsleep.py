@@ -2499,24 +2499,23 @@ class RsleepTransformAndAuditTests(unittest.TestCase):
         self.assertEqual(shell20_info["shell_id"], 20)
         shell20_quota = int(shell20_info["sleep_quota"])
 
-        # Collect all 50 work HKLs in Shell 20 by scanning work rows with inv_d2 >= shell20_info["inv_d2_min"].
-        unit_cell = gemmi.UnitCell(50.0, 50.0, 50.0, 90.0, 90.0, 90.0)
-        all_work_hkls = [
+        # Collect Shell 20's 50 work HKLs directly from the planned shell's
+        # retained_work_hkls and sleep_hkls (partition-disjoint union).
+        shell20_retained_hkls = [
             tuple(int(x) for x in hkl)
-            for hkl in (
-                initial_plan["sleep_hkls"] + initial_plan["retained_work_hkls"]
-            )
+            for hkl in shell20_info["retained_work_hkls"]
         ]
-        all_work_sorted = sorted(
-            all_work_hkls,
-            key=lambda hkl: (
-                float(unit_cell.calculate_1_d2(list(hkl))),
-                hkl[0],
-                hkl[1],
-                hkl[2],
-            ),
+        shell20_sleep_hkls = [
+            tuple(int(x) for x in hkl)
+            for hkl in shell20_info["sleep_hkls"]
+        ]
+        self.assertTrue(
+            set(shell20_retained_hkls).isdisjoint(shell20_sleep_hkls)
         )
-        shell20_hkls = all_work_sorted[-50:]
+        shell20_hkls = shell20_retained_hkls + shell20_sleep_hkls
+        self.assertEqual(len(shell20_hkls), 50)
+        self.assertEqual(len(set(shell20_hkls)), 50)
+        self.assertEqual(len(shell20_hkls), int(shell20_info["work_count"]))
         self.assertIn(extreme_work_hkl, shell20_hkls)
 
         selected_parent = None

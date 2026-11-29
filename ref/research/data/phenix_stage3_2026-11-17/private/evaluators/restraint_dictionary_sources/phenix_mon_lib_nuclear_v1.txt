@@ -1,0 +1,1 @@
+synthetic_restraint_dictionary:phenix_mon_lib_nuclear_v1:reduce_nuclear_noflip

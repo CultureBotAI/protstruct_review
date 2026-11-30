@@ -326,6 +326,21 @@ def _independent_expected_fixture_targets_and_pins(
     return (expected_targets, expected_pins, expected_context_sha)
 
 
+def _drawable_tick_labels(axis: Any) -> list[Any]:
+    """Select nonempty labels admitted by the locked Matplotlib Axis.draw path."""
+    if not axis.get_visible():
+        return []
+    # Axis.draw uses this view-filtered major/minor subset. get_ticklabels()
+    # also returns visible off-view artists that never reach Text.draw.
+    return [
+        label
+        for tick in axis._update_ticks()
+        if tick.get_visible()
+        for label in (tick.label1, tick.label2)
+        if label.get_visible() and label.get_text()
+    ]
+
+
 class TestPhenixStage4PlotsSlice1(unittest.TestCase):
     """Verify the Task 5471 declarative U14 registry and P6-1 input/draw-spec contracts."""
 
@@ -24266,7 +24281,7 @@ class TestPhenixStage4PlotsSlice1(unittest.TestCase):
                     self.assertIn("1.7_faq minus 1.5_code", lbl_mc_txt)
                     self.assertIn(
                         "faq_refine_txt_444_448 - code_default_preprocess_py_395_396",
-                        lbl_mc_txt,
+                        lbl_mc_txt.replace("\n", " "),
                     )
                 elif mc_grp == "S4_t4_low_resolution_restraints_one_by_one":
                     self.assertIn(str(c_mc["ablated_restraint"]), lbl_mc_txt)
@@ -32472,6 +32487,33 @@ class TestPhenixStage4PlotsSlice1(unittest.TestCase):
                         renderer=rend_i,
                         fig_bbox=fbbox_i,
                     )
+                    if cgrp_i == "S1_switch_to_isotropic_high_res_limit":
+                        # #1844: A label can fit inside its own axes and still
+                        # collide with the next panel's ylabel or tick labels.
+                        for other_ax in d5b3_fig_i.axes:
+                            if (
+                                other_ax is ax_s_i
+                                or not str(other_ax.get_gid() or "").startswith(
+                                    "d5b3_sensitivity_panel__"
+                                )
+                            ):
+                                continue
+                            neighbor_texts = [
+                                other_ax.yaxis.label,
+                                *_drawable_tick_labels(other_ax.yaxis),
+                                *_drawable_tick_labels(other_ax.xaxis),
+                            ]
+                            for text_idx, neighbor_text in enumerate(neighbor_texts):
+                                if not neighbor_text.get_visible() or not neighbor_text.get_text():
+                                    continue
+                                for point_text, point_label in s_pt_lbls_i:
+                                    _assert_bboxes_disjoint(
+                                        point_text,
+                                        point_label,
+                                        neighbor_text,
+                                        f"{fix_id}:{other_ax.get_gid()}:axis_text:{text_idx}",
+                                        renderer=rend_i,
+                                    )
                 _assert_pairwise_disjoint(
                     sens_titles_i, renderer=rend_i, fig_bbox=fbbox_i
                 )
@@ -35240,6 +35282,218 @@ class TestPhenixStage4PlotsSlice1(unittest.TestCase):
                                 all(math.isfinite(value) for value in axes.get_ylim())
                             )
                         range_figure.clear()
+
+
+    def test_14_d5b3_s1_annotation_neighbor_layout(self) -> None:
+        """Keep complete S1 provenance clear of neighboring axis text (#1844)."""
+        render_required = os.environ.get(RENDER_REQUIRED_ENV_VAR, "").strip() == "1"
+        try:
+            verify_stage4_render_readiness(require_all_seven_families=True)
+        except RuntimeError as exc:
+            genuinely_absent = (
+                isinstance(exc.__cause__, ModuleNotFoundError)
+                and exc.__cause__.name == "matplotlib"
+                and str(exc)
+                == "Stage 4 SVG rendering requires Matplotlib (--extra slides)."
+            )
+            if render_required or not genuinely_absent:
+                self.fail(f"Required or broken Matplotlib rendering dependency: {exc}")
+            self.skipTest("Optional Matplotlib rendering dependency is absent.")
+
+        from matplotlib.backends.backend_agg import FigureCanvasAgg, RendererAgg
+        from matplotlib.text import Text as MplText
+
+        records = json.loads(
+            (
+                REPO_ROOT
+                / "ref/research/data/phenix_stage4_2026-11-28/plot_records.json"
+            ).read_text()
+        )
+        retained = records["families"]["D5b-3"]
+        base = load_committed_p61_source_context()
+        s1_group = "S1_switch_to_isotropic_high_res_limit"
+        panel_prefix = "d5b3_sensitivity_panel__"
+        label_prefix = f"d5b3_sensitivity_point_label__{s1_group}__"
+        svg_namespace = {"svg": "http://www.w3.org/2000/svg"}
+
+        def assert_disjoint(
+            left: tuple[float, ...], right: tuple[float, ...], label: str
+        ) -> None:
+            self.assertTrue(all(math.isfinite(value) for value in (*left, *right)))
+            dx = min(left[2], right[2]) - max(left[0], right[0])
+            dy = min(left[3], right[3]) - max(left[1], right[1])
+            self.assertTrue(dx <= 0.5 or dy <= 0.5, f"{label}: {left} overlaps {right}")
+
+        def neighbor_texts(figure: Any) -> list[tuple[Any, str]]:
+            result = []
+            for axes in figure.axes:
+                gid = str(axes.get_gid() or "")
+                if not gid.startswith(panel_prefix) or gid == panel_prefix + s1_group:
+                    continue
+                result.append((axes.yaxis.label, f"{gid}:ylabel"))
+                for axis_name, tick_labels in (
+                    ("ytick", _drawable_tick_labels(axes.yaxis)),
+                    ("xtick", _drawable_tick_labels(axes.xaxis)),
+                ):
+                    result.extend(
+                        (artist, f"{gid}:{axis_name}:{index}")
+                        for index, artist in enumerate(tick_labels)
+                        if artist.get_visible() and artist.get_text()
+                    )
+            return result
+
+        # The retained default reproduces the originally overlapping S1/S2 text.
+        # Reverse and reduce the contrasts in a separately owned source carrier
+        # to exercise negative small values and different neighboring tick widths.
+        for case in ("retained_default", "negative_small"):
+            with self.subTest(layout_case=case):
+                carrier = copy.deepcopy(
+                    retained["context"]["supplemental_carrier"]["carrier_payload"]
+                )
+                fixture_id = retained["input"]["fixture_id"]
+                if case == "negative_small":
+                    fixture_id = "stage4_d5b3_negative_small_neighbor_layout"
+                    for target in carrier["sensitivity_target_records"]:
+                        for cell in target["cell_observations"]:
+                            if cell["response_value"] is not None:
+                                cell["response_value"] = (
+                                    0.25 - float(cell["response_value"]) / 16.0
+                                )
+                context = build_owned_synthetic_d5b3_source_context(
+                    fixture_id, base_source_context=base, **carrier
+                )
+                payload = build_owned_synthetic_d5b3_factorial_sensitivity_tiers_input(
+                    expected_source_context=context
+                )
+                draw = build_d5b3_factorial_sensitivity_tiers_draw_spec(
+                    payload, expected_source_context=context
+                )
+                if case == "retained_default":
+                    self.assertEqual(context.to_dict(), retained["context"])
+                    self.assertEqual(payload, retained["input"])
+                    self.assertEqual(draw, retained["draw_spec"])
+
+                vector_labels = {}
+                vector_neighbors = {}
+                original_draw = MplText.draw
+
+                def observe_text(artist: Any, renderer: Any) -> Any:
+                    result = original_draw(artist, renderer)
+                    if not artist.get_visible() or not artist.get_text():
+                        return result
+                    gid = str(artist.get_gid() or "")
+                    if gid.startswith(label_prefix):
+                        # Text.get_window_extent excludes the leader arrow.
+                        vector_labels[gid] = tuple(
+                            float(value)
+                            for value in MplText.get_window_extent(
+                                artist, renderer=renderer
+                            ).extents
+                        )
+                    owner = artist.get_figure(root=True)
+                    if owner is not None:
+                        for neighbor, key in neighbor_texts(owner):
+                            if artist is neighbor:
+                                vector_neighbors[key] = tuple(
+                                    float(value)
+                                    for value in MplText.get_window_extent(
+                                        artist, renderer=renderer
+                                    ).extents
+                                )
+                                break
+                    return result
+
+                with unittest.mock.patch.object(MplText, "draw", observe_text):
+                    with unittest.mock.patch.object(
+                        RendererAgg,
+                        "__init__",
+                        side_effect=AssertionError("SVG layout must use vector text metrics"),
+                    ):
+                        svg, figure, checked = (
+                            render_d5b3_factorial_and_s1_s4_sensitivity_tiers_svg(
+                                payload,
+                                expected_source_context=context,
+                                draw_spec=draw,
+                                return_figure=True,
+                            )
+                        )
+                self.assertEqual(checked, draw)
+                s1_panel = next(
+                    panel
+                    for panel in draw["one_factor_sensitivity_panels"]
+                    if panel["comparison_group"] == s1_group
+                )
+                expected_gids = {
+                    label_prefix + point["contrast_id"]
+                    for point in s1_panel["available_contrast_points"]
+                }
+                self.assertTrue(expected_gids)
+                self.assertEqual(set(vector_labels), expected_gids)
+                self.assertEqual(
+                    set(vector_neighbors), {key for _, key in neighbor_texts(figure)}
+                )
+                self.assertEqual(
+                    sum(key.endswith(":ylabel") for key in vector_neighbors), 4
+                )
+                self.assertTrue(any(":ytick:" in key for key in vector_neighbors))
+                self.assertTrue(any(":xtick:" in key for key in vector_neighbors))
+                for gid, box in vector_labels.items():
+                    for neighbor_key, neighbor_box in vector_neighbors.items():
+                        assert_disjoint(box, neighbor_box, f"SVG:{case}:{gid}:{neighbor_key}")
+
+                svg_root = ET.fromstring(svg)
+                points_by_gid = {
+                    label_prefix + point["contrast_id"]: point
+                    for point in s1_panel["available_contrast_points"]
+                }
+                annotations = [
+                    artist
+                    for axes in figure.axes
+                    for artist in axes.texts
+                    if str(artist.get_gid() or "") in expected_gids
+                ]
+                self.assertEqual(len(annotations), len(expected_gids))
+                canvas = FigureCanvasAgg(figure)
+                canvas.draw()
+                renderer = canvas.get_renderer()
+                for artist in annotations:
+                    gid = artist.get_gid()
+                    point = points_by_gid[gid]
+                    display = point["display_variant_minus_baseline_contrast_6dp"]
+                    signed = f"+{display}" if float(display) > 0.0 else display
+                    expected_text = (
+                        "1.7_faq minus 1.5_code "
+                        "(faq_refine_txt_444_448 - code_default_preprocess_py_395_396): "
+                        f"{signed} ({display}) fraction"
+                    )
+                    self.assertEqual(" ".join(artist.get_text().split()), expected_text)
+                    self.assertEqual(artist.xycoords, "data")
+                    self.assertEqual(
+                        tuple(float(value) for value in artist.xy),
+                        (float(CANONICAL_TIER_IDS.index(point["tier_id"])), float(display)),
+                    )
+                    self.assertEqual(artist.get_fontsize(), 4.3)
+                    self.assertTrue(artist.get_visible())
+                    self.assertIsNotNone(artist.arrow_patch)
+                    self.assertTrue(artist.arrow_patch.get_visible())
+                    svg_group = svg_root.find(f".//svg:g[@id='{gid}']", svg_namespace)
+                    self.assertIsNotNone(svg_group)
+                    svg_text = " ".join(
+                        "".join(node.itertext())
+                        for node in svg_group.findall(".//svg:text", svg_namespace)
+                    )
+                    self.assertEqual(" ".join(svg_text.split()), expected_text)
+                    box = MplText.get_window_extent(artist, renderer=renderer)
+                    self.assertGreaterEqual(box.x0, artist.axes.bbox.x0 - 0.5)
+                    self.assertLessEqual(box.x1, artist.axes.bbox.x1 + 0.5)
+                    for neighbor, neighbor_key in neighbor_texts(figure):
+                        neighbor_box = MplText.get_window_extent(neighbor, renderer=renderer)
+                        assert_disjoint(
+                            tuple(float(value) for value in box.extents),
+                            tuple(float(value) for value in neighbor_box.extents),
+                            f"Agg:{case}:{gid}:{neighbor_key}",
+                        )
+                figure.clear()
 
 
 if __name__ == "__main__":

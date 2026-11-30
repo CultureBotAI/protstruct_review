@@ -1,0 +1,30 @@
+"""PRIMARY bounded owned I/O fixture; no scientific producer execution."""
+from pathlib import Path
+from datetime import datetime,timezone
+from unittest import mock
+import os,sys,json,hashlib
+E=Path(__file__).resolve().parent;R=E.parents[2];W=R.parent/'protstruct_review-wt-5181'
+sys.path.insert(0,str(W/'scripts'))
+import build_phenix_stage4_bundle as b
+root=E/'7634-owned-writer';root.mkdir(exist_ok=False)
+out=root/'output';out.mkdir();fig=out/'figures';fig.mkdir()
+sentinel=root/'outside-sentinel';sentinel.write_bytes(b'UNIQUE OWNED SENTINEL BEFORE WRITE\n')
+os.link(sentinel,fig/'owned.svg')
+first=out/'a-first.txt';first.write_bytes(b'OWNED FIRST BEFORE WRITE\n')
+before={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in [sentinel,first]}
+r={'at':datetime.now(timezone.utc).isoformat(),'uid':os.getuid(),'initial_nlink':sentinel.stat().st_nlink,'before':before,'payload_generation_only_mocked':True}
+fig.chmod(0o300)
+try:
+ try:list(fig.iterdir());r['directory_listing_failed']=False
+ except PermissionError:r['directory_listing_failed']=True
+ payloads={'a-first.txt':b'OWNED NEW FIRST\n','figures/owned.svg':b'OWNED NEW FIGURE\n','bundle_manifest.json':b'{}\n'}
+ try:
+  with mock.patch.object(b,'build_stage4_bundle_payloads',return_value=payloads):b.write_stage4_bundle(out,repo_root=W)
+  r['writer_returned']=True
+ except Exception as exc:r['exception']={'type':type(exc).__name__,'message':str(exc)}
+finally:fig.chmod(0o700)
+r['after']={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in [sentinel,first]}
+r['outside_sentinel_changed']=r['after'][sentinel.name]!=before[sentinel.name]
+r['first_output_changed']=r['after'][first.name]!=before[first.name]
+r['directory_mode_restored']=oct(fig.stat().st_mode & 0o777)
+(E/'7634-writer-repro-result.json').write_text(json.dumps(r,indent=2)+'\n');print(json.dumps(r))

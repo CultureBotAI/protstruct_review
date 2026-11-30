@@ -1,0 +1,52 @@
+"""PRIMARY owned-copy reproduction only; original worktree remains read-only."""
+from pathlib import Path
+from datetime import datetime, timezone
+import hashlib,json,os,subprocess,sys
+E=Path(__file__).resolve().parent
+R=E.parents[2]; W=R.parent/'protstruct_review-wt-5181'
+root=E/'7632-owned-source'; root.mkdir(exist_ok=False)
+sys.path.insert(0,str(W/'scripts'))
+import test_phenix_stage4_bundle as fixture
+snapshot=json.loads((W/'ref/research/data/phenix_stage4_2026-11-28/source_snapshot.json').read_text())
+fixture._copy_source_closure(root,snapshot)
+child=E/'7632-runtime-child.py'
+child.write_text('''from pathlib import Path
+from datetime import datetime,timezone
+import hashlib,json,sys
+root=Path(sys.argv[1]); E=Path(sys.argv[2]);sys.path.insert(0,str(root/'scripts'))
+p=root/'scripts/phenix_stage2_runtime.py';original=p.read_bytes()
+old=b'U08_FAILURE_STATUS_CODES: tuple[str, ...] = U08_STATUS_CODES[1:]'
+new=b'U08_FAILURE_STATUS_CODES: tuple[str, ...] = U08_STATUS_CODES[2:]'
+if original.count(old)!=1:raise RuntimeError('Fixture source anchor')
+r={'at':datetime.now(timezone.utc).isoformat(),'normal_import_of_owned_older_source':True,'original_sha256':hashlib.sha256(original).hexdigest(),'phase':'preload'}
+try:
+ p.write_bytes(original.replace(old,new))
+ import phenix_stage2_runtime as old_runtime
+ r['preloaded_failure_codes']=list(old_runtime.U08_FAILURE_STATUS_CODES)
+finally:p.write_bytes(original)
+r['restored_source_matches']=p.read_bytes()==original
+try:
+ import build_phenix_stage4_bundle as b
+ r['phase']='write';b.write_stage4_bundle(root/'owned-output',repo_root=root)
+ r['write_accepted']=True
+ r['phase']='verify';b.verify_stage4_bundle(root/'owned-output',repo_root=root)
+ r['verify_accepted']=True
+ contracts=json.loads((root/'owned-output/contracts.json').read_text())
+ snap=json.loads((root/'owned-output/source_snapshot.json').read_text())
+ r['reported_failure_codes']=contracts['statistics']['failure_and_incommensurable_status_codes']
+ r['runtime_source_pin']=snap['file_pins']['scripts/phenix_stage2_runtime.py']
+ r['phase']='completed'
+except Exception as exc:
+ r['exception']={'type':type(exc).__name__,'message':str(exc)}
+finally:
+ (E/'7632-runtime-repro-result.json').write_text(json.dumps(r,indent=2)+'\\n')
+ print(json.dumps(r),flush=True)
+''')
+env=dict(os.environ)
+for key in list(env):
+ if key.startswith('PROTSTRUCT_') or key in ('PYTHONPATH','PYTHONHOME','PYTHONSTARTUP','PYTHONPYCACHEPREFIX','LD_LIBRARY_PATH'):env.pop(key,None)
+env.update(PYTHONDONTWRITEBYTECODE='1',MPLBACKEND='Agg',MPLCONFIGDIR=str(E/'7632-mpl-cache'))
+with (E/'7632-runtime-repro.stdout').open('w') as o,(E/'7632-runtime-repro.stderr').open('w') as e:
+ completed=subprocess.run([str(W/'.venv/bin/python'),'-I','-B',str(child),str(root),str(E)],cwd=root,env=env,stdout=o,stderr=e,timeout=1200)
+receipt={'at':datetime.now(timezone.utc).isoformat(),'returncode':completed.returncode,'original_runtime_unchanged':hashlib.sha256((W/'scripts/phenix_stage2_runtime.py').read_bytes()).hexdigest()==snapshot['file_pins']['scripts/phenix_stage2_runtime.py']['sha256'],'child_result':'7632-runtime-repro-result.json','scope':'Owned synthetic source copy; no original source edits, native runs, scientific/provider/network calls'}
+(E/'7632-runtime-parent-receipt.json').write_text(json.dumps(receipt,indent=2)+'\n');print(json.dumps(receipt),flush=True)

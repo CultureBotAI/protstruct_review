@@ -1,0 +1,78 @@
+"""PRIMARY hermetic validation, with all native tools deliberately unavailable."""
+import sys
+if sys.flags.optimize != 0:
+    raise RuntimeError('Optimized Python is forbidden for mandatory QC/preservation guards')
+from pathlib import Path
+from datetime import datetime, timezone
+import hashlib, json, os, subprocess, sys
+if not sys.flags.optimize == 0:
+    raise RuntimeError('Mandatory orchestration guard failed')
+E = Path(__file__).resolve().parent
+R = E.parents[2]
+W = R.parent / 'protstruct_review-wt-5181'
+name = sys.argv[1]
+out = E / name
+out.mkdir(exist_ok=False)
+
+def snapshot():
+    paths = subprocess.check_output(['git', 'ls-files', '--cached', '--others', '--exclude-standard', '-z'], cwd=W).decode().split('\x00')
+    result = {}
+    for rel in sorted(set((p for p in paths if p))):
+        p = W / rel
+        if p.is_symlink():
+            result[rel] = {'symlink_target': os.readlink(p)}
+        else:
+            if not p.is_file():
+                raise RuntimeError(rel)
+            result[rel] = {'sha256': hashlib.sha256(p.read_bytes()).hexdigest()}
+    return result
+before = snapshot()
+(out / 'inputs-before.json').write_text(json.dumps(before, indent=2) + '\n')
+env = os.environ.copy()
+removed = []
+for k in list(env):
+    if k in {'LD_LIBRARY_PATH', 'PYTHONPATH', 'PYTHONHOME', 'PYTHONSTARTUP', 'ENV', 'UV_PYTHON', 'UV_PROJECT', 'UV_PROJECT_ENVIRONMENT', 'UV_PYTHON_PREFERENCE', 'VIRTUAL_ENV'} or k.startswith('DYLD_'):
+        removed.append(k)
+        env.pop(k)
+env['PYTHONOPTIMIZE'] = '0'
+env['PYTHONDONTWRITEBYTECODE'] = '1'
+env['BASH_ENV'] = '/dev/null'
+absent = E / 'native-tools-not-present'
+if not not absent.exists():
+    raise RuntimeError('Mandatory orchestration guard failed')
+for (key, leaf) in {'PHENIX_BIN': 'phenix_bin', 'CCP4_SETUP': 'ccp4.setup-sh', 'TMALIGN': 'TMalign', 'DSSP': 'mkdssp', 'GEMMI': 'gemmi', 'PROBE': 'probe', 'REDUCE': 'reduce', 'REDUCE_HET_DICT': 'reduce_wwPDB_het_dict.txt'}.items():
+    env['PROTSTRUCT_' + key] = str(absent / leaf)
+env['PATH'] = str(W / '.venv/bin') + ':/usr/bin:/bin:/usr/sbin:/sbin'
+env['PYTHON'] = str(W / '.venv/bin/python')
+env['UV_PROJECT_ENVIRONMENT'] = str(W / '.venv')
+env['UV_PYTHON_DOWNLOADS'] = 'never'
+interpreter_argv = [str(W / '.venv/bin/python'), '-B', '-c', 'import json,sys; print(json.dumps({"version":list(sys.version_info[:3]),"executable":sys.executable,"optimize":sys.flags.optimize}))']
+interpreter = json.loads(subprocess.check_output(interpreter_argv, cwd=W, env=env, text=True))
+if interpreter['version'][:2] != [3, 12] or interpreter['optimize'] != 0:
+    raise RuntimeError('Required interpreter is non-optimized Python 3.12')
+(out / 'interpreter.json').write_text(json.dumps({'argv': interpreter_argv, 'measured': interpreter}, indent=2) + '\n')
+uv = str(Path.home() / '.local/bin/uv')
+commands = [[uv, 'run', '--locked', '--offline', '--python', '3.12', '--extra', 'benchmark', '--', 'bash', '--noprofile', '--norc', 'scripts/validate.sh'], [uv, 'run', '--locked', '--offline', '--python', '3.12', '--extra', 'benchmark', '--extra', 'slides', '--', 'python', 'scripts/test_slides_2026_11_06.py'], [uv, 'run', '--locked', '--offline', '--python', '3.12', '--extra', 'benchmark', '--extra', 'slides', '--', 'python', 'scripts/test_phenix_stage4_plots.py'], [uv, 'run', '--locked', '--offline', '--python', '3.12', '--extra', 'benchmark', '--extra', 'slides', '--', 'python', 'scripts/test_phenix_stage4_bundle.py']]
+record = {'at': datetime.now(timezone.utc).isoformat(), 'cwd': str(W), 'commands': commands, 'removed_environment_keys': removed, 'scope': 'Existing hermetic QC only; no new scientific REFMAC follow-up, vendor execution, network or model calls', 'steps': [], 'interpreter': interpreter}
+for (i, cmd) in enumerate(commands):
+    step_env = env.copy()
+    step_env.pop('PROTSTRUCT_STAGE4_RENDER_REQUIRED', None)
+    if i >= 2:
+        step_env['PROTSTRUCT_STAGE4_RENDER_REQUIRED'] = '1'
+    log_name = ['validate.log', 'slides.log', 'stage4-render.log', 'stage4-bundle.log'][i]
+    with (out / log_name).open('w') as log:
+        r = subprocess.run(cmd, cwd=W, env=step_env, stdout=log, stderr=subprocess.STDOUT)
+    record['steps'].append({'argv': cmd, 'returncode': r.returncode})
+    (out / 'result.json').write_text(json.dumps(record, indent=2) + '\n')
+    print(json.dumps({'step': i, 'returncode': r.returncode, 'log': str(out / log_name)}), flush=True)
+    if r.returncode:
+        raise SystemExit(r.returncode)
+after = snapshot()
+(out / 'inputs-after.json').write_text(json.dumps(after, indent=2) + '\n')
+if not before == after:
+    raise RuntimeError('Mandatory orchestration guard failed')
+record.update({'completed_at': datetime.now(timezone.utc).isoformat(), 'input_count': len(before), 'inputs_unchanged': True, 'passed': True})
+(out / 'result.json').write_text(json.dumps(record, indent=2) + '\n')
+with (R / '.orchestration/LOG.md').open('a') as f:
+    f.write(record['completed_at'] + ' Stage4 PRIMARY ' + name + ' required hermetic+explicit slides+Stage4 render+fullbundle PASS; reviewed input snapshot unchanged.\n')
+print(json.dumps({'passed': True, 'input_count': len(before)}), flush=True)

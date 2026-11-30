@@ -1,0 +1,31 @@
+from pathlib import Path
+from datetime import datetime,timezone
+import hashlib,json,sys
+root=Path(sys.argv[1]); E=Path(sys.argv[2]);sys.path.insert(0,str(root/'scripts'))
+p=root/'scripts/phenix_stage2_runtime.py';original=p.read_bytes()
+old=b'U08_FAILURE_STATUS_CODES: tuple[str, ...] = U08_STATUS_CODES[1:]'
+new=b'U08_FAILURE_STATUS_CODES: tuple[str, ...] = U08_STATUS_CODES[2:]'
+if original.count(old)!=1:raise RuntimeError('Fixture source anchor')
+r={'at':datetime.now(timezone.utc).isoformat(),'normal_import_of_owned_older_source':True,'original_sha256':hashlib.sha256(original).hexdigest(),'phase':'preload'}
+try:
+ p.write_bytes(original.replace(old,new))
+ import phenix_stage2_runtime as old_runtime
+ r['preloaded_failure_codes']=list(old_runtime.U08_FAILURE_STATUS_CODES)
+finally:p.write_bytes(original)
+r['restored_source_matches']=p.read_bytes()==original
+try:
+ import build_phenix_stage4_bundle as b
+ r['phase']='write';b.write_stage4_bundle(root/'owned-output',repo_root=root)
+ r['write_accepted']=True
+ r['phase']='verify';b.verify_stage4_bundle(root/'owned-output',repo_root=root)
+ r['verify_accepted']=True
+ contracts=json.loads((root/'owned-output/contracts.json').read_text())
+ snap=json.loads((root/'owned-output/source_snapshot.json').read_text())
+ r['reported_failure_codes']=contracts['statistics']['failure_and_incommensurable_status_codes']
+ r['runtime_source_pin']=snap['file_pins']['scripts/phenix_stage2_runtime.py']
+ r['phase']='completed'
+except Exception as exc:
+ r['exception']={'type':type(exc).__name__,'message':str(exc)}
+finally:
+ (E/'7632-runtime-repro-result.json').write_text(json.dumps(r,indent=2)+'\n')
+ print(json.dumps(r),flush=True)

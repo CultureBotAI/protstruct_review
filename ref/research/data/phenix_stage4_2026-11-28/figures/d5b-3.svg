@@ -1889,12 +1889,13 @@
     <path d="M 133.056 1281.51864  L 311.640939 1281.51864  " style="fill: none; stroke: #1a1a2e; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square" />
    </g>
    <g id="patch_55">
-    <path d="M 243.608581 1359.329552  Q 243.608581 1360.332112 243.608581 1361.334672  " style="fill: none; stroke: #1a1a2e; stroke-width: 0.45; stroke-linecap: round" />
+    <path d="M 233.237789 1359.332082  Q 237.490168 1360.972175 241.742547 1362.612268  " style="fill: none; stroke: #1a1a2e; stroke-width: 0.45; stroke-linecap: round" />
    </g>
    <g id="d5b3_sensitivity_point_label__S1_switch_to_isotropic_high_res_limit__T025__S1_switch_to_isotropic_limit_1p7_faq_minus_1p5_code">
-    <text style="font-size: 4.3px; font-family: 'DejaVu Sans', sans-serif; fill: #1a1a2e" transform="translate(217.408815 1345.546195)"> 1.7_faq minus 1.5_code</text>
-    <text style="font-size: 4.3px; font-family: 'DejaVu Sans', sans-serif; fill: #1a1a2e" transform="translate(173.203136 1350.707371)">(faq_refine_txt_444_448 - code_default_preprocess_py_395_396):</text>
-    <text style="font-size: 4.3px; font-family: 'DejaVu Sans', sans-serif; fill: #1a1a2e" transform="translate(209.986276 1355.868547)">+0.000977 (0.000977) fraction</text>
+    <text style="font-size: 4.3px; font-family: 'DejaVu Sans', sans-serif; fill: #1a1a2e" transform="translate(191.20905 1340.38502)"> 1.7_faq minus 1.5_code</text>
+    <text style="font-size: 4.3px; font-family: 'DejaVu Sans', sans-serif; fill: #1a1a2e" transform="translate(188.804409 1345.546195)">(faq_refine_txt_444_448 -</text>
+    <text style="font-size: 4.3px; font-family: 'DejaVu Sans', sans-serif; fill: #1a1a2e" transform="translate(158.968456 1350.707371)">code_default_preprocess_py_395_396):</text>
+    <text style="font-size: 4.3px; font-family: 'DejaVu Sans', sans-serif; fill: #1a1a2e" transform="translate(176.363972 1355.868547)">+0.000977 (0.000977) fraction</text>
    </g>
    <g id="d5b3_sensitivity_inapplicable__S1_switch_to_isotropic_high_res_limit__T1">
     <text style="font-size: 5px; font-family: 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="158.568134" y="1502.731908" transform="rotate(-0 158.568134 1502.731908)">inapplicable</text>

@@ -138,14 +138,20 @@ the development-exclusion manifest and executed_stage4_generation.
 Original nested source pins are preserved. File SHA-256 values and internal
 canonical-record digests have distinct fields and are not interchangeable.
 
-The Stage 3 builder is imported before its declared dependencies. The Stage 4
-builder compares its executing module code with compilation of its captured
-source; the manifest, statistics and plots modules execute captured source
-through dedicated loaders. Public build, write and verify entries reject
-changed source, preloaded Stage 4 aliases, changed origins and ordinary
-partial reloads. The generation receipt describes this bounded CPython
-contract. It is not a hostile-interpreter sandbox and does not guarantee
-safety under concurrent declared imports or source changes during bootstrap.
+The Stage 3 builder remains the first product import, before its declared
+dependencies. Before that import, the Stage 4 builder captures its own source,
+the manifest, statistics and plots sources, and `phenix_stage2_runtime.py`.
+It compares its executing module code with compilation of its captured
+source and installs the shared captured-source loader before Stage 3's first
+transitive runtime import. The runtime and the three Stage 4 dependencies
+therefore execute captured bytes without accepting timestamp bytecode caches.
+Public build, write and verify entries reject changed source, preloaded
+declared modules or aliases (including a normally imported older runtime whose
+source was subsequently restored), changed origins and ordinary partial
+reloads. The generation receipt includes all five source bindings, consistent
+with the snapshot and manifest file pins. This bounded CPython contract is
+not a hostile-interpreter sandbox and does not guarantee safety under
+concurrent declared imports or source changes during bootstrap.
 
 The complete expected output inventory is 16 artifacts plus the root
 bundle_manifest.json: seven SVGs, one owned coordinate file and eight JSON
@@ -154,12 +160,17 @@ their exact bytes. Verification reconstructs the payloads and checks exact
 file and directory inventories. Missing, extra, altered, symlinked and
 nonregular entries are refused.
 
-Before writing any payload, the public writer inventories every existing
-output leaf and rejects regular files with a link count other than one. The
-caller must exclusively own the destination namespace for the whole
-operation. This preflight prevents an already shared inode from being
+Before creating any output directories or writing any payload, the public
+writer inventories every existing output leaf. Every enumeration, traversal
+or stat error aborts that preflight; unreadable subdirectories cannot silently
+hide existing entries. Regular files with a link count other than one are
+rejected. The caller must exclusively own the destination namespace for the
+whole operation. This preflight prevents an already shared inode from being
 overwritten; it is not an atomic defense against another process replacing a
-leaf between observation and writing.
+leaf between observation and writing. The owned permission-denial regression
+checks unchanged earlier output and external sentinel bytes; where elevated
+privileges bypass directory permissions, it explicitly substitutes only the
+owned directory's enumeration error.
 
 ## Freeze refusal and execution boundary
 
@@ -209,3 +220,55 @@ This note is not a final validation receipt. Exact-head local QC,
 preservation, independent review and Ubuntu/macOS CI evidence belong to the
 reviewed PR. No provisional artifact hash or pre-correction test run in this
 note substitutes for those checks.
+
+### 2026-11-30 review findings and corrections
+
+Fresh review of PR #1843 identified three production defects; correction
+review then identified a separate regression-fixture error. The original
+reproductions and failed-check evidence are retained in the review record.
+
+- **#1844 — neighboring annotation overlap.** In
+  [phenix_stage4_plots.py](../../scripts/phenix_stage4_plots.py),
+  `_build_d5b3_figure()` allowed the S1 provenance text to overlap the S2
+  axis label. Wrapping the complete source qualifiers, right-aligning at
+  the unchanged data anchor and increasing annotation lane spacing address
+  that collision. In
+  [test_phenix_stage4_plots.py](../../scripts/test_phenix_stage4_plots.py),
+  `test_14_d5b3_s1_annotation_neighbor_layout` checks neighboring text in
+  native SVG and Agg for the retained fixture and an owned alternate;
+  the existing `test_12` artist checks cover additional owned variants.
+- **#1835 — residual incomplete pre-write inventory.** An unreadable
+  expected output directory was silently omitted, allowing earlier output
+  and an external hardlinked sentinel to change before final verification
+  failed. In [build_phenix_stage4_bundle.py](../../scripts/build_phenix_stage4_bundle.py),
+  `_disk_inventory()` now propagates enumeration and stat errors before
+  `write_stage4_bundle()` mutates output. The unreadable-directory test in
+  [test_phenix_stage4_bundle.py](../../scripts/test_phenix_stage4_bundle.py)
+  checks unchanged bytes and inventory, alongside the existing hardlink
+  test; its privileged-environment substitute is explicitly bounded above.
+- **#1845 — unbound transitive runtime generation.** A normally preloaded
+  older runtime could supply values after its current source was restored.
+  The bundle builder now installs `_Stage4CapturedSourceFinder` before
+  Stage 3's first transitive runtime import, including that runtime in
+  `_verify_stage4_generation()` and the execution receipt. Bundle tests
+  cover preload/source restoration, a demonstrably stale timestamp cache,
+  fresh capture, source drift, reload refusal and consistent receipt pins.
+- **#1846 — off-view tick expectation in the new layout fixture.** Visible
+  tick artists outside the view were incorrectly expected in SVG draw
+  observations. The test-only `_drawable_tick_labels()` follows the locked
+  Matplotlib axis draw path. Exact SVG coverage of drawable neighbors and
+  the SVG/Agg overlap checks remain required; this correction changes no
+  production layout or scientific value.
+
+These are owned synthetic contract and rendering checks. This audit does
+not certify full validation, CI or merge acceptance, select a live policy
+or authorize scientific execution. The bounded interpreter and exclusive
+output-namespace requirements above continue to apply.
+
+For #1847, the [review helper provenance](../../scripts/adhoc/pr1843_review/README.md)
+retains the 12 exact historical helper sources and their hash manifest, with
+commands for the existing product builder and regression tests. The extra-scope
+draft interfaces associated with #1848, #1849 and #1850 were withdrawn, not
+repaired; their sources and review/failure evidence remain in canonical
+orchestration alongside the intact original evidence. This source retention
+does not record fresh QC or establish validation, CI or merge acceptance.

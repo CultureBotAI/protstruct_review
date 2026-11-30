@@ -6,18 +6,15 @@ one byte-verified snapshot. All seven renderers replay their public source,
 input and draw contracts. There is no production skip mode or caller-supplied
 trusted-payload shortcut. Only the writer mutates its explicitly chosen output.
 
-The four Stage 4 modules execute one captured source generation under standard
-CPython. Public entry points reject changed source, module origins and ordinary
-partial reloads. This is not a hostile-interpreter sandbox: concurrent declared
-imports/source mutation during bootstrap and direct interpreter tampering are
+The four Stage 4 modules and their Stage 2 runtime dependency execute one
+captured source generation under standard CPython. Public entry points reject
+changed source, module origins and ordinary partial reloads. This is not a
+hostile-interpreter sandbox: concurrent declared imports/source mutation during
+bootstrap and direct interpreter tampering are
 outside this contract. Output directories must be exclusively owned during a
 write; hardlink preflight is not an atomic defense against concurrent replacement.
 """
 from __future__ import annotations
-
-# This import must precede all declared Stage 3 dependencies, including the pure
-# manifest module. Stage 3 owns and checks its cold-import provenance contract.
-import build_phenix_stage3_bundle as stage3
 
 import argparse
 import copy
@@ -31,19 +28,6 @@ import stat
 import sys
 from pathlib import Path
 from typing import Any
-
-import build_phenix_stage2_bundle as stage2
-import yaml
-from phenix_stage2_profiles import factorial_cells, sensitivity_cells
-from phenix_stage3_contracts import (
-    canonical_json_bytes,
-    canonical_json_sha256,
-    parse_strict_json_bytes,
-    validate_portable_relpath,
-    validate_sha256,
-    validate_strict_int,
-)
-from phenix_stage3_evaluators import extract_mtz_reciprocal_source_observations
 
 
 def _generation_require(condition: bool, message: str) -> None:
@@ -98,6 +82,7 @@ _generation_require(
     "Stage 4 builder must execute from its canonical source path.",
 )
 _STAGE4_MODULE_PATHS = {
+    "phenix_stage2_runtime": "scripts/phenix_stage2_runtime.py",
     "phenix_stage4_manifest": "scripts/phenix_stage4_manifest.py",
     "phenix_stage4_stats": "scripts/phenix_stage4_stats.py",
     "phenix_stage4_plots": "scripts/phenix_stage4_plots.py",
@@ -183,6 +168,23 @@ class _Stage4CapturedSourceFinder(importlib.abc.MetaPathFinder):
 _STAGE4_CAPTURED_FINDER = _Stage4CapturedSourceFinder()
 sys.meta_path.insert(0, _STAGE4_CAPTURED_FINDER)
 try:
+    # Stage 3 remains the first product import and owns its cold-import checks.
+    # Its transitive runtime import must use our already-captured source bytes.
+    import build_phenix_stage3_bundle as stage3
+
+    import build_phenix_stage2_bundle as stage2
+    import yaml
+    from phenix_stage2_profiles import factorial_cells, sensitivity_cells
+    from phenix_stage3_contracts import (
+        canonical_json_bytes,
+        canonical_json_sha256,
+        parse_strict_json_bytes,
+        validate_portable_relpath,
+        validate_sha256,
+        validate_strict_int,
+    )
+    from phenix_stage3_evaluators import extract_mtz_reciprocal_source_observations
+
     import phenix_stage4_plots as plots
     import phenix_stage4_stats as stats
     from phenix_stage4_manifest import (
@@ -1104,24 +1106,30 @@ def _expected_directories(payloads: dict[str, bytes]) -> set[str]:
 
 
 def _disk_inventory(root: Path) -> tuple[set[str], set[str]]:
+    """Enumerate every entry, propagating all traversal and stat errors."""
     files, directories = set(), set()
-    for directory, dirnames, filenames in os.walk(root, followlinks=False):
-        for name in dirnames + filenames:
-            path = Path(directory) / name
-            observed = path.lstat()
-            mode = observed.st_mode
-            _require(not stat.S_ISLNK(mode), "Symlinks are not bundle artifacts.")
-            relative = path.relative_to(root).as_posix()
-            if stat.S_ISDIR(mode):
-                directories.add(relative)
-            elif stat.S_ISREG(mode):
-                _require(
-                    observed.st_nlink == 1,
-                    f"Hardlinked output entry is not exclusively owned: {relative}.",
-                )
-                files.add(relative)
-            else:
-                raise ValueError(f"Nonregular bundle entry: {relative}.")
+    pending = [root]
+    while pending:
+        # os.walk suppresses enumeration errors by default and can also hide
+        # entry classification errors. Keep both operations explicitly fatal.
+        with os.scandir(pending.pop()) as entries:
+            for entry in entries:
+                path = Path(entry.path)
+                observed = path.lstat()
+                mode = observed.st_mode
+                _require(not stat.S_ISLNK(mode), "Symlinks are not bundle artifacts.")
+                relative = path.relative_to(root).as_posix()
+                if stat.S_ISDIR(mode):
+                    directories.add(relative)
+                    pending.append(path)
+                elif stat.S_ISREG(mode):
+                    _require(
+                        observed.st_nlink == 1,
+                        f"Hardlinked output entry is not exclusively owned: {relative}.",
+                    )
+                    files.add(relative)
+                else:
+                    raise ValueError(f"Nonregular bundle entry: {relative}.")
     return files, directories
 
 
@@ -1140,6 +1148,7 @@ def write_stage4_bundle(
 ) -> dict[str, Any]:
     """Preflight all existing leaves before writing in an exclusively owned root.
 
+    Any traversal or enumeration error aborts before directory/payload mutation.
     The caller excludes concurrent namespace writers for the entire operation.
     Link-count preflight rejects existing shared inodes, not replacements racing
     between the check and a write.

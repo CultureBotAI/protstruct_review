@@ -21354,7 +21354,7 @@ def _build_d5b3_figure(
                 }
                 n_s_pts = len(sorted_s_pts)
                 lane_step_pt = (
-                    19.0
+                    24.0
                     if comp_grp == "S1_switch_to_isotropic_high_res_limit"
                     else 15.0
                 )
@@ -21417,10 +21417,13 @@ def _build_d5b3_figure(
                         var_orig = str(c.get("variant_origin", "faq_1p7"))
                         c_lbl_text = (
                             f"{target_prefix}1.7_faq minus 1.5_code\n"
-                            f"({var_orig} - {base_orig}):\n"
+                            f"({var_orig} -\n{base_orig}):\n"
                             f"{signed_disp_c} ({disp_c}) {metric_unit}"
                         )
-                        lbl_ha = "center"
+                        # Keep both complete source IDs left of the T3 point,
+                        # clear of the adjacent panel's ylabel and tick labels.
+                        # The extra provenance line has its own vertical lane.
+                        lbl_ha = "right"
                         dx_pts = 0.0
                     else:
                         var_lvl = str(c["variant_factor_level"])

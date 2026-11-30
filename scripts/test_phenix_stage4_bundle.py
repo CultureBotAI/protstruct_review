@@ -9,6 +9,8 @@ from __future__ import annotations
 # Keep the builder first among product imports so Stage 3 can bind cold origins.
 import build_phenix_stage4_bundle as bundle
 
+from contextlib import nullcontext
+import errno
 import hashlib
 import importlib
 import importlib.util
@@ -80,6 +82,7 @@ class Stage4GenerationBoundaryTests(unittest.TestCase):
     def test_import_edit_refusal_and_fresh_generation_use(self) -> None:
         modules = (
             ("build_phenix_stage4_bundle", "scripts/build_phenix_stage4_bundle.py"),
+            ("phenix_stage2_runtime", "scripts/phenix_stage2_runtime.py"),
             ("phenix_stage4_manifest", "scripts/phenix_stage4_manifest.py"),
             ("phenix_stage4_stats", "scripts/phenix_stage4_stats.py"),
             ("phenix_stage4_plots", "scripts/phenix_stage4_plots.py"),
@@ -144,6 +147,7 @@ print("OWNED_FRESH_B_GUARD_AND_IO_OK")
             _copy_generation_import_closure(root)
             mutations = (
                 'import importlib; importlib.reload(sys.modules["phenix_stage4_stats"])',
+                'import importlib; importlib.reload(sys.modules["phenix_stage2_runtime"])',
                 'sys.modules["phenix_stage4_plots"].__spec__.origin = str(root / "other.py")',
                 'import types; sys.modules["phenix_stage4_manifest"] = types.ModuleType("foreign")',
             )
@@ -180,6 +184,111 @@ print("OWNED_PRELOADED_MODULE_REFUSED")
 """)
             self.assertEqual(preloaded.returncode, 0, preloaded.stdout + preloaded.stderr)
             self.assertIn("OWNED_PRELOADED_MODULE_REFUSED", preloaded.stdout)
+
+    def test_runtime_normal_preload_source_restore_refused_and_fresh_import_bound(self) -> None:
+        with tempfile.TemporaryDirectory(
+            dir=Path(tempfile.gettempdir()).resolve()
+        ) as temporary:
+            root = Path(temporary)
+            _copy_generation_import_closure(root)
+            refused = _generation_child(root, """
+source = root / "scripts/phenix_stage2_runtime.py"
+current = source.read_bytes()
+declaration = b"U08_FAILURE_STATUS_CODES: tuple[str, ...] = U08_STATUS_CODES[1:]"
+assert current.count(declaration) == 1
+older = current.replace(declaration, declaration.replace(b"[1:]", b"[2:]"))
+try:
+    source.write_bytes(older)
+    import phenix_stage2_runtime as runtime
+    assert runtime.U08_FAILURE_STATUS_CODES == runtime.U08_STATUS_CODES[2:]
+finally:
+    source.write_bytes(current)
+assert source.read_bytes() == current
+assert "build_phenix_stage3_bundle" not in sys.modules
+try:
+    import build_phenix_stage4_bundle
+except ValueError as error:
+    assert "preloaded Stage 4 module" in str(error), str(error)
+    assert "phenix_stage2_runtime" in str(error), str(error)
+else:
+    raise AssertionError("Normally preloaded older runtime with restored source was accepted")
+assert "build_phenix_stage3_bundle" not in sys.modules
+assert not (root / "owned-output").exists()
+print("OWNED_PRELOADED_RUNTIME_RESTORE_REFUSED")
+""")
+            self.assertEqual(refused.returncode, 0, refused.stdout + refused.stderr)
+            self.assertIn("OWNED_PRELOADED_RUNTIME_RESTORE_REFUSED", refused.stdout)
+            fresh = _generation_child(root, _OWNED_WRITER_PREAMBLE + """
+import hashlib
+runtime = sys.modules["phenix_stage2_runtime"]
+assert runtime.U08_FAILURE_STATUS_CODES == runtime.U08_STATUS_CODES[1:]
+assert "FAIL_PROCESS_CRASH_OR_NONZERO_EXIT" in runtime.U08_FAILURE_STATUS_CODES
+assert b.stats.stats_contract()["failure_and_incommensurable_status_codes"] == list(
+    runtime.U08_FAILURE_STATUS_CODES
+)
+relative = "scripts/phenix_stage2_runtime.py"
+raw = (root / relative).read_bytes()
+assert b._stage4_generation_receipt()["modules"][relative] == {
+    "relpath": relative, "sha256": hashlib.sha256(raw).hexdigest(), "size_bytes": len(raw),
+}
+print("OWNED_FRESH_RUNTIME_SOURCE_BOUND")
+""")
+            self.assertEqual(fresh.returncode, 0, fresh.stdout + fresh.stderr)
+            self.assertIn("OWNED_FRESH_RUNTIME_SOURCE_BOUND", fresh.stdout)
+
+    def test_runtime_stale_timestamp_cache_is_bypassed(self) -> None:
+        with tempfile.TemporaryDirectory(
+            dir=Path(tempfile.gettempdir()).resolve()
+        ) as temporary:
+            root = Path(temporary)
+            _copy_generation_import_closure(root)
+            source = root / "scripts/phenix_stage2_runtime.py"
+            current = source.read_bytes()
+            declaration = b"U08_FAILURE_STATUS_CODES: tuple[str, ...] = U08_STATUS_CODES[1:]"
+            self.assertEqual(current.count(declaration), 1)
+            older = current.replace(declaration, declaration.replace(b"[1:]", b"[2:]"))
+            self.assertEqual(len(older), len(current))
+            source.write_bytes(older)
+            observed = source.stat()
+            cache = source.parent / "__pycache__" / (
+                f"{source.stem}.{sys.implementation.cache_tag}.pyc"
+            )
+            cache.parent.mkdir()
+            py_compile.compile(
+                str(source), cfile=str(cache), doraise=True, optimize=0,
+                invalidation_mode=py_compile.PycInvalidationMode.TIMESTAMP,
+            )
+            cached = cache.read_bytes()
+            source.write_bytes(current)
+            os.utime(source, ns=(observed.st_atime_ns, observed.st_mtime_ns))
+            control = _generation_child(root, """
+import phenix_stage2_runtime as runtime
+assert runtime.U08_FAILURE_STATUS_CODES == runtime.U08_STATUS_CODES[2:]
+print("OWNED_NORMAL_IMPORT_EXECUTED_STALE_RUNTIME_CACHE")
+""")
+            self.assertEqual(control.returncode, 0, control.stdout + control.stderr)
+            self.assertIn("OWNED_NORMAL_IMPORT_EXECUTED_STALE_RUNTIME_CACHE", control.stdout)
+            bound = _generation_child(root, _OWNED_WRITER_PREAMBLE + """
+import hashlib
+runtime = sys.modules["phenix_stage2_runtime"]
+assert runtime.U08_FAILURE_STATUS_CODES == runtime.U08_STATUS_CODES[1:]
+assert b.stats.stats_contract()["failure_and_incommensurable_status_codes"] == list(
+    runtime.U08_FAILURE_STATUS_CODES
+)
+relative = "scripts/phenix_stage2_runtime.py"
+raw = (root / relative).read_bytes()
+loader = runtime.__loader__
+assert loader.compiled_code_object == compile(
+    raw, str(root / relative), "exec", flags=0, dont_inherit=True, optimize=sys.flags.optimize,
+)
+assert b._stage4_generation_receipt()["modules"][relative] == {
+    "relpath": relative, "sha256": hashlib.sha256(raw).hexdigest(), "size_bytes": len(raw),
+}
+print("OWNED_STALE_RUNTIME_CACHE_BYPASSED")
+""")
+            self.assertEqual(bound.returncode, 0, bound.stdout + bound.stderr)
+            self.assertIn("OWNED_STALE_RUNTIME_CACHE_BYPASSED", bound.stdout)
+            self.assertEqual(cache.read_bytes(), cached)
 
     def test_stale_builder_timestamp_bytecode_refused(self) -> None:
         with tempfile.TemporaryDirectory(
@@ -255,6 +364,71 @@ print("OWNED_STALE_BUILDER_REFUSED")
             self.assertEqual(outside.read_bytes(), b"outside stays unchanged\n")
             self.assertEqual(linked.read_bytes(), payloads["z-linked.txt"])
             self.assertEqual(linked.stat().st_nlink, 1)
+
+    def test_writer_refuses_unreadable_directory_before_any_mutation(self) -> None:
+        """Real denial normally; inject only that scandir error if privileges bypass it."""
+        with tempfile.TemporaryDirectory(
+            dir=Path(tempfile.gettempdir()).resolve()
+        ) as temporary:
+            root = Path(temporary)
+            output = root / "output"
+            restricted = output / "figures"
+            restricted.mkdir(parents=True)
+            outside = root / "outside-sentinel.txt"
+            outside.write_bytes(b"outside stays unchanged\n")
+            untouched = output / "a-first.txt"
+            untouched.write_bytes(b"inside stays unchanged\n")
+            linked = restricted / "owned.svg"
+            os.link(outside, linked)
+            self.assertEqual(linked.stat().st_nlink, 2)
+            before = {path: path.read_bytes() for path in (outside, untouched, linked)}
+            payloads = {
+                "a-first.txt": b"replacement would be wrong\n",
+                "figures/owned.svg": b"outside overwrite would be wrong\n",
+                "later/new.txt": b"new directory must not be created\n",
+                bundle._MANIFEST_NAME: b"{}\n",
+            }
+            original_mode = restricted.stat().st_mode & 0o7777
+            real_scandir = os.scandir
+            try:
+                restricted.chmod(0o300)
+                try:
+                    with real_scandir(restricted) as entries:
+                        list(entries)
+                except PermissionError:
+                    # Ordinary non-root path: payload generation alone is mocked.
+                    enumeration_error = nullcontext()
+                else:
+                    # Root/capability-enabled environments can list mode 0300.
+                    # Exercise the same failure using this owned directory only;
+                    # the public writer and complete inventory logic remain real.
+                    def deny_owned_directory(path):
+                        if Path(path) == restricted:
+                            raise PermissionError(
+                                errno.EACCES, os.strerror(errno.EACCES), str(path),
+                            )
+                        return real_scandir(path)
+
+                    enumeration_error = mock.patch.object(
+                        bundle.os, "scandir", side_effect=deny_owned_directory,
+                    )
+                with enumeration_error, mock.patch.object(
+                    bundle, "build_stage4_bundle_payloads", return_value=payloads,
+                ) as payload_builder:
+                    with self.assertRaises(PermissionError) as failure:
+                        bundle.write_stage4_bundle(output, repo_root=ROOT)
+                    self.assertEqual(failure.exception.filename, str(restricted))
+                    payload_builder.assert_called_once()
+            finally:
+                restricted.chmod(original_mode)
+            self.assertEqual(restricted.stat().st_mode & 0o7777, original_mode)
+            for path, raw in before.items():
+                self.assertEqual(path.read_bytes(), raw)
+            self.assertEqual(linked.stat().st_nlink, 2)
+            self.assertFalse((output / bundle._MANIFEST_NAME).exists())
+            self.assertFalse((output / "later").exists())
+            self.assertEqual(set(output.iterdir()), {untouched, restricted})
+            self.assertEqual(set(restricted.iterdir()), {linked})
 
 
 class Stage4NumericalRecipeTests(unittest.TestCase):
@@ -795,6 +969,26 @@ class Stage4BundleIntegrationTests(unittest.TestCase):
                 self.assertEqual(receipt["input_receipt_sha256"], record["input"]["input_receipt_sha256"])
                 self.assertEqual(receipt["draw_spec_sha256"], record["draw_spec"]["draw_spec_sha256"])
             snapshot = json.loads((output / "source_snapshot.json").read_text())
+            generation = snapshot["executed_stage4_generation"]["modules"]
+            self.assertEqual(set(generation), {
+                "scripts/build_phenix_stage4_bundle.py",
+                "scripts/phenix_stage2_runtime.py",
+                "scripts/phenix_stage4_manifest.py",
+                "scripts/phenix_stage4_stats.py",
+                "scripts/phenix_stage4_plots.py",
+            })
+            for relative, descriptor in generation.items():
+                self.assertEqual(descriptor, snapshot["file_pins"][relative])
+                self.assertEqual(descriptor, manifest["source_file_pins"][relative])
+                self.assertEqual(
+                    descriptor["sha256"], hashlib.sha256((ROOT / relative).read_bytes()).hexdigest(),
+                )
+            contracts = json.loads((output / "contracts.json").read_text())
+            runtime = sys.modules["phenix_stage2_runtime"]
+            self.assertEqual(
+                contracts["statistics"]["failure_and_incommensurable_status_codes"],
+                list(runtime.U08_STATUS_CODES[1:]),
+            )
             copied = temporary / "copied-source"
             copied.mkdir()
             _copy_source_closure(copied, snapshot)

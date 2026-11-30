@@ -1,0 +1,45 @@
+"""PRIMARY byte-preservation checks; no scientific replay or native execution."""
+import sys
+if sys.flags.optimize != 0:
+    raise RuntimeError('Optimized Python is forbidden for mandatory QC/preservation guards')
+from pathlib import Path
+from datetime import datetime, timezone
+import hashlib, json, sys, subprocess
+E = Path(__file__).resolve().parent
+R = E.parents[2]
+W = R.parent / 'protstruct_review-wt-5181'
+b = json.loads((R / '.orchestration/evidence/1572-merge1409-stage3/protected-baseline.json').read_text())
+
+def sha(p):
+    h = hashlib.sha256()
+    with p.open('rb') as f:
+        for block in iter(lambda : f.read(1048576), b''):
+            h.update(block)
+    return h.hexdigest()
+raw = {p: h for group in b['raw'].values() for (p, h) in group.items()}
+if not (len(raw) == 105 and len(b['protected_data']) == 830):
+    raise RuntimeError('Mandatory orchestration guard failed')
+for (path, want) in {**b['protected_data'], **raw}.items():
+    p = W / path
+    if not (p.is_file() and (not p.is_symlink()) and (sha(p) == want)):
+        raise RuntimeError(path)
+inventories = []
+for (n, group) in b['raw'].items():
+    root = W / f'data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt{int(n):02d}'
+    actual = {str(p.relative_to(W)) for p in root.rglob('*') if p.is_file() or p.is_symlink()}
+    if not actual == set(group):
+        raise RuntimeError('Mandatory orchestration guard failed')
+    inventories.append({'attempt': n, 'count': len(actual)})
+p = W / 'data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt04/refmac/refmac_operation_manifest.json'
+if not (sha(p) == b['manifest_sha256'] and json.loads(p.read_text())['preregistered_gates'] == b['gates']):
+    raise RuntimeError('Mandatory orchestration guard failed')
+if not sha(W / 'ref/structural_criteria.yaml') == b['structural_criteria_sha256']:
+    raise RuntimeError('Mandatory orchestration guard failed')
+if not '\npass_criterion_bindings: []' in (W / 'ref/structural_criteria.yaml').read_text():
+    raise RuntimeError('Mandatory orchestration guard failed')
+record = {'at': datetime.now(timezone.utc).isoformat(), 'raw': 105, 'protected_data': 830, 'raw_inventory_ignored_inclusive': inventories, 'manifest_sha256': b['manifest_sha256'], 'gates_unchanged': True, 'structural_criteria_unchanged_bindings_empty': True, 'scope': 'Byte/inventory integrity only; no REFMAC scientific follow-up', 'all_pass': True}
+p = E / sys.argv[1]
+if not not p.exists():
+    raise RuntimeError('Mandatory orchestration guard failed')
+p.write_text(json.dumps(record, indent=2) + '\n')
+print(json.dumps(record))

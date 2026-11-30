@@ -1962,6 +1962,169 @@ class TestPhenixStage4StatsAdmissionAndRanks(unittest.TestCase):
                 completion_ledger_receipt=resealed_bad_ledger,
             )
 
+        # Undefined rates remain null through public ledger and rank replay (#1817).
+        fraction_keys = (
+            "completed_fraction_of_scheduled",
+            "terminal_fraction_of_scheduled",
+            "pending_fraction_of_scheduled",
+            "completed_fraction_of_terminal",
+        )
+        gate_a_arm_ids = (
+            "1a",
+            "1b",
+            "3a",
+            "3b-refine-only",
+            "3b-plus-readyset",
+        )
+
+        def _assert_gate_a_ledger_domain(ledger: dict[str, Any]) -> None:
+            self.assertEqual(ledger["included_arm_ids"], list(gate_a_arm_ids))
+            self.assertEqual(ledger["excluded_arm_ids"], ["2"])
+            self.assertEqual(set(ledger["by_arm"]), set(gate_a_arm_ids))
+            self.assertNotIn("2", ledger["by_arm"])
+            self.assertEqual(
+                set(ledger["by_tier_and_arm"]), set(CANONICAL_TIER_IDS)
+            )
+            for tier_arms in ledger["by_tier_and_arm"].values():
+                self.assertEqual(set(tier_arms), set(gate_a_arm_ids))
+                self.assertNotIn("2", tier_arms)
+
+        _assert_gate_a_ledger_domain(
+            rank_gate_a_comp_only["analysis_gate_subset_ledger"]
+        )
+        for fraction_key in fraction_keys:
+            self.assertIsNone(ledger_comp_only["by_arm"]["2"][fraction_key])
+            self.assertIsNone(
+                rank_gate_a_comp_only["bound_completion_ledger"]
+                ["by_arm"]["2"][fraction_key]
+            )
+
+        for pending_human in (False, True):
+            with self.subTest(empty_schedule_rates_pending_human=pending_human):
+                one_tier_targets = [
+                    build_owned_synthetic_target_catalog(targets_per_tier=1)[0]
+                ]
+                one_tier_cells = build_owned_synthetic_scheduled_cells(
+                    one_tier_targets,
+                    include_human_arm2=pending_human,
+                    pending_arm2_target_ids=("T001",) if pending_human else (),
+                )
+                one_tier_schedule = {
+                    "schema": STAGE4_SCHEDULE_SCHEMA,
+                    "schedule_id": (
+                        "owned_pending_human_rate_fixture"
+                        if pending_human
+                        else "owned_all_failure_rate_fixture"
+                    ),
+                    "synthetic": True,
+                    "synthetic_origin": OWNED_SYNTHETIC_ORIGIN,
+                    "source_pins": {"owned_fixture": "a" * 64},
+                    "targets": one_tier_targets,
+                    "scheduled_cells": one_tier_cells,
+                }
+                one_tier_observations = []
+                for cell in one_tier_cells:
+                    status = (
+                        None
+                        if pending_human and cell["arm_id"] == "2"
+                        else (
+                            COMPLETED_STATUS_CODE
+                            if pending_human
+                            else U08_FAILURE_STATUS_CODES[0]
+                        )
+                    )
+                    one_tier_observations.append(
+                        {
+                            **cell,
+                            "status_code": status,
+                            "delta_r_free": (
+                                0.0 if status == COMPLETED_STATUS_CODE else None
+                            ),
+                            "observation_sha256": "b" * 64,
+                        }
+                    )
+                one_tier_panel = validate_scheduled_panel(
+                    one_tier_schedule, one_tier_observations
+                )
+                one_tier_ledger = completion_ledger(one_tier_panel)
+                self.assertEqual(
+                    validate_completion_ledger_receipt(
+                        one_tier_ledger, panel=one_tier_panel
+                    ),
+                    one_tier_ledger,
+                )
+                one_tier_rank = rank_scheduled_arms(
+                    one_tier_panel,
+                    analysis_gate=ANALYSIS_GATE_A_COMPUTATIONAL,
+                    tie_group_policy=TIE_GROUP_POLICY_COMPLETE_LINKAGE_MAX_SPAN,
+                    completion_ledger_receipt=one_tier_ledger,
+                )
+                self.assertEqual(
+                    one_tier_rank["bound_completion_ledger"], one_tier_ledger
+                )
+                for rate_ledger in (
+                    one_tier_ledger,
+                    one_tier_rank["bound_completion_ledger"],
+                    one_tier_rank["analysis_gate_subset_ledger"],
+                ):
+                    for absent_tier in CANONICAL_TIER_IDS[1:]:
+                        empty_slices = [rate_ledger["by_tier"][absent_tier]]
+                        empty_slices.extend(
+                            rate_ledger["by_tier_and_arm"][absent_tier].values()
+                        )
+                        for empty_slice in empty_slices:
+                            self.assertEqual(empty_slice["scheduled_count"], 0)
+                            for fraction_key in fraction_keys:
+                                self.assertIsNone(empty_slice[fraction_key])
+                selected_slice = (
+                    one_tier_ledger["by_arm"]["2"]
+                    if pending_human
+                    else one_tier_ledger["overall"]
+                )
+                self.assertEqual(
+                    tuple(
+                        selected_slice[key]
+                        for key in (
+                            "scheduled_count",
+                            "terminal_count",
+                            "completed_count",
+                            "failed_count",
+                            "pending_count",
+                        )
+                    ),
+                    (1, 0, 0, 0, 1) if pending_human else (5, 5, 0, 5, 0),
+                )
+                self.assertEqual(
+                    tuple(selected_slice[key] for key in fraction_keys),
+                    (0.0, 0.0, 1.0, None)
+                    if pending_human
+                    else (0.0, 1.0, 0.0, 0.0),
+                )
+                _assert_gate_a_ledger_domain(
+                    one_tier_rank["analysis_gate_subset_ledger"]
+                )
+                for fraction_key in fraction_keys:
+                    false_zero = copy.deepcopy(one_tier_ledger)
+                    false_zero["by_tier"][CANONICAL_TIER_IDS[1]][
+                        fraction_key
+                    ] = 0.0
+                    false_zero = _reseal_ledger_receipt(false_zero)
+                    with self.assertRaisesRegex(
+                        ValueError, r"do not match replayed completion_ledger"
+                    ):
+                        validate_completion_ledger_receipt(
+                            false_zero, panel=one_tier_panel
+                        )
+                    with self.assertRaisesRegex(
+                        ValueError, r"do not match replayed completion_ledger"
+                    ):
+                        rank_scheduled_arms(
+                            one_tier_panel,
+                            analysis_gate=ANALYSIS_GATE_A_COMPUTATIONAL,
+                            tie_group_policy=TIE_GROUP_POLICY_COMPLETE_LINKAGE_MAX_SPAN,
+                            completion_ledger_receipt=false_zero,
+                        )
+
         # 4. #1692: Typed block identity — null cell_id vs literal "default"/"null" and delimiter-containing identifiers never collide:
         t1_only = [base_schedule["targets"][0]]
         cells_null = build_owned_synthetic_scheduled_cells(
@@ -3088,6 +3251,83 @@ class TestPhenixStage4StatsAdmissionAndRanks(unittest.TestCase):
         )
         self.assertEqual(w_gate_a["statistic"], 0.5)
         self.assertAlmostEqual(w_gate_a["p_value"], 0.25, places=15)
+        self.assertEqual(
+            w_gate_a["bound_completion_ledger_sha256"],
+            rank_a["bound_completion_ledger_sha256"],
+        )
+        self.assertEqual(
+            w_gate_a["bound_completion_ledger"]["ledger_receipt_sha256"],
+            w_gate_a["bound_completion_ledger_sha256"],
+        )
+        self.assertEqual(
+            canonical_json_bytes(w_gate_a["bound_completion_ledger"]),
+            canonical_json_bytes(rank_a["bound_completion_ledger"]),
+        )
+        self.assertEqual(
+            canonical_json_bytes(w_gate_a["analysis_gate_subset_ledger"]),
+            canonical_json_bytes(rank_a["analysis_gate_subset_ledger"]),
+        )
+        # Independent literal T1=0.0 and Arm 1a=0.75 completion rates/counts (#1691):
+        w_full_t1 = w_gate_a["bound_completion_ledger"]["by_tier"]["T1"]
+        self.assertEqual(w_full_t1["scheduled_count"], 6)
+        self.assertEqual(w_full_t1["terminal_count"], 6)
+        self.assertEqual(w_full_t1["completed_count"], 0)
+        self.assertEqual(w_full_t1["failed_count"], 6)
+        self.assertEqual(w_full_t1["pending_count"], 0)
+        self.assertEqual(w_full_t1["completed_fraction_of_scheduled"], 0.0)
+        self.assertEqual(w_full_t1["completed_fraction_of_terminal"], 0.0)
+        w_full_1a = w_gate_a["bound_completion_ledger"]["by_arm"]["1a"]
+        self.assertEqual(w_full_1a["scheduled_count"], 4)
+        self.assertEqual(w_full_1a["terminal_count"], 4)
+        self.assertEqual(w_full_1a["completed_count"], 3)
+        self.assertEqual(w_full_1a["failed_count"], 1)
+        self.assertEqual(w_full_1a["pending_count"], 0)
+        self.assertEqual(w_full_1a["completed_fraction_of_scheduled"], 0.75)
+        self.assertEqual(w_full_1a["completed_fraction_of_terminal"], 0.75)
+        w_sub_a = w_gate_a["analysis_gate_subset_ledger"]
+        self.assertEqual(
+            w_sub_a["scope"],
+            "analysis_gate_observation_subset_only_not_full_schedule_ledger",
+        )
+        self.assertEqual(w_sub_a["analysis_gate"], ANALYSIS_GATE_A_COMPUTATIONAL)
+        self.assertEqual(
+            w_sub_a["included_arm_ids"],
+            ["1a", "1b", "3a", "3b-refine-only", "3b-plus-readyset"],
+        )
+        self.assertEqual(w_sub_a["excluded_arm_ids"], ["2"])
+        self.assertEqual(w_sub_a["by_tier"]["T1"]["scheduled_count"], 5)
+        self.assertEqual(w_sub_a["by_tier"]["T1"]["completed_count"], 0)
+        self.assertEqual(w_sub_a["by_tier"]["T1"]["failed_count"], 5)
+        self.assertEqual(
+            w_sub_a["by_tier"]["T1"]["completed_fraction_of_scheduled"], 0.0
+        )
+        self.assertEqual(w_sub_a["by_arm"]["1a"]["scheduled_count"], 4)
+        self.assertEqual(w_sub_a["by_arm"]["1a"]["completed_count"], 3)
+        self.assertEqual(w_sub_a["by_arm"]["1a"]["failed_count"], 1)
+        self.assertEqual(
+            w_sub_a["by_arm"]["1a"]["completed_fraction_of_scheduled"], 0.75
+        )
+        # Detached deep-copy isolation: mutating returned nested ledgers does not mutate rank_a:
+        w_copy_check = copy.deepcopy(w_gate_a)
+        w_gate_a["bound_completion_ledger"]["by_tier"]["T1"][
+            "completed_count"
+        ] = 999
+        w_gate_a["analysis_gate_subset_ledger"]["by_arm"]["1a"][
+            "completed_count"
+        ] = 999
+        self.assertEqual(
+            rank_a["bound_completion_ledger"]["by_tier"]["T1"][
+                "completed_count"
+            ],
+            0,
+        )
+        self.assertEqual(
+            rank_a["analysis_gate_subset_ledger"]["by_arm"]["1a"][
+                "completed_count"
+            ],
+            3,
+        )
+        w_gate_a = w_copy_check
 
         rank_b_pending = rank_scheduled_arms(
             panel,
@@ -3110,6 +3350,120 @@ class TestPhenixStage4StatsAdmissionAndRanks(unittest.TestCase):
         self.assertIs(w_gate_b_pending["pending_blocks_dropped"], False)
         self.assertIsNone(w_gate_b_pending["statistic"])
         self.assertIsNone(w_gate_b_pending["p_value"])
+        self.assertEqual(
+            w_gate_b_pending["bound_completion_ledger_sha256"],
+            rank_b_pending["bound_completion_ledger_sha256"],
+        )
+        self.assertEqual(
+            canonical_json_bytes(w_gate_b_pending["bound_completion_ledger"]),
+            canonical_json_bytes(rank_b_pending["bound_completion_ledger"]),
+        )
+        self.assertEqual(
+            canonical_json_bytes(
+                w_gate_b_pending["analysis_gate_subset_ledger"]
+            ),
+            canonical_json_bytes(
+                rank_b_pending["analysis_gate_subset_ledger"]
+            ),
+        )
+        self.assertEqual(
+            w_gate_b_pending["bound_completion_ledger"]["by_tier"]["T1"][
+                "completed_fraction_of_scheduled"
+            ],
+            0.0,
+        )
+        self.assertEqual(
+            w_gate_b_pending["bound_completion_ledger"]["by_arm"]["1a"][
+                "completed_fraction_of_scheduled"
+            ],
+            0.75,
+        )
+        self.assertEqual(
+            w_gate_b_pending["analysis_gate_subset_ledger"]["included_arm_ids"],
+            ["1a", "1b", "2"],
+        )
+        self.assertEqual(
+            w_gate_b_pending["analysis_gate_subset_ledger"]["by_tier"]["T1"][
+                "scheduled_count"
+            ],
+            3,
+        )
+        self.assertEqual(
+            w_gate_b_pending["analysis_gate_subset_ledger"]["by_tier"]["T1"][
+                "completed_fraction_of_scheduled"
+            ],
+            0.0,
+        )
+        self.assertEqual(
+            w_gate_b_pending["analysis_gate_subset_ledger"]["by_arm"]["1a"][
+                "completed_fraction_of_scheduled"
+            ],
+            0.75,
+        )
+
+        # All-failure bound panel (degenerate all-zero rank differences) also retains both ledgers:
+        w_all_fail_obs = []
+        for obs in observations:
+            row = copy.deepcopy(obs)
+            row["scheduled_disposition"] = SCHEDULED_ACTIVE_DISPOSITION
+            row["status_code"] = U08_FAILURE_STATUS_CODES[0]
+            row["delta_r_free"] = None
+            w_all_fail_obs.append(row)
+        w_all_fail_sched = copy.deepcopy(schedule)
+        for cell in w_all_fail_sched["scheduled_cells"]:
+            cell["scheduled_disposition"] = SCHEDULED_ACTIVE_DISPOSITION
+        w_all_fail_panel = validate_scheduled_panel(
+            w_all_fail_sched, w_all_fail_obs
+        )
+        w_all_fail_rank_a = rank_scheduled_arms(
+            w_all_fail_panel,
+            analysis_gate=ANALYSIS_GATE_A_COMPUTATIONAL,
+            tie_group_policy=TIE_GROUP_POLICY_COMPLETE_LINKAGE_MAX_SPAN,
+        )
+        w_all_fail_res = wilcoxon_signed_rank_full_denominator(
+            w_all_fail_rank_a,
+            panel=w_all_fail_panel,
+            candidate_arm_id="1a",
+            reference_arm_id="3b-plus-readyset",
+            method_convention=WILCOXON_METHOD_ZSPLIT_EXACT_DP,
+        )
+        self.assertIs(w_all_fail_res["available"], False)
+        self.assertEqual(
+            w_all_fail_res["test_status"],
+            "unavailable_all_zero_rank_differences",
+        )
+        self.assertEqual(
+            w_all_fail_res["paired_ordinal_rank_differences"],
+            [0.0, 0.0, 0.0, 0.0],
+        )
+        self.assertEqual(
+            w_all_fail_res["bound_completion_ledger_sha256"],
+            w_all_fail_rank_a["bound_completion_ledger_sha256"],
+        )
+        self.assertEqual(
+            canonical_json_bytes(w_all_fail_res["bound_completion_ledger"]),
+            canonical_json_bytes(w_all_fail_rank_a["bound_completion_ledger"]),
+        )
+        self.assertEqual(
+            canonical_json_bytes(
+                w_all_fail_res["analysis_gate_subset_ledger"]
+            ),
+            canonical_json_bytes(
+                w_all_fail_rank_a["analysis_gate_subset_ledger"]
+            ),
+        )
+        self.assertEqual(
+            w_all_fail_res["bound_completion_ledger"]["by_tier"]["T1"][
+                "completed_fraction_of_scheduled"
+            ],
+            0.0,
+        )
+        self.assertEqual(
+            w_all_fail_res["bound_completion_ledger"]["by_arm"]["1a"][
+                "completed_fraction_of_scheduled"
+            ],
+            0.0,
+        )
 
         # Caller-resealed mutated rank receipt is rejected by full panel replay:
         mutated_rank_a = copy.deepcopy(rank_a)
@@ -3278,6 +3632,22 @@ class TestPhenixStage4StatsAdmissionAndRanks(unittest.TestCase):
             w_gate_a_default_cell["analysis_domain_sha256"],
             w_gate_a["analysis_domain_sha256"],
         )
+        self.assertEqual(
+            canonical_json_bytes(
+                w_gate_a_default_cell["bound_completion_ledger"]
+            ),
+            canonical_json_bytes(
+                default_cell_rank_a["bound_completion_ledger"]
+            ),
+        )
+        self.assertEqual(
+            canonical_json_bytes(
+                w_gate_a_default_cell["analysis_gate_subset_ledger"]
+            ),
+            canonical_json_bytes(
+                default_cell_rank_a["analysis_gate_subset_ledger"]
+            ),
+        )
 
         # Genuine same-domain human repeat sessions on Gate B retain explicit cluster/calibration limits:
         repeat_sched = copy.deepcopy(schedule)
@@ -3333,6 +3703,14 @@ class TestPhenixStage4StatsAdmissionAndRanks(unittest.TestCase):
                 "implies_cluster_aware_live_calibration_for_repeated_humans"
             ],
             False,
+        )
+        self.assertEqual(
+            canonical_json_bytes(w_repeat_b["bound_completion_ledger"]),
+            canonical_json_bytes(repeat_rank_b["bound_completion_ledger"]),
+        )
+        self.assertEqual(
+            canonical_json_bytes(w_repeat_b["analysis_gate_subset_ledger"]),
+            canonical_json_bytes(repeat_rank_b["analysis_gate_subset_ledger"]),
         )
 
         # Mixed evaluator_id, study_track_id, workflow_track_id, and cell_id (including None vs 'default',
@@ -3548,8 +3926,89 @@ class TestPhenixStage4StatsAdmissionAndRanks(unittest.TestCase):
         self.assertEqual(f_gate_a["arm_count_k"], 5)
         self.assertEqual(f_gate_a["degrees_of_freedom"], 4)
         self.assertEqual(f_gate_a["block_count_n"], 4)
+        self.assertEqual(
+            f_gate_a["ordinal_rank_blocks"][0],
+            [3.0, 3.0, 3.0, 3.0, 3.0],
+        )
         self.assertTrue(f_gate_a["q_statistic"] > 0.0)
         self.assertTrue(0.0 < f_gate_a["p_value"] < 1.0)
+        self.assertEqual(
+            f_gate_a["bound_completion_ledger_sha256"],
+            rank_a["bound_completion_ledger_sha256"],
+        )
+        self.assertEqual(
+            f_gate_a["bound_completion_ledger"]["ledger_receipt_sha256"],
+            f_gate_a["bound_completion_ledger_sha256"],
+        )
+        self.assertEqual(
+            canonical_json_bytes(f_gate_a["bound_completion_ledger"]),
+            canonical_json_bytes(rank_a["bound_completion_ledger"]),
+        )
+        self.assertEqual(
+            canonical_json_bytes(f_gate_a["analysis_gate_subset_ledger"]),
+            canonical_json_bytes(rank_a["analysis_gate_subset_ledger"]),
+        )
+        # Independent literal T1=0.0 and Arm 1a=0.75 completion rates/counts (#1691):
+        f_full_t1 = f_gate_a["bound_completion_ledger"]["by_tier"]["T1"]
+        self.assertEqual(f_full_t1["scheduled_count"], 6)
+        self.assertEqual(f_full_t1["terminal_count"], 6)
+        self.assertEqual(f_full_t1["completed_count"], 0)
+        self.assertEqual(f_full_t1["failed_count"], 6)
+        self.assertEqual(f_full_t1["pending_count"], 0)
+        self.assertEqual(f_full_t1["completed_fraction_of_scheduled"], 0.0)
+        self.assertEqual(f_full_t1["completed_fraction_of_terminal"], 0.0)
+        f_full_1a = f_gate_a["bound_completion_ledger"]["by_arm"]["1a"]
+        self.assertEqual(f_full_1a["scheduled_count"], 4)
+        self.assertEqual(f_full_1a["terminal_count"], 4)
+        self.assertEqual(f_full_1a["completed_count"], 3)
+        self.assertEqual(f_full_1a["failed_count"], 1)
+        self.assertEqual(f_full_1a["pending_count"], 0)
+        self.assertEqual(f_full_1a["completed_fraction_of_scheduled"], 0.75)
+        self.assertEqual(f_full_1a["completed_fraction_of_terminal"], 0.75)
+        f_sub_a = f_gate_a["analysis_gate_subset_ledger"]
+        self.assertEqual(
+            f_sub_a["scope"],
+            "analysis_gate_observation_subset_only_not_full_schedule_ledger",
+        )
+        self.assertEqual(f_sub_a["analysis_gate"], ANALYSIS_GATE_A_COMPUTATIONAL)
+        self.assertEqual(
+            f_sub_a["included_arm_ids"],
+            ["1a", "1b", "3a", "3b-refine-only", "3b-plus-readyset"],
+        )
+        self.assertEqual(f_sub_a["excluded_arm_ids"], ["2"])
+        self.assertEqual(f_sub_a["by_tier"]["T1"]["scheduled_count"], 5)
+        self.assertEqual(f_sub_a["by_tier"]["T1"]["completed_count"], 0)
+        self.assertEqual(f_sub_a["by_tier"]["T1"]["failed_count"], 5)
+        self.assertEqual(
+            f_sub_a["by_tier"]["T1"]["completed_fraction_of_scheduled"], 0.0
+        )
+        self.assertEqual(f_sub_a["by_arm"]["1a"]["scheduled_count"], 4)
+        self.assertEqual(f_sub_a["by_arm"]["1a"]["completed_count"], 3)
+        self.assertEqual(f_sub_a["by_arm"]["1a"]["failed_count"], 1)
+        self.assertEqual(
+            f_sub_a["by_arm"]["1a"]["completed_fraction_of_scheduled"], 0.75
+        )
+        # Detached deep-copy isolation: mutating returned nested ledgers does not mutate rank_a:
+        f_copy_check = copy.deepcopy(f_gate_a)
+        f_gate_a["bound_completion_ledger"]["by_tier"]["T1"][
+            "completed_count"
+        ] = 999
+        f_gate_a["analysis_gate_subset_ledger"]["by_arm"]["1a"][
+            "completed_count"
+        ] = 999
+        self.assertEqual(
+            rank_a["bound_completion_ledger"]["by_tier"]["T1"][
+                "completed_count"
+            ],
+            0,
+        )
+        self.assertEqual(
+            rank_a["analysis_gate_subset_ledger"]["by_arm"]["1a"][
+                "completed_count"
+            ],
+            3,
+        )
+        f_gate_a = f_copy_check
 
         rank_b_pending = rank_scheduled_arms(
             panel,
@@ -3568,6 +4027,56 @@ class TestPhenixStage4StatsAdmissionAndRanks(unittest.TestCase):
         )
         self.assertIsNone(f_gate_b_pending["q_statistic"])
         self.assertIsNone(f_gate_b_pending["p_value"])
+        self.assertEqual(
+            f_gate_b_pending["bound_completion_ledger_sha256"],
+            rank_b_pending["bound_completion_ledger_sha256"],
+        )
+        self.assertEqual(
+            canonical_json_bytes(f_gate_b_pending["bound_completion_ledger"]),
+            canonical_json_bytes(rank_b_pending["bound_completion_ledger"]),
+        )
+        self.assertEqual(
+            canonical_json_bytes(
+                f_gate_b_pending["analysis_gate_subset_ledger"]
+            ),
+            canonical_json_bytes(
+                rank_b_pending["analysis_gate_subset_ledger"]
+            ),
+        )
+        self.assertEqual(
+            f_gate_b_pending["bound_completion_ledger"]["by_tier"]["T1"][
+                "completed_fraction_of_scheduled"
+            ],
+            0.0,
+        )
+        self.assertEqual(
+            f_gate_b_pending["bound_completion_ledger"]["by_arm"]["1a"][
+                "completed_fraction_of_scheduled"
+            ],
+            0.75,
+        )
+        self.assertEqual(
+            f_gate_b_pending["analysis_gate_subset_ledger"]["included_arm_ids"],
+            ["1a", "1b", "2"],
+        )
+        self.assertEqual(
+            f_gate_b_pending["analysis_gate_subset_ledger"]["by_tier"]["T1"][
+                "scheduled_count"
+            ],
+            3,
+        )
+        self.assertEqual(
+            f_gate_b_pending["analysis_gate_subset_ledger"]["by_tier"]["T1"][
+                "completed_fraction_of_scheduled"
+            ],
+            0.0,
+        )
+        self.assertEqual(
+            f_gate_b_pending["analysis_gate_subset_ledger"]["by_arm"]["1a"][
+                "completed_fraction_of_scheduled"
+            ],
+            0.75,
+        )
 
         # All-failure panel remains full denominator in rank_scheduled_arms, and both Friedman and Wilcoxon mark all-tied/all-zero unavailable:
         all_fail_obs = []
@@ -3600,6 +4109,32 @@ class TestPhenixStage4StatsAdmissionAndRanks(unittest.TestCase):
         self.assertEqual(
             f_all_fail["rank_sums_by_arm"],
             {arm_id: 12.0 for arm_id in GATE_A_RANK_ARM_IDS},
+        )
+        self.assertEqual(
+            f_all_fail["bound_completion_ledger_sha256"],
+            all_fail_rank_a["bound_completion_ledger_sha256"],
+        )
+        self.assertEqual(
+            canonical_json_bytes(f_all_fail["bound_completion_ledger"]),
+            canonical_json_bytes(all_fail_rank_a["bound_completion_ledger"]),
+        )
+        self.assertEqual(
+            canonical_json_bytes(f_all_fail["analysis_gate_subset_ledger"]),
+            canonical_json_bytes(
+                all_fail_rank_a["analysis_gate_subset_ledger"]
+            ),
+        )
+        self.assertEqual(
+            f_all_fail["bound_completion_ledger"]["by_tier"]["T1"][
+                "completed_fraction_of_scheduled"
+            ],
+            0.0,
+        )
+        self.assertEqual(
+            f_all_fail["bound_completion_ledger"]["by_arm"]["1a"][
+                "completed_fraction_of_scheduled"
+            ],
+            0.0,
         )
 
         # Caller-resealed mutated rank receipt is rejected by Friedman replay:
@@ -3770,6 +4305,101 @@ class TestPhenixStage4StatsAdmissionAndRanks(unittest.TestCase):
         self.assertEqual(bca_fixed["ci_low"], -1.0)
         self.assertEqual(bca_fixed["ci_high"], 1.0)
         self.assertEqual(bca_fixed["upper_97_5_ci_bound"], 1.0)
+
+        # 2b. #1808 (Task 7077): Non-degenerate fixed-draw BCa arithmetic oracle on unequal_strata
+        # with 10,000 predeclared dyadic draws [i / 1024 for i in range(10000)] (no seeded campaign):
+        # - point_estimate = 2.0; 2048 draws strictly below 2.0 (i=0..2047) and 1 equal (i=2048),
+        #   so half-tie bias_percentile = 4097/20000 = 0.20485;
+        # - independently checked moments C = -2/243 and Q = 425/1728 give
+        #   acceleration_a = -0.011246171027801429;
+        # - z0 = Phi^-1(4097/20000) = -0.8244216807480238 (stdlib NormalDist, independent of SciPy);
+        # - adjusted q = Phi(z0 + (z0 + Phi^-1(alpha)) / (1 - a * (z0 + Phi^-1(alpha)))) for alpha in (0.025, 0.975);
+        # - equally spaced dyadic draws have exact Hyndman-Fan type-7 quantile 9999 * q / 1024.
+        # Fixed-draw arithmetic check only (not a confidence-coverage or power study, does not
+        # select live repeat weights, and cannot authorize execution):
+        unequal_fixed_draws_10000 = [i / 1024 for i in range(10000)]
+        self.assertEqual(len(unequal_fixed_draws_10000), 10_000)
+        bca_unequal_fixed = tier_stratified_clustered_bca_bootstrap(
+            tier_clusters=unequal_strata,
+            domain=NUMERICAL_SYNTHETIC_PAIRED_DIFFERENCE_DOMAIN,
+            bca_convention=BCA_METHOD_FIXED_DRAW_ARITHMETIC_ORACLE_V1,
+            n_resamples=10_000,
+            precomputed_bootstrap_distribution=unequal_fixed_draws_10000,
+        )
+        self.assertEqual(
+            bca_unequal_fixed["registration_status"], REGISTRATION_STATUS
+        )
+        for flag in (
+            "development_frozen",
+            "held_out_enrolled",
+            "frozen_result_free",
+            "execution_authorized",
+            "outcomes_included",
+            "live_inference_authorized",
+            "is_ordinal_rank_domain",
+            "ordinal_rank_substitution_used",
+            "complete_case_fallback_used",
+            "percentile_fallback_used",
+            "quantile_clipping_used",
+            "pooled_delete_one_jackknife_used",
+            "is_two_sided_97_5_interval",
+            "live_missing_outcome_estimand_selected",
+            "live_human_repeat_weighting_selected",
+        ):
+            self.assertIs(bca_unequal_fixed[flag], False)
+        self.assertIsNone(bca_unequal_fixed["selected_identifier"])
+        self.assertNotIn("pass_criterion_bindings", bca_unequal_fixed)
+        self.assertNotIn("actual_trial_outcomes", bca_unequal_fixed)
+        self.assertIs(bca_unequal_fixed["available"], True)
+        self.assertEqual(
+            bca_unequal_fixed["interval_status"], "completed_available"
+        )
+        self.assertIs(
+            bca_unequal_fixed["fixed_draw_arithmetic_check_only_not_coverage"],
+            True,
+        )
+        self.assertEqual(bca_unequal_fixed["n_resamples"], 10_000)
+        self.assertEqual(bca_unequal_fixed["point_estimate"], 2.0)
+        self.assertEqual(bca_unequal_fixed["bias_percentile"], 0.20485)
+        self.assertAlmostEqual(
+            bca_unequal_fixed["acceleration_a"],
+            -0.011246171027801429,
+            delta=1e-12,
+        )
+        self.assertAlmostEqual(
+            bca_unequal_fixed["z0_bias"],
+            -0.8244216807480238,
+            delta=1e-12,
+        )
+        self.assertAlmostEqual(
+            bca_unequal_fixed["alpha_1_adjusted"],
+            0.00010830412771289932,
+            delta=1e-12,
+        )
+        self.assertAlmostEqual(
+            bca_unequal_fixed["alpha_2_adjusted"],
+            0.6166911730994576,
+            delta=1e-12,
+        )
+        self.assertAlmostEqual(
+            bca_unequal_fixed["ci_low"],
+            0.001057551731446563,
+            delta=1e-12,
+        )
+        self.assertAlmostEqual(
+            bca_unequal_fixed["ci_high"],
+            6.021772499825661,
+            delta=1e-12,
+        )
+        self.assertAlmostEqual(
+            bca_unequal_fixed["upper_97_5_ci_bound"],
+            6.021772499825661,
+            delta=1e-12,
+        )
+        self.assertEqual(
+            bca_unequal_fixed["upper_97_5_ci_bound"],
+            bca_unequal_fixed["ci_high"],
+        )
 
         # 3. Seeded 10,000-resample BCa replay and input-order invariance (single 10,000-draw pair):
         bca_seeded_1 = tier_stratified_clustered_bca_bootstrap(
@@ -4750,9 +5380,11 @@ class TestPhenixStage4StatsAdmissionAndRanks(unittest.TestCase):
                 )
             self.assertEqual(triu_spy.call_count, 0)
 
-        # Repeated-cluster path at cap=15:
+        # Repeated-cluster path at cap=15 (#1809 / Task 7077):
         # Stratum 0 has [[1.0, 2.0], [3.0]] (n_0=2, max len 2 -> max 4) and Stratum 1 has [[4.0]] (n_1=1, len 1 -> max 1):
         # worst-case resampled n = 4 + 1 = 5 (n_pairs = 15 == 15 -> exact cap admitted!).
+        # Selected samples are [1, 2, 1, 2, 4] (15 upper-triangle-with-diagonal Walsh values, exact median 2.0)
+        # and [1, 2, 3, 4] (10 upper-triangle-with-diagonal Walsh values, exact median 2.5).
         repeated_exact_cap15 = [[[1.0, 2.0], [3.0]], [[4.0]]]
         res_rep_exact15 = stage4_mod._evaluate_cluster_id_resamples_hl(
             repeated_exact_cap15,
@@ -4761,6 +5393,7 @@ class TestPhenixStage4StatsAdmissionAndRanks(unittest.TestCase):
             max_pair_floats_per_chunk=15,
         )
         self.assertEqual(res_rep_exact15.shape, (2,))
+        self.assertEqual(res_rep_exact15.tolist(), [2.0, 2.5])
         # At cap=14, the exact same repeated-cluster call is above cap (15 > 14) and rejected before triu_indices:
         with mock.patch.object(
             stage4_mod.np, "triu_indices", wraps=stage4_mod.np.triu_indices

@@ -2075,7 +2075,7 @@ def _summarize_observation_slice(rows: Sequence[Mapping[str, Any]]) -> dict[str,
         "completed_fraction_of_scheduled": (
             float(completed_count) / float(scheduled_count)
             if scheduled_count > 0
-            else 0.0
+            else None
         ),
         "completed_fraction_of_terminal": (
             float(completed_count) / float(terminal_count)
@@ -2085,12 +2085,12 @@ def _summarize_observation_slice(rows: Sequence[Mapping[str, Any]]) -> dict[str,
         "terminal_fraction_of_scheduled": (
             float(terminal_count) / float(scheduled_count)
             if scheduled_count > 0
-            else 0.0
+            else None
         ),
         "pending_fraction_of_scheduled": (
             float(pending_count) / float(scheduled_count)
             if scheduled_count > 0
-            else 0.0
+            else None
         ),
     }
 
@@ -4047,6 +4047,12 @@ def wilcoxon_signed_rank_full_denominator(
             "bound_completion_ledger_sha256": verified_rank[
                 "bound_completion_ledger_sha256"
             ],
+            "bound_completion_ledger": copy.deepcopy(
+                verified_rank["bound_completion_ledger"]
+            ),
+            "analysis_gate_subset_ledger": copy.deepcopy(
+                verified_rank["analysis_gate_subset_ledger"]
+            ),
             "analysis_gate": analysis_gate,
             "tie_group_policy": tie_group_policy,
             "analysis_domain": analysis_domain,
@@ -4469,6 +4475,12 @@ def friedman_full_denominator(
             "bound_completion_ledger_sha256": verified_rank[
                 "bound_completion_ledger_sha256"
             ],
+            "bound_completion_ledger": copy.deepcopy(
+                verified_rank["bound_completion_ledger"]
+            ),
+            "analysis_gate_subset_ledger": copy.deepcopy(
+                verified_rank["analysis_gate_subset_ledger"]
+            ),
             "analysis_gate": analysis_gate,
             "tie_group_policy": tie_group_policy,
             "analysis_domain": analysis_domain,

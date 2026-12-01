@@ -1152,7 +1152,7 @@ def _verify_remainder(directory, current, *, allow_previous_attempt=False, requi
         if probe["discovered_ids"] != full["discovered_ids"]:
             raise ValueError("optional and required Stage 4 discovery differ")
     if require_oldslides:
-        slides_command = [metadata["python_executable"],
+        slides_command = [str(Path(metadata["repository_root"]) / ".venv/bin/python"),
                           str(Path(metadata["repository_root"]) / "scripts/test_slides_2026_11_06.py")]
         _verify_thin(directory / "oldslides", metadata, "test_slides_2026_11_06", slides_command, root / "oldslides")
     return report, delegation["discovered_ids"]

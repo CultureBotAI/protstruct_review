@@ -315,6 +315,7 @@ class TestCIScheduling(unittest.TestCase):
         scripts = root / "scripts"
         adhoc = scripts / "adhoc"
         adhoc.mkdir(parents=True)
+        (root / ".venv").symlink_to(environment, target_is_directory=True)
         shutil.copy2(_ADHOC / "ci_scheduling.py", adhoc / "ci_scheduling.py")
         stage3_source = "import unittest\n"
         for names in scheduling.GROUPS.values():
@@ -440,9 +441,11 @@ class TestCIScheduling(unittest.TestCase):
             reports.append(scheduling._remainder(remainder_root / 'remainder', metadata('remainder')))
             reports.append(scheduling._suite(
                 remainder_root / 'oldslides', 'test_slides_2026_11_06',
-                [sys.executable, str(root / 'scripts/test_slides_2026_11_06.py')],
+                [str(root / '.venv/bin/python'), str(root / 'scripts/test_slides_2026_11_06.py')],
                 metadata('remainder'), 'primary',
             ))
+            assert reports[-1]['metadata']['python_executable'] == sys.executable
+            assert reports[-1]['metadata']['python_executable'] != reports[-1]['command'][0]
             if not all(report['success'] for report in reports):
                 (root / 'results.json').write_text(json.dumps({'production_failures': reports}))
                 raise SystemExit(3)
@@ -576,6 +579,17 @@ class TestCIScheduling(unittest.TestCase):
                 d, str(remainder_root / 'other-slides-diagnostics')))
             trial('missing_oldslides', lambda d:
                   (d / remainder / 'oldslides/process.json').unlink())
+            def wrong_oldslides_interpreter(d):
+                command = [sys.executable, str(root / 'scripts/test_slides_2026_11_06.py')]
+                def rewrite(row):
+                    row['identity']['command_sha256'] = scheduling._digest(command)
+                    if 'command' in row:
+                        row['command'] = command
+                for filename in ('started.json', 'summary.json', 'process-started.json', 'process.json'):
+                    change_json(d / remainder / 'oldslides' / filename, rewrite)
+            trial('wrong_oldslides_interpreter', wrong_oldslides_interpreter)
+            if 'thin command receipt has the wrong command' not in aggregate_results['wrong_oldslides_interpreter']['error']:
+                raise RuntimeError('owned wrong interpreter did not reach exact-command guard')
             trial('missing_gate_delegation', lambda d:
                   (d / remainder / 'gate/primary-test_phenix_stage3_bundle/discovery/receipt.json').unlink())
             plot_full = Path('gate/primary-test_phenix_stage4_plots')

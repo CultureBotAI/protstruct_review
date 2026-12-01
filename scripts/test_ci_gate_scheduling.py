@@ -318,6 +318,80 @@ class GateFunctionIntegrationTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(len(list(self.timing_root().iterdir())), 1)
 
+    def test_checkout_alias_uses_physical_root_without_accepting_output_aliases(self):
+        source = GATE.read_text()
+        assignments = re.findall(r"^REPO_ROOT=.*$", source, flags=re.MULTILINE)
+        self.assertEqual(len(assignments), 1)
+        physical_assignment = assignments[0]
+        logical_assignment = physical_assignment.replace("&& pwd -P)", "&& pwd)", 1)
+        self.assertNotEqual(logical_assignment, physical_assignment)
+
+        def retained_contents(target):
+            return {
+                str(path.relative_to(target)): (
+                    ("symlink", str(path.readlink())) if path.is_symlink() else
+                    ("directory", None) if path.is_dir() else ("file", path.read_bytes())
+                )
+                for path in target.rglob("*")
+            }
+
+        for case in ("ordinary", "historical", "temp-alias", "override-alias", "override-checkout-alias"):
+            with self.subTest(case=case):
+                checkout = self.root / (case + "-checkout")
+                (checkout / "scripts/adhoc").mkdir(parents=True)
+                (checkout / "scripts/adhoc/ci_scheduling.py").write_text(RECORDING_SCHEDULER)
+                alias = self.root / (case + "-checkout-alias")
+                alias.symlink_to(checkout, target_is_directory=True)
+                target = checkout if case in {"ordinary", "historical", "override-checkout-alias"} else self.root / (case + "-target")
+                target.mkdir(exist_ok=True)
+                sentinel = target / "sentinel"
+                sentinel.write_text("unchanged")
+                if case in {"ordinary", "historical"}:
+                    (checkout / ".temp").mkdir()
+                elif case == "temp-alias":
+                    (checkout / ".temp").symlink_to(target, target_is_directory=True)
+                environment = os.environ.copy()
+                for key in (
+                    "PROTSTRUCT_CI_TIMINGS_DIR", "PROTSTRUCT_CI_PR_HEAD_SHA", "SCHEDULING_STUB_EXIT",
+                    "CI_STAGE3_DELEGATE", "GITHUB_ACTIONS", "GITHUB_JOB", "GITHUB_RUN_ID",
+                    "GITHUB_RUN_ATTEMPT", "GITHUB_WORKFLOW", "GITHUB_EVENT_NAME",
+                ):
+                    environment.pop(key, None)
+                if case == "override-alias":
+                    output_alias = self.root / "explicit-output-parent-alias"
+                    output_alias.symlink_to(target, target_is_directory=True)
+                    environment["PROTSTRUCT_CI_TIMINGS_DIR"] = str(output_alias / "new-run")
+                elif case == "override-checkout-alias":
+                    environment["PROTSTRUCT_CI_TIMINGS_DIR"] = str(alias / "new-run")
+                assignment = logical_assignment if case == "historical" else physical_assignment
+                script = checkout / "scripts/owned-alias-entry.sh"
+                script.write_text(
+                    "set -euo pipefail\n" + assignment + "\n"
+                    + "PYTHON=" + shlex.quote(sys.executable) + "\n"
+                    + 'fail() { echo "FAIL: $1" >&2; exit 1; }\n'
+                    + function_block(source) + "\ninitialize_test_timing_dir\n"
+                    + 'printf "%s\\n%s\\n" "${REPO_ROOT}" "${TEST_TIMINGS_DIR}" '
+                    + '> "${REPO_ROOT}/observed-root.txt"\n'
+                )
+                before = retained_contents(target)
+                result = subprocess.run(
+                    ["bash", str(alias / "scripts/owned-alias-entry.sh")],
+                    cwd=self.root, env=environment, text=True, capture_output=True, timeout=20,
+                )
+                self.assertEqual(sentinel.read_text(), "unchanged")
+                self.assertTrue(alias.is_symlink())
+                if case == "ordinary":
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                    observed_root, timing_root = (checkout / "observed-root.txt").read_text().splitlines()
+                    self.assertEqual(observed_root, str(checkout))
+                    self.assertEqual(Path(timing_root).parent, checkout / ".temp")
+                    self.assertTrue(Path(timing_root).is_dir())
+                    self.assertFalse((checkout / ".temp").is_symlink())
+                else:
+                    self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                    self.assertEqual(retained_contents(target), before)
+                    self.assertFalse((checkout / "observed-root.txt").exists())
+
     def test_default_roots_are_fresh_and_explicit_collision_preserves_content(self):
         self.assertEqual(self.invoke().returncode, 0)
         first = self.timing_root()

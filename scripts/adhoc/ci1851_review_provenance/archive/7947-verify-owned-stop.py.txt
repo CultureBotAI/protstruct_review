@@ -1,0 +1,33 @@
+"""Read-only verification of the exact cancelled 7941 owned QC run."""
+from pathlib import Path
+import json
+import subprocess
+
+e = Path(__file__).resolve().parent
+r = e.parents[2]
+w = r / '.temp/ci-performance-wt-7749'
+d = json.loads((e / '7941-final-ci-layout-root-qc/result.json').read_text())
+assert d['inputs_unchanged'] and not d['passed']
+assert (w / '.orchestration').is_symlink()
+assert (w / '.orchestration').resolve() == r / '.orchestration'
+p = json.loads((e / '7941-final-ci-layout-root-qc/gate/primary-test_inventory_storage/process.json').read_text())
+assert p['cleanup']['group_absent_verified'] and p['cleanup']['leader_reaped'] and p['returncode'] == -15
+lines = subprocess.check_output(['ps', '-axo', 'pid=,ppid=,command='], text=True).splitlines()
+remaining = []
+for line in lines:
+    fields = line.split(None, 2)
+    command = fields[2]
+    executable = Path(command.split()[0]).name.lower()
+    if (executable.startswith('python') and '7941-final-ci-layout-root-qc' in command
+            and ('run-qc-matrix' in command or 'scripts/adhoc/ci_scheduling.py ' in command)):
+        remaining.append(line)
+assert not remaining, remaining
+record = {'inputs_unchanged': d['inputs_unchanged'], 'input_count': d['input_count'],
+          'gate_seconds': d['steps'][-1]['wall_seconds'], 'coordination_link': 'restored',
+          'owned_wrapper_child_cleanup': p['cleanup'], 'remaining_owned_processes': remaining,
+          'scientific_execution': False,
+          'prior_check_note': 'Initial inline broad substring process check matched its own bash command text and failed; this read-only check restricts to Python executable processes.'}
+output = e / '7947-owned-stop-verification.json'
+with output.open('x') as handle:
+    handle.write(json.dumps(record, indent=2) + '\n')
+print(json.dumps(record))

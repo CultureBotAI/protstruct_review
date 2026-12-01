@@ -351,15 +351,51 @@
       "original_orchestration_path": "evidence/7749-ci-performance-1851/7858-final-matrix-phase-qc/gate/primary-test_phenix_stage3_00_retained_portability/process.json",
       "sha256": "f2eb8bb010c5a5187dfffff5a1f69dac428702c09c282e70891db8c83d0945a8",
       "bytes": 1121
+    },
+    {
+      "archive_path": "archive/7945-stop-owned-qc.py.txt",
+      "original_orchestration_path": "evidence/7749-ci-performance-1851/7945-stop-owned-qc.py",
+      "sha256": "cae565591d9556dc23b3b2cd104d2e50209d1aa877f00136249b5cc606bbb53d",
+      "bytes": 2136
+    },
+    {
+      "archive_path": "archive/7947-verify-owned-stop.py.txt",
+      "original_orchestration_path": "evidence/7749-ci-performance-1851/7947-verify-owned-stop.py",
+      "sha256": "fa179ac908c045f26d2c32c88f5974087e0075c72e0766adfae0d5a8044ec0db",
+      "bytes": 1819
+    },
+    {
+      "archive_path": "results/7945-owned-stop-request.json",
+      "original_orchestration_path": "evidence/7749-ci-performance-1851/7945-owned-stop-request.json",
+      "sha256": "b3de7f664ad57b7da884b366d1b5ddf59991a4d02682f95a8d04c030cba9d138",
+      "bytes": 1096
+    },
+    {
+      "archive_path": "results/7947-owned-stop-verification.json",
+      "original_orchestration_path": "evidence/7749-ci-performance-1851/7947-owned-stop-verification.json",
+      "sha256": "b5650801f3ef124760d46733558b695174276515942a369e8521d486a0377a26",
+      "bytes": 592
+    },
+    {
+      "archive_path": "results/7941-cancelled-result.json",
+      "original_orchestration_path": "evidence/7749-ci-performance-1851/7941-final-ci-layout-root-qc/result.json",
+      "sha256": "a7dbecf5f9409211b6d215334dce266fef45b866e92b558f487c3a8ef524d42c",
+      "bytes": 3511
+    },
+    {
+      "archive_path": "results/7941-cancelled-process.json",
+      "original_orchestration_path": "evidence/7749-ci-performance-1851/7941-final-ci-layout-root-qc/gate/primary-test_inventory_storage/process.json",
+      "sha256": "66d190b062a9f4224cb4a0b938103e1f382c910de5322af717424d310c56ac8a",
+      "bytes": 1081
     }
   ],
   "current_entry_points": {
-    "scripts/adhoc/ci_scheduling.py": "4367e3a79897f130f10ed96d9bc4d46976f69d5306181c68750f86520a0e4822",
-    "scripts/validate.sh": "f0300694b648063f7b4be581ec4704f1fd95cf29bb25d6f10bf5a381acc14542",
-    "scripts/test_ci_scheduling.py": "c941ed863ee26229176e7946bd5686163ba8e956ec20623ee7c9e34c16ebe1b5",
-    "scripts/test_ci_gate_scheduling.py": "f477ab1dc9556df63dc329d20c125467d7a02cb6f02a4db92205eddcce9af517",
-    "scripts/test_workflow_docs.py": "4609351a09c34e288292216b8e8608130322b0ca9ac8fe8cbc98c7b26efd8764",
-    ".github/workflows/validate.yml": "8011245b0a618d80c153b907fb8ceff21bdc53b60aa409eb8a4fe0faaed76c91",
-    ".github/workflows/validate-macos.yml": "f943b3708db62555f3256d899bc2c2e86506dd36ae8d1a6319f1c010d8313633"
+    "scripts/adhoc/ci_scheduling.py": "d48548390751ea50d0c4d626830ed2d2d89244b465fe658d3507a82706c38748",
+    "scripts/validate.sh": "bad04a118a7d7dbb379d4032db4bbea6a5638158f092e942004e594832c98cc7",
+    "scripts/test_ci_scheduling.py": "573a4e73b0f86a58f71ffd75d37e0d6b9610b897f3de2225ccb7ab73c439bdcd",
+    "scripts/test_ci_gate_scheduling.py": "917a42cbcd288fd9c5503ffee8f4641f917b33b8c3a24c9997f5a669d6e12d12",
+    "scripts/test_workflow_docs.py": "e0cfcbab9d8dd030457fd5ddf189af2ccebc0ecd44c7d8c494f017a7ea2e6920",
+    ".github/workflows/validate.yml": "20b522473100af8cd460304f9c4b8d32a99300b787d735bdaeef8a5bb9206013",
+    ".github/workflows/validate-macos.yml": "a7fb58c079f8d2df4779e823bea2288bb1d6e67d20b4c806f9f529a8118d93ee"
   }
 }

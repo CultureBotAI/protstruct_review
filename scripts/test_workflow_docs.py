@@ -2,8 +2,10 @@
 """Active workflow contracts (#762/#815/#817/#819), with in-memory negatives."""
 from __future__ import annotations
 
+from fnmatch import fnmatchcase
 import re
 import shlex
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -365,11 +367,10 @@ def expected_platform_jobs(platform: str) -> dict:
         "env": {"CI1851_REMAINDER_RESULT": "${{ needs.remainder.result }}", "CI1851_STAGE3_RESULT": "${{ needs.stage3.result }}"},
         "run": 'test "${CI1851_REMAINDER_RESULT}" = "success"\ntest "${CI1851_STAGE3_RESULT}" = "success"\n',
     }]
-    for label, suffix in (("Stage 3", "stage3-*"), ("remainder", "remainder")):
-        aggregate_steps.append({
-            "name": f"Download {label} receipts", "if": "always()", "uses": download,
-            "with": {"pattern": f"ci1851-{platform}-" + "${{ github.run_id }}-*-" + suffix, "path": inputs, "merge-multiple": False},
-        })
+    aggregate_steps.append({
+        "name": "Download producer receipts", "if": "always()", "uses": download,
+        "with": {"pattern": f"ci1851-{platform}-" + "${{ github.run_id }}-*-{stage3-*,remainder}", "path": inputs, "merge-multiple": False},
+    })
     aggregate_steps.extend([
         {
             "name": "Verify complete platform receipts", "if": "always()",
@@ -520,7 +521,7 @@ class IndependentPlatformWorkflowTests(unittest.TestCase):
 
     def test_each_required_step_cannot_be_removed_skipped_or_soft_failed(self):
         for path in PLATFORM_WORKFLOWS:
-            for job, count in (("remainder", 10), ("stage3", 6), ("validate", 8)):
+            for job, count in (("remainder", 10), ("stage3", 6), ("validate", 7)):
                 for index in range(count):
                     with self.subTest(path=path, job=job, step=index, mutation="removed"):
                         def remove(config, job=job, index=index):
@@ -585,6 +586,80 @@ class IndependentPlatformWorkflowTests(unittest.TestCase):
                         change(config["jobs"]["remainder"]["steps"])
                     self.assertTrue(self.check(self.mutated(path, mutate)))
 
+    def test_separate_stage3_and_remainder_downloads_are_rejected(self):
+        for path in PLATFORM_WORKFLOWS:
+            with self.subTest(path=path):
+                def separate(config):
+                    steps = config["jobs"]["validate"]["steps"]
+                    combined = steps[4]
+                    separated = []
+                    for label, suffix in (("Stage 3", "stage3-*"), ("remainder", "remainder")):
+                        separated.append({
+                            **combined,
+                            "name": f"Download {label} receipts",
+                            "with": {
+                                **combined["with"],
+                                "pattern": combined["with"]["pattern"].replace("{stage3-*,remainder}", suffix),
+                            },
+                        })
+                    steps[4:5] = separated
+                self.assertTrue(self.check(self.mutated(path, separate)))
+
+    def test_combined_download_keeps_owned_producer_directories(self):
+        # The pinned v8.0.2 download-artifact action flattens a single match even
+        # when merge-multiple is false (download-artifact.ts, lines 189-194).
+        # Model only that retained layout rule, using disposable owned markers.
+        def download_layout(destination, artifact_names):
+            for name in artifact_names:
+                directory = destination if len(artifact_names) == 1 else destination / name
+                directory.mkdir(parents=True, exist_ok=True)
+                (directory / "owned-receipt.txt").write_text(name + "\n")
+
+        for path, (_, platform) in PLATFORM_WORKFLOWS.items():
+            with self.subTest(path=path):
+                config = yaml.safe_load(self.workflows[path])
+                downloads = [
+                    step for step in config["jobs"]["validate"]["steps"]
+                    if step.get("uses", "").startswith("actions/download-artifact@")
+                ]
+                self.assertEqual(len(downloads), 1)
+                self.assertIs(downloads[0]["with"]["merge-multiple"], False)
+                pattern = downloads[0]["with"]["pattern"].replace("${{ github.run_id }}", "123")
+                self.assertTrue(pattern.endswith("-{stage3-*,remainder}"))
+                # Fixed brace alternatives only; this is not a general glob parser.
+                patterns = [pattern.replace("{stage3-*,remainder}", suffix) for suffix in ("stage3-*", "remainder")]
+                producers = [
+                    f"ci1851-{platform}-123-1-stage3-A",
+                    f"ci1851-{platform}-123-2-stage3-B",
+                    f"ci1851-{platform}-123-2-stage3-C",
+                    f"ci1851-{platform}-123-2-stage3-D",
+                    f"ci1851-{platform}-123-1-remainder",
+                ]
+                foreign_platform = "macos-latest" if platform == "ubuntu-latest" else "ubuntu-latest"
+                rejected = [
+                    f"ci1851-{platform}-123-2-aggregate",
+                    f"ci1851-{platform}-999-2-remainder",
+                    f"ci1851-{foreign_platform}-123-2-stage3-A",
+                ]
+                selected = [
+                    name for name in producers + rejected
+                    if any(fnmatchcase(name, candidate) for candidate in patterns)
+                ]
+                self.assertEqual(selected, producers)
+                with tempfile.TemporaryDirectory(prefix="ci1851-download-layout-owned-") as temporary:
+                    root = Path(temporary)
+                    combined = root / "combined"
+                    download_layout(combined, selected)
+                    self.assertEqual({entry.name for entry in combined.iterdir()}, set(producers))
+                    self.assertFalse((combined / "owned-receipt.txt").exists())
+                    for name in producers:
+                        self.assertEqual((combined / name / "owned-receipt.txt").read_text(), name + "\n")
+                    separated = root / "old-separated"
+                    download_layout(separated, selected[:-1])
+                    download_layout(separated, selected[-1:])
+                    self.assertTrue((separated / "owned-receipt.txt").is_file())
+                    self.assertFalse((separated / producers[-1] / "owned-receipt.txt").exists())
+
     def test_each_platform_requires_timing_identity_and_artifact_delivery(self):
         for path in PLATFORM_WORKFLOWS:
             mutations = (
@@ -594,14 +669,14 @@ class IndependentPlatformWorkflowTests(unittest.TestCase):
                 ("checkout-sha-as-pr-head", lambda config: config["env"].update(PROTSTRUCT_CI_PR_HEAD_SHA="${{ github.sha }}")),
                 ("missing-producer-dependency", lambda config: config["jobs"]["validate"].update(needs=["remainder"])),
                 ("missing-explicit-success-check", lambda config: config["jobs"]["validate"]["steps"][3].update(run="true")),
-                ("missing-remainder-result", lambda config: config["jobs"]["validate"]["steps"][6]["env"].pop("PROTSTRUCT_CI_REMAINDER_RESULT")),
-                ("missing-stage3-result", lambda config: config["jobs"]["validate"]["steps"][6]["env"].pop("PROTSTRUCT_CI_STAGE3_RESULT")),
-                ("hardcoded-stage3-success", lambda config: config["jobs"]["validate"]["steps"][6]["env"].update(PROTSTRUCT_CI_STAGE3_RESULT="success")),
+                ("missing-remainder-result", lambda config: config["jobs"]["validate"]["steps"][5]["env"].pop("PROTSTRUCT_CI_REMAINDER_RESULT")),
+                ("missing-stage3-result", lambda config: config["jobs"]["validate"]["steps"][5]["env"].pop("PROTSTRUCT_CI_STAGE3_RESULT")),
+                ("hardcoded-stage3-success", lambda config: config["jobs"]["validate"]["steps"][5]["env"].update(PROTSTRUCT_CI_STAGE3_RESULT="success")),
             )
             for label, mutate in mutations:
                 with self.subTest(path=path, mutation=label):
                     self.assertTrue(self.check(self.mutated(path, mutate)))
-            for job, index in (("remainder", 9), ("stage3", 5), ("validate", 7)):
+            for job, index in (("remainder", 9), ("stage3", 5), ("validate", 6)):
                 for label, change in (
                     ("missing-always", lambda step: step.pop("if")),
                     ("missing-required-policy", lambda step: step["with"].pop("if-no-files-found")),
@@ -614,7 +689,7 @@ class IndependentPlatformWorkflowTests(unittest.TestCase):
                         def mutate(config, job=job, index=index, change=change):
                             change(config["jobs"][job]["steps"][index])
                         self.assertTrue(self.check(self.mutated(path, mutate)))
-            for index in (4, 5):
+            for index in (4,):
                 for label, change in (
                     ("missing-always", lambda step: step.pop("if")),
                     ("flattened-artifacts", lambda step: step["with"].update({"merge-multiple": True})),

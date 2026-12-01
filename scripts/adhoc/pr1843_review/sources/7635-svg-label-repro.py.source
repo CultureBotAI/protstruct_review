@@ -1,0 +1,30 @@
+"""PRIMARY read-only retained SVG glyph-boundary check; no product imports."""
+from pathlib import Path
+from datetime import datetime,timezone
+import re,json,hashlib,math,xml.etree.ElementTree as ET
+from matplotlib.font_manager import FontProperties
+from matplotlib.textpath import TextPath,TextToPath
+E=Path(__file__).resolve().parent;R=E.parents[2];W=R.parent/'protstruct_review-wt-5181'
+p=W/'ref/research/data/phenix_stage4_2026-11-28/figures/d5b-3.svg';tree=ET.fromstring(p.read_bytes());ns={'s':'http://www.w3.org/2000/svg'}
+font=W/'.venv/lib/python3.12/site-packages/matplotlib/mpl-data/fonts/ttf/DejaVuSans.ttf'
+label=tree.find(".//s:g[@id='d5b3_sensitivity_point_label__S1_switch_to_isotropic_high_res_limit__T025__S1_switch_to_isotropic_limit_1p7_faq_minus_1p5_code']",ns)
+line=list(label.findall('s:text',ns))[1]
+axis=tree.find(".//s:g[@id='d5b3_sensitivity_panel__S2_restraints_library_cdl']",ns)
+ylabel=next(t for t in axis.findall('.//s:text',ns) if ''.join(t.itertext()).startswith('Variant - Baseline'))
+def extent(node):
+ text=''.join(node.itertext());style=node.get('style','');size=float(re.search(r'font-size: ([0-9.]+)px',style)[1]);prop=FontProperties(fname=str(font),size=size)
+ bb=TextPath((0,0),text,prop=prop).get_extents();advance=TextToPath().get_text_width_height_descent(text,prop,False)[0]
+ anchor=-advance/2 if 'text-anchor: middle' in style else (-advance if 'text-anchor: end' in style else 0)
+ pts=[(anchor+x,-y) for x in (bb.x0,bb.x1) for y in (bb.y0,bb.y1)]
+ trans=node.get('transform','');translate=re.fullmatch(r'translate\(([-0-9.]+) ([-0-9.]+)\)',trans)
+ if translate:tx,ty=map(float,translate.groups());pts=[(x+tx,y+ty) for x,y in pts]
+ else:
+  tx=float(node.get('x','0'));ty=float(node.get('y','0'));pts=[(x+tx,y+ty) for x,y in pts]
+  rot=re.fullmatch(r'rotate\(([-0-9.]+) ([-0-9.]+) ([-0-9.]+)\)',trans)
+  if rot:
+   deg,cx,cy=map(float,rot.groups());a=math.radians(deg);pts=[(cx+math.cos(a)*(x-cx)-math.sin(a)*(y-cy),cy+math.sin(a)*(x-cx)+math.cos(a)*(y-cy)) for x,y in pts]
+ return {'text':text,'bounds':[min(x for x,y in pts),min(y for x,y in pts),max(x for x,y in pts),max(y for x,y in pts)]}
+a=extent(line);b=extent(ylabel);left=max(a['bounds'][0],b['bounds'][0]);top=max(a['bounds'][1],b['bounds'][1]);right=min(a['bounds'][2],b['bounds'][2]);bottom=min(a['bounds'][3],b['bounds'][3])
+r={'at':datetime.now(timezone.utc).isoformat(),'svg_sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'font_sha256':hashlib.sha256(font.read_bytes()).hexdigest(),'annotation':a,'adjacent_ylabel':b,'intersection':[left,top,right,bottom],'overlap_area_svg_points_squared':max(0,right-left)*max(0,bottom-top),'method':'Retained SVG transforms, actual pinned DejaVu Sans outlines and advances via Matplotlib text path; no renderer/product execution'}
+if r['overlap_area_svg_points_squared']<=0:raise RuntimeError('Candidate not reproduced')
+(E/'7635-svg-label-repro-result.json').write_text(json.dumps(r,indent=2)+'\n');print(json.dumps(r))

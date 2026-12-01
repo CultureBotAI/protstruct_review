@@ -1,0 +1,23 @@
+from pathlib import Path
+import os,sys,subprocess,json,hashlib
+from datetime import datetime,timezone
+if sys.flags.optimize: raise RuntimeError("Optimization forbidden")
+e=Path(__file__).resolve().parent;r=e.parents[2];w=r.parent/'protstruct_review-wt-5181'
+out=e/'7653-focused';out.mkdir()
+paths=['scripts/build_phenix_stage4_bundle.py','scripts/test_phenix_stage4_bundle.py','scripts/phenix_stage4_plots.py','scripts/test_phenix_stage4_plots.py','ref/research/phenix_stage4_contracts_readiness_2026-11-28.md']
+pins={p:hashlib.sha256((w/p).read_bytes()).hexdigest() for p in paths}
+env=os.environ.copy()
+for k in list(env):
+ if k in {'LD_LIBRARY_PATH','PYTHONPATH','PYTHONHOME','PYTHONSTARTUP','ENV','UV_PYTHON','UV_PROJECT','UV_PROJECT_ENVIRONMENT','UV_PYTHON_PREFERENCE','VIRTUAL_ENV'} or k.startswith('DYLD_'):env.pop(k)
+env.update(PYTHONOPTIMIZE='0',PYTHONDONTWRITEBYTECODE='1',BASH_ENV='/dev/null',UV_PROJECT_ENVIRONMENT=str(w/'.venv'),UV_PYTHON_DOWNLOADS='never',PATH=str(w/'.venv/bin')+':/usr/bin:/bin:/usr/sbin:/sbin',MPLBACKEND='Agg')
+for key in ['PHENIX_BIN','CCP4_SETUP','TMALIGN','DSSP','GEMMI','PROBE','REDUCE','REDUCE_HET_DICT']:env['PROTSTRUCT_'+key]=str(e/'native-tools-not-present'/key)
+uv=str(Path.home()/'.local/bin/uv');prefix=[uv,'run','--locked','--offline','--python','3.12','--extra','benchmark','--extra','slides','--']
+steps=[('ruff',prefix+['ruff','check','--no-cache',*paths[:4]]),('plot14',prefix+['python','-B','scripts/test_phenix_stage4_plots.py','TestPhenixStage4PlotsSlice1.test_14_d5b3_s1_annotation_neighbor_layout'])]
+record={'at':datetime.now(timezone.utc).isoformat(),'pins':pins,'steps':[]}
+for label,cmd in steps:
+ env['MPLCONFIGDIR']=str(out/(label+'-mpl'))
+ with (out/(label+'.log')).open('w') as log:result=subprocess.run(cmd,cwd=w,env=env,stdout=log,stderr=subprocess.STDOUT)
+ record['steps'].append({'name':label,'argv':cmd,'returncode':result.returncode});(out/'result.json').write_text(json.dumps(record,indent=2)+'\n');print(label,result.returncode,flush=True)
+ if result.returncode:sys.exit(result.returncode)
+assert pins=={p:hashlib.sha256((w/p).read_bytes()).hexdigest() for p in paths}
+record['passed']=True;record['inputs_unchanged']=True;(out/'result.json').write_text(json.dumps(record,indent=2)+'\n')

@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "source_kind": "historical_context_bound",
+  "path_base": "repository-relative; original_path and known_result_receipts refer to the canonical orchestration root",
+  "sources": [
+    {
+      "original_path": ".orchestration/evidence/7624-pr1843-final-review-merge/7632-runtime-child.py",
+      "retained_path": "scripts/adhoc/pr1843_review/sources/7632-runtime-child.py.source",
+      "sha256": "7ecd6bf47b6a77c27d7a13930d84084c8265485799f7989b7828b5294c8ce169",
+      "size_bytes": 1675,
+      "purpose": "Child of the owned-copy stale-runtime reproduction: import altered runtime source, restore its bytes, then request bundle write and verification; preserves the pre-fix behavior.",
+      "known_result_receipts": [
+        ".orchestration/evidence/7624-pr1843-final-review-merge/7632-runtime-repro-result.json"
+      ]
+    },
+    {
+      "original_path": ".orchestration/evidence/7624-pr1843-final-review-merge/7632-runtime-source-repro.py",
+      "retained_path": "scripts/adhoc/pr1843_review/sources/7632-runtime-source-repro.py.source",
+      "sha256": "885ab517bb69b02479d9a585c97ff0f6a1e537715f4050e7b23e370e8c375af4",
+      "size_bytes": 3361,
+      "purpose": "Owned source-closure driver for the stale-runtime reproduction; writes and launches the retained child and records original-worktree preservation.",
+      "known_result_receipts": [
+        ".orchestration/evidence/7624-pr1843-final-review-merge/7632-runtime-parent-receipt.json",
+        ".orchestration/evidence/7624-pr1843-final-review-merge/7632-runtime-repro-result.json"
+      ]
+    },
+    {
+      "original_path": ".orchestration/evidence/7624-pr1843-final-review-merge/7634-writer-permission-repro.py",
+      "retained_path": "scripts/adhoc/pr1843_review/sources/7634-writer-permission-repro.py.source",
+      "sha256": "2380a60a69904dc50008a43e58bb8e46c0d68e45047c57e3881d4fb360ca4fd9",
+      "size_bytes": 1840,
+      "purpose": "Owned unreadable-directory and hardlink-sentinel reproduction of writer mutation before refusal; payload generation alone is mocked.",
+      "known_result_receipts": [
+        ".orchestration/evidence/7624-pr1843-final-review-merge/7634-writer-repro-result.json"
+      ]
+    },
+    {
+      "original_path": ".orchestration/evidence/7624-pr1843-final-review-merge/7635-svg-label-repro.py",
+      "retained_path": "scripts/adhoc/pr1843_review/sources/7635-svg-label-repro.py.source",
+      "sha256": "f5700516a1db05528881c4fd6b08abb4f545e00d35dca2d7ebf61f7e29eaf827",
+      "size_bytes": 2972,
+      "purpose": "Pre-fix retained-SVG glyph-boundary calculation for the S1 qualifier and neighboring S2 ylabel; preserves the original overlap proof.",
+      "known_result_receipts": [
+        ".orchestration/evidence/7624-pr1843-final-review-merge/7635-svg-label-repro-result.json"
+      ]
+    },
+    {
+      "original_path": ".orchestration/evidence/7624-pr1843-final-review-merge/7646-focused.py",
+      "retained_path": "scripts/adhoc/pr1843_review/sources/7646-focused.py.source",
+      "sha256": "183d2595ec0372fe256085d70c3b239cbd5b48613ca2c04454e7c00ebbc2700e",
+      "size_bytes": 2368,
+      "purpose": "Original focused Ruff, seven generation-boundary tests and plot test 14 runner; preserves the failed fixture check and its logs.",
+      "known_result_receipts": [
+        ".orchestration/evidence/7624-pr1843-final-review-merge/7646-focused/result.json",
+        ".orchestration/evidence/7624-pr1843-final-review-merge/7646-focused/generation.log",
+        ".orchestration/evidence/7624-pr1843-final-review-merge/7646-focused/plot14.log"
+      ]
+    },
+    {
+      "original_path": ".orchestration/evidence/7624-pr1843-final-review-merge/7653-focused.py",
+      "retained_path": "scripts/adhoc/pr1843_review/sources/7653-focused.py.source",
+      "sha256": "0fcf6f50c50c5a36d778659f945fe381c6e6a9fb078541f68ca811c5b913b465",
+      "size_bytes": 2259,
+      "purpose": "Focused Ruff and plot test 14 rerun after the drawable-tick fixture correction.",
+      "known_result_receipts": [
+        ".orchestration/evidence/7624-pr1843-final-review-merge/7653-focused/result.json"
+      ]
+    },
+    {
+      "original_path": ".orchestration/evidence/7624-pr1843-final-review-merge/7655-multilabel.py",
+      "retained_path": "scripts/adhoc/pr1843_review/sources/7655-multilabel.py.source",
+      "sha256": "8d8439f456e8adcf59e5b8e32a6eee49ae792b629373c4f3a952ec748087579e",
+      "size_bytes": 2227,
+      "purpose": "Focused plot test 12 runner covering the existing multi-label renderer and artist checks.",
+      "known_result_receipts": [
+        ".orchestration/evidence/7624-pr1843-final-review-merge/7655-multilabel/result.json"
+      ]
+    },
+    {
+      "original_path": ".orchestration/evidence/7624-pr1843-final-review-merge/7658-regenerate.py",
+      "retained_path": "scripts/adhoc/pr1843_review/sources/7658-regenerate.py.source",
+      "sha256": "7af13da27493164a8e50353acd9b60ac13f96064adff9839b0ad5defa7dec525",
+      "size_bytes": 2140,
+      "purpose": "Historical wrapper invoking the canonical Stage 4 bundle generator in its original worktree context.",
+      "known_result_receipts": [
+        ".orchestration/evidence/7624-pr1843-final-review-merge/7658-regeneration/result.json"
+      ]
+    },
+    {
+      "original_path": ".orchestration/evidence/7624-pr1843-final-review-merge/7662-regenerated-glyph-proof.py",
+      "retained_path": "scripts/adhoc/pr1843_review/sources/7662-regenerated-glyph-proof.py.source",
+      "sha256": "e8a4dcb6aea0ff5bedf96ac83bec41ff586583cc51d44f0c6dbb84924b0ab11e",
+      "size_bytes": 3196,
+      "purpose": "Regenerated retained-SVG glyph-boundary calculation checking all four S1 annotation lines against the S2 ylabel.",
+      "known_result_receipts": [
+        ".orchestration/evidence/7624-pr1843-final-review-merge/7662-regenerated-glyph-proof.json"
+      ]
+    },
+    {
+      "original_path": ".orchestration/evidence/7624-pr1843-final-review-merge/check-preservation.py",
+      "retained_path": "scripts/adhoc/pr1843_review/sources/check-preservation.py.source",
+      "sha256": "e5561262b382d4dfb62a99264768c080610f4ff993a026ea529a15c21a9077c3",
+      "size_bytes": 2615,
+      "purpose": "Context-bound protected-data and raw-inventory byte-preservation check against the retained orchestration baseline; no scientific replay.",
+      "known_result_receipts": [
+        ".orchestration/evidence/7624-pr1843-final-review-merge/7661-after-regeneration-preservation.json",
+        ".orchestration/evidence/7624-pr1843-final-review-merge/7645-reused-qc-helper-pins.json"
+      ]
+    },
+    {
+      "original_path": ".orchestration/evidence/7624-pr1843-final-review-merge/run-qc-guarded.py",
+      "retained_path": "scripts/adhoc/pr1843_review/sources/run-qc-guarded.py.source",
+      "sha256": "f6f00444d3ba8118528d653553d4a2536f1dcca25b2bcf824c747dabecc232e6",
+      "size_bytes": 2084,
+      "purpose": "Context-bound QC coordination-link wrapper requiring a manually confirmed idle secondary and restoring the link after the child; retained for provenance only.",
+      "known_result_receipts": [
+        ".orchestration/evidence/5177-merge1678-stage4/5491-helper-restoration-fixtures/result.json",
+        ".orchestration/evidence/5177-merge1678-stage4/7519-final-qc/result.json",
+        ".orchestration/evidence/7624-pr1843-final-review-merge/7645-reused-qc-helper-pins.json"
+      ]
+    },
+    {
+      "original_path": ".orchestration/evidence/7624-pr1843-final-review-merge/run-qc.py",
+      "retained_path": "scripts/adhoc/pr1843_review/sources/run-qc.py.source",
+      "sha256": "27c64304362ee609213354701fcb18ae0c182fa1282910e445fa149615d1ac5c",
+      "size_bytes": 5140,
+      "purpose": "Context-bound hermetic, slides, required-render plots and full-bundle QC runner with input snapshots and deliberately unavailable native tools.",
+      "known_result_receipts": [
+        ".orchestration/evidence/5177-merge1678-stage4/7519-final-qc/result.json",
+        ".orchestration/evidence/7624-pr1843-final-review-merge/7645-reused-qc-helper-pins.json"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+"""PRIMARY's fixed local phase recipe; archived provenance, not a public CLI."""
+from pathlib import Path
+from datetime import datetime, timezone
+import ast
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+
+if sys.flags.optimize:
+    raise RuntimeError('Non-optimized Python is mandatory')
+E = Path(__file__).resolve().parent
+R = E.parents[2]
+W = R / '.temp/ci-performance-wt-7749'
+if len(sys.argv) != 2 or re.fullmatch('[a-z0-9-]+', sys.argv[1]) is None:
+    raise SystemExit('One fixed evidence label is required')
+out = E / sys.argv[1]
+out.mkdir(exist_ok=False)
+
+
+def snapshot():
+    paths = subprocess.check_output(
+        ['git', 'ls-files', '--cached', '--others', '--exclude-standard', '-z'], cwd=W
+    ).decode().split('\0')
+    result = {}
+    for relative in sorted(set(path for path in paths if path)):
+        path = W / relative
+        if path.is_symlink():
+            result[relative] = {'symlink_target': os.readlink(path)}
+        elif path.is_file():
+            result[relative] = {'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
+        else:
+            raise RuntimeError(relative)
+    return result
+
+
+before = snapshot()
+(out / 'inputs-before.json').write_text(json.dumps(before, indent=2) + '\n')
+env = os.environ.copy()
+removed = []
+for key in list(env):
+    if key in {'LD_LIBRARY_PATH', 'PYTHONPATH', 'PYTHONHOME', 'PYTHONSTARTUP', 'ENV',
+               'UV_PYTHON', 'UV_PROJECT', 'UV_PROJECT_ENVIRONMENT', 'UV_PYTHON_PREFERENCE',
+               'VIRTUAL_ENV', 'PROTSTRUCT_CI_TIMINGS_DIR', 'SLIDES_DIAGNOSTICS_DIR',
+               'PROTSTRUCT_STAGE4_RENDER_REQUIRED'} or key.startswith('DYLD_'):
+        removed.append(key)
+        env.pop(key)
+env.update(PYTHONOPTIMIZE='0', PYTHONDONTWRITEBYTECODE='1', BASH_ENV='/dev/null',
+           PATH=str(W / '.venv/bin') + ':/usr/bin:/bin:/usr/sbin:/sbin',
+           PYTHON=str(W / '.venv/bin/python'), UV_PROJECT_ENVIRONMENT=str(W / '.venv'),
+           UV_PYTHON_DOWNLOADS='never')
+absent = E / 'native-tools-not-present'
+if absent.exists():
+    raise RuntimeError('Native-tool sentinel path must remain absent')
+for key in ('PHENIX_BIN', 'CCP4_SETUP', 'TMALIGN', 'DSSP', 'GEMMI', 'PROBE', 'REDUCE', 'REDUCE_HET_DICT'):
+    env['PROTSTRUCT_' + key] = str(absent / key)
+uv = str(Path.home() / '.local/bin/uv')
+common = [uv, 'run', '--locked', '--offline', '--python', '3.12', '--extra', 'benchmark']
+helper = 'scripts/adhoc/ci_scheduling.py'
+record = {
+    'at': datetime.now(timezone.utc).isoformat(), 'cwd': str(W),
+    'scope': 'Owned hermetic validation only; no scientific/native/provider execution or downloads',
+    'recipe_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+    'removed_environment_keys': removed, 'steps': [], 'passed': False,
+    'stage4_owner': 'one complete required gate; separate missing-dependency probes',
+}
+
+
+def save():
+    (out / 'result.json').write_text(json.dumps(record, indent=2) + '\n')
+
+
+def run(label, argv, *, rendering=False, gate=False, diagnostics=None):
+    child_env = env.copy()
+    if rendering:
+        child_env['PROTSTRUCT_STAGE4_RENDER_REQUIRED'] = '1'
+    if gate:
+        child_env['PROTSTRUCT_CI_TIMINGS_DIR'] = str(out / 'gate')
+    if diagnostics:
+        child_env['SLIDES_DIAGNOSTICS_DIR'] = str(out / diagnostics)
+    started = time.monotonic()
+    with (out / (label + '.log')).open('w') as log:
+        completed = subprocess.run(argv, cwd=W, env=child_env, stdout=log, stderr=subprocess.STDOUT)
+    step = {'name': label, 'argv': argv, 'returncode': completed.returncode,
+            'wall_seconds': time.monotonic() - started, 'required_render': rendering,
+            'diagnostics': diagnostics}
+    record['steps'].append(step)
+    save()
+    print(json.dumps(step), flush=True)
+    if completed.returncode:
+        raise SystemExit(completed.returncode)
+
+
+def verify_stage4_phases():
+    result = {}
+    for kind, expected_count, expected_skips in (('plots', 14, 3), ('bundle', 18, 1)):
+        module = 'test_phenix_stage4_' + kind
+        syntax = ast.parse((W / 'scripts' / (module + '.py')).read_text())
+        ids = sorted(module + '.' + cls.name + '.' + method.name
+                     for cls in syntax.body if isinstance(cls, ast.ClassDef)
+                     for method in cls.body if isinstance(method, ast.FunctionDef) and method.name.startswith('test_'))
+        if len(ids) != expected_count:
+            raise RuntimeError('Unexpected current Stage4 source inventory')
+        probe = json.loads((out / ('probe-' + kind) / 'summary.json').read_text())
+        full = json.loads((out / 'gate' / ('primary-' + module) / 'summary.json').read_text())
+        for item in (probe, full):
+            if item.get('success') is not True or item.get('error') is not None:
+                raise RuntimeError('Stage4 phase did not succeed')
+            if item['discovered_ids'] != ids:
+                raise RuntimeError('Stage4 source and measured discovery differ')
+            if item['identity']['source_sha256'] != before['scripts/' + module + '.py']['sha256']:
+                raise RuntimeError('Stage4 source pin differs')
+            if item['identity']['helper_sha256'] != before[helper]['sha256']:
+                raise RuntimeError('Stage4 helper pin differs')
+        if (probe['full_coverage'] is not False or probe['absence_probe'] is not True
+                or probe['render_required'] is not False or len(probe['skipped_ids']) != expected_skips
+                or probe['assigned_ids'] != probe['skipped_ids']):
+            raise RuntimeError('Absence probe was promoted or has wrong outcomes')
+        if (full['full_coverage'] is not True or full['absence_probe'] is not False
+                or full['render_required'] is not True or full['skipped_ids'] != []
+                or full['assigned_ids'] != ids or full['render_coverage'] != 'required-complete'):
+            raise RuntimeError('Required Stage4 inventory is incomplete')
+        if not set(probe['assigned_ids']) <= set(full['assigned_ids']):
+            raise RuntimeError('Probe methods are not covered by required execution')
+        result[kind] = {'required_methods': len(ids), 'probe_skips': expected_skips,
+                        'required_skips': 0, 'source_sha256': full['identity']['source_sha256'],
+                        'helper_sha256': full['identity']['helper_sha256']}
+    (out / 'stage4-phase-verification.json').write_text(json.dumps(result, indent=2) + '\n')
+    record['stage4_phase_verification'] = result
+    save()
+
+
+try:
+    run('benchmark-sync', [uv, 'sync', '--locked', '--offline', '--python', '3.12', '--extra', 'benchmark'])
+    interpreter = json.loads(subprocess.check_output(
+        [str(W / '.venv/bin/python'), '-B', '-c',
+         'import json,sys; print(json.dumps({"version":list(sys.version_info[:3]),"executable":sys.executable,"optimize":sys.flags.optimize}))'],
+        cwd=W, env=env, text=True))
+    if interpreter['version'][:2] != [3, 12] or interpreter['optimize'] != 0:
+        raise RuntimeError('Required non-optimized Python3.12 is unavailable')
+    record['interpreter'] = interpreter
+    (out / 'interpreter.json').write_text(json.dumps(interpreter, indent=2) + '\n')
+    for kind in ('plots', 'bundle'):
+        run('probe-' + kind, common + ['--', 'python', helper, 'stage4', '--suite', kind,
+                                      '--absence-probe', '--output-dir', str(out / ('probe-' + kind))])
+    run('slides-sync', [uv, 'sync', '--locked', '--offline', '--python', '3.12', '--extra', 'benchmark', '--extra', 'slides'])
+    full = common + ['--extra', 'slides']
+    run('validate', full + ['--', 'bash', '--noprofile', '--norc', 'scripts/validate.sh'],
+        rendering=True, gate=True, diagnostics='gate-slides-diagnostics')
+    verify_stage4_phases()
+    run('slides', full + ['--', 'python', helper, 'suite', '--output-dir', str(out / 'oldslides'),
+                          '--name', 'test_slides_2026_11_06', '--', str(W / '.venv/bin/python'),
+                          str(W / 'scripts/test_slides_2026_11_06.py')], diagnostics='oldslides-diagnostics')
+    record['passed'] = True
+finally:
+    after = snapshot()
+    (out / 'inputs-after.json').write_text(json.dumps(after, indent=2) + '\n')
+    record.update(completed_at=datetime.now(timezone.utc).isoformat(), input_count=len(before), inputs_unchanged=before == after)
+    if before != after:
+        record['passed'] = False
+    save()
+    if before != after:
+        raise RuntimeError('Frozen validation inputs changed')
+with (R / '.orchestration/LOG.md').open('a') as log:
+    log.write('\n' + record['completed_at'] + ' — PRIMARY ' + sys.argv[1] + ' complete locked gate, optional probes, single required Stage4 ownership and explicit oldslides PASS; inputs unchanged.\n')
+print(json.dumps({'passed': True, 'input_count': len(before)}), flush=True)

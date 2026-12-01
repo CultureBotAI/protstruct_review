@@ -1,0 +1,385 @@
+#!/usr/bin/env python3
+"""Full-gate scheduling ownership and owned tiny shell-integration controls.
+
+The real Stage 3 suite is never executed here. These tests run the exact gate
+function block with a small recording scheduler; PRIMARY separately verifies the
+real scheduling canary and the complete gate.
+"""
+
+from __future__ import annotations
+
+from collections import Counter
+import json
+import os
+from pathlib import Path
+import re
+import shlex
+import subprocess
+import sys
+import tempfile
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+GATE = ROOT / "scripts/validate.sh"
+BEGIN = "# BEGIN CI TEST SCHEDULING FUNCTIONS"
+END = "# END CI TEST SCHEDULING FUNCTIONS"
+DIAGNOSTIC_SUITES = {
+    "test_summary_coverage.py",
+    "test_selection_deltas.py",
+    "test_driver_thresholds.py",
+}
+
+
+def function_block(source: str) -> str:
+    if source.count(BEGIN) != 1 or source.count(END) != 1:
+        raise ValueError("exactly one bounded scheduling function block is required")
+    before, after = source.split(BEGIN, 1)
+    del before
+    block, tail = after.split(END, 1)
+    del tail
+    return block
+
+
+def ownership_errors(source: str, suite_names: set[str]) -> list[str]:
+    """Check the gate's explicit owners against its live discovered inventory."""
+    errors = []
+    explicit = re.findall(
+        r'^if ! run_test "\$\{REPO_ROOT\}/scripts/(test_[A-Za-z0-9_]+\.py)"',
+        source,
+        flags=re.MULTILINE,
+    )
+    if len(explicit) != len(set(explicit)):
+        errors.append("duplicate explicit primary owner")
+    loop_marker = 'for _suite in "${REPO_ROOT}"/scripts/test_*.py; do'
+    if source.count(loop_marker) != 1:
+        return errors + ["one complete discovery loop is required"]
+    loop = source.split(loop_marker, 1)[1].split("\ndone", 1)[0]
+    if "  esac" not in loop:
+        return errors + ["discovery ownership case is absent"]
+    excluded = re.findall(r"\btest_[A-Za-z0-9_]+\.py\b", loop.split("  esac", 1)[0])
+    if Counter(excluded) != Counter(explicit):
+        errors.append("discovery exclusions must equal explicit primary owners once each")
+    if not set(explicit) <= suite_names:
+        errors.append("explicit owner names an absent suite")
+    owned = Counter(explicit)
+    owned.update(suite_names - set(excluded))
+    if owned != Counter({name: 1 for name in suite_names}):
+        errors.append("every discovered suite must have exactly one primary owner")
+    if 'if ! run_test "${_suite}"; then' not in loop:
+        errors.append("discovered suites must use the timing wrapper")
+    if '[[ -f "${_suite}" ]] || fail' not in loop:
+        errors.append("unreadable or unmatched discovery must fail")
+    if '[[ "${_discovered_test_count}" -gt 0 ]] || fail' not in source:
+        errors.append("empty discovery must fail")
+    if re.search(
+        r'^\s*(?:if ! )?"\$\{PYTHON\}" "\$\{REPO_ROOT\}/scripts/test_[^\n]+',
+        source,
+        flags=re.MULTILINE,
+    ) or 'if ! "${PYTHON}" "${_suite}"' in source:
+        errors.append("a primary or diagnostic suite bypasses the scheduler")
+    diagnostics = re.findall(
+        r'^\s+run_test "\$\{REPO_ROOT\}/scripts/(test_[A-Za-z0-9_]+\.py)" diagnostic',
+        source,
+        flags=re.MULTILINE,
+    )
+    if Counter(diagnostics) != Counter({name: 1 for name in DIAGNOSTIC_SUITES}):
+        errors.append("diagnostic attempts must remain separately identified")
+    block = function_block(source)
+    if "--canary" in block:
+        errors.append("a partial canary cannot replace full Stage 3 gate coverage")
+    if '"${TEST_TIMING_HELPER}" stage3' not in block or "--workers 2" not in block:
+        errors.append("the full Stage 3 schedule must use its bounded launcher")
+    if '"${TEST_TIMING_HELPER}" stage4' not in block or '--suite "${stage4_suite}"' not in block:
+        errors.append("full Stage 4 suites require their fixed receipt launcher")
+    if "--absence-probe" in block:
+        errors.append("dependency-absence probes cannot replace full gate suites")
+    if "admit_ci_stage3_delegation" not in block or "PARTIAL CI REMAINDER" not in source:
+        errors.append("CI Stage 3 delegation must be admitted and explicitly partial")
+    if '"${TEST_TIMING_HELPER}" suite' not in block:
+        errors.append("ordinary suites require the exact-argv timing launcher")
+    return errors
+
+
+class GateOwnershipTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.source = GATE.read_text()
+        cls.suites = {path.name for path in (ROOT / "scripts").glob("test_*.py") if path.is_file()}
+
+    def test_live_dynamic_inventory_has_one_primary_owner(self):
+        self.assertIn(Path(__file__).name, self.suites)
+        self.assertEqual(ownership_errors(self.source, self.suites), [])
+        self.assertEqual(ownership_errors(self.source, self.suites | {"test_future_suite.py"}), [])
+
+    def test_missing_duplicate_and_unowned_exclusions_fail(self):
+        call = 'if ! run_test "${REPO_ROOT}/scripts/test_qds_emit.py"; then'
+        mutations = (
+            self.source.replace(call, "# removed primary", 1),
+            self.source + "\n" + call + "\n",
+            self.source.replace(
+                "test_selection_deltas.py|test_driver_thresholds.py) continue ;;",
+                "test_selection_deltas.py|test_driver_thresholds.py|test_future_suite.py) continue ;;",
+                1,
+            ),
+            self.source.replace("test_selection_deltas.py|test_driver_thresholds.py) continue ;;", ") continue ;;", 1),
+        )
+        for source in mutations:
+            with self.subTest(mutation=source[-100:]):
+                self.assertNotEqual(source, self.source)
+                self.assertTrue(ownership_errors(source, self.suites | {"test_future_suite.py"}))
+
+    def test_bypass_partial_run_and_diagnostic_erasure_fail(self):
+        mutations = (
+            self.source.replace('if ! run_test "${_suite}";', 'if ! "${PYTHON}" "${_suite}";', 1),
+            self.source.replace("--workers 2", "--workers 2 --canary", 1),
+            self.source.replace('--suite "${stage4_suite}"', '--suite "${stage4_suite}" --absence-probe', 1),
+            self.source.replace("PARTIAL CI REMAINDER", "COMPLETE", 1),
+            self.source.replace('test_summary_coverage.py" diagnostic', 'test_summary_coverage.py"', 1),
+            self.source.replace('[[ "${_discovered_test_count}" -gt 0 ]] || fail', "false || fail", 1),
+        )
+        for source in mutations:
+            with self.subTest(mutation=source[-100:]):
+                self.assertNotEqual(source, self.source)
+                self.assertTrue(ownership_errors(source, self.suites))
+
+    def test_non_test_tail_guards_remain_after_discovery(self):
+        end = self.source.index("# 5. Published-view drift.")
+        for token in (
+            "check_summary_coverage.py",
+            "check_selection_deltas.py",
+            "check_driver_thresholds.py",
+            "check_threshold_evidence_status.py",
+            '"${PYTHON}" -m ruff check "${REPO_ROOT}"',
+        ):
+            with self.subTest(guard=token):
+                self.assertIn(token, self.source[end:])
+
+
+RECORDING_SCHEDULER = '''import json
+import os
+from pathlib import Path
+import sys
+
+args = sys.argv[1:]
+destination = Path(args[args.index("--output-dir") + 1])
+destination.mkdir()
+(destination / "argv.json").write_text(json.dumps(args))
+print("owned scheduler fixture: " + args[0])
+raise SystemExit(int(os.environ.get("SCHEDULING_STUB_EXIT", "0")))
+'''
+
+
+class GateFunctionIntegrationTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory(prefix="protstruct-ci-gate-owned-")
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name).resolve()
+        (self.root / "scripts/adhoc").mkdir(parents=True)
+        (self.root / "scripts/adhoc/ci_scheduling.py").write_text(RECORDING_SCHEDULER)
+        for name in (
+            "test_alpha.py", "test_phenix_stage3_bundle.py",
+            "test_phenix_stage4_plots.py", "test_phenix_stage4_bundle.py",
+        ):
+            (self.root / "scripts" / name).write_text("raise RuntimeError('must not execute fixture suite')\n")
+        self.block = function_block(GATE.read_text())
+        self.script = self.root / "owned-gate-functions.sh"
+
+    def invoke(self, commands="true", *, environment=None):
+        self.script.write_text(
+            "set -euo pipefail\n"
+            + "REPO_ROOT=" + shlex.quote(str(self.root)) + "\n"
+            + "PYTHON=" + shlex.quote(sys.executable) + "\n"
+            + 'fail() { echo "FAIL: $1" >&2; exit 1; }\n'
+            + self.block
+            + '\ninitialize_test_timing_dir\n'
+            + 'printf "%s\\n" "${TEST_TIMINGS_DIR}" > "${REPO_ROOT}/timing-root.txt"\n'
+            + commands + "\n"
+        )
+        env = os.environ.copy()
+        for key in (
+            "PROTSTRUCT_CI_TIMINGS_DIR", "PROTSTRUCT_CI_PR_HEAD_SHA", "SCHEDULING_STUB_EXIT",
+            "CI_STAGE3_DELEGATE", "GITHUB_ACTIONS", "GITHUB_JOB", "GITHUB_RUN_ID",
+            "GITHUB_RUN_ATTEMPT", "GITHUB_WORKFLOW", "GITHUB_EVENT_NAME",
+        ):
+            env.pop(key, None)
+        env.update(environment or {})
+        return subprocess.run(
+            ["bash", str(self.script)], cwd=self.root, env=env,
+            text=True, capture_output=True, timeout=20,
+        )
+
+    def timing_root(self):
+        return Path((self.root / "timing-root.txt").read_text().strip())
+
+    def test_full_stage3_and_thin_exact_argv_roles(self):
+        result = self.invoke(
+            'run_test "${REPO_ROOT}/scripts/test_alpha.py"\n'
+            'run_test "${REPO_ROOT}/scripts/test_alpha.py" diagnostic\n'
+            'run_test "${REPO_ROOT}/scripts/test_phenix_stage3_bundle.py"\n'
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        root = self.timing_root()
+        self.assertEqual(root.parent, self.root / ".temp")
+        for role in ("primary", "diagnostic"):
+            args = json.loads((root / f"{role}-test_alpha/argv.json").read_text())
+            self.assertEqual(args[0], "suite")
+            self.assertEqual(args[args.index("--name") + 1], "test_alpha")
+            self.assertEqual(args[args.index("--attempt-role") + 1], role)
+            self.assertEqual(args[args.index("--") + 1:], [sys.executable, str(self.root / "scripts/test_alpha.py")])
+        args = json.loads((root / "primary-test_phenix_stage3_bundle/argv.json").read_text())
+        self.assertEqual(args[0], "stage3")
+        self.assertEqual(args[-2:], ["--workers", "2"])
+        self.assertNotIn("--canary", args)
+        self.assertEqual(len(list(root.iterdir())), 3)
+
+    def test_stage4_primary_runs_full_fixed_suites_and_diagnostics_stay_thin(self):
+        result = self.invoke(
+            'run_test "${REPO_ROOT}/scripts/test_phenix_stage4_plots.py"\n'
+            'run_test "${REPO_ROOT}/scripts/test_phenix_stage4_bundle.py"\n'
+            'run_test "${REPO_ROOT}/scripts/test_phenix_stage4_plots.py" diagnostic\n'
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for kind in ("plots", "bundle"):
+            args = json.loads((self.timing_root() / f"primary-test_phenix_stage4_{kind}/argv.json").read_text())
+            self.assertEqual(args[0], "stage4")
+            self.assertEqual(args[args.index("--suite") + 1], kind)
+            self.assertNotIn("--absence-probe", args)
+            self.assertNotIn("--", args)
+        args = json.loads((self.timing_root() / "diagnostic-test_phenix_stage4_plots/argv.json").read_text())
+        self.assertEqual(args[0], "suite")
+        self.assertEqual(args[args.index("--attempt-role") + 1], "diagnostic")
+        self.assertEqual(args[args.index("--") + 1:], [sys.executable, str(self.root / "scripts/test_phenix_stage4_plots.py")])
+
+    def test_stage3_delegation_requires_the_identified_ci_remainder(self):
+        identity = {
+            "GITHUB_ACTIONS": "true", "GITHUB_JOB": "remainder", "GITHUB_RUN_ID": "123",
+            "GITHUB_RUN_ATTEMPT": "2", "GITHUB_WORKFLOW": "Hermetic validation (Ubuntu)",
+            "GITHUB_EVENT_NAME": "pull_request",
+        }
+        commands = 'CI_STAGE3_DELEGATE=1\nrun_test "${REPO_ROOT}/scripts/test_phenix_stage3_bundle.py"'
+        result = self.invoke(commands, environment=identity)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        args = json.loads((self.timing_root() / "primary-test_phenix_stage3_bundle/argv.json").read_text())
+        self.assertEqual(args[0], "stage3")
+        self.assertIn("--delegate", args)
+        self.assertNotIn("--workers", args)
+        for key in identity:
+            with self.subTest(missing=key):
+                changed = dict(identity)
+                changed.pop(key)
+                result = self.invoke(commands, environment=changed)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(list(self.timing_root().iterdir()), [])
+        for key, value in (
+            ("GITHUB_ACTIONS", "false"), ("GITHUB_JOB", "validate"),
+            ("GITHUB_RUN_ID", "0"), ("GITHUB_RUN_ID", "123x"),
+            ("GITHUB_RUN_ATTEMPT", "0"), ("GITHUB_RUN_ATTEMPT", "-1"),
+            ("GITHUB_EVENT_NAME", "workflow_call"),
+        ):
+            with self.subTest(key=key, value=value):
+                result = self.invoke(commands, environment={**identity, key: value})
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(list(self.timing_root().iterdir()), [])
+
+    def test_pr_head_is_separate_optional_argument(self):
+        head = "a" * 40
+        result = self.invoke(
+            'run_test "${REPO_ROOT}/scripts/test_alpha.py"\n'
+            'run_test "${REPO_ROOT}/scripts/test_phenix_stage3_bundle.py"',
+            environment={"PROTSTRUCT_CI_PR_HEAD_SHA": head},
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for name in ("test_alpha", "test_phenix_stage3_bundle"):
+            args = json.loads((self.timing_root() / f"primary-{name}/argv.json").read_text())
+            self.assertEqual(args[args.index("--pr-head-sha") + 1], head)
+            self.assertNotIn("--checkout-sha", args)
+        result = self.invoke(
+            'run_test "${REPO_ROOT}/scripts/test_alpha.py"',
+            environment={"PROTSTRUCT_CI_PR_HEAD_SHA": ""},
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        args = json.loads((self.timing_root() / "primary-test_alpha/argv.json").read_text())
+        self.assertNotIn("--pr-head-sha", args)
+
+    def test_child_failure_and_duplicate_invocation_are_not_success(self):
+        result = self.invoke(
+            'run_test "${REPO_ROOT}/scripts/test_alpha.py"\n'
+            'touch "${REPO_ROOT}/must-not-exist"',
+            environment={"SCHEDULING_STUB_EXIT": "7"},
+        )
+        self.assertEqual(result.returncode, 7)
+        self.assertFalse((self.root / "must-not-exist").exists())
+        self.assertTrue((self.timing_root() / "primary-test_alpha/argv.json").is_file())
+        result = self.invoke(
+            'run_test "${REPO_ROOT}/scripts/test_alpha.py"\n'
+            'run_test "${REPO_ROOT}/scripts/test_alpha.py"'
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(len(list(self.timing_root().iterdir())), 1)
+
+    def test_default_roots_are_fresh_and_explicit_collision_preserves_content(self):
+        self.assertEqual(self.invoke().returncode, 0)
+        first = self.timing_root()
+        self.assertEqual(self.invoke().returncode, 0)
+        self.assertNotEqual(first, self.timing_root())
+        explicit = self.root / "explicit-run"
+        result = self.invoke(environment={"PROTSTRUCT_CI_TIMINGS_DIR": str(explicit)})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.timing_root(), explicit)
+        sentinel = explicit / "retained.txt"
+        sentinel.write_text("retain exactly")
+        result = self.invoke(environment={"PROTSTRUCT_CI_TIMINGS_DIR": str(explicit)})
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(sentinel.read_text(), "retain exactly")
+
+    def test_invalid_override_and_symlink_parents_fail_without_writes(self):
+        target = self.root / "owned-target"
+        target.mkdir()
+        (target / "sentinel").write_text("unchanged")
+        link = self.root / "alias"
+        link.symlink_to(target, target_is_directory=True)
+        for value in ("", "relative-run", str(link / "new-run"), str(self.root / "missing" / "new-run"), str(target / ".." / "new-run")):
+            with self.subTest(path=value):
+                result = self.invoke(environment={"PROTSTRUCT_CI_TIMINGS_DIR": value})
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(sorted(path.name for path in target.iterdir()), ["sentinel"])
+                self.assertEqual((target / "sentinel").read_text(), "unchanged")
+        (self.root / ".temp").symlink_to(target, target_is_directory=True)
+        self.assertNotEqual(self.invoke().returncode, 0)
+        self.assertEqual(sorted(path.name for path in target.iterdir()), ["sentinel"])
+
+    def test_unknown_role_and_non_direct_suite_fail(self):
+        for command in (
+            'run_test "${REPO_ROOT}/scripts/test_alpha.py" unknown',
+            'run_test "${REPO_ROOT}/scripts/../scripts/test_alpha.py"',
+            'run_test "${REPO_ROOT}/scripts/not_a_suite.py"',
+        ):
+            with self.subTest(command=command):
+                result = self.invoke(command)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(list(self.timing_root().iterdir()), [])
+
+
+class GateArgumentsTests(unittest.TestCase):
+    def test_only_standalone_modes_and_explicit_ci_delegation_are_admitted(self):
+        source = GATE.read_text()
+        arguments = source.split("QUIET=0", 1)[1].split("\nfail()", 1)[0]
+        script = "QUIET=0" + arguments + '\nprintf "%s:%s" "$QUIET" "$CI_STAGE3_DELEGATE"\n'
+        with tempfile.TemporaryDirectory(prefix="protstruct-ci-arguments-owned-") as directory:
+            path = Path(directory) / "owned-argument-fixture.sh"
+            path.write_text(script)
+            for args, code, quiet in (
+                ([], 0, "0:0"), (["--quiet"], 0, "1:0"),
+                (["--ci-stage3-delegate"], 0, "0:1"),
+                (["--canary"], 2, ""), (["--quiet", "extra"], 2, ""),
+                (["--quiet", "--ci-stage3-delegate"], 2, ""),
+            ):
+                with self.subTest(args=args):
+                    result = subprocess.run(["bash", str(path), *args], text=True, capture_output=True, timeout=10)
+                    self.assertEqual(result.returncode, code, result.stderr)
+                    self.assertEqual(result.stdout, quiet)
+
+
+if __name__ == "__main__":
+    unittest.main()

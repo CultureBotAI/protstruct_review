@@ -1,0 +1,44 @@
+"""PRIMARY fixed phase recipe with coordination-link restoration."""
+from pathlib import Path
+from datetime import datetime, timezone
+import os
+import re
+import subprocess
+import sys
+
+if sys.flags.optimize:
+    raise RuntimeError('Non-optimized Python is mandatory')
+E = Path(__file__).resolve().parent
+R = E.parents[2]
+W = R / '.temp/ci-performance-wt-7749'
+if len(sys.argv) != 3 or sys.argv[2] != '--secondary-confirmed-idle':
+    raise SystemExit('PRIMARY must inspect idle secondary before passing LABEL --secondary-confirmed-idle')
+label = sys.argv[1]
+if re.fullmatch('[a-z0-9-]+', label) is None:
+    raise SystemExit('Invalid evidence label')
+coord = W / '.orchestration'
+parked = E / (label + '-parked-coordination-link')
+if not coord.is_symlink() or coord.resolve() != R / '.orchestration':
+    raise RuntimeError('Unexpected coordination link')
+if os.path.lexists(parked) or (E / label).exists():
+    raise RuntimeError('Evidence destination already exists')
+
+
+def log(message):
+    with (R / '.orchestration/LOG.md').open('a') as handle:
+        handle.write('\n' + datetime.now(timezone.utc).isoformat() + ' — ' + message + '\n')
+
+
+log('Starting ' + label + '; secondary manually idle; parking only worktree coordination link.')
+os.rename(coord, parked)
+try:
+    completed = subprocess.run([sys.executable, '-B', str(E / 'run-qc-matrix-stage4.py'), label], cwd=R)
+finally:
+    if os.path.lexists(coord):
+        log('Restoration conflict; preserving parked link at ' + str(parked))
+        raise RuntimeError('Unexpected coordination path; not overwriting')
+    os.rename(parked, coord)
+    if not coord.is_symlink() or coord.resolve() != R / '.orchestration':
+        raise RuntimeError('Restoration verification failed')
+    log('Restored coordination link after ' + label + '; target preserved.')
+raise SystemExit(completed.returncode)

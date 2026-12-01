@@ -1,0 +1,5 @@
+import unittest
+class Owned(unittest.TestCase):
+    def test_one(self):
+        print("owned retained output")
+        self.assertEqual(2 + 2, 4)

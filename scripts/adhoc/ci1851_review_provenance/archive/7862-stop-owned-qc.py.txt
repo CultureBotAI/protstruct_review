@@ -1,0 +1,41 @@
+"""One authorized cancellation of the exact current QC wrapper for issue1863."""
+from pathlib import Path
+from datetime import datetime, timezone
+import json
+import os
+import signal
+import subprocess
+
+evidence = Path(__file__).resolve().parent
+pid = 93677
+parent = 88740
+expected = str(evidence / '7858-final-matrix-phase-qc/gate/primary-test_onesar_refmac')
+receipt = evidence / '7862-owned-stop-request.json'
+if receipt.exists():
+    raise RuntimeError('This one-shot cancellation already has a receipt')
+
+
+def inspect():
+    observed = subprocess.check_output(
+        ['ps', '-p', str(pid), '-o', 'pid=,ppid=,pgid=,lstart=,command='], text=True)
+    fields = observed.split()
+    if int(fields[0]) != pid or int(fields[1]) != parent:
+        raise RuntimeError('Owned process identity changed')
+    if 'scripts/adhoc/ci_scheduling.py suite --output-dir ' + expected not in observed:
+        raise RuntimeError('Owned command differs')
+    return observed
+
+
+first = inspect()
+record = {'at': datetime.now(timezone.utc).isoformat(), 'pid': pid, 'signal': 'SIGTERM',
+          'observed_process': first, 'dispatched': False,
+          'reason': 'Confirmed issue1863 requires a bounded fix before the expensive final gate; preserve incomplete7858'}
+receipt.write_text(json.dumps(record, indent=2) + '\n')
+with (evidence.parents[1] / 'LOG.md').open('a') as log:
+    log.write('\n' + record['at'] + ' — One ownedQCwrapper cancellation7862 for filed1863; exactPID93677,parent88740,commandmatched. Wrapper owns child cleanup; guarded runner restores coordination link. No AGY/unrelated signals.\n')
+if inspect() != first:
+    raise RuntimeError('Owned process changed immediately before cancellation')
+os.kill(pid, signal.SIGTERM)
+record['dispatched'] = True
+receipt.write_text(json.dumps(record, indent=2) + '\n')
+print(json.dumps(record))

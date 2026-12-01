@@ -33,7 +33,8 @@ track.
 
 The repository lives at `CultureBotAI/protstruct_review` since 2026-08-29 (transferred from
 `realmarcin` to escape a personal-account Actions billing lock, [#410](https://github.com/CultureBotAI/protstruct_review/issues/410)).
-The GitHub Actions workflow runs the hermetic gate on Linux and macOS on every PR and `main` push
+Separate GitHub Actions workflows aggregate the complete hermetic gate on Linux and macOS on every PR and `main` push;
+each platform requires its four Stage 3 matrix groups, remainder job and verified receipts
 (first green on `main`: run 33283623725, after [#492](https://github.com/CultureBotAI/protstruct_review/issues/492)/PR #494
 removed the gate's dependency on a Homebrew `gemmi` CLI; historical green `main` at `121d088` in run 35915199044).
 Licensing and citation landed in #479 (2026-08-26). The required local gate is

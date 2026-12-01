@@ -17,14 +17,133 @@ SCHEMA="${REPO_ROOT}/schemas/protstruct_review.yaml"
 PYTHON="${PYTHON:-python3}"
 
 QUIET=0
-if [[ "${1:-}" == "--quiet" ]]; then
-  QUIET=1
-fi
+CI_STAGE3_DELEGATE=0
+case "$#:${1:-}" in
+  0:) ;;
+  1:--quiet) QUIET=1 ;;
+  1:--ci-stage3-delegate) CI_STAGE3_DELEGATE=1 ;;
+  *) echo "Usage: bash scripts/validate.sh [--quiet|--ci-stage3-delegate]" >&2; exit 2 ;;
+esac
 
 fail() {
   echo "FAIL: $1" >&2
   exit 1
 }
+
+# BEGIN CI TEST SCHEDULING FUNCTIONS
+# These functions are also exercised with an owned tiny scheduler fixture. The
+# standalone gate remains complete; only Stage 3's execution schedule changes.
+admit_ci_stage3_delegation() {
+  if [[ "${GITHUB_ACTIONS:-}" != "true" || "${GITHUB_JOB:-}" != "remainder" ||
+        ! "${GITHUB_RUN_ID:-}" =~ ^[1-9][0-9]*$ ||
+        ! "${GITHUB_RUN_ATTEMPT:-}" =~ ^[1-9][0-9]*$ ||
+        -z "${GITHUB_WORKFLOW:-}" ]]; then
+    fail "Stage 3 delegation requires the identified GitHub Actions remainder job"
+  fi
+  case "${GITHUB_EVENT_NAME:-}" in
+    pull_request|push|workflow_dispatch) ;;
+    *) fail "Stage 3 delegation requires a supported GitHub Actions event" ;;
+  esac
+}
+
+initialize_test_timing_dir() {
+  TEST_TIMING_HELPER="${REPO_ROOT}/scripts/adhoc/ci_scheduling.py"
+  if [[ ! -f "${TEST_TIMING_HELPER}" || -L "${TEST_TIMING_HELPER}" ]]; then
+    fail "test scheduling helper must be a regular repository file"
+  fi
+  if ! TEST_TIMINGS_DIR="$("${PYTHON}" - "${REPO_ROOT}" <<'PY'
+import os
+from pathlib import Path
+import stat
+import sys
+import tempfile
+
+
+def real_directory_chain(path):
+    for component in reversed((path, *path.parents)):
+        mode = component.lstat().st_mode
+        if not stat.S_ISDIR(mode):
+            raise ValueError(f"timing parent is not a real directory: {component}")
+
+
+root = Path(sys.argv[1])
+if "PROTSTRUCT_CI_TIMINGS_DIR" in os.environ:
+    value = os.environ["PROTSTRUCT_CI_TIMINGS_DIR"]
+    destination = Path(value)
+    if not value or not destination.is_absolute() or ".." in destination.parts:
+        raise ValueError("PROTSTRUCT_CI_TIMINGS_DIR must be a fresh absolute path")
+    real_directory_chain(destination.parent)
+    destination.mkdir(mode=0o700)
+else:
+    parent = root / ".temp"
+    real_directory_chain(root)
+    try:
+        parent.mkdir(mode=0o700)
+    except FileExistsError:
+        pass
+    real_directory_chain(parent)
+    destination = Path(tempfile.mkdtemp(prefix="ci-validation-", dir=parent))
+print(destination)
+PY
+)"; then
+    fail "cannot create a fresh owned test timing directory"
+  fi
+}
+
+run_test() {
+  local suite="$1"
+  local role="${2:-primary}"
+  local filename="${suite##*/}"
+  local name="${filename%.py}"
+  local mode="suite"
+  local stage4_suite
+  local -a command
+  case "${role}" in
+    primary|diagnostic) ;;
+    *) fail "unknown test attempt role: ${role}" ;;
+  esac
+  case "${filename}" in
+    test_*.py) ;;
+    *) fail "test scheduler requires a test_*.py suite" ;;
+  esac
+  if [[ "${suite}" != "${REPO_ROOT}/scripts/${filename}" || ! -f "${suite}" ]]; then
+    fail "test scheduler requires a direct repository scripts/test_*.py file"
+  fi
+  if [[ "${name}" == "test_phenix_stage3_bundle" && "${role}" == "primary" ]]; then
+    mode="stage3"
+    command=("${PYTHON}" "${TEST_TIMING_HELPER}" stage3
+      --output-dir "${TEST_TIMINGS_DIR}/${role}-${name}")
+    if [[ "${CI_STAGE3_DELEGATE:-0}" == "1" ]]; then
+      admit_ci_stage3_delegation
+      command+=(--delegate)
+    else
+      command+=(--workers 2)
+    fi
+  elif [[ "${role}" == "primary" &&
+          ( "${name}" == "test_phenix_stage4_plots" || "${name}" == "test_phenix_stage4_bundle" ) ]]; then
+    mode="stage4"
+    stage4_suite="${name#test_phenix_stage4_}"
+    command=("${PYTHON}" "${TEST_TIMING_HELPER}" stage4
+      --suite "${stage4_suite}" --output-dir "${TEST_TIMINGS_DIR}/${role}-${name}")
+  else
+    command=("${PYTHON}" "${TEST_TIMING_HELPER}" suite
+      --output-dir "${TEST_TIMINGS_DIR}/${role}-${name}"
+      --name "${name}" --attempt-role "${role}")
+  fi
+  if [[ -n "${PROTSTRUCT_CI_PR_HEAD_SHA:-}" ]]; then
+    command+=(--pr-head-sha "${PROTSTRUCT_CI_PR_HEAD_SHA}")
+  fi
+  if [[ "${mode}" == "suite" ]]; then
+    command+=(-- "${PYTHON}" "${suite}")
+  fi
+  "${command[@]}"
+}
+# END CI TEST SCHEDULING FUNCTIONS
+
+if [[ "${CI_STAGE3_DELEGATE}" == "1" ]]; then
+  admit_ci_stage3_delegation
+  echo "PARTIAL CI REMAINDER: Stage 3 is delegated; required platform aggregation must verify all four groups."
+fi
 
 if ! command -v "${PYTHON}" >/dev/null 2>&1; then
   fail "Python interpreter '${PYTHON}' was not found. Bootstrap the development environment as documented in README.md, or set PYTHON=/path/to/python3."
@@ -43,6 +162,11 @@ if missing:
     raise SystemExit("; ".join(missing))
 ' 2>&1)"; then
   fail "Python dependency preflight failed for ${PYTHON}: ${dependency_error}. Bootstrap the development environment as documented in README.md."
+fi
+
+initialize_test_timing_dir
+if [[ "${QUIET}" == "0" ]]; then
+  echo "Test timing receipts: ${TEST_TIMINGS_DIR}"
 fi
 
 # Calling the LinkML CLI through the selected interpreter prevents the common
@@ -165,14 +289,14 @@ fi
 
 # 4. QDS emitter regression tests (geometry-slot completeness, site/ligand/
 #    per-residue/pairwise/tool-recs builder coverage, fail-hard negative test)
-if ! "${PYTHON}" "${REPO_ROOT}/scripts/test_qds_emit.py"; then
+if ! run_test "${REPO_ROOT}/scripts/test_qds_emit.py"; then
   fail "qds_emit regression"
 fi
 
 # 4b. T15 SS-agreement pure-logic and retained-evidence tests. No mkdssp is
 #     invoked; exact P-SEA replay is conditional on the recorded optional
 #     biotite version, while retained assignments and arithmetic always replay.
-if ! "${PYTHON}" "${REPO_ROOT}/scripts/test_t15_ss_agreement.py"; then
+if ! run_test "${REPO_ROOT}/scripts/test_t15_ss_agreement.py"; then
   fail "t15_ss_agreement unit tests"
 fi
 
@@ -180,25 +304,25 @@ fi
 #     extraction; no DockQ binary needed). The exact committed BSA replay runs
 #     only when the optional evidence-producing biotite version is installed;
 #     hash, provenance, arithmetic, and record-link checks always run.
-if ! "${PYTHON}" "${REPO_ROOT}/scripts/test_t16_interface_quality.py"; then
+if ! run_test "${REPO_ROOT}/scripts/test_t16_interface_quality.py"; then
   fail "t16_interface_quality unit tests"
 fi
 
 # 4d. T17 NMR ensemble-precision pure-logic unit tests (mean-RMSF arithmetic;
 #     no biotite/ensemble needed, so safe to run anywhere).
-if ! "${PYTHON}" "${REPO_ROOT}/scripts/test_t17_nmr_ensemble.py"; then
+if ! run_test "${REPO_ROOT}/scripts/test_t17_nmr_ensemble.py"; then
   fail "t17_nmr_ensemble unit tests"
 fi
 
 # 4e. T17 restraint-summary pure-logic unit tests (wwPDB-report parsing;
 #     no network / real report needed, so safe to run anywhere).
-if ! "${PYTHON}" "${REPO_ROOT}/scripts/test_t17_restraint_summary.py"; then
+if ! run_test "${REPO_ROOT}/scripts/test_t17_restraint_summary.py"; then
   fail "t17_restraint_summary unit tests"
 fi
 
 # 4f. Tolerance-benchmark pure-logic unit tests (summary statistics + xtriage /
 #     ctruncate log parsing; no network, PISA, PHENIX or CCP4 needed).
-if ! "${PYTHON}" "${REPO_ROOT}/scripts/test_bench_tolerances.py"; then
+if ! run_test "${REPO_ROOT}/scripts/test_bench_tolerances.py"; then
   fail "bench tolerance unit tests"
 fi
 
@@ -207,18 +331,18 @@ fi
 #     shipped with a hole (#116, #118) — one comparing four counts it derived itself
 #     and never reading the registry, the other promising a structure_ref check in its
 #     docstring that was never written. A guard needs a guard.
-if ! "${PYTHON}" "${REPO_ROOT}/scripts/test_guards.py"; then
+if ! run_test "${REPO_ROOT}/scripts/test_guards.py"; then
   fail "guard unit tests"
 fi
 
 # 4h. Record-tool parsing tests (ctruncate twin operators, TSV unit conversion).
-if ! "${PYTHON}" "${REPO_ROOT}/scripts/test_record_tools.py"; then
+if ! run_test "${REPO_ROOT}/scripts/test_record_tools.py"; then
   fail "record tool unit tests"
 fi
 
 # 4i. 1SAR rerun input-admission, MTZ projection, and PHENIX R-factor
 #     reconciliation pure-logic unit tests (no PHENIX/CCP4/Gemmi execution).
-if ! "${PYTHON}" "${REPO_ROOT}/scripts/test_onesar_rerun.py"; then
+if ! run_test "${REPO_ROOT}/scripts/test_onesar_rerun.py"; then
   fail "onesar_rerun unit tests"
 fi
 
@@ -228,16 +352,21 @@ fi
 #     as it always would be. A suite nothing executes is the repo's #2 class: a
 #     guard that does not guard. Discovery cannot go stale the same way; the suites
 #     above keep their named invocations so their failure messages stay specific.
+_discovered_test_count=0
 for _suite in "${REPO_ROOT}"/scripts/test_*.py; do
+  [[ -f "${_suite}" ]] || fail "test suite discovery produced no readable suite"
+  _discovered_test_count=$((_discovered_test_count + 1))
   case "$(basename "${_suite}")" in
     test_qds_emit.py|test_t15_ss_agreement.py|test_t16_interface_quality.py| \
     test_t17_nmr_ensemble.py|test_t17_restraint_summary.py|test_bench_tolerances.py| \
-    test_guards.py|test_record_tools.py|test_onesar_rerun.py|test_summary_coverage.py) continue ;;
+    test_guards.py|test_record_tools.py|test_onesar_rerun.py|test_summary_coverage.py| \
+    test_selection_deltas.py|test_driver_thresholds.py) continue ;;
   esac
-  if ! "${PYTHON}" "${_suite}"; then
+  if ! run_test "${_suite}"; then
     fail "$(basename "${_suite}" .py)"
   fi
 done
+[[ "${_discovered_test_count}" -gt 0 ]] || fail "test suite discovery was empty"
 
 # 5. Published-view drift. ref/tasks_and_evaluations.{tsv,md} are views of
 #    ref/catalog.yaml. Nothing else here compares them, so a task added to the
@@ -313,8 +442,8 @@ fi
 # `| ... |` line anywhere in the file, so an unrelated table or a fenced example row
 # silently satisfied coverage for a round that was genuinely missing. They now live in a
 # script with unit tests.
-if ! "${PYTHON}" "${REPO_ROOT}/scripts/test_summary_coverage.py" > /dev/null; then
-  "${PYTHON}" "${REPO_ROOT}/scripts/test_summary_coverage.py" >&2 || true
+if ! run_test "${REPO_ROOT}/scripts/test_summary_coverage.py" > /dev/null; then
+  run_test "${REPO_ROOT}/scripts/test_summary_coverage.py" diagnostic >&2 || true
   fail "summary coverage unit tests"
 fi
 if ! "${PYTHON}" "${REPO_ROOT}/scripts/check_summary_coverage.py" > /dev/null 2>&1; then
@@ -438,8 +567,8 @@ fi
 # against its own artefact -- and nothing reconciled the two files, so the gate passed
 # for the whole life of round 37 (#261). The check is one-directional: selection may
 # hold MORE ids than the deltas (fetch rejects), never fewer.
-if ! "${PYTHON}" "${REPO_ROOT}/scripts/test_selection_deltas.py" > /dev/null; then
-  "${PYTHON}" "${REPO_ROOT}/scripts/test_selection_deltas.py" >&2 || true
+if ! run_test "${REPO_ROOT}/scripts/test_selection_deltas.py" > /dev/null; then
+  run_test "${REPO_ROOT}/scripts/test_selection_deltas.py" diagnostic >&2 || true
   fail "selection/deltas guard unit tests"
 fi
 if ! "${PYTHON}" "${REPO_ROOT}/scripts/check_selection_deltas.py" > /dev/null 2>&1; then
@@ -456,8 +585,8 @@ fi
 # bench_*.py docstrings, with nothing reconciling the registry against its consumers. The
 # check re-derives each value from the registry (so a future §-change fails here too) and
 # flags retired literals stated as current.
-if ! "${PYTHON}" "${REPO_ROOT}/scripts/test_driver_thresholds.py" > /dev/null; then
-  "${PYTHON}" "${REPO_ROOT}/scripts/test_driver_thresholds.py" >&2 || true
+if ! run_test "${REPO_ROOT}/scripts/test_driver_thresholds.py" > /dev/null; then
+  run_test "${REPO_ROOT}/scripts/test_driver_thresholds.py" diagnostic >&2 || true
   fail "driver-threshold guard unit tests"
 fi
 if ! "${PYTHON}" "${REPO_ROOT}/scripts/check_driver_thresholds.py" > /dev/null 2>&1; then

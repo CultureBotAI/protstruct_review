@@ -1,0 +1,50 @@
+"""One cancellation of the current direct child of the pinned owned gate."""
+from pathlib import Path
+from datetime import datetime, timezone
+import json
+import os
+import signal
+import subprocess
+
+evidence = Path(__file__).resolve().parent
+root = evidence.parents[2]
+worktree = root / '.temp/ci-performance-wt-7749'
+gate_pid = 88740
+gate_parent = 88714
+receipt = evidence / '7864-owned-stop-request.json'
+if receipt.exists():
+    raise RuntimeError('One-shot receipt already exists')
+
+
+def inspect(pid):
+    return subprocess.check_output(
+        ['ps', '-p', str(pid), '-o', 'pid=,ppid=,pgid=,lstart=,command='], text=True)
+
+
+gate = inspect(gate_pid)
+if int(gate.split()[1]) != gate_parent or 'bash --noprofile --norc scripts/validate.sh' not in gate:
+    raise RuntimeError('Pinned gate identity differs')
+observations = subprocess.check_output(['ps', '-axo', 'pid=,ppid=,command='], text=True)
+selected = []
+for line in observations.splitlines():
+    parts = line.split(maxsplit=2)
+    if len(parts) == 3 and int(parts[1]) == gate_pid:
+        expected = str(worktree / '.venv/bin/python') + ' ' + str(worktree / 'scripts/adhoc/ci_scheduling.py') + ' suite --output-dir '
+        if parts[2].startswith(expected + str(evidence / '7858-final-matrix-phase-qc/gate/primary-')):
+            selected.append(int(parts[0]))
+if len(selected) != 1:
+    raise RuntimeError('Expected one directly owned suite wrapper')
+pid = selected[0]
+observed = inspect(pid)
+record = {'at': datetime.now(timezone.utc).isoformat(), 'pid': pid, 'signal': 'SIGTERM',
+          'gate_identity': gate, 'observed_process': observed, 'dispatched': False,
+          'reason': 'Confirmed issue1863 correction; preserve incomplete7858 before source edits'}
+receipt.write_text(json.dumps(record, indent=2) + '\n')
+with (evidence.parents[1] / 'LOG.md').open('a') as handle:
+    handle.write('\n' + record['at'] + ' — One-shot7864 selects only direct child of pinned gate88740/parent88714, exact helper+7858outputprefix. No signal from earlier7862/7863 stale-PID preflights. Retain evidence/restorelink; no AGY/unrelated signals.\n')
+if inspect(gate_pid) != gate or inspect(pid) != observed:
+    raise RuntimeError('Owned identities changed before cancellation')
+os.kill(pid, signal.SIGTERM)
+record['dispatched'] = True
+receipt.write_text(json.dumps(record, indent=2) + '\n')
+print(json.dumps(record))

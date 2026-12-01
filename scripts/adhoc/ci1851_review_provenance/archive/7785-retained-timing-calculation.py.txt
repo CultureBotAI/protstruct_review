@@ -1,0 +1,68 @@
+"""One-off PRIMARY arithmetic on retained CI1851 test receipts; no execution."""
+from pathlib import Path
+import hashlib
+import itertools
+import json
+import re
+
+E = Path(__file__).resolve().parent
+R = E.parents[2]
+p = E / "7776-final-qc/suite-timings/primary-test_phenix_stage3_bundle"
+baseline = R / ".orchestration/evidence/7624-pr1843-final-review-merge/7683-final-qc/validate.log"
+
+def read(path):
+    return json.loads(path.read_text())
+
+summary = read(p / "summary.json")
+if summary["success"] is not True or summary["full_coverage"] is not True:
+    raise RuntimeError("Completed full Stage 3 receipt required")
+wall = {g: read(p / g / "process.json")["wall_seconds"] for g in "ABCD"}
+residual = {g: read(p / g / "receipt.json")["fixture_and_framework_residual_seconds"] for g in "ABCD"}
+jobsum = sum(wall.values())
+parent = summary["parent_makespan_seconds"]
+disc = read(p / "discovery/process.json")["wall_seconds"]
+schedule = []
+for order in itertools.permutations(wall):
+    loads = [0.0, 0.0]
+    for g in order:
+        n = loads.index(min(loads))
+        loads[n] += wall[g]
+    schedule.append((max(loads), "".join(order), loads))
+opt = min(schedule)
+current = next(x for x in schedule if x[1] == "ABCD")
+matches = re.findall(r"Ran 37 tests in ([0-9.]+)s", baseline.read_text())
+if matches != ["3427.757"]:
+    raise RuntimeError("Retained local baseline is not uniquely identified")
+old = float(matches[0])
+record = {
+    "scope": "Retained test timing arithmetic only; full QC and new CI not established by this calculation",
+    "source_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+    "summary_sha256": hashlib.sha256((p / "summary.json").read_bytes()).hexdigest(),
+    "local_baseline_log_sha256": hashlib.sha256(baseline.read_bytes()).hexdigest(),
+    "group_process_seconds": wall,
+    "parent_makespan_seconds": parent,
+    "discovery_process_seconds": disc,
+    "total_group_process_seconds": jobsum,
+    "two_worker_work_lower_bound": jobsum / 2,
+    "largest_group_lower_bound": max(wall.values()),
+    "fifo_reconstruction": current,
+    "best_fixed_group_order_reconstruction": opt,
+    "all_fixed_group_order_reconstructions": schedule,
+    "group_process_utilization_including_discovery_parent": jobsum / (2 * parent),
+    "group_process_utilization_excluding_discovery_parent": jobsum / (2 * (parent - disc)),
+    "ideal_no_extra_work_method_split_upper_saving": parent - disc - jobsum / 2,
+    "extra_setup_modeled_once_two_worker_bound": (jobsum + residual["B"]) / 2,
+    "extra_setup_modeled_once_upper_saving": parent - disc - (jobsum + residual["B"]) / 2,
+    "extra_setup_assumption": "Conditionally repeat observed B residual once; not a guaranteed cold-setup cost",
+    "local_baseline_unittest_seconds": old,
+    "observed_local_elapsed_reduction_seconds": old - parent,
+    "observed_local_elapsed_reduction_fraction": (old - parent) / old,
+    "comparison_limit": "Unittest time versus scheduled parent time; same local machine/source, different setup and load. Not a causal benchmark or new CI result.",
+}
+with (E / "7785-retained-timing-calculation.json").open("x") as handle:
+    json.dump(record, handle, indent=2)
+    handle.write("\n")
+print(json.dumps({key: record[key] for key in (
+    "parent_makespan_seconds", "group_process_utilization_excluding_discovery_parent",
+    "observed_local_elapsed_reduction_fraction", "extra_setup_modeled_once_upper_saving",
+)}))

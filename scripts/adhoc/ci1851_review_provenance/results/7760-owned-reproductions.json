@@ -1,0 +1,22 @@
+{
+  "reviewed_helper_sha256": "290e9ed19f3a6fa27deecbedbb92f26891193fdc5edb39f68a67a21403e72e6d",
+  "stale_bytecode": {
+    "source_sha256": "77ab2973954bc8eccebbecd15edc066db6bb0d603da521dbdf8fe959d9bdedfa",
+    "cached_sha256": "4e9f871bdb67b9420f5d09e278f0051ad952de6e65e6e5e0781fe3a72a79687e",
+    "same_source_size": true,
+    "same_source_mtime_ns": true,
+    "scheduled_success": true,
+    "scheduled_full_coverage": true,
+    "receipt_source_matches_current_failing_bytes": true,
+    "direct_current_source_exit": 1,
+    "direct_failure_is_test_assertion": true
+  },
+  "process_records": {
+    "missing_fields": {
+      "accepted": true
+    },
+    "foreign_invalid_fields": {
+      "accepted": true
+    }
+  }
+}

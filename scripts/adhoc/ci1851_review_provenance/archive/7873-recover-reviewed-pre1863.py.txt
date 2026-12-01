@@ -1,0 +1,56 @@
+"""Recover exact historical bytes by reversing documented7866 edits; verify prior pins."""
+from pathlib import Path
+import hashlib
+import json
+
+evidence = Path(__file__).resolve().parent
+root = evidence.parents[2]
+worktree = root / '.temp/ci-performance-wt-7749'
+source = (worktree / 'scripts/adhoc/ci_scheduling.py').read_text()
+original_source_hash = hashlib.sha256(source.encode()).hexdigest()
+
+
+def once(text, old, new):
+    if text.count(old) != 1:
+        raise RuntimeError('Expected unique documented edit: ' + old)
+    return text.replace(old, new, 1)
+
+
+for old, new in (
+    ('import io\n', ''), ('import tempfile\n', ''),
+    ('def _log_fingerprint(path, *, original_file=None, snapshot=None):',
+     'def _log_fingerprint(path, *, original_file=None):'),
+    ('            if snapshot is not None:\n                snapshot.write(chunk)\n', ''),
+    ('def _check_log_fingerprint(directory, process, *, snapshot=None):',
+     'def _check_log_fingerprint(directory, process):'),
+    ('    observed = _log_fingerprint(directory / "output.log", snapshot=snapshot)',
+     '    observed = _log_fingerprint(directory / "output.log")'),
+):
+    source = once(source, old, new)
+prior = (evidence / '7848-reviewed-helper.py.txt').read_text()
+start = 'def _suite(output, name, command, metadata, attempt_role, *, environment=None):'
+end = '\n\ndef _read_success(directory):'
+source = source[:source.index(start)] + prior[prior.index(start):prior.index(end)] + source[source.index(end):]
+tests = (worktree / 'scripts/test_ci_scheduling.py').read_text()
+original_tests_hash = hashlib.sha256(tests.encode()).hexdigest()
+tests = once(tests, 'import stat\n', '')
+begin = '    @unittest.skipUnless(os.name == "posix", "POSIX FIFO and symlink output controls")'
+finish = '    @unittest.skipUnless(os.name == "posix", "POSIX process-group ownership control")'
+tests = tests[:tests.index(begin)] + tests[tests.index(finish):]
+result = {'method': 'Reverse only documented7866 edits; entire recovered file SHA-256 must match prior observed pin',
+          'helper_input_sha256': original_source_hash, 'tests_input_sha256': original_tests_hash,
+          'author_report': 'reports/7866-safe-failed-log-forwarding.md', 'files': {}}
+for label, text, expected in (
+    ('helper', source, 'eeefc55727e9e7992142ddfe0a2c600d5ab4b2062c42b11eef6cfd80e54eaee5'),
+    ('tests', tests, 'c4450f197d64717aef4444255834f95d8f4b34bf6a6b0c40866ca0b13d00b2fa'),
+):
+    data = text.encode()
+    if hashlib.sha256(data).hexdigest() != expected:
+        raise RuntimeError('Recovered historical ' + label + ' does not match prior pin')
+    destination = evidence / ('7873-pre1863-' + label + '.py.txt')
+    with destination.open('xb') as handle:
+        handle.write(data)
+    result['files'][destination.name] = expected
+with (evidence / '7873-pre1863-recovery.json').open('x') as handle:
+    handle.write(json.dumps(result, indent=2) + '\n')
+print(json.dumps(result))

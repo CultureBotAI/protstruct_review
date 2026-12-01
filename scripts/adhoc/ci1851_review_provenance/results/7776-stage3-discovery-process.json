@@ -1,0 +1,36 @@
+{
+  "cancellation_signal": null,
+  "cleanup": {
+    "error": null,
+    "group_absent_verified": true,
+    "leader_reaped": true,
+    "process_group": 30768,
+    "signals": [],
+    "status": "group_absent"
+  },
+  "command": [
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/.venv/bin/python",
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/scripts/adhoc/ci_scheduling.py",
+    "_child",
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/7749-ci-performance-1851/7776-final-qc/suite-timings/primary-test_phenix_stage3_bundle/discovery/request.json"
+  ],
+  "complete": true,
+  "identity": {
+    "checkout_sha": "2b834d5859b78df4f309fb98f5b86972826e777d",
+    "coverage_mode": "full",
+    "helper_sha256": "6e24702c52e0f105447bb73feb523c779f853428dc526aeddbbb6c6c21144a51",
+    "method_skip_policy": "reject",
+    "module": "test_phenix_stage3_bundle",
+    "partition": "discovery",
+    "partition_sha256": "9a3e27da39bdd4d2292c3b2c0c204b112ba19d5a0251b6587c972fcb579c28bd",
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "python_executable": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/.venv/bin/python",
+    "reported_pr_head_sha": null,
+    "run_id": "cf48bf29-21d3-4c19-ab83-e8236471e6cd",
+    "source": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/scripts/test_phenix_stage3_bundle.py",
+    "source_sha256": "e8b9ae76f71b9b9d6d9a9a540bfc2dd5e9e53f9fccb229d8cf97cbee97c0a18c"
+  },
+  "pid": 30768,
+  "returncode": 0,
+  "wall_seconds": 0.8182521250564605
+}

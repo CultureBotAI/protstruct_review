@@ -1,0 +1,32 @@
+{
+  "cancellation_signal": 15,
+  "cleanup": {
+    "error": null,
+    "group_absent_verified": true,
+    "leader_reaped": true,
+    "process_group": 96754,
+    "signals": [
+      "SIGTERM"
+    ],
+    "status": "group_absent"
+  },
+  "command": [
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/.venv/bin/python",
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/scripts/test_phenix_stage3_00_retained_portability.py"
+  ],
+  "complete": true,
+  "identity": {
+    "attempt_role": "primary",
+    "command_sha256": "cd9f713bbcc209850358837cbd3c1344745bb00717fbce5ec4581e8e94b9fe98",
+    "environment_overrides": {},
+    "helper_sha256": "eeefc55727e9e7992142ddfe0a2c600d5ab4b2062c42b11eef6cfd80e54eaee5",
+    "run_id": "c5ff0189-feca-40f1-b7d0-6b602b060df5",
+    "suite": "test_phenix_stage3_00_retained_portability"
+  },
+  "output_log_bytes": 7,
+  "output_log_error": null,
+  "output_log_sha256": "095a3e32f2239e579df5fc641e994cc09d528003da2e2df0c146a8b342abf069",
+  "pid": 96754,
+  "returncode": -15,
+  "wall_seconds": 31.524390832986683
+}

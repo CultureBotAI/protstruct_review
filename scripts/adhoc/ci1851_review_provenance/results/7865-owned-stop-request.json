@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-01T07:39:55.722544+00:00",
+  "pid": 96750,
+  "signal": "SIGTERM",
+  "observed_process": "96750 88740 88713 Mon Nov 30 23:39:24 2026     /Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/.venv/bin/python /Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/scripts/adhoc/ci_scheduling.py suite --output-dir /Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/7749-ci-performance-1851/7858-final-matrix-phase-qc/gate/primary-test_phenix_stage3_00_retained_portability --name test_phenix_stage3_00_retained_portability --attempt-role primary -- /Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/.venv/bin/python /Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/scripts/test_phenix_stage3_00_retained_portability.py\n",
+  "dispatched": true,
+  "reason": "Confirmed issue1863 requires a bounded fix before the expensive final gate; preserve incomplete7858"
+}

@@ -172,8 +172,14 @@ class TestCIScheduling(unittest.TestCase):
         directory = self.root / "stage4_absence"
         directory.mkdir()
         environment = directory / "environment"
-        venv.EnvBuilder(with_pip=False).create(environment)
+        venv.EnvBuilder(with_pip=False, symlinks=os.name == "posix").create(environment)
         python = environment / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+        self.assertIn(
+            "include-system-site-packages = false",
+            (environment / "pyvenv.cfg").read_text(encoding="utf-8"),
+        )
+        if os.name == "posix":
+            self.assertTrue(python.is_symlink())
         controller = directory / "controller.py"
         controller.write_text(textwrap.dedent("""
             import json, platform, sys
@@ -242,7 +248,13 @@ class TestCIScheduling(unittest.TestCase):
                 [str(python), str(controller), str(directory), suite, name, mode],
                 env=env, text=True, capture_output=True, timeout=30,
             )
-            report = json.loads((directory / (name + ".json")).read_text())
+            report_path = directory / (name + ".json")
+            self.assertTrue(
+                report_path.is_file(),
+                f"isolated controller did not write {report_path.name}; returncode={result.returncode}\n"
+                f"stdout:\n{result.stdout}\nstderr:\n{result.stderr}",
+            )
+            report = json.loads(report_path.read_text())
             self.assertEqual(result.returncode, 0 if report["success"] else 1,
                              result.stdout + result.stderr)
             return report
@@ -291,8 +303,14 @@ class TestCIScheduling(unittest.TestCase):
         directory = self.root / "aggregate"
         directory.mkdir()
         environment = directory / "environment"
-        venv.EnvBuilder(with_pip=False).create(environment)
+        venv.EnvBuilder(with_pip=False, symlinks=os.name == "posix").create(environment)
         python = environment / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+        self.assertIn(
+            "include-system-site-packages = false",
+            (environment / "pyvenv.cfg").read_text(encoding="utf-8"),
+        )
+        if os.name == "posix":
+            self.assertTrue(python.is_symlink())
         root = directory / "repository"
         scripts = root / "scripts"
         adhoc = scripts / "adhoc"

@@ -356,7 +356,7 @@
   "current_entry_points": {
     "scripts/adhoc/ci_scheduling.py": "4367e3a79897f130f10ed96d9bc4d46976f69d5306181c68750f86520a0e4822",
     "scripts/validate.sh": "f0300694b648063f7b4be581ec4704f1fd95cf29bb25d6f10bf5a381acc14542",
-    "scripts/test_ci_scheduling.py": "828c23c359df0d4aab03576532a8abf45da47986324e5c796a62643330a48d5b",
+    "scripts/test_ci_scheduling.py": "c941ed863ee26229176e7946bd5686163ba8e956ec20623ee7c9e34c16ebe1b5",
     "scripts/test_ci_gate_scheduling.py": "f477ab1dc9556df63dc329d20c125467d7a02cb6f02a4db92205eddcce9af517",
     "scripts/test_workflow_docs.py": "4609351a09c34e288292216b8e8608130322b0ca9ac8fe8cbc98c7b26efd8764",
     ".github/workflows/validate.yml": "8011245b0a618d80c153b907fb8ceff21bdc53b60aa409eb8a4fe0faaed76c91",

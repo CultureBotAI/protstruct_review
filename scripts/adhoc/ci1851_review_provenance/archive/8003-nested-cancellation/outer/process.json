@@ -1,0 +1,18 @@
+{
+  "cancellation_signal": 15,
+  "command": [
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/.venv/bin/python",
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8000-pr1865-authorized-merge/8003-run/outer.py"
+  ],
+  "complete": true,
+  "group_absent_verified": true,
+  "identity": {
+    "partition": "outer",
+    "run_id": "8003-9c0803f14d4b468686e2d0a6833c991a"
+  },
+  "pid": 13065,
+  "process_group": 13065,
+  "recorded_by": "driver",
+  "returncode": 1,
+  "wall_seconds": 5.280793915968388
+}

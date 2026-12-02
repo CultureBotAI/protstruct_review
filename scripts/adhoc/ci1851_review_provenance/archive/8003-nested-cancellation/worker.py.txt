@@ -1,0 +1,41 @@
+import hashlib
+import json
+import os
+from pathlib import Path
+import signal
+import sys
+import time
+from datetime import datetime, timezone
+
+sys.dont_write_bytecode = True
+
+def save(name, value):
+    with (DIRECTORY / name).open("x", encoding="utf-8") as stream:
+        json.dump(value, stream, indent=2, sort_keys=True, default=repr)
+        stream.write("\n")
+
+def readiness():
+    save("ready.json", {
+        "run_id": RUN_ID,
+        "role": ROLE,
+        "pid": os.getpid(),
+        "pgid": os.getpgrp(),
+        "ppid": os.getppid(),
+        "utc": datetime.now(timezone.utc).isoformat(),
+        "monotonic": time.monotonic(),
+    })
+
+RUN_ID = '8003-9c0803f14d4b468686e2d0a6833c991a'
+ROLE = 'worker'
+DIRECTORY = Path('/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8000-pr1865-authorized-merge/8003-run/worker')
+
+# Install the behavior before announcing readiness. Even a failed
+# driver cannot leave this leaf running beyond its own deadline.
+signal.signal(signal.SIGTERM, signal.SIG_IGN)
+started = time.monotonic()
+deadline = started + 30.0
+readiness()
+print(f"worker: ignoring TERM pid={os.getpid()} pgid={os.getpgrp()}", flush=True)
+while time.monotonic() < deadline:
+    time.sleep(min(0.05, max(0.0, deadline - time.monotonic())))
+save("natural-exit.json", {"monotonic": time.monotonic(), "lifetime_limit": 30})

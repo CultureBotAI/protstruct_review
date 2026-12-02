@@ -1,0 +1,436 @@
+#!/usr/bin/env python3
+"""Owned, disposable historical reproduction for PR 1865 at 3ab61e4.
+
+Run once with a standard-library Python. This is deliberately not a reusable
+runner: all paths, commands, deadlines, and ownership records are fixed here.
+No product source or helper constants are modified. A second run is refused.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+from pathlib import Path
+import signal
+import subprocess
+import sys
+import textwrap
+import time
+import traceback
+import uuid
+
+
+SCRIPT = Path(__file__).resolve()
+REPOSITORY = SCRIPT.parents[3]
+HELPER = REPOSITORY / ".temp/ci-performance-wt-7749/scripts/adhoc/ci_scheduling.py"
+RUN = SCRIPT.parent / "8003-run"
+ROLES = ("outer", "inner", "worker")
+
+
+def utc() -> str:
+    from datetime import datetime, timezone
+
+    return datetime.now(timezone.utc).isoformat()
+
+
+def digest(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def write_json(path: Path, value: object) -> None:
+    # Every destination belongs to this newly created run; preserve earlier data.
+    with path.open("x", encoding="utf-8") as stream:
+        json.dump(value, stream, indent=2, sort_keys=True, default=repr)
+        stream.write("\n")
+
+
+def read_json(path: Path) -> dict:
+    value = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(value, dict):
+        raise ValueError(f"Not a JSON object: {path}")
+    return value
+
+
+def group_exists(pgid: int) -> bool:
+    try:
+        os.killpg(pgid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        # Existence is not permission to signal; signaling records that failure.
+        return True
+    return True
+
+
+def sources(run_id: str, helper_sha: str) -> dict[str, str]:
+    preamble = textwrap.dedent(
+        """\
+        import hashlib
+        import json
+        import os
+        from pathlib import Path
+        import signal
+        import sys
+        import time
+        from datetime import datetime, timezone
+
+        sys.dont_write_bytecode = True
+
+        def save(name, value):
+            with (DIRECTORY / name).open("x", encoding="utf-8") as stream:
+                json.dump(value, stream, indent=2, sort_keys=True, default=repr)
+                stream.write("\\n")
+
+        def readiness():
+            save("ready.json", {
+                "run_id": RUN_ID,
+                "role": ROLE,
+                "pid": os.getpid(),
+                "pgid": os.getpgrp(),
+                "ppid": os.getppid(),
+                "utc": datetime.now(timezone.utc).isoformat(),
+                "monotonic": time.monotonic(),
+            })
+        """
+    )
+    result = {}
+    for role, child in (("outer", "inner"), ("inner", "worker")):
+        constants = (
+            f"RUN_ID = {run_id!r}\n"
+            f"ROLE = {role!r}\n"
+            f"DIRECTORY = Path({str(RUN / role)!r})\n"
+            f"HELPER = Path({str(HELPER)!r})\n"
+            f"HELPER_SHA = {helper_sha!r}\n"
+            f"CHILD_DIRECTORY = Path({str(RUN / child)!r})\n"
+            f"CHILD_COMMAND = {[sys.executable, str(RUN / (child + '.py'))]!r}\n"
+            f"CHILD_IDENTITY = {{'run_id': RUN_ID, 'partition': {child!r}}}\n"
+        )
+        body = textwrap.dedent(
+            """\
+            readiness()
+            print(f"{ROLE}: ready pid={os.getpid()} pgid={os.getpgrp()}", flush=True)
+            try:
+                if hashlib.sha256(HELPER.read_bytes()).hexdigest() != HELPER_SHA:
+                    raise RuntimeError("Actual helper changed before import")
+                sys.path.insert(0, str(HELPER.parent))
+                import ci_scheduling as scheduling
+                if Path(scheduling.__file__).resolve() != HELPER.resolve():
+                    raise RuntimeError("Imported an unexpected helper")
+                receipts = scheduling._run_commands(
+                    [(CHILD_DIRECTORY, CHILD_COMMAND, CHILD_IDENTITY)], 1
+                )
+                save("supervisor-return.json", {"kind": "returned", "value": receipts})
+            except BaseException as exc:
+                save("supervisor-return.json", {
+                    "kind": "raised", "type": type(exc).__name__, "message": str(exc),
+                    "monotonic": time.monotonic(),
+                })
+                print(f"{ROLE}: {type(exc).__name__}: {exc}", flush=True)
+                raise SystemExit(1)
+            """
+        )
+        result[role] = preamble + "\n" + constants + "\n" + body
+    result["worker"] = (
+        preamble
+        + f"\nRUN_ID = {run_id!r}\nROLE = 'worker'\n"
+        + f"DIRECTORY = Path({str(RUN / 'worker')!r})\n\n"
+        + textwrap.dedent(
+            """\
+            # Install the behavior before announcing readiness. Even a failed
+            # driver cannot leave this leaf running beyond its own deadline.
+            signal.signal(signal.SIGTERM, signal.SIG_IGN)
+            started = time.monotonic()
+            deadline = started + 30.0
+            readiness()
+            print(f"worker: ignoring TERM pid={os.getpid()} pgid={os.getpgrp()}", flush=True)
+            while time.monotonic() < deadline:
+                time.sleep(min(0.05, max(0.0, deadline - time.monotonic())))
+            save("natural-exit.json", {"monotonic": time.monotonic(), "lifetime_limit": 30})
+            """
+        )
+    )
+    return result
+
+
+def main() -> int:
+    if os.name != "posix":
+        raise SystemExit("This historical reproduction requires POSIX sessions")
+    helper_bytes = HELPER.read_bytes()
+    helper_sha = digest(helper_bytes)
+    # Exclusive creation is the stale-record boundary. Never reuse a run root.
+    RUN.mkdir(mode=0o700, exist_ok=False)
+    run_id = "8003-" + uuid.uuid4().hex
+    started = time.monotonic()
+    driver_pid, driver_pgid = os.getpid(), os.getpgrp()
+    result = {
+        "run_id": run_id,
+        "historical_head": "3ab61e4d4278e0bc9a57c25f0b08c61ced61f966",
+        "helper": str(HELPER),
+        "helper_sha256_before": helper_sha,
+        "driver": {"pid": driver_pid, "pgid": driver_pgid},
+        "started_utc": utc(),
+        "started_monotonic": started,
+        "deadlines_seconds": {"readiness": 10, "outer_collection": 15,
+                              "worker_lifetime": 30, "cleanup_term": 1,
+                              "cleanup_kill_verification": 8},
+        "ownership": {},
+        "events": [],
+        "outcome": "incomplete",
+    }
+    owned: dict[str, dict] = {}
+    outer: subprocess.Popen | None = None
+    log = None
+
+    def event(action: str, **details: object) -> None:
+        result["events"].append({"action": action, "utc": utc(),
+                                 "monotonic": time.monotonic(), **details})
+
+    def command(role: str) -> list[str]:
+        return [sys.executable, str(RUN / (role + ".py"))]
+
+    def validate_available() -> None:
+        """Bind every read PID to this fresh run and its expected parent chain."""
+        for role in ROLES:
+            ready_path = RUN / role / "ready.json"
+            receipt_path = RUN / role / "process-started.json"
+            if not ready_path.exists() or not receipt_path.exists():
+                continue
+            try:
+                ready = read_json(ready_path)
+                receipt = read_json(receipt_path)
+            except json.JSONDecodeError:
+                # The helper does not promise an atomic receipt write.
+                continue
+            expected_identity = {"run_id": run_id, "partition": role}
+            if receipt.get("identity") != expected_identity:
+                raise RuntimeError(f"{role}: process receipt identity mismatch")
+            if receipt.get("command") != command(role):
+                raise RuntimeError(f"{role}: process receipt command mismatch")
+            pid, pgid = receipt.get("pid"), receipt.get("process_group")
+            if type(pid) is not int or type(pgid) is not int or pid <= 1 or pid != pgid:
+                raise RuntimeError(f"{role}: invalid session/group leader receipt")
+            if pid == driver_pid or pgid == driver_pgid:
+                raise RuntimeError(f"{role}: receipt aliases the driver")
+            if ready.get("run_id") != run_id or ready.get("role") != role:
+                raise RuntimeError(f"{role}: readiness identity mismatch")
+            if ready.get("pid") != pid or ready.get("pgid") != pgid:
+                raise RuntimeError(f"{role}: readiness PID/PGID differs from receipt")
+            parent_role = {"inner": "outer", "worker": "inner"}.get(role)
+            if parent_role is not None and parent_role not in owned:
+                continue
+            expected_parent = driver_pid if role == "outer" else owned[parent_role]["pid"]
+            if ready.get("ppid") != expected_parent:
+                raise RuntimeError(f"{role}: readiness parent mismatch")
+            if role == "outer" and (outer is None or pid != outer.pid):
+                raise RuntimeError("outer: receipt differs from driver Popen PID")
+            if role in owned and owned[role]["pid"] != pid:
+                raise RuntimeError(f"{role}: ownership changed")
+            owned[role] = {"pid": pid, "pgid": pgid, "ppid": expected_parent,
+                           "readiness": ready, "process_started": receipt,
+                           "validated": True}
+
+    def safe_signal(role: str, signum: int) -> dict:
+        owner = owned[role]
+        pid, pgid = owner["pid"], owner["pgid"]
+        if pgid <= 1 or pgid == driver_pgid or pid == driver_pid or pid != pgid:
+            raise RuntimeError(f"Refusing unsafe owned group for {role}")
+        # Outer has a direct Popen handle; nested groups require matched records.
+        if role != "outer" and not owner.get("validated"):
+            raise RuntimeError(f"Refusing unvalidated nested group for {role}")
+        try:
+            live_group = os.getpgid(pid)
+            live_session = os.getsid(pid)
+        except ProcessLookupError:
+            if group_exists(pgid):
+                # Our generated commands never spawn unrecorded descendants;
+                # refuse ambiguous groups whose original leader is now absent.
+                return {"status": "refused-leader-absent-group-present", "pgid": pgid}
+            return {"status": "already-absent", "pgid": pgid}
+        if live_group != pgid or live_session != pgid:
+            return {"status": "refused-session-mismatch", "pgid": pgid}
+        try:
+            os.killpg(pgid, signum)
+            return {"status": "sent", "pgid": pgid, "signal": signum}
+        except ProcessLookupError:
+            return {"status": "already-absent", "pgid": pgid}
+        except OSError as exc:
+            return {"status": "error", "pgid": pgid, "signal": signum,
+                    "error": f"{type(exc).__name__}: {exc}"}
+
+    try:
+        for role in ROLES:
+            (RUN / role).mkdir(mode=0o700)
+        (RUN / SCRIPT.name).write_bytes(SCRIPT.read_bytes())
+        (RUN / "ci_scheduling.py.source").write_bytes(helper_bytes)
+        source_hashes = {}
+        for role, source in sources(run_id, helper_sha).items():
+            source_path = RUN / (role + ".py")
+            with source_path.open("x", encoding="utf-8") as stream:
+                stream.write(source)
+            source_hashes[role] = digest(source_path.read_bytes())
+        result["source_sha256"] = source_hashes
+        write_json(RUN / "manifest.json", {
+            "run_id": run_id, "helper": str(HELPER), "helper_sha256": helper_sha,
+            "source_sha256": source_hashes, "driver_pid": driver_pid,
+            "driver_pgid": driver_pgid, "created_utc": utc(),
+        })
+        log = (RUN / "outer/output.log").open("xb")
+        launch_time = time.monotonic()
+        outer = subprocess.Popen(command("outer"), cwd=RUN, start_new_session=True,
+                                 stdout=log, stderr=subprocess.STDOUT)
+        # This PID comes directly from our own fresh Popen, never from discovery.
+        owned["outer"] = {"pid": outer.pid, "pgid": outer.pid, "validated": False,
+                          "ownership_basis": "driver-started-new-session"}
+        write_json(RUN / "outer/process-started.json", {
+            "identity": {"run_id": run_id, "partition": "outer"},
+            "command": command("outer"), "pid": outer.pid,
+            "process_group": outer.pid, "complete": False,
+        })
+        event("outer-started", pid=outer.pid)
+        ready_deadline = launch_time + 10.0
+        while time.monotonic() < ready_deadline:
+            validate_available()
+            if all(owned.get(role, {}).get("validated") for role in ROLES):
+                break
+            if outer.poll() is not None:
+                raise RuntimeError("Outer exited before all ownership records were ready")
+            time.sleep(min(0.025, max(0.0, ready_deadline - time.monotonic())))
+        else:
+            raise TimeoutError("Readiness and matching ownership receipts exceeded 10 seconds")
+        for role in ROLES:
+            if os.getpgid(owned[role]["pid"]) != owned[role]["pgid"]:
+                raise RuntimeError(f"{role}: process left its recorded group")
+            if os.getsid(owned[role]["pid"]) != owned[role]["pgid"]:
+                raise RuntimeError(f"{role}: process is not its recorded session leader")
+        event("all-owned-records-validated")
+        # The reproduction trigger is TERM to the outer PID only, not its group.
+        signal_time = time.monotonic()
+        os.kill(outer.pid, signal.SIGTERM)
+        event("outer-pid-term", pid=outer.pid)
+        outer_returncode = outer.wait(timeout=15.0)
+        observed_time = time.monotonic()
+        worker_present = group_exists(owned["worker"]["pgid"])
+        result["observation"] = {
+            "outer_returncode": outer_returncode,
+            "signal_monotonic": signal_time,
+            "observation_monotonic": observed_time,
+            "seconds_from_outer_term_to_collection": observed_time - signal_time,
+            "worker_pgid": owned["worker"]["pgid"],
+            "worker_group_exists_after_outer_exit": worker_present,
+        }
+        result["outcome"] = "reproduced" if worker_present else "not-reproduced"
+        event("outer-collected-before-cleanup", returncode=outer_returncode,
+              worker_group_exists=worker_present)
+        write_json(RUN / "outer/process.json", {
+            "identity": {"run_id": run_id, "partition": "outer"},
+            "command": command("outer"), "complete": True,
+            "pid": outer.pid, "process_group": outer.pid,
+            "returncode": outer_returncode, "cancellation_signal": signal.SIGTERM,
+            "wall_seconds": observed_time - launch_time,
+            "group_absent_verified": not group_exists(outer.pid),
+            "recorded_by": "driver",
+        })
+    except BaseException as exc:
+        result["outcome"] = "driver-error"
+        result["error"] = {"type": type(exc).__name__, "message": str(exc),
+                           "traceback": traceback.format_exc()}
+        event("driver-error", error=result["error"])
+    finally:
+        # Capture any additional matched records produced while startup failed.
+        try:
+            validate_available()
+        except BaseException as exc:
+            result["ownership_refresh_error"] = f"{type(exc).__name__}: {exc}"
+        result["ownership"] = owned
+        cleanup = {"started_utc": utc(), "started_monotonic": time.monotonic(),
+                   "signals": [], "groups": {}}
+        try:
+            for role in ROLES:
+                if role in owned:
+                    cleanup["signals"].append({"role": role, "phase": "TERM",
+                                               **safe_signal(role, signal.SIGTERM)})
+            term_deadline = time.monotonic() + 1.0
+            while time.monotonic() < term_deadline:
+                if outer is not None:
+                    outer.poll()
+                if not any(group_exists(owner["pgid"]) for owner in owned.values()):
+                    break
+                time.sleep(min(0.05, max(0.0, term_deadline - time.monotonic())))
+            for role in ROLES:
+                if role in owned:
+                    cleanup["signals"].append({"role": role, "phase": "KILL",
+                                               **safe_signal(role, signal.SIGKILL)})
+            kill_deadline = time.monotonic() + 8.0
+            while time.monotonic() < kill_deadline:
+                if outer is not None:
+                    outer.poll()
+                if not any(group_exists(owner["pgid"]) for owner in owned.values()):
+                    break
+                time.sleep(min(0.05, max(0.0, kill_deadline - time.monotonic())))
+        except BaseException as exc:
+            cleanup["error"] = f"{type(exc).__name__}: {exc}"
+        for role, owner in owned.items():
+            cleanup["groups"][role] = {
+                "pid": owner["pid"], "pgid": owner["pgid"],
+                "group_absent_verified": not group_exists(owner["pgid"]),
+            }
+        cleanup["all_recorded_groups_absent"] = all(
+            value["group_absent_verified"] for value in cleanup["groups"].values()
+        )
+        cleanup["all_expected_groups_validated"] = all(
+            owned.get(role, {}).get("validated", False) for role in ROLES
+        )
+        cleanup["ended_utc"] = utc()
+        cleanup["ended_monotonic"] = time.monotonic()
+        result["cleanup"] = cleanup
+        if outer is not None:
+            result["outer_returncode_after_cleanup"] = outer.poll()
+            if not (RUN / "outer/process.json").exists():
+                write_json(RUN / "outer/process.json", {
+                    "identity": {"run_id": run_id, "partition": "outer"},
+                    "command": command("outer"), "pid": outer.pid,
+                    "process_group": outer.pid, "returncode": outer.returncode,
+                    "complete": outer.returncode is not None,
+                    "recorded_by": "driver-after-cleanup",
+                    "group_absent_verified": not group_exists(outer.pid),
+                })
+        if log is not None:
+            log.close()
+        receipts = {}
+        for role in ROLES:
+            path = RUN / role / "process.json"
+            if path.exists():
+                try:
+                    receipts[role] = read_json(path)
+                except (ValueError, OSError) as exc:
+                    receipts[role] = {"read_error": f"{type(exc).__name__}: {exc}"}
+            else:
+                receipts[role] = {"present": False}
+        result["process_receipts"] = receipts
+        try:
+            result["helper_sha256_after"] = digest(HELPER.read_bytes())
+            result["helper_unchanged"] = result["helper_sha256_after"] == helper_sha
+        except OSError as exc:
+            result["helper_read_error_after"] = f"{type(exc).__name__}: {exc}"
+            result["helper_unchanged"] = False
+        result["ended_utc"] = utc()
+        result["elapsed_seconds"] = time.monotonic() - started
+        result["artifact_sha256"] = {
+            str(path.relative_to(RUN)): digest(path.read_bytes())
+            for path in sorted(RUN.rglob("*")) if path.is_file()
+        }
+        write_json(RUN / "result.json", result)
+    print(json.dumps({"run": str(RUN), "outcome": result["outcome"],
+                      "cleanup": result["cleanup"],
+                      "helper_unchanged": result["helper_unchanged"]}, indent=2))
+    return 0 if (
+        result["outcome"] in {"reproduced", "not-reproduced"}
+        and result["cleanup"]["all_recorded_groups_absent"]
+        and result["cleanup"]["all_expected_groups_validated"]
+        and result["helper_unchanged"]
+    ) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

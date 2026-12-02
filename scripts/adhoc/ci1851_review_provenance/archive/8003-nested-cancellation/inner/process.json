@@ -1,0 +1,29 @@
+{
+  "cancellation_signal": 15,
+  "cleanup": {
+    "error": null,
+    "group_absent_verified": true,
+    "leader_reaped": true,
+    "process_group": 13066,
+    "signals": [
+      "SIGTERM",
+      "SIGKILL"
+    ],
+    "status": "group_absent"
+  },
+  "command": [
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/.venv/bin/python",
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8000-pr1865-authorized-merge/8003-run/inner.py"
+  ],
+  "complete": true,
+  "identity": {
+    "partition": "inner",
+    "run_id": "8003-9c0803f14d4b468686e2d0a6833c991a"
+  },
+  "output_log_bytes": 34,
+  "output_log_error": null,
+  "output_log_sha256": "de1b48aadc6468f72a88fbce7fcd8be24f39320c98135ca69d81c021a09922e8",
+  "pid": 13066,
+  "returncode": -9,
+  "wall_seconds": 5.120300916954875
+}

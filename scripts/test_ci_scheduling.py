@@ -35,12 +35,21 @@ class TestCIScheduling(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory(prefix="ci-scheduling-control-")
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
+        # These fixtures may run inside the real gate's owned group. Admission
+        # remains explicit; the production collector never reads ambient custody.
+        self.custody_proof = scheduling._live_custody()
         self.metadata = {
             "checkout_sha": "synthetic-control", "reported_pr_head_sha": None,
             "python_executable": sys.executable, "platform": platform.platform(),
             "helper_sha256": scheduling._source_digest(Path(scheduling.__file__).resolve()),
             "synthetic": True,
         }
+
+    def collect_fixture(self, directory, request):
+        return scheduling._collect(directory, request, custody_proof=self.custody_proof)
+
+    def check_fixture_process(self, *args, **kwargs):
+        return scheduling._check_process(*args, custody_proof=self.custody_proof, **kwargs)
 
     def run_fixture(self, source, *, name="fixture", groups=None,
                     canary_class=None, allow_method_skips=False,
@@ -784,7 +793,11 @@ class TestCIScheduling(unittest.TestCase):
             }))
         """))
         env = os.environ.copy()
-        for key in ("PYTHONPATH", "PYTHONHOME", "PROTSTRUCT_STAGE4_RENDER_REQUIRED"):
+        # This owned synthetic multi-lane workflow is a standalone invocation:
+        # its shards/probes must independently own groups, while its real tiny
+        # remainder gate must pass custody to its application children.
+        for key in ("PYTHONPATH", "PYTHONHOME", "PROTSTRUCT_STAGE4_RENDER_REQUIRED",
+                    scheduling._CUSTODY_ENV):
             env.pop(key, None)
         env.update({
             "GITHUB_ACTIONS": "true", "PYTHONDONTWRITEBYTECODE": "1",
@@ -1067,7 +1080,7 @@ def test_one(self): pass""",
         request = json.loads((original / "request.json").read_text())
         receipt = json.loads((original / "receipt.json").read_text())
         process = json.loads((original / "process.json").read_text())
-        scheduling._collect(original, request)
+        self.collect_fixture(original, request)
         log = original / "output.log"
         original_log = log.read_bytes()
         self.assertGreater(len(original_log), 0)
@@ -1087,10 +1100,10 @@ def test_one(self): pass""",
                         self.assertNotEqual(replacement, original_log)
                         log.write_bytes(replacement)
                     with self.assertRaises((OSError, ValueError)):
-                        scheduling._collect(original, request)
+                        self.collect_fixture(original, request)
                 finally:
                     log.write_bytes(original_log)
-        scheduling._collect(original, request)
+        self.collect_fixture(original, request)
         startup_path = original / "started.json"
         startup = json.loads(startup_path.read_text())
         self.assertEqual(startup, {"identity": request["identity"], "complete": False})
@@ -1108,10 +1121,10 @@ def test_one(self): pass""",
                 try:
                     startup_path.write_text(json.dumps(changed))
                     with self.assertRaises(ValueError):
-                        scheduling._collect(original, request)
+                        self.collect_fixture(original, request)
                 finally:
                     startup_path.write_text(json.dumps(startup))
-        scheduling._collect(original, request)
+        self.collect_fixture(original, request)
         mutations = {
             "stale_run": lambda value: value["identity"].update(run_id="stale"),
             "stale_source": lambda value: value["identity"].update(source_sha256="stale"),
@@ -1138,7 +1151,7 @@ def test_one(self): pass""",
                 try:
                     (original / "receipt.json").write_text(json.dumps(value))
                     with self.assertRaises((ValueError, TypeError, AttributeError)):
-                        scheduling._collect(original, request)
+                        self.collect_fixture(original, request)
                 finally:
                     (original / "receipt.json").write_text(json.dumps(receipt))
         for name in ("missing", "malformed", "exit"):
@@ -1152,7 +1165,7 @@ def test_one(self): pass""",
                         failed = {**process, "returncode": 7}
                         (original / "process.json").write_text(json.dumps(failed))
                     with self.assertRaises((OSError, ValueError)):
-                        scheduling._collect(original, request)
+                        self.collect_fixture(original, request)
                 finally:
                     (original / "receipt.json").write_text(json.dumps(receipt))
                     (original / "process.json").write_text(json.dumps(process))
@@ -1189,7 +1202,7 @@ def test_one(self): pass""",
                 try:
                     (original / "process.json").write_text(json.dumps(value))
                     with self.assertRaises((ValueError, TypeError, AttributeError)):
-                        scheduling._collect(original, request)
+                        self.collect_fixture(original, request)
                 finally:
                     (original / "process.json").write_text(json.dumps(process))
         for malformed in ({"returncode": 0}, [], None, "{broken"):
@@ -1199,10 +1212,10 @@ def test_one(self): pass""",
                         malformed if isinstance(malformed, str) else json.dumps(malformed)
                     )
                     with self.assertRaises((ValueError, TypeError, AttributeError)):
-                        scheduling._collect(original, request)
+                        self.collect_fixture(original, request)
                 finally:
                     (original / "process.json").write_text(json.dumps(process))
-        scheduling._collect(original, request)
+        self.collect_fixture(original, request)
 
     def test_canary_is_partial_and_cannot_satisfy_full_request(self):
         source = """
@@ -1228,7 +1241,7 @@ def test_one(self): pass""",
         request["identity"]["coverage_mode"] = "full"
         request["expected_ids"] = report["discovered_ids"]
         with self.assertRaises(ValueError):
-            scheduling._collect(directory, request)
+            self.collect_fixture(directory, request)
 
     def test_existing_destination_is_rejected(self):
         source = self.root / "owned_ci_fixture.py"
@@ -1266,14 +1279,14 @@ def test_one(self): pass""",
         self.assertEqual(json.loads((empty_output / "started.json").read_text()), {
             "identity": empty["identity"], "metadata": self.metadata,
         })
-        scheduling._check_process(
+        self.check_fixture_process(
             empty_output, empty["identity"], empty_command, startup_metadata=self.metadata,
         )
         empty_log = empty_output / "output.log"
         try:
             empty_log.write_bytes(b"owned replacement")
             with self.assertRaises(ValueError):
-                scheduling._check_process(
+                self.check_fixture_process(
                     empty_output, empty["identity"], empty_command, startup_metadata=self.metadata,
                 )
         finally:
@@ -1291,13 +1304,13 @@ def test_one(self): pass""",
                 try:
                     thin_startup_path.write_text(json.dumps(changed))
                     with self.assertRaises(ValueError):
-                        scheduling._check_process(
+                        self.check_fixture_process(
                             empty_output, empty["identity"], empty_command,
                             startup_metadata=self.metadata,
                         )
                 finally:
                     thin_startup_path.write_bytes(thin_startup)
-        scheduling._check_process(
+        self.check_fixture_process(
             empty_output, empty["identity"], empty_command, startup_metadata=self.metadata,
         )
 
@@ -1329,7 +1342,7 @@ def test_one(self): pass""",
         self.assertEqual((output / "output.log").read_text(), "replacement-path-only\n")
         self.assertEqual((output / "original-output-retained.log").read_text(), "original-stream-marker\n")
         with self.assertRaises(ValueError):
-            scheduling._check_process(output, report["identity"], command, startup_metadata=self.metadata)
+            self.check_fixture_process(output, report["identity"], command, startup_metadata=self.metadata)
         with self.assertRaises(ValueError):
             scheduling._read_success(output)
 
@@ -1439,6 +1452,10 @@ def test_one(self): pass""",
                     from pathlib import Path
                     sys.path.insert(0, HELPER_DIRECTORY)
                     import ci_scheduling as scheduling
+                    # An explicit owned standalone signal-control boundary.
+                    # Its private shortened waits and the driver's registered-
+                    # group fallback keep this synthetic invocation bounded.
+                    os.environ.pop(scheduling._CUSTODY_ENV, None)
                     scheduling._TERM_GRACE_SECONDS = 0.2
                     scheduling._GROUP_VERIFY_SECONDS = 0.5
                     previous = {sig: signal.getsignal(sig) for sig in (signal.SIGTERM, signal.SIGINT)}

@@ -1,0 +1,287 @@
+{
+  "artifact_sha256": {
+    "8003-nested-cancel-repro.py": "143f31283f3a0307cd0c66ee60746763fc661cb9768b562334731c3ba28b37d4",
+    "ci_scheduling.py.source": "d48548390751ea50d0c4d626830ed2d2d89244b465fe658d3507a82706c38748",
+    "inner.py": "e138b831c9d2272db9c7a04801d84603489bcfe0d5f94c5ed73df74f02ee1a01",
+    "inner/output.log": "de1b48aadc6468f72a88fbce7fcd8be24f39320c98135ca69d81c021a09922e8",
+    "inner/process-started.json": "80daaac6c4d4607fc2a32d5112024e1ee1817970625ef586045562353e8d7768",
+    "inner/process.json": "2c5cfcce23035307832a5eb8cc6177d084a301787226a8273e18ff920e09e895",
+    "inner/ready.json": "1fbfe4eab16b8519cfb0c9e6fdd5fd3f733818be3d0c5c5321591eb2880d3b48",
+    "manifest.json": "8d9bbee02442d99f36177613293c2ad075158ac8e98aa1ea55bdbf04eb9955c8",
+    "outer.py": "d552f7628790df8bab426af396699bd250c5da0d311f53656c19c469b3b9d56e",
+    "outer/output.log": "57d085e8d2baf7965e696b096ee23b5d33d284349d4c34f212ca4422cb0b07d7",
+    "outer/process-started.json": "67447c5133b6f539c6a1bcc12603871b0178646ce14087f233445043185f8b80",
+    "outer/process.json": "65254e4b7744d17b1ab39a6bcd599be9304ff0fb0e5a3a01ce2c97fbcc0b8d08",
+    "outer/ready.json": "2c4df759aae1c1c293a804e35ec09fd2cf81dc14a997e17dddb948805af5273f",
+    "outer/supervisor-return.json": "f39d58cc6471a274f201d8d49d2a4248769b5134108096d3d949246d2be9069a",
+    "worker.py": "f62e0a680c78136e04bec25b1206e374e5e4bbc34aeba8ac9d457500145d91ac",
+    "worker/output.log": "3289e11f58e9c24a1ab5655c6c70ba3807d06b460c548a354f6b991f6c8fe942",
+    "worker/process-started.json": "24484af6f3f7db8aacf7ae6b66a333f330051a3a84cd2b559768930ca864b7d0",
+    "worker/ready.json": "941d33e7f827db5c0476f203a3f79b9facf03c65a35a7093f3ae478049cf8f0c"
+  },
+  "cleanup": {
+    "all_expected_groups_validated": true,
+    "all_recorded_groups_absent": true,
+    "ended_monotonic": 1137791.899762083,
+    "ended_utc": "2026-12-02T02:07:54.726178+00:00",
+    "groups": {
+      "inner": {
+        "group_absent_verified": true,
+        "pgid": 13066,
+        "pid": 13066
+      },
+      "outer": {
+        "group_absent_verified": true,
+        "pgid": 13065,
+        "pid": 13065
+      },
+      "worker": {
+        "group_absent_verified": true,
+        "pgid": 13067,
+        "pid": 13067
+      }
+    },
+    "signals": [
+      {
+        "pgid": 13065,
+        "phase": "TERM",
+        "role": "outer",
+        "status": "already-absent"
+      },
+      {
+        "pgid": 13066,
+        "phase": "TERM",
+        "role": "inner",
+        "status": "already-absent"
+      },
+      {
+        "pgid": 13067,
+        "phase": "TERM",
+        "role": "worker",
+        "signal": 15,
+        "status": "sent"
+      },
+      {
+        "pgid": 13065,
+        "phase": "KILL",
+        "role": "outer",
+        "status": "already-absent"
+      },
+      {
+        "pgid": 13066,
+        "phase": "KILL",
+        "role": "inner",
+        "status": "already-absent"
+      },
+      {
+        "pgid": 13067,
+        "phase": "KILL",
+        "role": "worker",
+        "signal": 9,
+        "status": "sent"
+      }
+    ],
+    "started_monotonic": 1137790.846589041,
+    "started_utc": "2026-12-02T02:07:53.673021+00:00"
+  },
+  "deadlines_seconds": {
+    "cleanup_kill_verification": 8,
+    "cleanup_term": 1,
+    "outer_collection": 15,
+    "readiness": 10,
+    "worker_lifetime": 30
+  },
+  "driver": {
+    "pgid": 13062,
+    "pid": 13064
+  },
+  "elapsed_seconds": 6.341516625136137,
+  "ended_utc": "2026-12-02T02:07:54.727367+00:00",
+  "events": [
+    {
+      "action": "outer-started",
+      "monotonic": 1137785.566095625,
+      "pid": 13065,
+      "utc": "2026-12-02T02:07:48.392477+00:00"
+    },
+    {
+      "action": "all-owned-records-validated",
+      "monotonic": 1137785.767517333,
+      "utc": "2026-12-02T02:07:48.593901+00:00"
+    },
+    {
+      "action": "outer-pid-term",
+      "monotonic": 1137785.76753075,
+      "pid": 13065,
+      "utc": "2026-12-02T02:07:48.593916+00:00"
+    },
+    {
+      "action": "outer-collected-before-cleanup",
+      "monotonic": 1137790.84544425,
+      "returncode": 1,
+      "utc": "2026-12-02T02:07:53.671865+00:00",
+      "worker_group_exists": true
+    }
+  ],
+  "helper": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/scripts/adhoc/ci_scheduling.py",
+  "helper_sha256_after": "d48548390751ea50d0c4d626830ed2d2d89244b465fe658d3507a82706c38748",
+  "helper_sha256_before": "d48548390751ea50d0c4d626830ed2d2d89244b465fe658d3507a82706c38748",
+  "helper_unchanged": true,
+  "historical_head": "3ab61e4d4278e0bc9a57c25f0b08c61ced61f966",
+  "observation": {
+    "observation_monotonic": 1137790.845388541,
+    "outer_returncode": 1,
+    "seconds_from_outer_term_to_collection": 5.077870707958937,
+    "signal_monotonic": 1137785.767517833,
+    "worker_group_exists_after_outer_exit": true,
+    "worker_pgid": 13067
+  },
+  "outcome": "reproduced",
+  "outer_returncode_after_cleanup": 1,
+  "ownership": {
+    "inner": {
+      "pgid": 13066,
+      "pid": 13066,
+      "ppid": 13065,
+      "process_started": {
+        "command": [
+          "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/.venv/bin/python",
+          "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8000-pr1865-authorized-merge/8003-run/inner.py"
+        ],
+        "complete": false,
+        "identity": {
+          "partition": "inner",
+          "run_id": "8003-9c0803f14d4b468686e2d0a6833c991a"
+        },
+        "pid": 13066,
+        "process_group": 13066
+      },
+      "readiness": {
+        "monotonic": 1137785.694564208,
+        "pgid": 13066,
+        "pid": 13066,
+        "ppid": 13065,
+        "role": "inner",
+        "run_id": "8003-9c0803f14d4b468686e2d0a6833c991a",
+        "utc": "2026-12-02T02:07:48.520846+00:00"
+      },
+      "validated": true
+    },
+    "outer": {
+      "pgid": 13065,
+      "pid": 13065,
+      "ppid": 13064,
+      "process_started": {
+        "command": [
+          "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/.venv/bin/python",
+          "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8000-pr1865-authorized-merge/8003-run/outer.py"
+        ],
+        "complete": false,
+        "identity": {
+          "partition": "outer",
+          "run_id": "8003-9c0803f14d4b468686e2d0a6833c991a"
+        },
+        "pid": 13065,
+        "process_group": 13065
+      },
+      "readiness": {
+        "monotonic": 1137785.583127333,
+        "pgid": 13065,
+        "pid": 13065,
+        "ppid": 13064,
+        "role": "outer",
+        "run_id": "8003-9c0803f14d4b468686e2d0a6833c991a",
+        "utc": "2026-12-02T02:07:48.409407+00:00"
+      },
+      "validated": true
+    },
+    "worker": {
+      "pgid": 13067,
+      "pid": 13067,
+      "ppid": 13066,
+      "process_started": {
+        "command": [
+          "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/.venv/bin/python",
+          "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8000-pr1865-authorized-merge/8003-run/worker.py"
+        ],
+        "complete": false,
+        "identity": {
+          "partition": "worker",
+          "run_id": "8003-9c0803f14d4b468686e2d0a6833c991a"
+        },
+        "pid": 13067,
+        "process_group": 13067
+      },
+      "readiness": {
+        "monotonic": 1137785.732924458,
+        "pgid": 13067,
+        "pid": 13067,
+        "ppid": 13066,
+        "role": "worker",
+        "run_id": "8003-9c0803f14d4b468686e2d0a6833c991a",
+        "utc": "2026-12-02T02:07:48.559204+00:00"
+      },
+      "validated": true
+    }
+  },
+  "process_receipts": {
+    "inner": {
+      "cancellation_signal": 15,
+      "cleanup": {
+        "error": null,
+        "group_absent_verified": true,
+        "leader_reaped": true,
+        "process_group": 13066,
+        "signals": [
+          "SIGTERM",
+          "SIGKILL"
+        ],
+        "status": "group_absent"
+      },
+      "command": [
+        "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/.venv/bin/python",
+        "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8000-pr1865-authorized-merge/8003-run/inner.py"
+      ],
+      "complete": true,
+      "identity": {
+        "partition": "inner",
+        "run_id": "8003-9c0803f14d4b468686e2d0a6833c991a"
+      },
+      "output_log_bytes": 34,
+      "output_log_error": null,
+      "output_log_sha256": "de1b48aadc6468f72a88fbce7fcd8be24f39320c98135ca69d81c021a09922e8",
+      "pid": 13066,
+      "returncode": -9,
+      "wall_seconds": 5.120300916954875
+    },
+    "outer": {
+      "cancellation_signal": 15,
+      "command": [
+        "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/.venv/bin/python",
+        "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8000-pr1865-authorized-merge/8003-run/outer.py"
+      ],
+      "complete": true,
+      "group_absent_verified": true,
+      "identity": {
+        "partition": "outer",
+        "run_id": "8003-9c0803f14d4b468686e2d0a6833c991a"
+      },
+      "pid": 13065,
+      "process_group": 13065,
+      "recorded_by": "driver",
+      "returncode": 1,
+      "wall_seconds": 5.280793915968388
+    },
+    "worker": {
+      "present": false
+    }
+  },
+  "run_id": "8003-9c0803f14d4b468686e2d0a6833c991a",
+  "source_sha256": {
+    "inner": "e138b831c9d2272db9c7a04801d84603489bcfe0d5f94c5ed73df74f02ee1a01",
+    "outer": "d552f7628790df8bab426af396699bd250c5da0d311f53656c19c469b3b9d56e",
+    "worker": "f62e0a680c78136e04bec25b1206e374e5e4bbc34aeba8ac9d457500145d91ac"
+  },
+  "started_monotonic": 1137785.559413916,
+  "started_utc": "2026-12-02T02:07:48.389976+00:00"
+}

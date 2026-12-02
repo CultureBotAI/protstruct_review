@@ -1,0 +1,13 @@
+{
+  "created_utc": "2026-12-02T02:07:48.390849+00:00",
+  "driver_pgid": 13062,
+  "driver_pid": 13064,
+  "helper": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/scripts/adhoc/ci_scheduling.py",
+  "helper_sha256": "d48548390751ea50d0c4d626830ed2d2d89244b465fe658d3507a82706c38748",
+  "run_id": "8003-9c0803f14d4b468686e2d0a6833c991a",
+  "source_sha256": {
+    "inner": "e138b831c9d2272db9c7a04801d84603489bcfe0d5f94c5ed73df74f02ee1a01",
+    "outer": "d552f7628790df8bab426af396699bd250c5da0d311f53656c19c469b3b9d56e",
+    "worker": "f62e0a680c78136e04bec25b1206e374e5e4bbc34aeba8ac9d457500145d91ac"
+  }
+}

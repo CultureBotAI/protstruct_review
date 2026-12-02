@@ -1,0 +1,31 @@
+F
+======================================================================
+FAIL: test_partial_registration_publication_waits_for_complete_owner_record (__main__.NestedCustodyTests.test_partial_registration_publication_waits_for_complete_owner_record)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/scripts/test_ci_nested_ownership.py", line 357, in test_partial_registration_publication_waits_for_complete_owner_record
+    self.assertTrue(report["success"], repr(report) + "\n" + log)
+AssertionError: False is not true : {'identity': {'run_id': 'e8a9cbe8-8aaa-495e-98a5-4c4b753af8f2', 'suite': 'ci-remainder', 'attempt_role': 'primary', 'command_sha256': 'e209213996e204e0e99c02cdc60ed3eb82f0abc82afd768c0d56173d83da12cf', 'helper_sha256': '0515531a6499cbf54263c86fd0d2429ed247175676e71e38e05ebbc2897c0e87', 'environment_overrides': {'PROTSTRUCT_STAGE4_RENDER_REQUIRED': '1', 'PROTSTRUCT_CI_TIMINGS_DIR': '/private/var/folders/8w/lrmvnnnj0n57zm8b9rnhw76m0000gn/T/ci-nested-owned-51cgt7f5/partial_registration/receipts/gate', 'SLIDES_DIAGNOSTICS_DIR': '/private/var/folders/8w/lrmvnnnj0n57zm8b9rnhw76m0000gn/T/ci-nested-owned-51cgt7f5/partial_registration/receipts/gate-slides-diagnostics'}}, 'metadata': {'checkout_sha': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'reported_pr_head_sha': None, 'python_executable': '/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/.venv/bin/python', 'python_version': '3.12.11 (main, Oct 10 2026, 16:35:46) [Clang 21.0.0 (clang-2100.3.34.2)]', 'platform': 'macOS-27.2.1-arm64-arm-64bit', 'actual_os': 'Darwin', 'helper_path': '/private/var/folders/8w/lrmvnnnj0n57zm8b9rnhw76m0000gn/T/ci-nested-owned-51cgt7f5/partial_registration/scripts/adhoc/ci_scheduling.py', 'helper_sha256': '0515531a6499cbf54263c86fd0d2429ed247175676e71e38e05ebbc2897c0e87', 'repository_root': '/private/var/folders/8w/lrmvnnnj0n57zm8b9rnhw76m0000gn/T/ci-nested-owned-51cgt7f5/partial_registration', 'source_pins': {'scripts/validate.sh': 'ee40a289400d5b085aef352f2acfd99a8ab7cac1a8b39bb5fac04a33439f7194', 'scripts/test_phenix_stage3_bundle.py': 'cc04c3d928c03d149e25472d896154c2a9ac40d45b685122497b48dc38bdd7a0', 'scripts/test_phenix_stage4_plots.py': 'cc04c3d928c03d149e25472d896154c2a9ac40d45b685122497b48dc38bdd7a0', 'scripts/test_phenix_stage4_bundle.py': 'cc04c3d928c03d149e25472d896154c2a9ac40d45b685122497b48dc38bdd7a0', 'scripts/test_slides_2026_11_06.py': 'cc04c3d928c03d149e25472d896154c2a9ac40d45b685122497b48dc38bdd7a0'}, 'reported_ci': {'workflow': 'owned', 'run_id': '11', 'run_attempt': '1', 'job': 'remainder', 'event': 'workflow_dispatch'}, 'synthetic': True}, 'success': False, 'producer_output': '/private/var/folders/8w/lrmvnnnj0n57zm8b9rnhw76m0000gn/T/ci-nested-owned-51cgt7f5/partial_registration/receipts/remainder/gate-command', 'coverage_verified': False, 'error': None, 'command': ['bash', '/private/var/folders/8w/lrmvnnnj0n57zm8b9rnhw76m0000gn/T/ci-nested-owned-51cgt7f5/partial_registration/scripts/validate.sh', '--ci-stage3-delegate'], 'complete': True, 'returncode': 1, 'pid': 16153, 'wall_seconds': 0.21296170889399946, 'cancellation_signal': None, 'cleanup': {'process_group': 16153, 'status': 'group_absent', 'group_absent_verified': True, 'leader_reaped': True, 'signals': [], 'error': None}, 'cleanup_scope': 'owned_group', 'custody': {'nonce': '127610fc-5701-410c-9ca8-73dee4f15d7e', 'owner_directory': '/private/var/folders/8w/lrmvnnnj0n57zm8b9rnhw76m0000gn/T/ci-nested-owned-51cgt7f5/partial_registration/receipts/remainder/gate-command', 'owner_identity': {'run_id': 'e8a9cbe8-8aaa-495e-98a5-4c4b753af8f2', 'suite': 'ci-remainder', 'attempt_role': 'primary', 'command_sha256': 'e209213996e204e0e99c02cdc60ed3eb82f0abc82afd768c0d56173d83da12cf', 'helper_sha256': '0515531a6499cbf54263c86fd0d2429ed247175676e71e38e05ebbc2897c0e87', 'environment_overrides': {'PROTSTRUCT_STAGE4_RENDER_REQUIRED': '1', 'PROTSTRUCT_CI_TIMINGS_DIR': '/private/var/folders/8w/lrmvnnnj0n57zm8b9rnhw76m0000gn/T/ci-nested-owned-51cgt7f5/partial_registration/receipts/gate', 'SLIDES_DIAGNOSTICS_DIR': '/private/var/folders/8w/lrmvnnnj0n57zm8b9rnhw76m0000gn/T/ci-nested-owned-51cgt7f5/partial_registration/receipts/gate-slides-diagnostics'}}, 'owner_pid': 16147, 'process_group': 16153}, 'output_log_sha256': '87d345e682fd408991f8ad9f6a0776f97a73496a6b24298823d0498cac3e75bc', 'output_log_bytes': 1218, 'output_log_error': None}
+Traceback (most recent call last):
+  File "/private/var/folders/8w/lrmvnnnj0n57zm8b9rnhw76m0000gn/T/ci-nested-owned-51cgt7f5/partial_registration/inner.py", line 35, in <module>
+    proof = scheduling._live_custody()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/var/folders/8w/lrmvnnnj0n57zm8b9rnhw76m0000gn/T/ci-nested-owned-51cgt7f5/partial_registration/scripts/adhoc/ci_scheduling.py", line 114, in _live_custody
+    registered = json.loads(path.read_text(encoding="utf-8"))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/marcin/.pyenv/versions/3.12.11/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/marcin/.pyenv/versions/3.12.11/lib/python3.12/json/decoder.py", line 338, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/marcin/.pyenv/versions/3.12.11/lib/python3.12/json/decoder.py", line 354, in raw_decode
+    obj, end = self.scan_once(s, idx)
+               ^^^^^^^^^^^^^^^^^^^^^^
+json.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.283s
+
+FAILED (failures=1)

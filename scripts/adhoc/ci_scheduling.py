@@ -53,6 +53,115 @@ SOURCE_PATHS = (
 )
 _TERM_GRACE_SECONDS = 5.0
 _GROUP_VERIFY_SECONDS = 1.0
+_CUSTODY_ENV = "PROTSTRUCT_PRIVATE_CI_CUSTODY"
+
+
+class _CustodyProof:
+    """Explicit live-producer or completed-owner admission, never a boolean bypass."""
+
+    def __init__(self, binding, *, final):
+        self.binding = json.loads(json.dumps(binding))
+        self.final = final
+
+
+def _check_custody_binding(binding):
+    keys = {"nonce", "owner_directory", "owner_identity", "owner_pid", "process_group"}
+    if type(binding) is not dict or set(binding) != keys:
+        raise ValueError("malformed process custody binding")
+    nonce = binding["nonce"]
+    if not isinstance(nonce, str) or str(uuid.UUID(nonce)) != nonce:
+        raise ValueError("malformed process custody nonce")
+    directory = Path(binding["owner_directory"])
+    if not directory.is_absolute() or ".." in directory.parts:
+        raise ValueError("malformed process custody owner directory")
+    if type(binding["owner_identity"]) is not dict or not binding["owner_identity"]:
+        raise ValueError("missing process custody owner identity")
+    if (type(binding["owner_pid"]) is not int or binding["owner_pid"] <= 0
+            or (os.name == "posix" and (type(binding["process_group"]) is not int
+                                       or binding["process_group"] <= 0))
+            or (os.name != "posix" and binding["process_group"] is not None)):
+        raise ValueError("malformed process custody owner PID/group")
+
+
+def _custody_bootstrap(binding):
+    return {key: value for key, value in binding.items() if key != "process_group"}
+
+
+def _live_custody():
+    """Admit inherited custody only inside the freshly registered owner's group."""
+    value = os.environ.get(_CUSTODY_ENV)
+    if value is None:
+        return None
+    if os.name != "posix":
+        raise ValueError("inherited process custody requires POSIX process groups")
+    bootstrap = json.loads(value)
+    keys = {"nonce", "owner_directory", "owner_identity", "owner_pid"}
+    if type(bootstrap) is not dict or set(bootstrap) != keys:
+        raise ValueError("malformed inherited process custody context")
+    directory = Path(bootstrap["owner_directory"])
+    if not directory.is_absolute() or ".." in directory.parts or directory.is_symlink():
+        raise ValueError("invalid inherited process custody directory")
+    path = directory / "process-started.json"
+    # Popen may enter the child before the owner creates or finishes writing its
+    # registration. One deadline covers both missing and partially published
+    # JSON; completed records still undergo every semantic check below.
+    deadline = time.monotonic() + _GROUP_VERIFY_SECONDS
+    while True:
+        if path.is_symlink():
+            raise ValueError("missing regular process custody owner registration")
+        if (directory / "process.json").exists() or (directory / "process.json").is_symlink():
+            raise ValueError("process custody owner is already finalized")
+        try:
+            if not path.is_file():
+                if path.exists():
+                    raise ValueError("missing regular process custody owner registration")
+                raise FileNotFoundError("process custody owner registration is not yet present")
+            registered = json.loads(path.read_text(encoding="utf-8"))
+        except (FileNotFoundError, json.JSONDecodeError) as error:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise ValueError(
+                    "process custody owner registration remained missing, incomplete, or malformed "
+                    "until its publication deadline"
+                ) from error
+            time.sleep(min(0.01, remaining))
+        else:
+            break
+    binding = registered.get("custody") if isinstance(registered, dict) else None
+    _check_custody_binding(binding)
+    if _digest(_custody_bootstrap(binding)) != _digest(bootstrap):
+        raise ValueError("process custody owner registration differs from inherited context")
+    if binding["process_group"] != os.getpgrp():
+        raise ValueError("inherited process custody belongs to a different process group")
+    command = registered.get("command")
+    if not isinstance(command, list) or not command or any(not isinstance(item, str) for item in command):
+        raise ValueError("malformed process custody owner command")
+    _check_startup(registered, {
+        "identity": binding["owner_identity"], "command": command,
+        "pid": binding["process_group"], "process_group": binding["process_group"],
+        "complete": False, "cleanup_scope": "owned_group", "custody": binding,
+    })
+    try:
+        os.kill(binding["owner_pid"], 0)
+    except (ProcessLookupError, PermissionError) as error:
+        raise ValueError("process custody owner is not verifiably live") from error
+    return _CustodyProof(binding, final=False)
+
+
+def _check_custody_proof(proof):
+    if type(proof) is not _CustodyProof or type(proof.final) is not bool:
+        raise ValueError("inherited process evidence requires an explicit custody proof")
+    _check_custody_binding(proof.binding)
+    if not proof.final:
+        current = _live_custody()
+        if current is None or _digest(current.binding) != _digest(proof.binding):
+            raise ValueError("live process custody changed during execution")
+
+
+def _bind_custody_identity(identity, proof):
+    if proof is not None:
+        _check_custody_proof(proof)
+        identity["custody_sha256"] = _digest(proof.binding)
 
 
 def _digest(value):
@@ -139,9 +248,17 @@ def _log_fingerprint(path, *, original_file=None, snapshot=None):
             raise ValueError("output log is not the expected regular file")
         digest = hashlib.sha256()
         size = 0
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+        # A nested direct child may exit before another inherited-group writer.
+        # Read only the initial extent: an appending writer must fail the
+        # stability check rather than keep this provisional measurement alive.
+        remaining = before.st_size
+        while remaining:
+            chunk = handle.read(min(1024 * 1024, remaining))
+            if not chunk:
+                break
             digest.update(chunk)
             size += len(chunk)
+            remaining -= len(chunk)
             if snapshot is not None:
                 snapshot.write(chunk)
         after = os.fstat(handle.fileno())
@@ -618,6 +735,29 @@ def _stop_owned(process):
         raise
 
 
+def _stop_inherited(process, binding):
+    """Reap only this direct child; its ancestor alone may signal the group."""
+    record = {"process_group": binding["process_group"],
+              "status": "unresolved", "group_absent_verified": False,
+              "leader_reaped": False, "signals": [], "error": None}
+    try:
+        if process.poll() is None:
+            process.terminate()
+            record["signals"].append("terminate")
+            try:
+                process.wait(timeout=_TERM_GRACE_SECONDS)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                record["signals"].append("kill")
+        process.wait(timeout=_GROUP_VERIFY_SECONDS)
+        record.update(status="direct_child_reaped", leader_reaped=True)
+        return record
+    except BaseException as error:
+        record["error"] = repr(error)
+        error.cleanup_record = record
+        raise
+
+
 def _run_commands(jobs, workers, *, environment=None):
     """Only these newly launched process groups are stopped on interruption."""
     if workers not in (1, 2):
@@ -627,6 +767,10 @@ def _run_commands(jobs, workers, *, environment=None):
     records = []
     pending_signal = None
     previous_handlers = {}
+    inherited = _live_custody()
+    cleanup_scope = "owned_group" if inherited is None else "inherited_group"
+    if environment is not None and _CUSTODY_ENV in environment:
+        raise ValueError("command overrides cannot replace private process custody")
 
     def request_termination(signum, frame):
         nonlocal pending_signal
@@ -638,10 +782,11 @@ def _run_commands(jobs, workers, *, environment=None):
             raise InterruptedError("received " + signal.Signals(pending_signal).name)
 
     def finish(entry):
-        process, handle, started, directory, command, identity = entry
+        process, handle, started, directory, command, identity, custody = entry
         cleanup_error = None
         try:
-            cleanup = _stop_owned(process)
+            cleanup = (_stop_owned(process) if inherited is None
+                       else _stop_inherited(process, custody))
         except BaseException as error:
             cleanup = getattr(error, "cleanup_record", {"status": "unresolved", "error": repr(error)})
             cleanup_error = error
@@ -669,7 +814,8 @@ def _run_commands(jobs, workers, *, environment=None):
                                and type(process.returncode) is int),
                   "returncode": process.returncode, "pid": process.pid,
                   "wall_seconds": time.monotonic() - started,
-                  "cancellation_signal": pending_signal, "cleanup": cleanup, **log_evidence}
+                  "cancellation_signal": pending_signal, "cleanup": cleanup,
+                  "cleanup_scope": cleanup_scope, "custody": custody, **log_evidence}
         _write_new(directory / "process.json", record)
         records.append(record)
         if cleanup_error is not None:
@@ -688,22 +834,40 @@ def _run_commands(jobs, workers, *, environment=None):
             while pending and len(active) < workers:
                 check_termination()
                 directory, command, identity = pending.pop(0)
+                if inherited is not None:
+                    _check_custody_proof(inherited)
+                    if ("custody_sha256" in identity
+                            and identity["custody_sha256"] != _digest(inherited.binding)):
+                        raise ValueError("nested command identity is not bound to its process custodian")
+                    custody = inherited.binding
+                else:
+                    if "custody_sha256" in identity:
+                        raise ValueError("standalone command cannot retain inherited custody identity")
+                    custody = {
+                        "nonce": str(uuid.uuid4()), "owner_directory": str(directory.resolve()),
+                        "owner_identity": identity, "owner_pid": os.getpid(),
+                    }
+                child_environment = dict(os.environ, **(environment or {}))
+                if os.name == "posix":
+                    child_environment[_CUSTODY_ENV] = json.dumps(_custody_bootstrap(custody))
                 handle = (directory / "output.log").open("x", encoding="utf-8")
                 started = time.monotonic()
                 try:
                     process = subprocess.Popen(
                         command, cwd=ROOT, stdout=handle, stderr=subprocess.STDOUT,
-                        start_new_session=os.name == "posix",
-                        env=None if environment is None else dict(os.environ, **environment),
+                        start_new_session=os.name == "posix" and inherited is None,
+                        env=child_environment,
                     )
                 except BaseException:
                     handle.close()
                     raise
-                active.append((process, handle, started, directory, command, identity))
+                if inherited is None:
+                    custody = {**custody, "process_group": process.pid if os.name == "posix" else None}
+                active.append((process, handle, started, directory, command, identity, custody))
                 _write_new(directory / "process-started.json", {
                     "identity": identity, "command": command, "pid": process.pid,
-                    "process_group": process.pid if os.name == "posix" else None,
-                    "complete": False,
+                    "process_group": custody["process_group"],
+                    "complete": False, "cleanup_scope": cleanup_scope, "custody": custody,
                 })
                 check_termination()
             completed = [entry for entry in active if entry[0].poll() is not None]
@@ -739,7 +903,8 @@ def _job(directory, request):
             request["identity"])
 
 
-def _check_process(directory, identity, command, *, startup_metadata=None):
+def _check_process(directory, identity, command, *, startup_metadata=None,
+                   producer_directory=None, custody_proof=None):
     for name in ("started.json", "process-started.json", "process.json", "output.log"):
         path = directory / name
         if path.is_symlink() or not path.is_file():
@@ -752,9 +917,28 @@ def _check_process(directory, identity, command, *, startup_metadata=None):
     process = json.loads((directory / "process.json").read_text(encoding="utf-8"))
     if not isinstance(process, dict) or process.get("identity") != identity:
         raise ValueError("missing or stale process identity")
+    custody = process.get("custody")
+    _check_custody_binding(custody)
+    scope = process.get("cleanup_scope")
+    original = str(directory.resolve()) if producer_directory is None else str(producer_directory)
+    if scope == "owned_group":
+        if custody_proof is not None or "custody_sha256" in identity:
+            raise ValueError("expected inherited process custody, not an independent group")
+        if (custody["owner_directory"] != original
+                or _digest(custody["owner_identity"]) != _digest(identity)
+                or custody["process_group"] != (process.get("pid") if os.name == "posix" else None)):
+            raise ValueError("owned process custody differs from its launch registration")
+    elif scope == "inherited_group":
+        _check_custody_proof(custody_proof)
+        if (_digest(custody) != _digest(custody_proof.binding)
+                or identity.get("custody_sha256") != _digest(custody)):
+            raise ValueError("inherited process evidence names a different custodian")
+    else:
+        raise ValueError("missing or unknown process cleanup scope")
     _check_startup(registered, {
         "identity": identity, "command": command, "pid": process.get("pid"),
-        "complete": False, "process_group": process.get("pid") if os.name == "posix" else None,
+        "complete": False, "process_group": custody["process_group"],
+        "cleanup_scope": scope, "custody": custody,
     })
     if process.get("complete") is not True or process.get("command") != command:
         raise ValueError("incomplete process observation or wrong command")
@@ -773,13 +957,20 @@ def _check_process(directory, identity, command, *, startup_metadata=None):
         for item in cleanup["signals"]
     ):
         raise ValueError("missing or malformed cleanup signal observations")
-    if os.name == "posix" and (
+    if scope == "inherited_group" and (
+        cleanup.get("process_group") != custody["process_group"]
+        or cleanup.get("status") != "direct_child_reaped"
+        or cleanup.get("group_absent_verified") is not False
+        or any(item not in {"terminate", "kill"} for item in cleanup["signals"])
+    ):
+        raise ValueError("inherited cleanup must report only direct-child reaping")
+    if scope == "owned_group" and os.name == "posix" and (
         type(cleanup.get("process_group")) is not int
         or cleanup["process_group"] != process["pid"] or cleanup.get("status") != "group_absent"
         or cleanup.get("group_absent_verified") is not True
     ):
         raise ValueError("owned process group absence was not verified")
-    if os.name != "posix" and (
+    if scope == "owned_group" and os.name != "posix" and (
         cleanup.get("process_group", True) is not None or cleanup.get("status") != "leader_reaped"
         or cleanup.get("group_absent_verified") is not False
     ):
@@ -790,7 +981,8 @@ def _check_process(directory, identity, command, *, startup_metadata=None):
     return process
 
 
-def _collect(directory, request, *, producer_metadata=None, producer_directory=None):
+def _collect(directory, request, *, producer_metadata=None, producer_directory=None,
+             custody_proof=None):
     if directory.is_symlink() or not directory.is_dir():
         raise ValueError("missing regular child evidence directory")
     directory = directory.resolve()
@@ -805,7 +997,8 @@ def _collect(directory, request, *, producer_metadata=None, producer_directory=N
     interpreter = sys.executable if producer_metadata is None else producer_metadata["python_executable"]
     helper = str(Path(__file__).resolve()) if producer_metadata is None else producer_metadata["helper_path"]
     command = [interpreter, helper, "_child", str(Path(original) / "request.json")]
-    _check_process(directory, request["identity"], command)
+    _check_process(directory, request["identity"], command,
+                   producer_directory=original, custody_proof=custody_proof)
     receipt = json.loads((directory / "receipt.json").read_text(encoding="utf-8"))
     _check_receipt(receipt, request)
     return receipt
@@ -819,6 +1012,7 @@ def _schedule(source, module, groups, output, metadata, *, workers=2,
     if selected_group is not None and selected_group not in groups:
         raise ValueError("unknown Stage 3 group")
     source = source.resolve()
+    custody_proof = _live_custody()
     output = _fresh_output(output)
     started = time.monotonic()
     mode = ("helper-canary" if canary_class is not None else
@@ -834,6 +1028,7 @@ def _schedule(source, module, groups, output, metadata, *, workers=2,
         "helper_sha256": metadata["helper_sha256"],
         "selected_group": selected_group,
     }
+    _bind_custody_identity(identity, custody_proof)
     report = {"identity": identity, "metadata": metadata, "success": False,
               "producer_output": str(output), "full_coverage": False,
               "partitions": {}, "error": None}
@@ -841,7 +1036,8 @@ def _schedule(source, module, groups, output, metadata, *, workers=2,
     try:
         discovery = {"phase": "discover", "identity": {**identity, "partition": "discovery"}}
         _run_commands([_job(output / "discovery", discovery)], 1)
-        ids = _collect(output / "discovery", discovery)["discovered_ids"]
+        ids = _collect(output / "discovery", discovery,
+                       custody_proof=custody_proof)["discovered_ids"]
         assignments = _partitions(ids, module, groups)
         if canary_class is not None:
             selected = [item for item in ids if item.split(".")[1] == canary_class]
@@ -868,7 +1064,9 @@ def _schedule(source, module, groups, output, metadata, *, workers=2,
         errors = []
         for label, request in requests.items():
             try:
-                report["partitions"][label] = _collect(output / label, request)
+                report["partitions"][label] = _collect(
+                    output / label, request, custody_proof=custody_proof,
+                )
             except (OSError, ValueError, TypeError, AttributeError) as error:
                 errors.append(str(error))
         if errors:
@@ -892,6 +1090,7 @@ def _stage4(source, module, output, metadata, *, render_ids,
             absence_probe=False, render_required=False):
     """One cold source-loading child; private source seam serves owned controls."""
     source = source.resolve()
+    custody_proof = _live_custody()
     output = _fresh_output(output)
     identity = {
         "run_id": str(uuid.uuid4()), "source": str(source), "module": module,
@@ -904,6 +1103,7 @@ def _stage4(source, module, output, metadata, *, render_ids,
         "render_ids_sha256": _digest(render_ids),
         "method_skip_policy": "reject" if render_required else "fixed-render-genuine-absence",
     }
+    _bind_custody_identity(identity, custody_proof)
     report = {"identity": identity, "metadata": metadata, "producer_output": str(output),
               "success": False, "full_coverage": False, "error": None,
               "absence_probe": absence_probe, "render_required": render_required,
@@ -919,7 +1119,7 @@ def _stage4(source, module, output, metadata, *, render_ids,
             "render_required": render_required, "allow_method_skips": False,
         }
         _run_commands([_job(output / "suite", request)], 1)
-        receipt = _collect(output / "suite", request)
+        receipt = _collect(output / "suite", request, custody_proof=custody_proof)
         if _source_digest(source) != identity["source_sha256"]:
             raise ValueError("Stage 4 source changed during execution")
         if _source_digest(Path(__file__).resolve()) != identity["helper_sha256"]:
@@ -942,10 +1142,12 @@ def _stage4(source, module, output, metadata, *, render_ids,
 
 
 def _suite(output, name, command, metadata, attempt_role, *, environment=None):
+    custody_proof = _live_custody()
     output = _fresh_output(output)
     identity = {"run_id": str(uuid.uuid4()), "suite": name, "attempt_role": attempt_role,
                 "command_sha256": _digest(command), "helper_sha256": metadata["helper_sha256"],
                 "environment_overrides": environment or {}}
+    _bind_custody_identity(identity, custody_proof)
     _write_new(output / "started.json", {"identity": identity, "metadata": metadata})
     report = {"identity": identity, "metadata": metadata, "success": False,
               "producer_output": str(output), "coverage_verified": False, "error": None}
@@ -1023,7 +1225,11 @@ def _expect_output(report, output):
 
 
 def _verify_stage3(directory, current, *, group=None, delegated=False,
-                   allow_previous_attempt=False):
+                   allow_previous_attempt=False, custody_proof=None):
+    if custody_proof is not None and not delegated:
+        raise ValueError("Stage 3 shards require independently owned group cleanup")
+    if custody_proof is not None and (type(custody_proof) is not _CustodyProof or not custody_proof.final):
+        raise ValueError("artifact verification requires completed owner custody")
     report = _read_success(directory)
     metadata, identity = report["metadata"], report["identity"]
     _matching_metadata(metadata, current, "remainder" if delegated else "stage3",
@@ -1039,7 +1245,8 @@ def _verify_stage3(directory, current, *, group=None, delegated=False,
     discovery = {"phase": "discover", "identity": {**identity, "partition": "discovery"},
                  "producer_directory": str(original / "discovery")}
     ids = _collect(directory / "discovery", discovery, producer_metadata=metadata,
-                   producer_directory=original / "discovery")["discovered_ids"]
+                   producer_directory=original / "discovery",
+                   custody_proof=custody_proof)["discovered_ids"]
     assignments = _partitions(ids, MODULE, GROUPS)
     expected = [] if delegated else assignments[group]
     if report.get("discovered_ids") != ids or report.get("assigned_ids") != expected:
@@ -1063,7 +1270,11 @@ def _verify_stage3(directory, current, *, group=None, delegated=False,
     return report
 
 
-def _verify_stage4(directory, current, suite, *, absence_probe=False):
+def _verify_stage4(directory, current, suite, *, absence_probe=False, custody_proof=None):
+    if custody_proof is not None and absence_probe:
+        raise ValueError("absence probes require independently owned group cleanup")
+    if custody_proof is not None and (type(custody_proof) is not _CustodyProof or not custody_proof.final):
+        raise ValueError("artifact verification requires completed owner custody")
     report = _read_success(directory)
     metadata, identity = report["metadata"], report["identity"]
     _matching_metadata(metadata, current, "remainder")
@@ -1083,7 +1294,7 @@ def _verify_stage4(directory, current, suite, *, absence_probe=False):
         "producer_directory": str(original / "suite"),
     }
     receipt = _collect(directory / "suite", request, producer_metadata=metadata,
-                       producer_directory=original / "suite")
+                       producer_directory=original / "suite", custody_proof=custody_proof)
     skipped = [row["id"] for row in receipt["terminals"]
                if any(event["kind"] == "skip" for event in row["events"])]
     checks = {
@@ -1112,7 +1323,8 @@ def _verify_thin(directory, current, name, command, original, *, environment=Non
         raise ValueError("thin command receipt has the wrong command, role, or environment")
     if report.get("coverage_verified") is not False:
         raise ValueError("thin command receipt falsely claims method coverage")
-    process = _check_process(directory, identity, command, startup_metadata=report["metadata"])
+    process = _check_process(directory, identity, command, startup_metadata=report["metadata"],
+                             producer_directory=original)
     if any(report.get(key) != value for key, value in process.items()):
         raise ValueError("thin command summary differs from process evidence")
     return report
@@ -1121,6 +1333,22 @@ def _verify_thin(directory, current, name, command, original, *, environment=Non
 def _remainder_environment(root):
     return {"PROTSTRUCT_STAGE4_RENDER_REQUIRED": "1", "PROTSTRUCT_CI_TIMINGS_DIR": str(root / "gate"),
             "SLIDES_DIAGNOSTICS_DIR": str(root / "gate-slides-diagnostics")}
+
+
+def _verified_gate_custody(directory, metadata, original):
+    """Only the exact independently completed CI gate grants final custody."""
+    if original.name != "gate-command" or original.parent.name != "remainder":
+        raise ValueError("final process custody requires the fixed CI gate-command location")
+    command = ["bash", str(Path(metadata["repository_root"]) / "scripts/validate.sh"),
+               "--ci-stage3-delegate"]
+    report = _verify_thin(
+        directory, metadata, "ci-remainder", command, original,
+        environment=_remainder_environment(original.parent.parent),
+    )
+    if (report["cleanup_scope"] != "owned_group"
+            or report["cleanup"]["group_absent_verified"] is not True):
+        raise ValueError("CI gate custodian did not independently verify group absence")
+    return _CustodyProof(report["custody"], final=True)
 
 
 def _verify_remainder(directory, current, *, allow_previous_attempt=False, require_oldslides=True):
@@ -1138,16 +1366,17 @@ def _verify_remainder(directory, current, *, allow_previous_attempt=False, requi
     if (report.get("full_coverage") is not False or report.get("stage3_delegated") is not True
             or report.get("gate_completed") is not True):
         raise ValueError("remainder is incomplete or falsely claims full coverage")
-    command = ["bash", str(Path(metadata["repository_root"]) / "scripts/validate.sh"), "--ci-stage3-delegate"]
-    environment = _remainder_environment(root)
-    _verify_thin(directory / "remainder/gate-command", metadata, "ci-remainder", command,
-                 original / "gate-command", environment=environment)
-    delegation = _verify_stage3(directory / "gate/primary-test_phenix_stage3_bundle", metadata, delegated=True)
+    custody_proof = _verified_gate_custody(
+        directory / "remainder/gate-command", metadata, original / "gate-command",
+    )
+    delegation = _verify_stage3(directory / "gate/primary-test_phenix_stage3_bundle", metadata,
+                                delegated=True, custody_proof=custody_proof)
     _expect_output(delegation, root / "gate/primary-test_phenix_stage3_bundle")
     for suite in STAGE4_MODULES:
         probe = _verify_stage4(directory / ("probe-" + suite), metadata, suite, absence_probe=True)
         _expect_output(probe, root / ("probe-" + suite))
-        full = _verify_stage4(directory / "gate" / ("primary-" + STAGE4_MODULES[suite]), metadata, suite)
+        full = _verify_stage4(directory / "gate" / ("primary-" + STAGE4_MODULES[suite]), metadata,
+                             suite, custody_proof=custody_proof)
         _expect_output(full, root / "gate" / ("primary-" + STAGE4_MODULES[suite]))
         if probe["discovered_ids"] != full["discovered_ids"]:
             raise ValueError("optional and required Stage 4 discovery differ")
@@ -1180,10 +1409,13 @@ def _remainder(output, metadata):
                         environment=_remainder_environment(root))
         if not result["success"]:
             raise ValueError("delegated gate command failed")
-        delegation = _verify_stage3(root / "gate/primary-test_phenix_stage3_bundle", metadata, delegated=True)
+        custody_proof = _verified_gate_custody(output / "gate-command", metadata, output / "gate-command")
+        delegation = _verify_stage3(root / "gate/primary-test_phenix_stage3_bundle", metadata,
+                                    delegated=True, custody_proof=custody_proof)
         _expect_output(delegation, root / "gate/primary-test_phenix_stage3_bundle")
         for suite in STAGE4_MODULES:
-            full = _verify_stage4(root / "gate" / ("primary-" + STAGE4_MODULES[suite]), metadata, suite)
+            full = _verify_stage4(root / "gate" / ("primary-" + STAGE4_MODULES[suite]), metadata,
+                                 suite, custody_proof=custody_proof)
             _expect_output(full, root / "gate" / ("primary-" + STAGE4_MODULES[suite]))
             probe = _verify_stage4(root / ("probe-" + suite), metadata, suite, absence_probe=True)
             if probe["discovered_ids"] != full["discovered_ids"]:

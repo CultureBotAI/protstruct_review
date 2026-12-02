@@ -387,12 +387,145 @@
       "original_orchestration_path": "evidence/7749-ci-performance-1851/7941-final-ci-layout-root-qc/gate/primary-test_inventory_storage/process.json",
       "sha256": "66d190b062a9f4224cb4a0b938103e1f382c910de5322af717424d310c56ac8a",
       "bytes": 1081
+    },
+    {
+      "archive_path": "archive/8003-nested-cancellation/8003-nested-cancel-repro.py.txt",
+      "original_orchestration_path": "evidence/8000-pr1865-authorized-merge/8003-run/8003-nested-cancel-repro.py",
+      "sha256": "143f31283f3a0307cd0c66ee60746763fc661cb9768b562334731c3ba28b37d4",
+      "bytes": 19745
+    },
+    {
+      "archive_path": "archive/8003-nested-cancellation/ci_scheduling.py.source",
+      "original_orchestration_path": "evidence/8000-pr1865-authorized-merge/8003-run/ci_scheduling.py.source",
+      "sha256": "d48548390751ea50d0c4d626830ed2d2d89244b465fe658d3507a82706c38748",
+      "bytes": 69039
+    },
+    {
+      "archive_path": "archive/8003-nested-cancellation/inner.py.txt",
+      "original_orchestration_path": "evidence/8000-pr1865-authorized-merge/8003-run/inner.py",
+      "sha256": "e138b831c9d2272db9c7a04801d84603489bcfe0d5f94c5ed73df74f02ee1a01",
+      "bytes": 2424
+    },
+    {
+      "archive_path": "archive/8003-nested-cancellation/inner/output.log",
+      "original_orchestration_path": "evidence/8000-pr1865-authorized-merge/8003-run/inner/output.log",
+      "sha256": "de1b48aadc6468f72a88fbce7fcd8be24f39320c98135ca69d81c021a09922e8",
+      "bytes": 34
+    },
+    {
+      "archive_path": "archive/8003-nested-cancellation/inner/process-started.json",
+      "original_orchestration_path": "evidence/8000-pr1865-authorized-merge/8003-run/inner/process-started.json",
+      "sha256": "80daaac6c4d4607fc2a32d5112024e1ee1817970625ef586045562353e8d7768",
+      "bytes": 431
+    },
+    {
+      "archive_path": "archive/8003-nested-cancellation/inner/process.json",
+      "original_orchestration_path": "evidence/8000-pr1865-authorized-merge/8003-run/inner/process.json",
+      "sha256": "2c5cfcce23035307832a5eb8cc6177d084a301787226a8273e18ff920e09e895",
+      "bytes": 850
+    },
+    {
+      "archive_path": "archive/8003-nested-cancellation/inner/ready.json",
+      "original_orchestration_path": "evidence/8000-pr1865-authorized-merge/8003-run/inner/ready.json",
+      "sha256": "1fbfe4eab16b8519cfb0c9e6fdd5fd3f733818be3d0c5c5321591eb2880d3b48",
+      "bytes": 204
+    },
+    {
+      "archive_path": "archive/8003-nested-cancellation/manifest.json",
+      "original_orchestration_path": "evidence/8000-pr1865-authorized-merge/8003-run/manifest.json",
+      "sha256": "8d9bbee02442d99f36177613293c2ad075158ac8e98aa1ea55bdbf04eb9955c8",
+      "bytes": 644
+    },
+    {
+      "archive_path": "archive/8003-nested-cancellation/outer.py.txt",
+      "original_orchestration_path": "evidence/8000-pr1865-authorized-merge/8003-run/outer.py",
+      "sha256": "d552f7628790df8bab426af396699bd250c5da0d311f53656c19c469b3b9d56e",
+      "bytes": 2421
+    },
+    {
+      "archive_path": "archive/8003-nested-cancellation/outer/output.log",
+      "original_orchestration_path": "evidence/8000-pr1865-authorized-merge/8003-run/outer/output.log",
+      "sha256": "57d085e8d2baf7965e696b096ee23b5d33d284349d4c34f212ca4422cb0b07d7",
+      "bytes": 76
+    },
+    {
+      "archive_path": "archive/8003-nested-cancellation/outer/process-started.json",
+      "original_orchestration_path": "evidence/8000-pr1865-authorized-merge/8003-run/outer/process-started.json",
+      "sha256": "67447c5133b6f539c6a1bcc12603871b0178646ce14087f233445043185f8b80",
+      "bytes": 431
+    },
+    {
+      "archive_path": "archive/8003-nested-cancellation/outer/process.json",
+      "original_orchestration_path": "evidence/8000-pr1865-authorized-merge/8003-run/outer/process.json",
+      "sha256": "65254e4b7744d17b1ab39a6bcd599be9304ff0fb0e5a3a01ce2c97fbcc0b8d08",
+      "bytes": 575
+    },
+    {
+      "archive_path": "archive/8003-nested-cancellation/outer/ready.json",
+      "original_orchestration_path": "evidence/8000-pr1865-authorized-merge/8003-run/outer/ready.json",
+      "sha256": "2c4df759aae1c1c293a804e35ec09fd2cf81dc14a997e17dddb948805af5273f",
+      "bytes": 204
+    },
+    {
+      "archive_path": "archive/8003-nested-cancellation/outer/supervisor-return.json",
+      "original_orchestration_path": "evidence/8000-pr1865-authorized-merge/8003-run/outer/supervisor-return.json",
+      "sha256": "f39d58cc6471a274f201d8d49d2a4248769b5134108096d3d949246d2be9069a",
+      "bytes": 120
+    },
+    {
+      "archive_path": "archive/8003-nested-cancellation/worker.py.txt",
+      "original_orchestration_path": "evidence/8000-pr1865-authorized-merge/8003-run/worker.py",
+      "sha256": "f62e0a680c78136e04bec25b1206e374e5e4bbc34aeba8ac9d457500145d91ac",
+      "bytes": 1360
+    },
+    {
+      "archive_path": "archive/8003-nested-cancellation/worker/output.log",
+      "original_orchestration_path": "evidence/8000-pr1865-authorized-merge/8003-run/worker/output.log",
+      "sha256": "3289e11f58e9c24a1ab5655c6c70ba3807d06b460c548a354f6b991f6c8fe942",
+      "bytes": 43
+    },
+    {
+      "archive_path": "archive/8003-nested-cancellation/worker/process-started.json",
+      "original_orchestration_path": "evidence/8000-pr1865-authorized-merge/8003-run/worker/process-started.json",
+      "sha256": "24484af6f3f7db8aacf7ae6b66a333f330051a3a84cd2b559768930ca864b7d0",
+      "bytes": 433
+    },
+    {
+      "archive_path": "archive/8003-nested-cancellation/worker/ready.json",
+      "original_orchestration_path": "evidence/8000-pr1865-authorized-merge/8003-run/worker/ready.json",
+      "sha256": "941d33e7f827db5c0476f203a3f79b9facf03c65a35a7093f3ae478049cf8f0c",
+      "bytes": 205
+    },
+    {
+      "archive_path": "archive/8003-nested-cancellation/result.json",
+      "original_orchestration_path": "evidence/8000-pr1865-authorized-merge/8003-run/result.json",
+      "sha256": "099127601c742c6a79356a5ecb2c2bd44219630d5a504d09d3241429fb1ea0e3",
+      "bytes": 9790
+    },
+    {
+      "archive_path": "archive/8011-registration-publication/ci_scheduling.py.source",
+      "original_orchestration_path": "evidence/8000-pr1865-authorized-merge/8010-pre1871-helper.py.source",
+      "sha256": "0515531a6499cbf54263c86fd0d2429ed247175676e71e38e05ebbc2897c0e87",
+      "bytes": 80717
+    },
+    {
+      "archive_path": "archive/8011-registration-publication/test_ci_nested_ownership.py.source",
+      "original_orchestration_path": "evidence/8000-pr1865-authorized-merge/8011-partial-registration-test.py.source",
+      "sha256": "be6dc71b8006f32c11eb8aa603376fe2e2b940b58f6219af16015914dfab82e3",
+      "bytes": 25448
+    },
+    {
+      "archive_path": "archive/8011-registration-publication/red.log",
+      "original_orchestration_path": "evidence/8000-pr1865-authorized-merge/8011-partial-registration-red.log",
+      "sha256": "c571d165beba41a32cd3ead94129bc1482408724d09caf4d0ee28ebdbaddac69",
+      "bytes": 5872
     }
   ],
   "current_entry_points": {
-    "scripts/adhoc/ci_scheduling.py": "d48548390751ea50d0c4d626830ed2d2d89244b465fe658d3507a82706c38748",
+    "scripts/adhoc/ci_scheduling.py": "650fd83203e88b33f083d367a9705efb8437bbac04ef79524bcc56bbfd26bc20",
     "scripts/validate.sh": "bad04a118a7d7dbb379d4032db4bbea6a5638158f092e942004e594832c98cc7",
-    "scripts/test_ci_scheduling.py": "573a4e73b0f86a58f71ffd75d37e0d6b9610b897f3de2225ccb7ab73c439bdcd",
+    "scripts/test_ci_nested_ownership.py": "be6dc71b8006f32c11eb8aa603376fe2e2b940b58f6219af16015914dfab82e3",
+    "scripts/test_ci_scheduling.py": "dfdb88c10454405589918d173659be66d18bb9a55a3d1ca935c27c9687ab3315",
     "scripts/test_ci_gate_scheduling.py": "917a42cbcd288fd9c5503ffee8f4641f917b33b8c3a24c9997f5a669d6e12d12",
     "scripts/test_workflow_docs.py": "e0cfcbab9d8dd030457fd5ddf189af2ccebc0ecd44c7d8c494f017a7ea2e6920",
     ".github/workflows/validate.yml": "20b522473100af8cd460304f9c4b8d32a99300b787d735bdaeef8a5bb9206013",

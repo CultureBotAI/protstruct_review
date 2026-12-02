@@ -86,7 +86,8 @@ each selected group have their own directory with:
 - `process-started.json`: the registered owned PID/group, exact command, and run
   identity, explicitly marked incomplete;
 - `process.json`: run/partition identity, exact command, PID, completion and
-  cancellation status, observed subprocess exit, cleanup evidence, and wall time;
+  cancellation status, observed subprocess exit, cleanup scope and custody,
+  cleanup evidence, and wall time;
 - `receipt.json`: the child's completion, identities, discovered IDs, outcomes,
   and timings, when the child reached receipt writing.
 
@@ -103,7 +104,7 @@ successes, and subtest failures all fail coverage. Stage 3 rejects method skips.
 For Stage 3, only private synthetic controls can explicitly permit method skips; that policy
 never permits class/module fixture skips.
 
-After owned writers have finished, the parent retains the original output handle
+After independently owned writers have finished, the parent retains the original output handle
 through hashing and its file identity check, then closes it. Relocated collection
 continues to check byte hashes without imposing an original-inode constraint.
 `process.json` records `output_log_sha256`, exact `output_log_bytes`, and
@@ -115,6 +116,18 @@ and malformed digest/count fields fail. A failed cleanup, close, or measurement
 retains an incomplete process record with null digest/count and a nonnull
 `output_log_error`; it cannot become a successful receipt. Process wall time
 includes this final integrity measurement.
+
+Nested helpers inside the CI remainder retain the gate command's process group.
+Their `cleanup_scope: inherited_group` records successful direct-child reaping,
+`cleanup.status: direct_child_reaped`, and `group_absent_verified: false`.
+An inherited record never independently establishes group cleanup. Its fresh
+custody binding names the original owner directory, complete owner identity,
+owner PID, process group, and nonce; nested method/command identities also pin
+that binding's digest. Its log measurement is provisional while the ancestor
+group remains active. Reading is bounded by the initial file size, followed by
+the regular-file, identity, size, and modification checks, so a surviving writer
+cannot extend a read indefinitely. Collection rechecks the digest after admitting
+the independently completed owner's cleanup proof.
 
 Startup records are checked against their exact incomplete shapes, separately
 from final receipts. A child's `started.json` contains only its identity and
@@ -131,8 +144,19 @@ SIGTERM and SIGINT fail the invocation. Temporary handlers record pending
 termination rather than raising between process creation and ownership
 registration. The launcher checks that request after registration and at bounded
 poll points, keeps the handlers installed through cleanup, and restores the
-previous handlers afterward. It cleans up only the processes/groups it created.
-On POSIX, cleanup probes the owned group independently of the leader's exit,
+previous handlers afterward. Each independently created job session is a cleanup
+boundary. Before launching application children, a nested helper verifies the
+private inherited custody context against the owner's fresh startup registration
+and its actual current process group. A bounded registration wait handles a child
+starting before its parent's registration write. Stale, finalized, malformed,
+or wrong-group contexts fail; they never silently become standalone invocations.
+Nested launches use `start_new_session=False`, preserve custody, and may signal
+only their own direct children. Only the original owner may call `killpg`.
+Consequently, outer escalation reaches nested supervisors and both of their
+workers even when an inner supervisor exits prematurely or is killed before
+finishing its own cleanup. No additional outer grace period is required.
+
+On POSIX, independent cleanup probes the owned group independently of the leader's exit,
 sends TERM, allows five seconds, and sends KILL to a remaining group even when
 the leader has already exited. Leader reaping and group-absence verification have
 separate bounded waits. Permission failures and a group still present afterward
@@ -308,6 +332,18 @@ and the exact successful primary legacy slide command. Only this final CI report
 can set `full_coverage: true` for the split gate. The standalone gate remains a
 complete independent invocation.
 
+Custody admission is explicit. Producers can collect nested observations with a
+live proof of their current custodian; that proof does not establish final group
+cleanup. Downloaded-artifact collection defaults to independently owned cleanup.
+The remainder verifier first verifies its exact successful primary
+`remainder/gate-command` process, including uncancelled completion, source/CI
+bindings, log integrity, and independently verified group absence. Only then may
+its completed custody proof admit matching delegated Stage 3 discovery and
+required Stage 4 receipts. Producer paths are compared as recorded identities,
+without dereferencing them after download. Missing, failed, cancelled, pending,
+or differently bound owners cannot admit inherited evidence. Stage 3 shard,
+absence-probe, and oldslides lanes still require independent ownership.
+
 ## Regression controls
 
 `scripts/test_ci_scheduling.py` uses small temporary modules owned by that test.
@@ -323,3 +359,12 @@ controls use shorter private grace periods and retain honest unresolved outcomes
 when zombie/group absence cannot be established. These controls never execute the real Stage 3
 suite. Their temporary state is disposable; production run evidence is retained
 at the caller's chosen persistent destination.
+
+`scripts/test_ci_nested_ownership.py` exercises a tiny real gate-command tree,
+including two TERM-ignoring workers with the production grace period, premature
+supervisor exit, an inherited log writer, cancellation during registration, an
+unrelated sentinel, and relocated final-custody admission and rejection. These
+controls establish explicit owned synthetic invocation boundaries and bound leaf
+lifetimes and fallback cleanup. Their application children retain custody. The
+existing standalone signal controls retain their independent owned-group tests;
+synthetic boundary isolation is not a production custody bypass.

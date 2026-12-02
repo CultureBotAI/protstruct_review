@@ -1,0 +1,13 @@
+{
+  "command": [
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/.venv/bin/python",
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8000-pr1865-authorized-merge/8003-run/inner.py"
+  ],
+  "complete": false,
+  "identity": {
+    "partition": "inner",
+    "run_id": "8003-9c0803f14d4b468686e2d0a6833c991a"
+  },
+  "pid": 13066,
+  "process_group": 13066
+}

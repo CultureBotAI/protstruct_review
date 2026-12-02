@@ -1,0 +1,6 @@
+{
+  "kind": "raised",
+  "message": "received SIGTERM",
+  "monotonic": 1137790.796839833,
+  "type": "InterruptedError"
+}

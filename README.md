@@ -90,9 +90,25 @@ cache after the user reviews the upstream terms. Retained deposited fixtures are
 checksum-pinned in `data/pdb_mtz/fixture_provenance.yaml`, and the hermetic gate rejects inventory
 or checksum drift. Citation metadata lives in [`CITATION.cff`](CITATION.cff) (#402, closed).
 
-The hermetic gate runs in GitHub Actions on Linux and macOS (`.github/workflows/validate.yml`) on every
-pull request and push to `main`. CI uses the repository-selected Python 3.12 and locked `benchmark`
-extra so retained Biotite evidence is numerically replayed, then runs `scripts/validate.sh`; it does
-not invoke DockQ, PHENIX, CCP4, or an online benchmark. Both green Linux/macOS checks on the reviewed
-PR head and a CI-equivalent local exit 0 are required before a merge. PHENIX/CCP4 and online
-benchmarks remain deliberate, manual workflows.
+Separate GitHub Actions workflows for Linux (`.github/workflows/validate.yml`) and macOS
+(`.github/workflows/validate-macos.yml`) run on every pull request and push to `main`, and can be
+retried independently. Each platform runs Stage 3 as four actual matrix jobs (A–D), alongside a
+remainder job. The remainder first checks the two Stage 4 dependency-absence paths in the locked
+`benchmark` environment, then installs the `slides` extra and runs the remaining complete gate
+with required rendering, followed by the slide-package check. Full Stage 4 suites run once in
+that remainder. These jobs use the repository-selected Python 3.12 and preserve retained Biotite
+replays; they do not invoke DockQ, PHENIX, CCP4, or online benchmarks.
+
+The required `validate (ubuntu-latest)` and `validate (macos-latest)` checks aggregate their own
+platform's receipts. Both producer jobs must succeed, and all four Stage 3 groups, the remainder,
+dependency probes, and slide-package result must verify against the same run, checkout and source
+identities. Failed-job retries may retain successful lanes from an earlier attempt of that run;
+a newer failed lane cannot fall back to an older success. Artifacts retain producer directories,
+attempt identities, timings and failure diagnostics. This layout makes no measured hosted-CI
+performance claim.
+
+The standalone `scripts/validate.sh` default and `--quiet` modes remain complete. Its explicit
+`--ci-stage3-delegate` mode is partial, restricted to the identified CI remainder job, and requires
+the platform aggregate before it can establish equivalent coverage. Both green platform checks
+on the reviewed PR head and a complete CI-equivalent local exit 0 remain required before merging.
+PHENIX/CCP4 and online benchmarks remain deliberate, manual workflows.

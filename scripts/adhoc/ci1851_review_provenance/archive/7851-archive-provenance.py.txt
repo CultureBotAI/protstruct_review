@@ -1,0 +1,69 @@
+"""PRIMARY one-shot archival integration for CI1851; not a supported CLI."""
+from pathlib import Path
+import hashlib
+import json
+
+evidence = Path(__file__).resolve().parent
+root = evidence.parents[2]
+worktree = root / '.temp/ci-performance-wt-7749'
+archive = worktree / 'scripts/adhoc/ci1851_review_provenance'
+manifest_path = archive / 'source_history.json'
+manifest = json.loads(manifest_path.read_text())
+entries = {row['archive_path']: row for row in manifest['files']}
+for relative, row in entries.items():
+    data = (archive / relative).read_bytes()
+    if len(data) != row['bytes'] or hashlib.sha256(data).hexdigest() != row['sha256']:
+        raise RuntimeError('Existing retained archive changed: ' + relative)
+
+mapping = {
+    'archive/ci_scheduling_pre_matrix.py.txt': '7783-measured-candidate-source/scripts/adhoc/ci_scheduling.py',
+    'archive/test_ci_scheduling_pre1857.py.txt': '7783-measured-candidate-source/scripts/test_ci_scheduling.py',
+    'archive/7808-stop-owned-qc.py.txt': '7808-stop-owned-qc.py',
+    'results/7808-owned-stop-request.json': '7808-owned-stop-request.json',
+    'results/7798-cancelled-result.json': '7798-corrected-full-qc/result.json',
+    'results/7798-cancelled-process.json': '7798-corrected-full-qc/suite-timings/primary-test_phenix_stage3_00_retained_portability/process.json',
+    'results/7809-owned-stop-verification.json': '7809-owned-stop-verification.json',
+    'archive/7830-owned-reproductions.py.txt': '7830-owned-reproductions.py',
+    'archive/ci_scheduling_pre1858.py.txt': '7830-owned-reproductions/reviewed-helper.py.txt',
+    'archive/7830-owned-receipt-fixture.py.txt': '7830-owned-reproductions/owned_receipt_fixture.py',
+    'results/7830-owned-reproductions.json': '7830-owned-reproductions/result.json',
+    'archive/ci_scheduling_pre1862.py.txt': '7848-reviewed-helper.py.txt',
+    'archive/run-qc-matrix-stage4.py.txt': 'run-qc-matrix-stage4.py',
+    'archive/run-qc-matrix-stage4-guarded.py.txt': 'run-qc-matrix-stage4-guarded.py',
+    'archive/7851-archive-provenance.py.txt': '7851-archive-provenance.py',
+}
+for relative, source_relative in mapping.items():
+    source = evidence / source_relative
+    data = source.read_bytes()
+    destination = archive / relative
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    if destination.exists():
+        if destination.read_bytes() != data:
+            raise RuntimeError('Refusing to replace retained archive: ' + relative)
+    else:
+        with destination.open('xb') as handle:
+            handle.write(data)
+    row = {'archive_path': relative,
+           'original_orchestration_path': str(source.relative_to(root / '.orchestration')),
+           'sha256': hashlib.sha256(data).hexdigest(), 'bytes': len(data)}
+    if relative in entries and entries[relative] != row:
+        raise RuntimeError('Existing archive metadata differs: ' + relative)
+    entries[relative] = row
+manifest['files'] = list(entries.values())
+manifest['current_entry_points'] = {
+    relative: hashlib.sha256((worktree / relative).read_bytes()).hexdigest()
+    for relative in (
+        'scripts/adhoc/ci_scheduling.py', 'scripts/validate.sh',
+        'scripts/test_ci_scheduling.py', 'scripts/test_ci_gate_scheduling.py',
+        'scripts/test_workflow_docs.py', '.github/workflows/validate.yml',
+        '.github/workflows/validate-macos.yml',
+    )
+}
+manifest_path.write_text(json.dumps(manifest, indent=2) + '\n')
+result = {'archive_count': len(entries), 'existing_archives_preserved': True,
+          'manifest_sha256': hashlib.sha256(manifest_path.read_bytes()).hexdigest(),
+          'current_entry_points': manifest['current_entry_points']}
+receipt = evidence / '7851-provenance-integration.json'
+with receipt.open('x') as handle:
+    handle.write(json.dumps(result, indent=2) + '\n')
+print(json.dumps(result))

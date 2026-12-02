@@ -1,0 +1,32 @@
+{
+  "cancellation_signal": 15,
+  "cleanup": {
+    "error": null,
+    "group_absent_verified": true,
+    "leader_reaped": true,
+    "process_group": 53333,
+    "signals": [
+      "SIGTERM"
+    ],
+    "status": "group_absent"
+  },
+  "command": [
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/.venv/bin/python",
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/scripts/test_inventory_storage.py"
+  ],
+  "complete": true,
+  "identity": {
+    "attempt_role": "primary",
+    "command_sha256": "67cf2d5950f82ec51c5bbc39c81214d28f8a3d3697042b55af138a841db30297",
+    "environment_overrides": {},
+    "helper_sha256": "4367e3a79897f130f10ed96d9bc4d46976f69d5306181c68750f86520a0e4822",
+    "run_id": "00162c70-065d-49c1-b9af-0a39c0f8a931",
+    "suite": "test_inventory_storage"
+  },
+  "output_log_bytes": 3,
+  "output_log_error": null,
+  "output_log_sha256": "ab5df625bc76dbd4e163bed2dd888df828f90159bb93556525c31821b6541d46",
+  "pid": 53333,
+  "returncode": -15,
+  "wall_seconds": 1.4780955000314862
+}

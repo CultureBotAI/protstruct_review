@@ -1,0 +1,545 @@
+#!/usr/bin/env python3
+"""Small owned fixtures exercise the real scheduler, children, and collector."""
+
+from __future__ import annotations
+
+import contextlib
+import copy
+import io
+import json
+import os
+from pathlib import Path
+import platform
+import py_compile
+import signal
+import subprocess
+import sys
+import tempfile
+import textwrap
+import time
+import unittest
+
+_ADHOC = Path(__file__).resolve().parent / "adhoc"
+if str(_ADHOC) not in sys.path:
+    sys.path.insert(0, str(_ADHOC))
+import ci_scheduling as scheduling  # noqa: E402
+
+
+class TestCIScheduling(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory(prefix="ci-scheduling-control-")
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name)
+        self.metadata = {
+            "checkout_sha": "synthetic-control", "reported_pr_head_sha": None,
+            "python_executable": sys.executable, "platform": platform.platform(),
+            "helper_sha256": scheduling._source_digest(Path(scheduling.__file__).resolve()),
+            "synthetic": True,
+        }
+
+    def run_fixture(self, source, *, name="fixture", groups=None,
+                    canary_class=None, allow_method_skips=False):
+        directory = self.root / name
+        directory.mkdir()
+        path = directory / "owned_ci_fixture.py"
+        path.write_text(textwrap.dedent(source), encoding="utf-8")
+        output = directory / "receipts"
+        report = scheduling._schedule(
+            path, "owned_ci_fixture", groups or {"A": ["TestOwned"]},
+            output, self.metadata, workers=2, canary_class=canary_class,
+            allow_method_skips=allow_method_skips,
+        )
+        return report, output
+
+    def test_assignment_rejects_missing_duplicate_unknown_and_empty(self):
+        ids = ["owned_ci_fixture.TestA.test_one", "owned_ci_fixture.TestB.test_two"]
+        for groups in (
+            {"A": ["TestA"]}, {"A": ["TestA", "TestB"], "B": ["TestB"]},
+            {"A": ["TestA", "TestB", "Unknown"]}, {"A": [], "B": ["TestA", "TestB"]},
+        ):
+            with self.subTest(groups=groups), self.assertRaises(ValueError):
+                scheduling._partitions(ids, "owned_ci_fixture", groups)
+        for invalid in ([], ids + ids, ["other.TestA.test_one"]):
+            with self.subTest(ids=invalid), self.assertRaises(ValueError):
+                scheduling._partitions(invalid, "owned_ci_fixture", {"A": ["TestA"]})
+
+    def test_verified_source_executes_despite_timestamp_valid_stale_bytecode(self):
+        directory = self.root / "stale_bytecode"
+        directory.mkdir()
+        source = directory / "owned_ci_fixture.py"
+        passing = "import unittest\nclass TestOwned(unittest.TestCase):\n    def test_one(self): self.assertTrue(True )\n"
+        failing = passing.replace("True ", "False")
+        self.assertEqual(len(passing), len(failing))
+        source.write_text(passing, encoding="utf-8")
+        stat = source.stat()
+        cache = Path(py_compile.compile(
+            str(source), doraise=True,
+            invalidation_mode=py_compile.PycInvalidationMode.TIMESTAMP,
+        ))
+        old_cache = cache.read_bytes()
+        source.write_text(failing, encoding="utf-8")
+        os.utime(source, ns=(stat.st_atime_ns, stat.st_mtime_ns))
+        report = scheduling._schedule(
+            source, "owned_ci_fixture", {"A": ["TestOwned"]},
+            directory / "receipts", self.metadata,
+        )
+        self.assertFalse(report["success"])
+        self.assertEqual(report["identity"]["source_sha256"], scheduling._source_digest(source))
+        receipt = json.loads((directory / "receipts" / "A" / "receipt.json").read_text())
+        self.assertEqual(receipt["terminals"][0]["events"][0]["kind"], "failure")
+        self.assertEqual(cache.read_bytes(), old_cache)
+        fresh, _ = self.run_fixture("""
+            import importlib
+            import sys
+            import unittest
+            class TestOwned(unittest.TestCase):
+                def test_one(self):
+                    current = importlib.import_module(__name__)
+                    self.assertIs(current, sys.modules[__name__])
+                    self.assertIs(current.__dict__, globals())
+                    self.assertEqual(__spec__.name, 'owned_ci_fixture')
+                    self.assertIs(__loader__, __spec__.loader)
+                    self.assertEqual(__package__, '')
+                    self.assertTrue(__file__.endswith('owned_ci_fixture.py'))
+        """, name="fresh_source")
+        self.assertTrue(fresh["success"], fresh["error"])
+
+    def test_source_controls_annotation_semantics(self):
+        eager, _ = self.run_fixture("""
+            import unittest
+            def annotated(value: int) -> int:
+                return value
+            class TestOwned(unittest.TestCase):
+                def test_one(self):
+                    self.assertIs(annotated.__annotations__['value'], int)
+                    self.assertIs(annotated.__annotations__['return'], int)
+        """, name="eager_annotations")
+        self.assertTrue(eager["success"], eager["error"])
+
+        undefined, output = self.run_fixture("""
+            import unittest
+            def annotated(value: UndefinedAnnotation):
+                return value
+            class TestOwned(unittest.TestCase):
+                def test_one(self): pass
+        """, name="undefined_eager_annotation")
+        self.assertFalse(undefined["success"])
+        receipt = json.loads((output / "discovery" / "receipt.json").read_text())
+        self.assertIn("NameError", receipt["error"])
+        self.assertIn("UndefinedAnnotation", receipt["error"])
+
+        delayed, _ = self.run_fixture("""
+            from __future__ import annotations
+            import unittest
+            def annotated(value: UndefinedAnnotation) -> int:
+                return value
+            class TestOwned(unittest.TestCase):
+                def test_one(self):
+                    self.assertEqual(annotated.__annotations__['value'], 'UndefinedAnnotation')
+                    self.assertEqual(annotated.__annotations__['return'], 'int')
+        """, name="explicit_delayed_annotations")
+        self.assertTrue(delayed["success"], delayed["error"])
+
+    def test_fresh_globals_and_same_leaf_in_separate_owned_roots(self):
+        reports = []
+        for name in ("first", "second"):
+            source = """
+                import unittest
+                from pathlib import Path
+                STATE = 0
+                class TestA(unittest.TestCase):
+                    def test_one(self):
+                        global STATE
+                        self.assertEqual(STATE, 0)
+                        STATE += 1
+                        self.assertEqual(Path(__file__).parent.name, ROOT_NAME)
+                class TestB(unittest.TestCase):
+                    def test_two(self):
+                        global STATE
+                        self.assertEqual(STATE, 0)
+                        STATE += 1
+                        self.assertEqual(Path(__file__).parent.name, ROOT_NAME)
+            """.replace("ROOT_NAME", repr(name))
+            report, output = self.run_fixture(
+                source, name=name, groups={"A": ["TestA"], "B": ["TestB"]}
+            )
+            self.assertTrue(report["success"], report["error"])
+            self.assertTrue(report["full_coverage"])
+            self.assertNotIn("owned_ci_fixture", sys.modules)
+            reports.append(report)
+            for label in ("A", "B"):
+                receipt = report["partitions"][label]
+                self.assertEqual(len(receipt["started_ids"]), 1)
+                self.assertEqual(len(receipt["terminals"]), 1)
+                for key in ("import_seconds", "loader_seconds", "suite_seconds",
+                            "fixture_and_framework_residual_seconds"):
+                    self.assertGreaterEqual(receipt[key], 0)
+                self.assertTrue((output / label / "output.log").is_file())
+        self.assertNotEqual(reports[0]["identity"]["run_id"], reports[1]["identity"]["run_id"])
+        self.assertNotEqual(reports[0]["identity"]["source_sha256"], reports[1]["identity"]["source_sha256"])
+
+    def test_failure_controls_use_actual_child_path(self):
+        controls = {
+            "failure": "def test_one(self): self.fail('owned failure')",
+            "error": "def test_one(self): raise RuntimeError('owned error')",
+            "subtest_failure": """def test_one(self):
+    with self.subTest(case='owned'): self.fail('subtest failure')""",
+            "subtest_error": """def test_one(self):
+    with self.subTest(case='owned'): raise RuntimeError('subtest error')""",
+            "setup": "def setUp(self): raise RuntimeError('setup')\ndef test_one(self): pass",
+            "teardown": "def tearDown(self): raise RuntimeError('teardown')\ndef test_one(self): pass",
+            "double_error": "def tearDown(self): raise RuntimeError('teardown')\ndef test_one(self): raise RuntimeError('body')",
+            "class_setup": "@classmethod\ndef setUpClass(cls): raise RuntimeError('class setup')\ndef test_one(self): pass",
+            "class_cleanup": """@classmethod
+def setUpClass(cls):
+    def broken(): raise RuntimeError('class cleanup')
+    cls.addClassCleanup(broken)
+def test_one(self): pass""",
+            "expected_failure": "@unittest.expectedFailure\ndef test_one(self): self.fail('expected')",
+            "unexpected_success": "@unittest.expectedFailure\ndef test_one(self): pass",
+        }
+        for name, body in controls.items():
+            source = "import unittest\nclass TestOwned(unittest.TestCase):\n" + textwrap.indent(body, "    ") + "\n"
+            with self.subTest(control=name):
+                report, output = self.run_fixture(source, name=name)
+                self.assertFalse(report["success"])
+                self.assertFalse(report["full_coverage"])
+                receipt = json.loads((output / "A" / "receipt.json").read_text())
+                self.assertIsNotNone(receipt["error"])
+                if name == "class_setup":
+                    self.assertEqual(receipt["started_ids"], [])
+                    self.assertEqual(receipt["terminals"], [])
+                    self.assertEqual(receipt["fixture_events"][0]["kind"], "error")
+                elif name == "class_cleanup":
+                    self.assertEqual(len(receipt["terminals"]), 1)
+                    self.assertEqual(receipt["fixture_events"][0]["kind"], "error")
+                else:
+                    self.assertEqual(len(receipt["terminals"]), 1)
+                    events = receipt["terminals"][0]["events"]
+                    if name == "double_error":
+                        self.assertEqual([event["kind"] for event in events], ["error", "error"])
+                    if name in {"subtest_failure", "subtest_error", "expected_failure", "unexpected_success"}:
+                        self.assertIn(name, [event["kind"] for event in events])
+
+    def test_import_loader_and_module_fixture_failures(self):
+        base = "import unittest\nclass TestOwned(unittest.TestCase):\n    def test_one(self): pass\n"
+        for name, source, partition in (
+            ("import", "raise RuntimeError('owned import failure')\n", "discovery"),
+            ("loader", base + "def load_tests(loader, tests, pattern): raise RuntimeError('owned loader failure')\n", "discovery"),
+            ("module_setup", base + "def setUpModule(): raise RuntimeError('owned module fixture')\n", "A"),
+        ):
+            with self.subTest(control=name):
+                report, output = self.run_fixture(source, name=name)
+                self.assertFalse(report["success"])
+                receipt = json.loads((output / partition / "receipt.json").read_text())
+                self.assertIsNotNone(receipt["error"])
+                self.assertTrue((output / partition / "started.json").is_file())
+                self.assertTrue((output / partition / "output.log").is_file())
+
+    def test_subtest_success_and_abrupt_child_exit(self):
+        report, _ = self.run_fixture("""
+            import unittest
+            class TestOwned(unittest.TestCase):
+                def test_one(self):
+                    with self.subTest(case='owned'):
+                        self.assertTrue(True)
+        """, name="passing_subtest")
+        self.assertTrue(report["success"], report["error"])
+        events = report["partitions"]["A"]["terminals"][0]["events"]
+        self.assertEqual([event["kind"] for event in events], ["subtest_success", "success"])
+        report, output = self.run_fixture("""
+            import os
+            import unittest
+            class TestOwned(unittest.TestCase):
+                def test_one(self): os._exit(7)
+        """, name="abrupt_exit")
+        self.assertFalse(report["success"])
+        self.assertTrue((output / "A" / "started.json").is_file())
+        self.assertFalse((output / "A" / "receipt.json").exists())
+        process = json.loads((output / "A" / "process.json").read_text())
+        self.assertEqual(process["returncode"], 7)
+
+    def test_method_skip_policy_never_permits_fixture_skips(self):
+        method = "import unittest\nclass TestOwned(unittest.TestCase):\n    def test_one(self): self.skipTest('owned method skip')\n"
+        for allowed in (False, True):
+            report, _ = self.run_fixture(method, name="method_" + str(allowed), allow_method_skips=allowed)
+            self.assertEqual(report["success"], allowed)
+        for name, source in (
+            ("fixture_skip", "import unittest\nclass TestOwned(unittest.TestCase):\n    @classmethod\n    def setUpClass(cls): raise unittest.SkipTest('owned fixture skip')\n    def test_one(self): pass\n"),
+            ("class_skip", "import unittest\n@unittest.skip('owned class skip')\nclass TestOwned(unittest.TestCase):\n    def test_one(self): pass\n"),
+            ("module_skip", "import unittest\ndef setUpModule(): raise unittest.SkipTest('owned module skip')\nclass TestOwned(unittest.TestCase):\n    def test_one(self): pass\n"),
+        ):
+            with self.subTest(control=name):
+                report, _ = self.run_fixture(source, name=name, allow_method_skips=True)
+                self.assertFalse(report["success"])
+
+    def test_receipt_corruption_and_nonzero_exit_fail_closed(self):
+        report, output = self.run_fixture("""
+            import unittest
+            class TestOwned(unittest.TestCase):
+                def test_one(self): pass
+        """)
+        self.assertTrue(report["success"], report["error"])
+        original = output / "A"
+        request = json.loads((original / "request.json").read_text())
+        receipt = json.loads((original / "receipt.json").read_text())
+        process = json.loads((original / "process.json").read_text())
+        scheduling._collect(original, request)
+        mutations = {
+            "stale_run": lambda value: value["identity"].update(run_id="stale"),
+            "stale_source": lambda value: value["identity"].update(source_sha256="stale"),
+            "stale_platform": lambda value: value["identity"].update(platform="stale"),
+            "stale_partition": lambda value: value["identity"].update(partition="other"),
+            "stale_helper": lambda value: value["identity"].update(helper_sha256="stale"),
+            "missing_completion": lambda value: value.pop("complete"),
+            "missing_import_timing": lambda value: value.pop("import_seconds"),
+            "malformed_timing": lambda value: value.update(suite_seconds="unknown"),
+            "missing_error_status": lambda value: value.pop("error"),
+            "missing_start": lambda value: value.update(started_ids=[]),
+            "duplicate_start": lambda value: value["started_ids"].extend(value["started_ids"][:]),
+            "unknown_start": lambda value: value.update(started_ids=["owned_ci_fixture.Unknown.test_one"]),
+            "missing_terminal": lambda value: value.update(terminals=[]),
+            "duplicate_terminal": lambda value: value["terminals"].extend(copy.deepcopy(value["terminals"])),
+            "unknown_terminal": lambda value: value["terminals"][0].update(id="owned_ci_fixture.Unknown.test_one"),
+            "missing_outcome": lambda value: value["terminals"][0].update(events=[]),
+            "duplicate_discovery": lambda value: value["discovered_ids"].extend(value["discovered_ids"][:]),
+        }
+        for name, mutate in mutations.items():
+            with self.subTest(corruption=name):
+                value = copy.deepcopy(receipt)
+                mutate(value)
+                try:
+                    (original / "receipt.json").write_text(json.dumps(value))
+                    with self.assertRaises((ValueError, TypeError, AttributeError)):
+                        scheduling._collect(original, request)
+                finally:
+                    (original / "receipt.json").write_text(json.dumps(receipt))
+        for name in ("missing", "malformed", "exit"):
+            with self.subTest(corruption=name):
+                try:
+                    if name == "missing":
+                        (original / "receipt.json").unlink()
+                    elif name == "malformed":
+                        (original / "receipt.json").write_text("{broken")
+                    else:
+                        failed = {**process, "returncode": 7}
+                        (original / "process.json").write_text(json.dumps(failed))
+                    with self.assertRaises((OSError, ValueError)):
+                        scheduling._collect(original, request)
+                finally:
+                    (original / "receipt.json").write_text(json.dumps(receipt))
+                    (original / "process.json").write_text(json.dumps(process))
+        process_mutations = {
+            "foreign_run": lambda value: value["identity"].update(run_id="foreign"),
+            "wrong_partition": lambda value: value["identity"].update(partition="other"),
+            "wrong_command": lambda value: value.update(command=[sys.executable, "-c", "pass"]),
+            "negative_wall": lambda value: value.update(wall_seconds=-1),
+            "infinite_wall": lambda value: value.update(wall_seconds=float("inf")),
+            "nan_wall": lambda value: value.update(wall_seconds=float("nan")),
+            "string_wall": lambda value: value.update(wall_seconds="0"),
+            "bool_wall": lambda value: value.update(wall_seconds=False),
+            "bool_exit": lambda value: value.update(returncode=False),
+            "string_exit": lambda value: value.update(returncode="0"),
+            "false_complete": lambda value: value.update(complete=False),
+            "integer_complete": lambda value: value.update(complete=1),
+            "bad_pid": lambda value: value.update(pid=True),
+            "cancelled": lambda value: value.update(cancellation_signal=15),
+            "unresolved_cleanup": lambda value: value["cleanup"].update(status="unresolved", group_absent_verified=False),
+            "cleanup_shape": lambda value: value.update(cleanup=[]),
+        }
+        for field in process:
+            process_mutations["missing_" + field] = lambda value, field=field: value.pop(field)
+        for name, mutate in process_mutations.items():
+            with self.subTest(process_corruption=name):
+                value = copy.deepcopy(process)
+                mutate(value)
+                try:
+                    (original / "process.json").write_text(json.dumps(value))
+                    with self.assertRaises((ValueError, TypeError, AttributeError)):
+                        scheduling._collect(original, request)
+                finally:
+                    (original / "process.json").write_text(json.dumps(process))
+        for malformed in ({"returncode": 0}, [], None, "{broken"):
+            with self.subTest(process_shape=malformed):
+                try:
+                    (original / "process.json").write_text(
+                        malformed if isinstance(malformed, str) else json.dumps(malformed)
+                    )
+                    with self.assertRaises((ValueError, TypeError, AttributeError)):
+                        scheduling._collect(original, request)
+                finally:
+                    (original / "process.json").write_text(json.dumps(process))
+        scheduling._collect(original, request)
+
+    def test_canary_is_partial_and_cannot_satisfy_full_request(self):
+        source = """
+            import unittest
+            class TestHelper(unittest.TestCase):
+                def test_one(self): pass
+                def test_three(self): pass
+                def test_two(self): pass
+            class TestOther(unittest.TestCase):
+                def test_other(self): raise RuntimeError('must not run in canary')
+        """
+        report, output = self.run_fixture(
+            source, groups={"A": ["TestHelper"], "B": ["TestOther"]},
+            canary_class="TestHelper",
+        )
+        self.assertTrue(report["success"], report["error"])
+        self.assertFalse(report["full_coverage"])
+        self.assertEqual(report["identity"]["coverage_mode"], "helper-canary")
+        self.assertEqual(len(report["assigned_ids"]), 3)
+        self.assertEqual(len(report["discovered_ids"]), 4)
+        directory = output / "helper-canary"
+        request = json.loads((directory / "request.json").read_text())
+        request["identity"]["coverage_mode"] = "full"
+        request["expected_ids"] = report["discovered_ids"]
+        with self.assertRaises(ValueError):
+            scheduling._collect(directory, request)
+
+    def test_existing_destination_is_rejected(self):
+        source = self.root / "owned_ci_fixture.py"
+        source.write_text("raise RuntimeError('must not import')\n")
+        with self.assertRaises(FileExistsError):
+            scheduling._schedule(source, "owned_ci_fixture", {"A": ["TestOwned"]}, self.root, self.metadata)
+        for name, target in (("existing_alias", self.root), ("dangling_alias", self.root / "absent")):
+            alias = self.root / name
+            alias.symlink_to(target, target_is_directory=True)
+            with self.subTest(alias=name), self.assertRaises(FileExistsError):
+                scheduling._schedule(source, "owned_ci_fixture", {"A": ["TestOwned"]}, alias, self.metadata)
+
+    def test_thin_suite_records_exact_command_exit_and_diagnostic_role(self):
+        command = [sys.executable, "-c", "print('owned suite output'); raise SystemExit(7)"]
+        captured = io.StringIO()
+        with contextlib.redirect_stdout(captured):
+            report = scheduling._suite(self.root / "suite", "owned", command, self.metadata, "diagnostic")
+        self.assertEqual(report["command"], command)
+        self.assertEqual(report["returncode"], 7)
+        self.assertFalse(report["success"])
+        self.assertFalse(report["coverage_verified"])
+        self.assertEqual(report["identity"]["attempt_role"], "diagnostic")
+        self.assertIn("owned suite output", captured.getvalue())
+
+    @unittest.skipUnless(os.name == "posix", "POSIX process-group ownership control")
+    def test_owned_signal_cleanup_and_registration(self):
+        for case in ("normal_exit", "term", "descendant", "registration"):
+            with self.subTest(case=case):
+                directory = self.root / case
+                directory.mkdir()
+                job = directory / "job"
+                job.mkdir()
+                ready = directory / "ready"
+                descendant_ready = directory / "descendant_ready"
+                worker = directory / "worker.py"
+                descendant_code = (
+                    "import os, signal, time\nfrom pathlib import Path\n"
+                    "signal.signal(signal.SIGTERM, signal.SIG_IGN)\n"
+                    f"Path({str(descendant_ready)!r}).write_text(str(os.getpid()))\n"
+                    "while True: time.sleep(0.05)\n"
+                )
+                worker_code = "import subprocess, sys, time\nfrom pathlib import Path\n"
+                if case == "descendant":
+                    worker_code += (
+                        f"subprocess.Popen([sys.executable, '-c', {descendant_code!r}])\n"
+                        f"while not Path({str(descendant_ready)!r}).exists(): time.sleep(0.01)\n"
+                    )
+                worker_code += f"Path({str(ready)!r}).write_text('ready')\n"
+                if case != "normal_exit":
+                    worker_code += "while True: time.sleep(0.05)\n"
+                worker.write_text(worker_code, encoding="utf-8")
+                identity = {"run_id": "owned-" + case, "partition": "worker"}
+                result_path = directory / "control-result.json"
+                controller = directory / "controller.py"
+                controller.write_text(textwrap.dedent("""
+                    import json, os, signal, sys
+                    from pathlib import Path
+                    sys.path.insert(0, HELPER_DIRECTORY)
+                    import ci_scheduling as scheduling
+                    scheduling._TERM_GRACE_SECONDS = 0.2
+                    scheduling._GROUP_VERIFY_SECONDS = 0.5
+                    previous = {sig: signal.getsignal(sig) for sig in (signal.SIGTERM, signal.SIGINT)}
+                    if INJECT_REGISTRATION:
+                        original_popen = scheduling.subprocess.Popen
+                        def signal_before_registration(*args, **kwargs):
+                            process = original_popen(*args, **kwargs)
+                            os.kill(os.getpid(), signal.SIGTERM)
+                            return process
+                        scheduling.subprocess.Popen = signal_before_registration
+                    result = {"success": False}
+                    try:
+                        scheduling._run_commands(
+                            [(Path(JOB_PATH), [sys.executable, WORKER_PATH], IDENTITY)], 1
+                        )
+                        result["success"] = True
+                    except BaseException as error:
+                        result["error"] = repr(error)
+                    result["handlers_restored"] = all(
+                        signal.getsignal(sig) == handler for sig, handler in previous.items()
+                    )
+                    Path(RESULT_PATH).write_text(json.dumps(result))
+                    raise SystemExit(0 if result["success"] else 1)
+                """).replace("HELPER_DIRECTORY", repr(str(_ADHOC)))
+                    .replace("INJECT_REGISTRATION", repr(case == "registration"))
+                    .replace("JOB_PATH", repr(str(job)))
+                    .replace("WORKER_PATH", repr(str(worker)))
+                    .replace("IDENTITY", repr(identity))
+                    .replace("RESULT_PATH", repr(str(result_path))), encoding="utf-8")
+                coordinator = subprocess.Popen(
+                    [sys.executable, str(controller)], start_new_session=True,
+                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                )
+                try:
+                    if case in {"term", "descendant"}:
+                        deadline = time.monotonic() + 5
+                        while not ready.exists() and coordinator.poll() is None and time.monotonic() < deadline:
+                            time.sleep(0.02)
+                        self.assertTrue(ready.exists(), "owned worker did not become ready")
+                        os.kill(coordinator.pid, signal.SIGTERM)
+                    stdout, stderr = coordinator.communicate(timeout=10)
+                    result = json.loads(result_path.read_text())
+                    self.assertTrue(result["handlers_restored"], (stdout, stderr, result))
+                    self.assertEqual(result["success"], case == "normal_exit", result)
+                    self.assertEqual(coordinator.returncode, 0 if case == "normal_exit" else 1)
+                    process = json.loads((job / "process.json").read_text())
+                    self.assertEqual(process["identity"], identity)
+                    cleanup = process["cleanup"]
+                    if cleanup["group_absent_verified"]:
+                        self.assertFalse(scheduling._group_exists(process["pid"]))
+                    else:
+                        self.assertFalse(process["complete"])
+                        self.assertEqual(cleanup["status"], "unresolved")
+                        self.assertIn("remains present or unqueryable", cleanup["error"])
+                    if case != "normal_exit":
+                        self.assertEqual(process["cancellation_signal"], signal.SIGTERM)
+                    if case == "descendant":
+                        self.assertIn("SIGKILL", cleanup["signals"])
+                finally:
+                    # Only the coordinator and the freshly recorded owned group
+                    # are candidates for fallback cleanup; never search by name.
+                    if coordinator.poll() is None:
+                        coordinator.terminate()
+                        try:
+                            coordinator.communicate(timeout=3)
+                        except subprocess.TimeoutExpired:
+                            coordinator.kill()
+                            coordinator.communicate(timeout=3)
+                    startup = job / "process-started.json"
+                    completion = job / "process.json"
+                    verified_absent = False
+                    if completion.exists():
+                        verified_absent = json.loads(completion.read_text()).get("cleanup", {}).get("group_absent_verified", False)
+                    if startup.exists() and not verified_absent:
+                        owned = json.loads(startup.read_text())
+                        pgid = owned.get("process_group")
+                        if owned.get("identity") == identity and type(pgid) is int and pgid == owned.get("pid"):
+                            try:
+                                os.killpg(pgid, signal.SIGKILL)
+                            except ProcessLookupError:
+                                pass
+                            deadline = time.monotonic() + 1
+                            while scheduling._group_exists(pgid) and time.monotonic() < deadline:
+                                time.sleep(0.02)
+
+
+if __name__ == "__main__":
+    unittest.main()

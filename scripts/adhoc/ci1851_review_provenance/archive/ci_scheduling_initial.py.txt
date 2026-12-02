@@ -1,0 +1,526 @@
+#!/usr/bin/env python3
+"""Bounded Stage 3 class scheduling and fail-closed execution receipts."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import importlib
+import importlib.metadata
+import json
+import math
+import os
+from pathlib import Path
+import platform
+import re
+import signal
+import subprocess
+import sys
+import time
+import traceback
+import unittest
+import uuid
+
+ROOT = Path(__file__).resolve().parents[2]
+MODULE = "test_phenix_stage3_bundle"
+HELPER_CLASS = "TestPrimaryRefinerWithinTierIndexHelper"
+GROUPS = {
+    "A": ["TestStage3NeutralSourcePool", HELPER_CLASS,
+          "TestPackagedDedupByteCarrierCodec"],
+    "B": ["TestStage3SourceContractAssemblies"],
+    "C": ["TestStage3HumanIntegrationAndBundlePackaging",
+          "TestRetainedEvaluatorReplayAndDiskControls",
+          "TestReadonlyCheckerInventoryAndSymlinkImmutability"],
+    "D": ["TestStage3SourceCacheAndDependencyPins"],
+}
+
+
+def _digest(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
+
+
+def _source_digest(source):
+    return hashlib.sha256(source.read_bytes()).hexdigest()
+
+
+def _write_new(path, value):
+    with path.open("x", encoding="utf-8") as handle:
+        json.dump(value, handle, indent=2, sort_keys=True)
+        handle.write("\n")
+
+
+def _fresh_output(path):
+    if path.is_symlink() or path.exists():
+        raise FileExistsError("output destination already exists: " + str(path))
+    resolved = path.resolve()
+    resolved.mkdir(parents=True, exist_ok=False)
+    return resolved
+
+
+def _metadata(checkout_sha=None, pr_head_sha=None):
+    env = dict(os.environ, GIT_OPTIONAL_LOCKS="0", GIT_NO_LAZY_FETCH="1")
+    observed = subprocess.run(
+        ["git", "-c", "core.fsmonitor=false", "-c", "protocol.allow=never",
+         "rev-parse", "HEAD"], cwd=ROOT, env=env, check=True,
+        text=True, capture_output=True,
+    ).stdout.strip()
+    if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", observed):
+        raise ValueError("git did not return a complete checkout SHA")
+    if checkout_sha is not None and checkout_sha != observed:
+        raise ValueError("requested checkout SHA differs from observed checkout")
+    if pr_head_sha is not None and not re.fullmatch(
+        r"[0-9a-f]{40}|[0-9a-f]{64}", pr_head_sha
+    ):
+        raise ValueError("PR head must be a complete SHA")
+    distributions = {}
+    for name in ("gemmi", "biotite", "numpy", "pydantic", "linkml-runtime"):
+        try:
+            distributions[name] = importlib.metadata.version(name)
+        except importlib.metadata.PackageNotFoundError:
+            distributions[name] = None
+    return {
+        "checkout_sha": observed, "reported_pr_head_sha": pr_head_sha,
+        "python_executable": sys.executable, "python_version": sys.version,
+        "platform": platform.platform(), "distributions": distributions,
+        "helper_path": str(Path(__file__).resolve()),
+        "helper_sha256": _source_digest(Path(__file__).resolve()),
+        "reported_ci": {
+            label: os.environ[name] for label, name in (
+                ("workflow", "GITHUB_WORKFLOW"), ("run_id", "GITHUB_RUN_ID"),
+                ("run_attempt", "GITHUB_RUN_ATTEMPT"), ("job", "GITHUB_JOB"),
+                ("event", "GITHUB_EVENT_NAME"),
+            ) if os.environ.get(name)
+        },
+    }
+
+
+def _flatten(suite):
+    for item in suite:
+        if isinstance(item, unittest.TestSuite):
+            yield from _flatten(item)
+        else:
+            yield item
+
+
+def _validate_ids(ids, module):
+    if not isinstance(ids, list) or not ids or any(
+        not isinstance(item, str) or not item.startswith(module + ".")
+        or len(item.split(".")) != 3 for item in ids
+    ):
+        raise ValueError("missing or noncanonical test IDs")
+    if len(set(ids)) != len(ids):
+        raise ValueError("duplicate test IDs")
+
+
+def _partitions(ids, module, groups):
+    _validate_ids(ids, module)
+    classes = [name for names in groups.values() for name in names]
+    if not groups or any(not names for names in groups.values()):
+        raise ValueError("empty partition")
+    if len(classes) != len(set(classes)):
+        raise ValueError("duplicate class assignment")
+    if set(classes) != {item.split(".")[1] for item in ids}:
+        raise ValueError("class assignments omit discovered classes or contain unknown classes")
+    return {label: [item for item in ids if item.split(".")[1] in names]
+            for label, names in groups.items()}
+
+
+class _RecordingResult(unittest.TextTestResult):
+    """Record callbacks without replacing unittest's fixture or outcome handling."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.started_ids = []
+        self.terminals = []
+        self.fixture_events = []
+        self.active = {}
+
+    def startTest(self, test):
+        identifier = test.id()
+        if identifier in self.started_ids:
+            raise ValueError("duplicate method start: " + identifier)
+        self.started_ids.append(identifier)
+        self.active[identifier] = {"started": time.monotonic(), "events": []}
+        super().startTest(test)
+
+    def _event(self, test, kind, err=None, detail=None):
+        event = {"kind": kind}
+        if err is not None:
+            event["traceback"] = "".join(traceback.format_exception(*err))
+        if detail is not None:
+            event["detail"] = detail
+        owner = getattr(test, "test_case", test)
+        active = self.active.get(owner.id())
+        if active is None:
+            self.fixture_events.append({"id": test.id(), **event})
+        else:
+            active["events"].append(event)
+
+    def stopTest(self, test):
+        active = self.active.pop(test.id())
+        self.terminals.append({
+            "id": test.id(), "events": active["events"],
+            "lifecycle_seconds": time.monotonic() - active["started"],
+        })
+        super().stopTest(test)
+
+    def addSuccess(self, test):
+        self._event(test, "success")
+        super().addSuccess(test)
+
+    def addFailure(self, test, err):
+        self._event(test, "failure", err)
+        super().addFailure(test, err)
+
+    def addError(self, test, err):
+        self._event(test, "error", err)
+        super().addError(test, err)
+
+    def addSkip(self, test, reason):
+        self._event(test, "skip", detail=reason)
+        if getattr(type(test), "__unittest_skip__", False):
+            self.fixture_events.append({"id": test.id(), "kind": "class_skip", "detail": reason})
+        super().addSkip(test, reason)
+
+    def addExpectedFailure(self, test, err):
+        self._event(test, "expected_failure", err)
+        super().addExpectedFailure(test, err)
+
+    def addUnexpectedSuccess(self, test):
+        self._event(test, "unexpected_success")
+        super().addUnexpectedSuccess(test)
+
+    def addSubTest(self, test, subtest, err):
+        kind = "subtest_success" if err is None else (
+            "subtest_failure" if issubclass(err[0], test.failureException)
+            else "subtest_error"
+        )
+        self._event(test, kind, err, str(subtest))
+        super().addSubTest(test, subtest, err)
+
+
+def _check_receipt(receipt, request):
+    if not isinstance(receipt, dict) or receipt.get("identity") != request["identity"]:
+        raise ValueError("missing or stale receipt identity")
+    if receipt.get("complete") is not True or "error" not in receipt or receipt["error"] is not None:
+        raise ValueError("child receipt is incomplete or reports an error")
+    def check_seconds(value):
+        if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
+            raise ValueError("missing or malformed timing")
+
+    for key in ("import_seconds", "loader_seconds"):
+        check_seconds(receipt.get(key))
+    ids = receipt.get("discovered_ids")
+    _validate_ids(ids, request["identity"]["module"])
+    if request["phase"] == "discover":
+        return
+    if ids != request["all_ids"]:
+        raise ValueError("discovery changed between interpreters")
+    expected = request["expected_ids"]
+    _validate_ids(expected, request["identity"]["module"])
+    if receipt.get("started_ids") != expected:
+        raise ValueError("started method coverage differs from assignment")
+    terminals = receipt.get("terminals")
+    if not isinstance(terminals, list) or [row.get("id") for row in terminals] != expected:
+        raise ValueError("terminal method coverage differs from assignment")
+    if receipt.get("fixture_events") != []:
+        raise ValueError("class/module fixture failure or skip")
+    for key in ("suite_seconds", "fixture_and_framework_residual_seconds"):
+        check_seconds(receipt.get(key))
+    allowed = {"success", "subtest_success"}
+    if request["allow_method_skips"]:
+        allowed.add("skip")
+    for row in terminals:
+        check_seconds(row.get("lifecycle_seconds"))
+        events = row.get("events")
+        if not isinstance(events, list) or not events or any(
+            not isinstance(event, dict) or event.get("kind") not in allowed
+            for event in events
+        ):
+            raise ValueError("nonpassing or missing method outcome")
+        if not any(event["kind"] in {"success", "skip"} for event in events):
+            raise ValueError("method has no final outcome callback")
+
+
+def _child(request_path):
+    request = json.loads(request_path.read_text(encoding="utf-8"))
+    identity = request["identity"]
+    directory = request_path.parent
+    _write_new(directory / "started.json", {"identity": identity, "complete": False})
+    receipt = {"identity": identity, "complete": False, "error": None}
+    try:
+        source = Path(identity["source"])
+        if _source_digest(Path(__file__).resolve()) != identity["helper_sha256"]:
+            raise ValueError("helper hash changed before child execution")
+        if _source_digest(source) != identity["source_sha256"]:
+            raise ValueError("source hash changed before import")
+        if sys.executable != identity["python_executable"] or platform.platform() != identity["platform"]:
+            raise ValueError("child interpreter or platform differs")
+        sys.path.insert(0, str(source.parent))
+        started = time.monotonic()
+        module = importlib.import_module(identity["module"])
+        receipt["import_seconds"] = time.monotonic() - started
+        if Path(module.__file__).resolve() != source.resolve():
+            raise ValueError("canonical module resolved to a different source")
+        started = time.monotonic()
+        loader = unittest.TestLoader()
+        discovered = list(_flatten(loader.loadTestsFromModule(module)))
+        receipt["loader_seconds"] = time.monotonic() - started
+        if loader.errors:
+            raise ValueError("unittest loader errors: " + "\n".join(loader.errors))
+        ids = [test.id() for test in discovered]
+        _validate_ids(ids, identity["module"])
+        receipt["discovered_ids"] = ids
+        if request["phase"] == "run":
+            if ids != request["all_ids"]:
+                raise ValueError("worker discovery differs from initial discovery")
+            expected = request["expected_ids"]
+            selected = [test for test in discovered if test.id() in expected]
+            if [test.id() for test in selected] != expected:
+                raise ValueError("worker selection differs from assignment")
+            started = time.monotonic()
+            result = unittest.TextTestRunner(
+                verbosity=2, resultclass=_RecordingResult
+            ).run(unittest.TestSuite(selected))
+            elapsed = time.monotonic() - started
+            receipt.update(
+                started_ids=result.started_ids, terminals=result.terminals,
+                fixture_events=result.fixture_events, suite_seconds=elapsed,
+                fixture_and_framework_residual_seconds=max(
+                    0.0, elapsed - sum(row["lifecycle_seconds"] for row in result.terminals)
+                ),
+            )
+        if _source_digest(source) != identity["source_sha256"]:
+            raise ValueError("source changed during child execution")
+        if _source_digest(Path(__file__).resolve()) != identity["helper_sha256"]:
+            raise ValueError("helper changed during child execution")
+        receipt["complete"] = True
+        _check_receipt(receipt, request)
+    except BaseException:
+        receipt["error"] = traceback.format_exc()
+        print(receipt["error"], file=sys.stderr)
+    _write_new(directory / "receipt.json", receipt)
+    return 0 if receipt["complete"] and receipt["error"] is None else 1
+
+
+def _stop_owned(process):
+    if process.poll() is not None:
+        return
+    try:
+        if os.name == "posix":
+            os.killpg(process.pid, signal.SIGTERM)
+        else:
+            process.terminate()
+    except ProcessLookupError:
+        process.wait()
+        return
+    try:
+        process.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        try:
+            if os.name == "posix":
+                os.killpg(process.pid, signal.SIGKILL)
+            else:
+                process.kill()
+        except ProcessLookupError:
+            pass
+        process.wait()
+
+
+def _run_commands(jobs, workers):
+    """Only these newly launched process groups are stopped on interruption."""
+    if workers not in (1, 2):
+        raise ValueError("workers must be one or two")
+    active = []
+    pending = list(jobs)
+    records = []
+
+    def finish(entry):
+        process, handle, started, directory, command = entry
+        handle.close()
+        record = {"command": command, "returncode": process.returncode,
+                  "wall_seconds": time.monotonic() - started}
+        _write_new(directory / "process.json", record)
+        records.append(record)
+
+    try:
+        while pending or active:
+            while pending and len(active) < workers:
+                directory, command = pending.pop(0)
+                handle = (directory / "output.log").open("x", encoding="utf-8")
+                started = time.monotonic()
+                try:
+                    process = subprocess.Popen(
+                        command, cwd=ROOT, stdout=handle, stderr=subprocess.STDOUT,
+                        start_new_session=os.name == "posix",
+                    )
+                except BaseException:
+                    handle.close()
+                    raise
+                active.append((process, handle, started, directory, command))
+            completed = [entry for entry in active if entry[0].poll() is not None]
+            for entry in completed:
+                active.remove(entry)
+                finish(entry)
+            if active:
+                time.sleep(0.05)
+    finally:
+        cleanup_error = None
+        for entry in active:
+            try:
+                _stop_owned(entry[0])
+            except BaseException as error:
+                cleanup_error = error
+            try:
+                finish(entry)
+            except BaseException as error:
+                cleanup_error = error
+        if cleanup_error is not None:
+            raise cleanup_error
+    return records
+
+
+def _job(directory, request):
+    directory.mkdir()
+    request_path = directory / "request.json"
+    _write_new(request_path, request)
+    return directory, [sys.executable, str(Path(__file__).resolve()), "_child", str(request_path)]
+
+
+def _collect(directory, request):
+    process = json.loads((directory / "process.json").read_text(encoding="utf-8"))
+    if type(process.get("returncode")) is not int or process["returncode"] != 0:
+        raise ValueError("child process did not exit successfully: " + str(directory))
+    receipt = json.loads((directory / "receipt.json").read_text(encoding="utf-8"))
+    _check_receipt(receipt, request)
+    return receipt
+
+
+def _schedule(source, module, groups, output, metadata, *, workers=2,
+              canary_class=None, allow_method_skips=False):
+    """Private seam for owned synthetic controls; the public CLI fixes Stage 3."""
+    source = source.resolve()
+    output = _fresh_output(output)
+    started = time.monotonic()
+    mode = "helper-canary" if canary_class is not None else "full"
+    identity = {
+        "run_id": str(uuid.uuid4()), "source": str(source.resolve()), "module": module,
+        "source_sha256": _source_digest(source),
+        "partition_sha256": _digest({"groups": groups, "canary_class": canary_class}),
+        "coverage_mode": mode, "checkout_sha": metadata["checkout_sha"],
+        "method_skip_policy": "allow" if allow_method_skips else "reject",
+        "reported_pr_head_sha": metadata["reported_pr_head_sha"],
+        "python_executable": metadata["python_executable"], "platform": metadata["platform"],
+        "helper_sha256": metadata["helper_sha256"],
+    }
+    report = {"identity": identity, "metadata": metadata, "success": False,
+              "full_coverage": False, "partitions": {}, "error": None}
+    _write_new(output / "started.json", report)
+    try:
+        discovery = {"phase": "discover", "identity": {**identity, "partition": "discovery"}}
+        _run_commands([_job(output / "discovery", discovery)], 1)
+        ids = _collect(output / "discovery", discovery)["discovered_ids"]
+        assignments = _partitions(ids, module, groups)
+        if canary_class is not None:
+            selected = [item for item in ids if item.split(".")[1] == canary_class]
+            if len(selected) != 3:
+                raise ValueError("helper canary must contain exactly three discovered methods")
+            assignments = {"helper-canary": selected}
+        report["discovered_ids"] = ids
+        report["assigned_ids"] = [item for values in assignments.values() for item in values]
+        requests = {}
+        jobs = []
+        for label, expected in assignments.items():
+            request = {
+                "phase": "run", "identity": {**identity, "partition": label},
+                "all_ids": ids, "expected_ids": expected,
+                "allow_method_skips": allow_method_skips,
+            }
+            requests[label] = request
+            jobs.append(_job(output / label, request))
+        _run_commands(jobs, workers)
+        errors = []
+        for label, request in requests.items():
+            try:
+                report["partitions"][label] = _collect(output / label, request)
+            except (OSError, ValueError, TypeError, AttributeError) as error:
+                errors.append(str(error))
+        if errors:
+            raise ValueError("; ".join(errors))
+        if _source_digest(source) != identity["source_sha256"]:
+            raise ValueError("source changed during scheduling")
+        if _source_digest(Path(__file__).resolve()) != identity["helper_sha256"]:
+            raise ValueError("helper changed during scheduling")
+        report["success"] = True
+        report["full_coverage"] = mode == "full"
+    except BaseException:
+        report["error"] = traceback.format_exc()
+    report["parent_makespan_seconds"] = time.monotonic() - started
+    _write_new(output / "summary.json", report)
+    return report
+
+
+def _suite(output, name, command, metadata, attempt_role):
+    output = _fresh_output(output)
+    identity = {"run_id": str(uuid.uuid4()), "suite": name, "attempt_role": attempt_role,
+                "command_sha256": _digest(command), "helper_sha256": metadata["helper_sha256"]}
+    _write_new(output / "started.json", {"identity": identity, "metadata": metadata})
+    report = {"identity": identity, "metadata": metadata, "success": False,
+              "coverage_verified": False, "error": None}
+    try:
+        report.update(_run_commands([(output, command)], 1)[0])
+        if _source_digest(Path(__file__).resolve()) != identity["helper_sha256"]:
+            raise ValueError("helper changed during suite execution")
+        report["success"] = report["returncode"] == 0
+    except BaseException:
+        report["error"] = traceback.format_exc()
+    _write_new(output / "summary.json", report)
+    log = output / "output.log"
+    if log.exists():
+        with log.open(encoding="utf-8", errors="replace") as handle:
+            for line in handle:
+                sys.stdout.write(line)
+    return report
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    subparsers = parser.add_subparsers(dest="mode", required=True)
+    child = subparsers.add_parser("_child", help=argparse.SUPPRESS)
+    child.add_argument("request", type=Path)
+    for mode in ("stage3", "suite"):
+        subparser = subparsers.add_parser(mode)
+        subparser.add_argument("--output-dir", required=True, type=Path)
+        subparser.add_argument("--checkout-sha")
+        subparser.add_argument("--pr-head-sha")
+        if mode == "stage3":
+            subparser.add_argument("--canary", action="store_true")
+            subparser.add_argument("--workers", type=int, choices=(1, 2), default=2)
+        else:
+            subparser.add_argument("--name", required=True)
+            subparser.add_argument("--attempt-role", choices=("primary", "diagnostic"), default="primary")
+            subparser.add_argument("command", nargs=argparse.REMAINDER)
+    args = parser.parse_args(argv)
+    if args.mode == "_child":
+        return _child(args.request)
+    metadata = _metadata(args.checkout_sha, args.pr_head_sha)
+    if args.mode == "stage3":
+        report = _schedule(
+            ROOT / "scripts" / (MODULE + ".py"), MODULE, GROUPS,
+            args.output_dir, metadata, workers=args.workers,
+            canary_class=HELPER_CLASS if args.canary else None,
+        )
+    else:
+        command = args.command[1:] if args.command[:1] == ["--"] else args.command
+        if not command:
+            parser.error("suite requires an exact command after --")
+        report = _suite(args.output_dir, args.name, command, metadata, args.attempt_role)
+    print(json.dumps({"success": report["success"], "summary": str(args.output_dir / "summary.json")}))
+    if args.mode == "suite" and report.get("error") is None and isinstance(report.get("returncode"), int):
+        code = report["returncode"]
+        return code if code >= 0 else 128 - code
+    return 0 if report["success"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

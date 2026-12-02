@@ -1,0 +1,19 @@
+{
+  "inputs_unchanged": true,
+  "input_count": 1552,
+  "gate_seconds": 131.82755095800002,
+  "coordination_link": "restored",
+  "owned_wrapper_child_cleanup": {
+    "error": null,
+    "group_absent_verified": true,
+    "leader_reaped": true,
+    "process_group": 53333,
+    "signals": [
+      "SIGTERM"
+    ],
+    "status": "group_absent"
+  },
+  "remaining_owned_processes": [],
+  "scientific_execution": false,
+  "prior_check_note": "Initial inline broad substring process check matched its own bash command text and failed; this read-only check restricts to Python executable processes."
+}

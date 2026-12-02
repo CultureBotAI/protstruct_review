@@ -1,0 +1,18 @@
+{
+  "helper_sha256": "b689504eb06e00787d9a275da6717e54ac739dc5e528b54c66518c64315f6f3a",
+  "baseline_success": true,
+  "cases": {
+    "log_replaced": {
+      "accepted": true
+    },
+    "child_startup_complete_removed": {
+      "accepted": true
+    },
+    "child_startup_complete_true": {
+      "accepted": true
+    },
+    "root_startup_promoted": {
+      "accepted": true
+    }
+  }
+}

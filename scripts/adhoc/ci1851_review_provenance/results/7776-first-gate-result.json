@@ -1,0 +1,100 @@
+{
+  "at": "2026-12-01T05:54:03.023659+00:00",
+  "cwd": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749",
+  "commands": [
+    [
+      "/Users/marcin/.local/bin/uv",
+      "run",
+      "--locked",
+      "--offline",
+      "--python",
+      "3.12",
+      "--extra",
+      "benchmark",
+      "--",
+      "bash",
+      "--noprofile",
+      "--norc",
+      "scripts/validate.sh"
+    ],
+    [
+      "/Users/marcin/.local/bin/uv",
+      "run",
+      "--locked",
+      "--offline",
+      "--python",
+      "3.12",
+      "--extra",
+      "benchmark",
+      "--extra",
+      "slides",
+      "--",
+      "python",
+      "scripts/test_slides_2026_11_06.py"
+    ],
+    [
+      "/Users/marcin/.local/bin/uv",
+      "run",
+      "--locked",
+      "--offline",
+      "--python",
+      "3.12",
+      "--extra",
+      "benchmark",
+      "--extra",
+      "slides",
+      "--",
+      "python",
+      "scripts/test_phenix_stage4_plots.py"
+    ],
+    [
+      "/Users/marcin/.local/bin/uv",
+      "run",
+      "--locked",
+      "--offline",
+      "--python",
+      "3.12",
+      "--extra",
+      "benchmark",
+      "--extra",
+      "slides",
+      "--",
+      "python",
+      "scripts/test_phenix_stage4_bundle.py"
+    ]
+  ],
+  "removed_environment_keys": [
+    "LD_LIBRARY_PATH"
+  ],
+  "scope": "Existing hermetic QC only; no new scientific REFMAC follow-up, vendor execution, network or model calls",
+  "steps": [
+    {
+      "argv": [
+        "/Users/marcin/.local/bin/uv",
+        "run",
+        "--locked",
+        "--offline",
+        "--python",
+        "3.12",
+        "--extra",
+        "benchmark",
+        "--",
+        "bash",
+        "--noprofile",
+        "--norc",
+        "scripts/validate.sh"
+      ],
+      "returncode": 1,
+      "wall_seconds": 3291.628707166
+    }
+  ],
+  "interpreter": {
+    "version": [
+      3,
+      12,
+      11
+    ],
+    "executable": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/.venv/bin/python",
+    "optimize": 0
+  }
+}

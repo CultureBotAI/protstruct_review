@@ -1,0 +1,20 @@
+PASS  metacharacter path executes successfully
+PASS  argument reaches the child literally
+PASS  cwd with spaces/metacharacters is preserved
+PASS  shell command substitution never runs
+PASS  representative benchmark output remains parseable
+PASS  CCP4 setup path and exported metacharacters remain literal
+PASS  measured version output is never replaced by the configured path
+PASS  measured version provenance is labeled
+PASS  measured mismatch overrides a matching path hint
+PASS  empty expected-version directory is not an available tool
+PASS  configured-file availability is an explicit CCP4-style exception
+PASS  configured-file path inference is kept out of reported_version
+PASS  bare configured names are PATH-only, never cwd files
+PASS  driver imports toolchain from an isolated foreign cwd
+Traceback (most recent call last):
+  File "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/scripts/test_toolchain.py", line 212, in <module>
+    check("no runner invokes bash -c", not shell_calls)
+  File "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/scripts/test_toolchain.py", line 19, in check
+    raise AssertionError(label)
+AssertionError: no runner invokes bash -c

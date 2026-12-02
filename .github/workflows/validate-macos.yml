@@ -1,0 +1,159 @@
+name: Hermetic validation (macOS)
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PROTSTRUCT_CI_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+
+jobs:
+  remainder:
+    name: remainder (macos-latest)
+    runs-on: macos-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Initialize receipt root
+        run: |
+          printf 'CI1851_RECEIPTS_ROOT=%s\n' "${RUNNER_TEMP}/ci1851-macos-latest-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-remainder" >> "${GITHUB_ENV}"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
+        with:
+          version: "0.6.13"
+          enable-cache: true
+
+      - name: Sync locked development and benchmark environment
+        run: uv sync --locked --extra benchmark
+
+      - name: Verify Stage 4 plots without rendering dependencies
+        run: uv run --locked --extra benchmark -- python scripts/adhoc/ci_scheduling.py stage4 --suite plots --absence-probe --output-dir "${CI1851_RECEIPTS_ROOT}/probe-plots"
+
+      - name: Verify Stage 4 bundle without rendering dependencies
+        run: uv run --locked --extra benchmark -- python scripts/adhoc/ci_scheduling.py stage4 --suite bundle --absence-probe --output-dir "${CI1851_RECEIPTS_ROOT}/probe-bundle"
+
+      - name: Sync locked benchmark and rendering environment
+        run: uv sync --locked --extra benchmark --extra slides
+
+      - name: Run CI remainder with required rendering
+        env:
+          PROTSTRUCT_STAGE4_RENDER_REQUIRED: "1"
+          PROTSTRUCT_CI_TIMINGS_DIR: ${{ env.CI1851_RECEIPTS_ROOT }}/gate
+          SLIDES_DIAGNOSTICS_DIR: ${{ env.CI1851_RECEIPTS_ROOT }}/gate-slides-diagnostics
+        run: uv run --locked --extra benchmark --extra slides -- python scripts/adhoc/ci_scheduling.py ci-remainder --output-dir "${CI1851_RECEIPTS_ROOT}/remainder"
+
+      - name: Verify slide package provenance and figure determinism
+        env:
+          SLIDES_DIAGNOSTICS_DIR: ${{ env.CI1851_RECEIPTS_ROOT }}/slides-diagnostics
+        run: uv run --locked --extra benchmark --extra slides -- python scripts/adhoc/ci_scheduling.py suite --name test_slides_2026_11_06 --attempt-role primary --output-dir "${CI1851_RECEIPTS_ROOT}/oldslides" -- "${GITHUB_WORKSPACE}/.venv/bin/python" "${GITHUB_WORKSPACE}/scripts/test_slides_2026_11_06.py"
+
+      - name: Upload remainder receipts and logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ci1851-macos-latest-${{ github.run_id }}-${{ github.run_attempt }}-remainder
+          path: ${{ env.CI1851_RECEIPTS_ROOT }}
+          if-no-files-found: error
+
+  stage3:
+    name: stage3 (macos-latest, ${{ matrix.group }})
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [A, B, C, D]
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Initialize receipt root
+        env:
+          CI1851_STAGE3_GROUP: ${{ matrix.group }}
+        run: |
+          printf 'CI1851_RECEIPTS_ROOT=%s\n' "${RUNNER_TEMP}/ci1851-macos-latest-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-stage3-${CI1851_STAGE3_GROUP}" >> "${GITHUB_ENV}"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
+        with:
+          version: "0.6.13"
+          enable-cache: true
+
+      - name: Sync locked development and benchmark environment
+        run: uv sync --locked --extra benchmark
+
+      - name: Run Stage 3 group
+        run: uv run --locked --extra benchmark -- python scripts/adhoc/ci_scheduling.py stage3 --group "${{ matrix.group }}" --output-dir "${CI1851_RECEIPTS_ROOT}"
+
+      - name: Upload Stage 3 receipts and logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ci1851-macos-latest-${{ github.run_id }}-${{ github.run_attempt }}-stage3-${{ matrix.group }}
+          path: ${{ env.CI1851_RECEIPTS_ROOT }}
+          if-no-files-found: error
+
+  validate:
+    name: validate (macos-latest)
+    runs-on: macos-latest
+    needs: [remainder, stage3]
+    if: always()
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
+        with:
+          version: "0.6.13"
+          enable-cache: true
+
+      - name: Sync locked development and benchmark environment
+        run: uv sync --locked --extra benchmark
+
+      - name: Require both producer jobs to succeed
+        if: always()
+        env:
+          CI1851_REMAINDER_RESULT: ${{ needs.remainder.result }}
+          CI1851_STAGE3_RESULT: ${{ needs.stage3.result }}
+        run: |
+          test "${CI1851_REMAINDER_RESULT}" = "success"
+          test "${CI1851_STAGE3_RESULT}" = "success"
+
+      - name: Download producer receipts
+        if: always()
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: ci1851-macos-latest-${{ github.run_id }}-*-{stage3-*,remainder}
+          path: ${{ runner.temp }}/ci1851-macos-latest-${{ github.run_id }}-${{ github.run_attempt }}-inputs
+          merge-multiple: false
+
+      - name: Verify complete platform receipts
+        if: always()
+        env:
+          PROTSTRUCT_CI_REMAINDER_RESULT: ${{ needs.remainder.result }}
+          PROTSTRUCT_CI_STAGE3_RESULT: ${{ needs.stage3.result }}
+        run: uv run --locked --extra benchmark -- python scripts/adhoc/ci_scheduling.py ci-aggregate --artifacts-root "${{ runner.temp }}/ci1851-macos-latest-${{ github.run_id }}-${{ github.run_attempt }}-inputs" --output-dir "${{ runner.temp }}/ci1851-macos-latest-${{ github.run_id }}-${{ github.run_attempt }}-aggregate" --platform-label macos-latest
+
+      - name: Upload aggregate receipt and diagnostics
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ci1851-macos-latest-${{ github.run_id }}-${{ github.run_attempt }}-aggregate
+          path: ${{ runner.temp }}/ci1851-macos-latest-${{ github.run_id }}-${{ github.run_attempt }}-aggregate
+          if-no-files-found: error

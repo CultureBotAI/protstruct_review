@@ -1,0 +1,2 @@
+outer: ready pid=13065 pgid=13065
+outer: InterruptedError: received SIGTERM

@@ -1,0 +1,755 @@
+{
+  "assigned_ids": [
+    "test_phenix_stage3_bundle.TestPackagedDedupByteCarrierCodec.test_actual_component_evidence_round_trip_and_replay",
+    "test_phenix_stage3_bundle.TestPackagedDedupByteCarrierCodec.test_packaged_mmseqs2_and_usalign_bundle_codecs",
+    "test_phenix_stage3_bundle.TestPackagedDedupByteCarrierCodec.test_raw_bytes_carrier_round_trip_and_fail_closed_guards",
+    "test_phenix_stage3_bundle.TestPackagedDedupByteCarrierCodec.test_tuple_metadata_rejected_on_encode_and_mapping_decode",
+    "test_phenix_stage3_bundle.TestPrimaryRefinerWithinTierIndexHelper.test_bundle_verifier_failure_note_helper_preserves_value_error_and_formats_manifest_leaf_diff",
+    "test_phenix_stage3_bundle.TestPrimaryRefinerWithinTierIndexHelper.test_selected_mtz_observation_eligibility_guards",
+    "test_phenix_stage3_bundle.TestPrimaryRefinerWithinTierIndexHelper.test_zero_based_within_tier_index_mapping_and_strict_bounds",
+    "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_all_48_coordinate_inventories_t16_sequences_and_mutation_negatives",
+    "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_all_48_independent_mtz_resolution_and_asu_completeness_plus_negatives",
+    "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_deterministic_source_identity_json_summaries_and_result_free_flags",
+    "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_independent_cache_cleared_reconstruction_of_all_48_targets",
+    "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_neutral_raw_contents_and_complete_mtz_headers",
+    "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_raw_admission_cohort_quotas_and_rsleep_transform",
+    "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_supported_symmetry_setting_operator_and_cell_metric_guards",
+    "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_aggregate_admission_replay_and_status_negatives",
+    "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_aggregate_intake_receipt_strict_value_and_type_equality",
+    "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_aggregate_retained_copy_type_and_headline_bindings",
+    "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_aggregate_structural_source_bindings",
+    "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_category_and_representative_aliases",
+    "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_cross_component_source_swaps_and_coverage_omission_negatives",
+    "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_end_to_end_source_contract_assemblies_and_cross_component_joins",
+    "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_target_map_and_summary_view_boolean_strictness",
+    "test_phenix_stage3_bundle.TestReadonlyCheckerInventoryAndSymlinkImmutability.test_01_readonly_check_preserves_inventory_hashes_and_metadata_on_success_and_failures",
+    "test_phenix_stage3_bundle.TestReadonlyCheckerInventoryAndSymlinkImmutability.test_02_live_and_dangling_nested_file_and_directory_symlinks_refused_without_target_mutation",
+    "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_01_positive_retained_evaluator_index_and_full_disk_replay",
+    "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_02_missing_and_corrupt_source_and_index_coverage_guards",
+    "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_03_reciprocal_coherent_foreign_bytes_selector_aliases_and_bin_domain_guards",
+    "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_04_heavy_atom_coherent_foreign_model_and_role_swapped_guards",
+    "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_05_t05_covalent_coordinate_dictionary_and_policy_guards",
+    "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_06_t16_homodimer_lineage_headline_digest_and_unbound_stage2_guards",
+    "test_phenix_stage3_bundle.TestStage3HumanIntegrationAndBundlePackaging.test_bundle_payloads_write_check_and_directory_safety",
+    "test_phenix_stage3_bundle.TestStage3HumanIntegrationAndBundlePackaging.test_committed_default_stage3_bundle_readonly_verification",
+    "test_phenix_stage3_bundle.TestStage3HumanIntegrationAndBundlePackaging.test_human_allocation_seals_and_bounded_session_packet_projections",
+    "test_phenix_stage3_bundle.TestStage3HumanIntegrationAndBundlePackaging.test_human_and_custody_negative_controls_fail_closed",
+    "test_phenix_stage3_bundle.TestStage3HumanIntegrationAndBundlePackaging.test_session_coverage_ledger_and_runtime_custody_status_source_replay",
+    "test_phenix_stage3_bundle.TestStage3SourceCacheAndDependencyPins.test_external_pycache_prefix_confinement_and_restoration_on_success_and_failure",
+    "test_phenix_stage3_bundle.TestStage3SourceCacheAndDependencyPins.test_warm_cache_source_mutations_sequential_drift_and_dependency_guards"
+  ],
+  "discovered_ids": [
+    "test_phenix_stage3_bundle.TestPackagedDedupByteCarrierCodec.test_actual_component_evidence_round_trip_and_replay",
+    "test_phenix_stage3_bundle.TestPackagedDedupByteCarrierCodec.test_packaged_mmseqs2_and_usalign_bundle_codecs",
+    "test_phenix_stage3_bundle.TestPackagedDedupByteCarrierCodec.test_raw_bytes_carrier_round_trip_and_fail_closed_guards",
+    "test_phenix_stage3_bundle.TestPackagedDedupByteCarrierCodec.test_tuple_metadata_rejected_on_encode_and_mapping_decode",
+    "test_phenix_stage3_bundle.TestPrimaryRefinerWithinTierIndexHelper.test_bundle_verifier_failure_note_helper_preserves_value_error_and_formats_manifest_leaf_diff",
+    "test_phenix_stage3_bundle.TestPrimaryRefinerWithinTierIndexHelper.test_selected_mtz_observation_eligibility_guards",
+    "test_phenix_stage3_bundle.TestPrimaryRefinerWithinTierIndexHelper.test_zero_based_within_tier_index_mapping_and_strict_bounds",
+    "test_phenix_stage3_bundle.TestReadonlyCheckerInventoryAndSymlinkImmutability.test_01_readonly_check_preserves_inventory_hashes_and_metadata_on_success_and_failures",
+    "test_phenix_stage3_bundle.TestReadonlyCheckerInventoryAndSymlinkImmutability.test_02_live_and_dangling_nested_file_and_directory_symlinks_refused_without_target_mutation",
+    "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_01_positive_retained_evaluator_index_and_full_disk_replay",
+    "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_02_missing_and_corrupt_source_and_index_coverage_guards",
+    "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_03_reciprocal_coherent_foreign_bytes_selector_aliases_and_bin_domain_guards",
+    "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_04_heavy_atom_coherent_foreign_model_and_role_swapped_guards",
+    "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_05_t05_covalent_coordinate_dictionary_and_policy_guards",
+    "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_06_t16_homodimer_lineage_headline_digest_and_unbound_stage2_guards",
+    "test_phenix_stage3_bundle.TestStage3HumanIntegrationAndBundlePackaging.test_bundle_payloads_write_check_and_directory_safety",
+    "test_phenix_stage3_bundle.TestStage3HumanIntegrationAndBundlePackaging.test_committed_default_stage3_bundle_readonly_verification",
+    "test_phenix_stage3_bundle.TestStage3HumanIntegrationAndBundlePackaging.test_human_allocation_seals_and_bounded_session_packet_projections",
+    "test_phenix_stage3_bundle.TestStage3HumanIntegrationAndBundlePackaging.test_human_and_custody_negative_controls_fail_closed",
+    "test_phenix_stage3_bundle.TestStage3HumanIntegrationAndBundlePackaging.test_session_coverage_ledger_and_runtime_custody_status_source_replay",
+    "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_all_48_coordinate_inventories_t16_sequences_and_mutation_negatives",
+    "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_all_48_independent_mtz_resolution_and_asu_completeness_plus_negatives",
+    "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_deterministic_source_identity_json_summaries_and_result_free_flags",
+    "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_independent_cache_cleared_reconstruction_of_all_48_targets",
+    "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_neutral_raw_contents_and_complete_mtz_headers",
+    "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_raw_admission_cohort_quotas_and_rsleep_transform",
+    "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_supported_symmetry_setting_operator_and_cell_metric_guards",
+    "test_phenix_stage3_bundle.TestStage3SourceCacheAndDependencyPins.test_external_pycache_prefix_confinement_and_restoration_on_success_and_failure",
+    "test_phenix_stage3_bundle.TestStage3SourceCacheAndDependencyPins.test_warm_cache_source_mutations_sequential_drift_and_dependency_guards",
+    "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_aggregate_admission_replay_and_status_negatives",
+    "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_aggregate_intake_receipt_strict_value_and_type_equality",
+    "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_aggregate_retained_copy_type_and_headline_bindings",
+    "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_aggregate_structural_source_bindings",
+    "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_category_and_representative_aliases",
+    "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_cross_component_source_swaps_and_coverage_omission_negatives",
+    "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_end_to_end_source_contract_assemblies_and_cross_component_joins",
+    "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_target_map_and_summary_view_boolean_strictness"
+  ],
+  "error": null,
+  "full_coverage": true,
+  "identity": {
+    "checkout_sha": "2b834d5859b78df4f309fb98f5b86972826e777d",
+    "coverage_mode": "full",
+    "helper_sha256": "6e24702c52e0f105447bb73feb523c779f853428dc526aeddbbb6c6c21144a51",
+    "method_skip_policy": "reject",
+    "module": "test_phenix_stage3_bundle",
+    "partition_sha256": "9a3e27da39bdd4d2292c3b2c0c204b112ba19d5a0251b6587c972fcb579c28bd",
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "python_executable": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/.venv/bin/python",
+    "reported_pr_head_sha": null,
+    "run_id": "cf48bf29-21d3-4c19-ab83-e8236471e6cd",
+    "source": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/scripts/test_phenix_stage3_bundle.py",
+    "source_sha256": "e8b9ae76f71b9b9d6d9a9a540bfc2dd5e9e53f9fccb229d8cf97cbee97c0a18c"
+  },
+  "metadata": {
+    "checkout_sha": "2b834d5859b78df4f309fb98f5b86972826e777d",
+    "distributions": {
+      "biotite": "1.7.1",
+      "gemmi": "0.7.5",
+      "linkml-runtime": "1.9.5",
+      "numpy": "1.26.4",
+      "pydantic": "2.13.4"
+    },
+    "helper_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/scripts/adhoc/ci_scheduling.py",
+    "helper_sha256": "6e24702c52e0f105447bb73feb523c779f853428dc526aeddbbb6c6c21144a51",
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "python_executable": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/.venv/bin/python",
+    "python_version": "3.12.11 (main, Oct 10 2026, 16:35:46) [Clang 21.0.0 (clang-2100.3.34.2)]",
+    "reported_ci": {},
+    "reported_pr_head_sha": null
+  },
+  "parent_makespan_seconds": 1844.257530249888,
+  "partitions": {
+    "A": {
+      "complete": true,
+      "discovered_ids": [
+        "test_phenix_stage3_bundle.TestPackagedDedupByteCarrierCodec.test_actual_component_evidence_round_trip_and_replay",
+        "test_phenix_stage3_bundle.TestPackagedDedupByteCarrierCodec.test_packaged_mmseqs2_and_usalign_bundle_codecs",
+        "test_phenix_stage3_bundle.TestPackagedDedupByteCarrierCodec.test_raw_bytes_carrier_round_trip_and_fail_closed_guards",
+        "test_phenix_stage3_bundle.TestPackagedDedupByteCarrierCodec.test_tuple_metadata_rejected_on_encode_and_mapping_decode",
+        "test_phenix_stage3_bundle.TestPrimaryRefinerWithinTierIndexHelper.test_bundle_verifier_failure_note_helper_preserves_value_error_and_formats_manifest_leaf_diff",
+        "test_phenix_stage3_bundle.TestPrimaryRefinerWithinTierIndexHelper.test_selected_mtz_observation_eligibility_guards",
+        "test_phenix_stage3_bundle.TestPrimaryRefinerWithinTierIndexHelper.test_zero_based_within_tier_index_mapping_and_strict_bounds",
+        "test_phenix_stage3_bundle.TestReadonlyCheckerInventoryAndSymlinkImmutability.test_01_readonly_check_preserves_inventory_hashes_and_metadata_on_success_and_failures",
+        "test_phenix_stage3_bundle.TestReadonlyCheckerInventoryAndSymlinkImmutability.test_02_live_and_dangling_nested_file_and_directory_symlinks_refused_without_target_mutation",
+        "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_01_positive_retained_evaluator_index_and_full_disk_replay",
+        "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_02_missing_and_corrupt_source_and_index_coverage_guards",
+        "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_03_reciprocal_coherent_foreign_bytes_selector_aliases_and_bin_domain_guards",
+        "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_04_heavy_atom_coherent_foreign_model_and_role_swapped_guards",
+        "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_05_t05_covalent_coordinate_dictionary_and_policy_guards",
+        "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_06_t16_homodimer_lineage_headline_digest_and_unbound_stage2_guards",
+        "test_phenix_stage3_bundle.TestStage3HumanIntegrationAndBundlePackaging.test_bundle_payloads_write_check_and_directory_safety",
+        "test_phenix_stage3_bundle.TestStage3HumanIntegrationAndBundlePackaging.test_committed_default_stage3_bundle_readonly_verification",
+        "test_phenix_stage3_bundle.TestStage3HumanIntegrationAndBundlePackaging.test_human_allocation_seals_and_bounded_session_packet_projections",
+        "test_phenix_stage3_bundle.TestStage3HumanIntegrationAndBundlePackaging.test_human_and_custody_negative_controls_fail_closed",
+        "test_phenix_stage3_bundle.TestStage3HumanIntegrationAndBundlePackaging.test_session_coverage_ledger_and_runtime_custody_status_source_replay",
+        "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_all_48_coordinate_inventories_t16_sequences_and_mutation_negatives",
+        "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_all_48_independent_mtz_resolution_and_asu_completeness_plus_negatives",
+        "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_deterministic_source_identity_json_summaries_and_result_free_flags",
+        "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_independent_cache_cleared_reconstruction_of_all_48_targets",
+        "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_neutral_raw_contents_and_complete_mtz_headers",
+        "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_raw_admission_cohort_quotas_and_rsleep_transform",
+        "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_supported_symmetry_setting_operator_and_cell_metric_guards",
+        "test_phenix_stage3_bundle.TestStage3SourceCacheAndDependencyPins.test_external_pycache_prefix_confinement_and_restoration_on_success_and_failure",
+        "test_phenix_stage3_bundle.TestStage3SourceCacheAndDependencyPins.test_warm_cache_source_mutations_sequential_drift_and_dependency_guards",
+        "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_aggregate_admission_replay_and_status_negatives",
+        "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_aggregate_intake_receipt_strict_value_and_type_equality",
+        "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_aggregate_retained_copy_type_and_headline_bindings",
+        "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_aggregate_structural_source_bindings",
+        "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_category_and_representative_aliases",
+        "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_cross_component_source_swaps_and_coverage_omission_negatives",
+        "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_end_to_end_source_contract_assemblies_and_cross_component_joins",
+        "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_target_map_and_summary_view_boolean_strictness"
+      ],
+      "error": null,
+      "fixture_and_framework_residual_seconds": 5.531006793258712,
+      "fixture_events": [],
+      "identity": {
+        "checkout_sha": "2b834d5859b78df4f309fb98f5b86972826e777d",
+        "coverage_mode": "full",
+        "helper_sha256": "6e24702c52e0f105447bb73feb523c779f853428dc526aeddbbb6c6c21144a51",
+        "method_skip_policy": "reject",
+        "module": "test_phenix_stage3_bundle",
+        "partition": "A",
+        "partition_sha256": "9a3e27da39bdd4d2292c3b2c0c204b112ba19d5a0251b6587c972fcb579c28bd",
+        "platform": "macOS-27.2.1-arm64-arm-64bit",
+        "python_executable": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/.venv/bin/python",
+        "reported_pr_head_sha": null,
+        "run_id": "cf48bf29-21d3-4c19-ab83-e8236471e6cd",
+        "source": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/scripts/test_phenix_stage3_bundle.py",
+        "source_sha256": "e8b9ae76f71b9b9d6d9a9a540bfc2dd5e9e53f9fccb229d8cf97cbee97c0a18c"
+      },
+      "import_seconds": 0.8536840840242803,
+      "loader_seconds": 0.0002636250574141741,
+      "started_ids": [
+        "test_phenix_stage3_bundle.TestPackagedDedupByteCarrierCodec.test_actual_component_evidence_round_trip_and_replay",
+        "test_phenix_stage3_bundle.TestPackagedDedupByteCarrierCodec.test_packaged_mmseqs2_and_usalign_bundle_codecs",
+        "test_phenix_stage3_bundle.TestPackagedDedupByteCarrierCodec.test_raw_bytes_carrier_round_trip_and_fail_closed_guards",
+        "test_phenix_stage3_bundle.TestPackagedDedupByteCarrierCodec.test_tuple_metadata_rejected_on_encode_and_mapping_decode",
+        "test_phenix_stage3_bundle.TestPrimaryRefinerWithinTierIndexHelper.test_bundle_verifier_failure_note_helper_preserves_value_error_and_formats_manifest_leaf_diff",
+        "test_phenix_stage3_bundle.TestPrimaryRefinerWithinTierIndexHelper.test_selected_mtz_observation_eligibility_guards",
+        "test_phenix_stage3_bundle.TestPrimaryRefinerWithinTierIndexHelper.test_zero_based_within_tier_index_mapping_and_strict_bounds",
+        "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_all_48_coordinate_inventories_t16_sequences_and_mutation_negatives",
+        "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_all_48_independent_mtz_resolution_and_asu_completeness_plus_negatives",
+        "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_deterministic_source_identity_json_summaries_and_result_free_flags",
+        "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_independent_cache_cleared_reconstruction_of_all_48_targets",
+        "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_neutral_raw_contents_and_complete_mtz_headers",
+        "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_raw_admission_cohort_quotas_and_rsleep_transform",
+        "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_supported_symmetry_setting_operator_and_cell_metric_guards"
+      ],
+      "suite_seconds": 18.744575374992564,
+      "terminals": [
+        {
+          "events": [
+            {
+              "kind": "success"
+            }
+          ],
+          "id": "test_phenix_stage3_bundle.TestPackagedDedupByteCarrierCodec.test_actual_component_evidence_round_trip_and_replay",
+          "lifecycle_seconds": 2.1649697918910533
+        },
+        {
+          "events": [
+            {
+              "kind": "success"
+            }
+          ],
+          "id": "test_phenix_stage3_bundle.TestPackagedDedupByteCarrierCodec.test_packaged_mmseqs2_and_usalign_bundle_codecs",
+          "lifecycle_seconds": 0.005272082984447479
+        },
+        {
+          "events": [
+            {
+              "kind": "success"
+            }
+          ],
+          "id": "test_phenix_stage3_bundle.TestPackagedDedupByteCarrierCodec.test_raw_bytes_carrier_round_trip_and_fail_closed_guards",
+          "lifecycle_seconds": 0.00028908299282193184
+        },
+        {
+          "events": [
+            {
+              "kind": "success"
+            }
+          ],
+          "id": "test_phenix_stage3_bundle.TestPackagedDedupByteCarrierCodec.test_tuple_metadata_rejected_on_encode_and_mapping_decode",
+          "lifecycle_seconds": 0.0022848329972475767
+        },
+        {
+          "events": [
+            {
+              "kind": "success"
+            }
+          ],
+          "id": "test_phenix_stage3_bundle.TestPrimaryRefinerWithinTierIndexHelper.test_bundle_verifier_failure_note_helper_preserves_value_error_and_formats_manifest_leaf_diff",
+          "lifecycle_seconds": 0.02015054109506309
+        },
+        {
+          "events": [
+            {
+              "kind": "success"
+            }
+          ],
+          "id": "test_phenix_stage3_bundle.TestPrimaryRefinerWithinTierIndexHelper.test_selected_mtz_observation_eligibility_guards",
+          "lifecycle_seconds": 0.13012929097749293
+        },
+        {
+          "events": [
+            {
+              "kind": "success"
+            }
+          ],
+          "id": "test_phenix_stage3_bundle.TestPrimaryRefinerWithinTierIndexHelper.test_zero_based_within_tier_index_mapping_and_strict_bounds",
+          "lifecycle_seconds": 4.6457862481474876e-05
+        },
+        {
+          "events": [
+            {
+              "kind": "success"
+            }
+          ],
+          "id": "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_all_48_coordinate_inventories_t16_sequences_and_mutation_negatives",
+          "lifecycle_seconds": 1.6778179169632494
+        },
+        {
+          "events": [
+            {
+              "kind": "success"
+            }
+          ],
+          "id": "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_all_48_independent_mtz_resolution_and_asu_completeness_plus_negatives",
+          "lifecycle_seconds": 2.0874420839827508
+        },
+        {
+          "events": [
+            {
+              "kind": "success"
+            }
+          ],
+          "id": "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_deterministic_source_identity_json_summaries_and_result_free_flags",
+          "lifecycle_seconds": 0.02636420796625316
+        },
+        {
+          "events": [
+            {
+              "kind": "success"
+            }
+          ],
+          "id": "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_independent_cache_cleared_reconstruction_of_all_48_targets",
+          "lifecycle_seconds": 5.736371708102524
+        },
+        {
+          "events": [
+            {
+              "kind": "success"
+            }
+          ],
+          "id": "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_neutral_raw_contents_and_complete_mtz_headers",
+          "lifecycle_seconds": 0.035405667033046484
+        },
+        {
+          "events": [
+            {
+              "kind": "success"
+            }
+          ],
+          "id": "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_raw_admission_cohort_quotas_and_rsleep_transform",
+          "lifecycle_seconds": 1.213926208904013
+        },
+        {
+          "events": [
+            {
+              "kind": "success"
+            }
+          ],
+          "id": "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_supported_symmetry_setting_operator_and_cell_metric_guards",
+          "lifecycle_seconds": 0.11309870798140764
+        }
+      ]
+    },
+    "B": {
+      "complete": true,
+      "discovered_ids": [
+        "test_phenix_stage3_bundle.TestPackagedDedupByteCarrierCodec.test_actual_component_evidence_round_trip_and_replay",
+        "test_phenix_stage3_bundle.TestPackagedDedupByteCarrierCodec.test_packaged_mmseqs2_and_usalign_bundle_codecs",
+        "test_phenix_stage3_bundle.TestPackagedDedupByteCarrierCodec.test_raw_bytes_carrier_round_trip_and_fail_closed_guards",
+        "test_phenix_stage3_bundle.TestPackagedDedupByteCarrierCodec.test_tuple_metadata_rejected_on_encode_and_mapping_decode",
+        "test_phenix_stage3_bundle.TestPrimaryRefinerWithinTierIndexHelper.test_bundle_verifier_failure_note_helper_preserves_value_error_and_formats_manifest_leaf_diff",
+        "test_phenix_stage3_bundle.TestPrimaryRefinerWithinTierIndexHelper.test_selected_mtz_observation_eligibility_guards",
+        "test_phenix_stage3_bundle.TestPrimaryRefinerWithinTierIndexHelper.test_zero_based_within_tier_index_mapping_and_strict_bounds",
+        "test_phenix_stage3_bundle.TestReadonlyCheckerInventoryAndSymlinkImmutability.test_01_readonly_check_preserves_inventory_hashes_and_metadata_on_success_and_failures",
+        "test_phenix_stage3_bundle.TestReadonlyCheckerInventoryAndSymlinkImmutability.test_02_live_and_dangling_nested_file_and_directory_symlinks_refused_without_target_mutation",
+        "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_01_positive_retained_evaluator_index_and_full_disk_replay",
+        "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_02_missing_and_corrupt_source_and_index_coverage_guards",
+        "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_03_reciprocal_coherent_foreign_bytes_selector_aliases_and_bin_domain_guards",
+        "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_04_heavy_atom_coherent_foreign_model_and_role_swapped_guards",
+        "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_05_t05_covalent_coordinate_dictionary_and_policy_guards",
+        "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_06_t16_homodimer_lineage_headline_digest_and_unbound_stage2_guards",
+        "test_phenix_stage3_bundle.TestStage3HumanIntegrationAndBundlePackaging.test_bundle_payloads_write_check_and_directory_safety",
+        "test_phenix_stage3_bundle.TestStage3HumanIntegrationAndBundlePackaging.test_committed_default_stage3_bundle_readonly_verification",
+        "test_phenix_stage3_bundle.TestStage3HumanIntegrationAndBundlePackaging.test_human_allocation_seals_and_bounded_session_packet_projections",
+        "test_phenix_stage3_bundle.TestStage3HumanIntegrationAndBundlePackaging.test_human_and_custody_negative_controls_fail_closed",
+        "test_phenix_stage3_bundle.TestStage3HumanIntegrationAndBundlePackaging.test_session_coverage_ledger_and_runtime_custody_status_source_replay",
+        "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_all_48_coordinate_inventories_t16_sequences_and_mutation_negatives",
+        "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_all_48_independent_mtz_resolution_and_asu_completeness_plus_negatives",
+        "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_deterministic_source_identity_json_summaries_and_result_free_flags",
+        "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_independent_cache_cleared_reconstruction_of_all_48_targets",
+        "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_neutral_raw_contents_and_complete_mtz_headers",
+        "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_raw_admission_cohort_quotas_and_rsleep_transform",
+        "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_supported_symmetry_setting_operator_and_cell_metric_guards",
+        "test_phenix_stage3_bundle.TestStage3SourceCacheAndDependencyPins.test_external_pycache_prefix_confinement_and_restoration_on_success_and_failure",
+        "test_phenix_stage3_bundle.TestStage3SourceCacheAndDependencyPins.test_warm_cache_source_mutations_sequential_drift_and_dependency_guards",
+        "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_aggregate_admission_replay_and_status_negatives",
+        "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_aggregate_intake_receipt_strict_value_and_type_equality",
+        "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_aggregate_retained_copy_type_and_headline_bindings",
+        "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_aggregate_structural_source_bindings",
+        "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_category_and_representative_aliases",
+        "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_cross_component_source_swaps_and_coverage_omission_negatives",
+        "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_end_to_end_source_contract_assemblies_and_cross_component_joins",
+        "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_target_map_and_summary_view_boolean_strictness"
+      ],
+      "error": null,
+      "fixture_and_framework_residual_seconds": 157.9720299988985,
+      "fixture_events": [],
+      "identity": {
+        "checkout_sha": "2b834d5859b78df4f309fb98f5b86972826e777d",
+        "coverage_mode": "full",
+        "helper_sha256": "6e24702c52e0f105447bb73feb523c779f853428dc526aeddbbb6c6c21144a51",
+        "method_skip_policy": "reject",
+        "module": "test_phenix_stage3_bundle",
+        "partition": "B",
+        "partition_sha256": "9a3e27da39bdd4d2292c3b2c0c204b112ba19d5a0251b6587c972fcb579c28bd",
+        "platform": "macOS-27.2.1-arm64-arm-64bit",
+        "python_executable": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/.venv/bin/python",
+        "reported_pr_head_sha": null,
+        "run_id": "cf48bf29-21d3-4c19-ab83-e8236471e6cd",
+        "source": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/scripts/test_phenix_stage3_bundle.py",
+        "source_sha256": "e8b9ae76f71b9b9d6d9a9a540bfc2dd5e9e53f9fccb229d8cf97cbee97c0a18c"
+      },
+      "import_seconds": 0.8621561250183731,
+      "loader_seconds": 0.0002661249600350857,
+      "started_ids": [
+        "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_aggregate_admission_replay_and_status_negatives",
+        "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_aggregate_intake_receipt_strict_value_and_type_equality",
+        "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_aggregate_retained_copy_type_and_headline_bindings",
+        "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_aggregate_structural_source_bindings",
+        "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_category_and_representative_aliases",
+        "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_cross_component_source_swaps_and_coverage_omission_negatives",
+        "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_end_to_end_source_contract_assemblies_and_cross_component_joins",
+        "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_target_map_and_summary_view_boolean_strictness"
+      ],
+      "suite_seconds": 1842.3084366251715,
+      "terminals": [
+        {
+          "events": [
+            {
+              "kind": "success"
+            }
+          ],
+          "id": "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_aggregate_admission_replay_and_status_negatives",
+          "lifecycle_seconds": 346.24513354105875
+        },
+        {
+          "events": [
+            {
+              "kind": "success"
+            }
+          ],
+          "id": "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_aggregate_intake_receipt_strict_value_and_type_equality",
+          "lifecycle_seconds": 161.0746102919802
+        },
+        {
+          "events": [
+            {
+              "kind": "success"
+            }
+          ],
+          "id": "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_aggregate_retained_copy_type_and_headline_bindings",
+          "lifecycle_seconds": 329.3696475420147
+        },
+        {
+          "events": [
+            {
+              "kind": "success"
+            }
+          ],
+          "id": "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_aggregate_structural_source_bindings",
+          "lifecycle_seconds": 574.8679310001899
+        },
+        {
+          "events": [
+            {
+              "kind": "success"
+            }
+          ],
+          "id": "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_category_and_representative_aliases",
+          "lifecycle_seconds": 103.02400774997659
+        },
+        {
+          "events": [
+            {
+              "kind": "success"
+            }
+          ],
+          "id": "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_cross_component_source_swaps_and_coverage_omission_negatives",
+          "lifecycle_seconds": 34.001408291980624
+        },
+        {
+          "events": [
+            {
+              "kind": "success"
+            }
+          ],
+          "id": "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_end_to_end_source_contract_assemblies_and_cross_component_joins",
+          "lifecycle_seconds": 51.024875667179
+        },
+        {
+          "events": [
+            {
+              "kind": "success"
+            }
+          ],
+          "id": "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_target_map_and_summary_view_boolean_strictness",
+          "lifecycle_seconds": 84.7287925418932
+        }
+      ]
+    },
+    "C": {
+      "complete": true,
+      "discovered_ids": [
+        "test_phenix_stage3_bundle.TestPackagedDedupByteCarrierCodec.test_actual_component_evidence_round_trip_and_replay",
+        "test_phenix_stage3_bundle.TestPackagedDedupByteCarrierCodec.test_packaged_mmseqs2_and_usalign_bundle_codecs",
+        "test_phenix_stage3_bundle.TestPackagedDedupByteCarrierCodec.test_raw_bytes_carrier_round_trip_and_fail_closed_guards",
+        "test_phenix_stage3_bundle.TestPackagedDedupByteCarrierCodec.test_tuple_metadata_rejected_on_encode_and_mapping_decode",
+        "test_phenix_stage3_bundle.TestPrimaryRefinerWithinTierIndexHelper.test_bundle_verifier_failure_note_helper_preserves_value_error_and_formats_manifest_leaf_diff",
+        "test_phenix_stage3_bundle.TestPrimaryRefinerWithinTierIndexHelper.test_selected_mtz_observation_eligibility_guards",
+        "test_phenix_stage3_bundle.TestPrimaryRefinerWithinTierIndexHelper.test_zero_based_within_tier_index_mapping_and_strict_bounds",
+        "test_phenix_stage3_bundle.TestReadonlyCheckerInventoryAndSymlinkImmutability.test_01_readonly_check_preserves_inventory_hashes_and_metadata_on_success_and_failures",
+        "test_phenix_stage3_bundle.TestReadonlyCheckerInventoryAndSymlinkImmutability.test_02_live_and_dangling_nested_file_and_directory_symlinks_refused_without_target_mutation",
+        "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_01_positive_retained_evaluator_index_and_full_disk_replay",
+        "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_02_missing_and_corrupt_source_and_index_coverage_guards",
+        "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_03_reciprocal_coherent_foreign_bytes_selector_aliases_and_bin_domain_guards",
+        "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_04_heavy_atom_coherent_foreign_model_and_role_swapped_guards",
+        "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_05_t05_covalent_coordinate_dictionary_and_policy_guards",
+        "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_06_t16_homodimer_lineage_headline_digest_and_unbound_stage2_guards",
+        "test_phenix_stage3_bundle.TestStage3HumanIntegrationAndBundlePackaging.test_bundle_payloads_write_check_and_directory_safety",
+        "test_phenix_stage3_bundle.TestStage3HumanIntegrationAndBundlePackaging.test_committed_default_stage3_bundle_readonly_verification",
+        "test_phenix_stage3_bundle.TestStage3HumanIntegrationAndBundlePackaging.test_human_allocation_seals_and_bounded_session_packet_projections",
+        "test_phenix_stage3_bundle.TestStage3HumanIntegrationAndBundlePackaging.test_human_and_custody_negative_controls_fail_closed",
+        "test_phenix_stage3_bundle.TestStage3HumanIntegrationAndBundlePackaging.test_session_coverage_ledger_and_runtime_custody_status_source_replay",
+        "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_all_48_coordinate_inventories_t16_sequences_and_mutation_negatives",
+        "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_all_48_independent_mtz_resolution_and_asu_completeness_plus_negatives",
+        "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_deterministic_source_identity_json_summaries_and_result_free_flags",
+        "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_independent_cache_cleared_reconstruction_of_all_48_targets",
+        "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_neutral_raw_contents_and_complete_mtz_headers",
+        "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_raw_admission_cohort_quotas_and_rsleep_transform",
+        "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_supported_symmetry_setting_operator_and_cell_metric_guards",
+        "test_phenix_stage3_bundle.TestStage3SourceCacheAndDependencyPins.test_external_pycache_prefix_confinement_and_restoration_on_success_and_failure",
+        "test_phenix_stage3_bundle.TestStage3SourceCacheAndDependencyPins.test_warm_cache_source_mutations_sequential_drift_and_dependency_guards",
+        "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_aggregate_admission_replay_and_status_negatives",
+        "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_aggregate_intake_receipt_strict_value_and_type_equality",
+        "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_aggregate_retained_copy_type_and_headline_bindings",
+        "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_aggregate_structural_source_bindings",
+        "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_category_and_representative_aliases",
+        "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_cross_component_source_swaps_and_coverage_omission_negatives",
+        "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_end_to_end_source_contract_assemblies_and_cross_component_joins",
+        "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_target_map_and_summary_view_boolean_strictness"
+      ],
+      "error": null,
+      "fixture_and_framework_residual_seconds": 1.1770391671452671,
+      "fixture_events": [],
+      "identity": {
+        "checkout_sha": "2b834d5859b78df4f309fb98f5b86972826e777d",
+        "coverage_mode": "full",
+        "helper_sha256": "6e24702c52e0f105447bb73feb523c779f853428dc526aeddbbb6c6c21144a51",
+        "method_skip_policy": "reject",
+        "module": "test_phenix_stage3_bundle",
+        "partition": "C",
+        "partition_sha256": "9a3e27da39bdd4d2292c3b2c0c204b112ba19d5a0251b6587c972fcb579c28bd",
+        "platform": "macOS-27.2.1-arm64-arm-64bit",
+        "python_executable": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/.venv/bin/python",
+        "reported_pr_head_sha": null,
+        "run_id": "cf48bf29-21d3-4c19-ab83-e8236471e6cd",
+        "source": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/scripts/test_phenix_stage3_bundle.py",
+        "source_sha256": "e8b9ae76f71b9b9d6d9a9a540bfc2dd5e9e53f9fccb229d8cf97cbee97c0a18c"
+      },
+      "import_seconds": 0.795105290831998,
+      "loader_seconds": 0.00026216707192361355,
+      "started_ids": [
+        "test_phenix_stage3_bundle.TestReadonlyCheckerInventoryAndSymlinkImmutability.test_01_readonly_check_preserves_inventory_hashes_and_metadata_on_success_and_failures",
+        "test_phenix_stage3_bundle.TestReadonlyCheckerInventoryAndSymlinkImmutability.test_02_live_and_dangling_nested_file_and_directory_symlinks_refused_without_target_mutation",
+        "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_01_positive_retained_evaluator_index_and_full_disk_replay",
+        "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_02_missing_and_corrupt_source_and_index_coverage_guards",
+        "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_03_reciprocal_coherent_foreign_bytes_selector_aliases_and_bin_domain_guards",
+        "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_04_heavy_atom_coherent_foreign_model_and_role_swapped_guards",
+        "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_05_t05_covalent_coordinate_dictionary_and_policy_guards",
+        "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_06_t16_homodimer_lineage_headline_digest_and_unbound_stage2_guards",
+        "test_phenix_stage3_bundle.TestStage3HumanIntegrationAndBundlePackaging.test_bundle_payloads_write_check_and_directory_safety",
+        "test_phenix_stage3_bundle.TestStage3HumanIntegrationAndBundlePackaging.test_committed_default_stage3_bundle_readonly_verification",
+        "test_phenix_stage3_bundle.TestStage3HumanIntegrationAndBundlePackaging.test_human_allocation_seals_and_bounded_session_packet_projections",
+        "test_phenix_stage3_bundle.TestStage3HumanIntegrationAndBundlePackaging.test_human_and_custody_negative_controls_fail_closed",
+        "test_phenix_stage3_bundle.TestStage3HumanIntegrationAndBundlePackaging.test_session_coverage_ledger_and_runtime_custody_status_source_replay"
+      ],
+      "suite_seconds": 1125.8374581250828,
+      "terminals": [
+        {
+          "events": [
+            {
+              "kind": "success"
+            }
+          ],
+          "id": "test_phenix_stage3_bundle.TestReadonlyCheckerInventoryAndSymlinkImmutability.test_01_readonly_check_preserves_inventory_hashes_and_metadata_on_success_and_failures",
+          "lifecycle_seconds": 220.16830650018528
+        },
+        {
+          "events": [
+            {
+              "kind": "success"
+            }
+          ],
+          "id": "test_phenix_stage3_bundle.TestReadonlyCheckerInventoryAndSymlinkImmutability.test_02_live_and_dangling_nested_file_and_directory_symlinks_refused_without_target_mutation",
+          "lifecycle_seconds": 29.08519058395177
+        },
+        {
+          "events": [
+            {
+              "kind": "success"
+            }
+          ],
+          "id": "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_01_positive_retained_evaluator_index_and_full_disk_replay",
+          "lifecycle_seconds": 38.569453875068575
+        },
+        {
+          "events": [
+            {
+              "kind": "success"
+            }
+          ],
+          "id": "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_02_missing_and_corrupt_source_and_index_coverage_guards",
+          "lifecycle_seconds": 31.464984124992043
+        },
+        {
+          "events": [
+            {
+              "kind": "success"
+            }
+          ],
+          "id": "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_03_reciprocal_coherent_foreign_bytes_selector_aliases_and_bin_domain_guards",
+          "lifecycle_seconds": 26.57206391612999
+        },
+        {
+          "events": [
+            {
+              "kind": "success"
+            }
+          ],
+          "id": "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_04_heavy_atom_coherent_foreign_model_and_role_swapped_guards",
+          "lifecycle_seconds": 15.686378332786262
+        },
+        {
+          "events": [
+            {
+              "kind": "success"
+            }
+          ],
+          "id": "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_05_t05_covalent_coordinate_dictionary_and_policy_guards",
+          "lifecycle_seconds": 39.7294929579366
+        },
+        {
+          "events": [
+            {
+              "kind": "success"
+            }
+          ],
+          "id": "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_06_t16_homodimer_lineage_headline_digest_and_unbound_stage2_guards",
+          "lifecycle_seconds": 49.875495249871165
+        },
+        {
+          "events": [
+            {
+              "kind": "success"
+            }
+          ],
+          "id": "test_phenix_stage3_bundle.TestStage3HumanIntegrationAndBundlePackaging.test_bundle_payloads_write_check_and_directory_safety",
+          "lifecycle_seconds": 235.02176554105245
+        },
+        {
+          "events": [
+            {
+              "kind": "success"
+            }
+          ],
+          "id": "test_phenix_stage3_bundle.TestStage3HumanIntegrationAndBundlePackaging.test_committed_default_stage3_bundle_readonly_verification",
+          "lifecycle_seconds": 43.61359362490475
+        },
+        {
+          "events": [
+            {
+              "kind": "success"
+            }
+          ],
+          "id": "test_phenix_stage3_bundle.TestStage3HumanIntegrationAndBundlePackaging.test_human_allocation_seals_and_bounded_session_packet_projections",
+          "lifecycle_seconds": 10.256308292038739
+        },
+        {
+          "events": [
+            {
+              "kind": "success"
+            }
+          ],
+          "id": "test_phenix_stage3_bundle.TestStage3HumanIntegrationAndBundlePackaging.test_human_and_custody_negative_controls_fail_closed",
+          "lifecycle_seconds": 169.4005917920731
+        },
+        {
+          "events": [
+            {
+              "kind": "success"
+            }
+          ],
+          "id": "test_phenix_stage3_bundle.TestStage3HumanIntegrationAndBundlePackaging.test_session_coverage_ledger_and_runtime_custody_status_source_replay",
+          "lifecycle_seconds": 215.21679416694678
+        }
+      ]
+    },
+    "D": {
+      "complete": true,
+      "discovered_ids": [
+        "test_phenix_stage3_bundle.TestPackagedDedupByteCarrierCodec.test_actual_component_evidence_round_trip_and_replay",
+        "test_phenix_stage3_bundle.TestPackagedDedupByteCarrierCodec.test_packaged_mmseqs2_and_usalign_bundle_codecs",
+        "test_phenix_stage3_bundle.TestPackagedDedupByteCarrierCodec.test_raw_bytes_carrier_round_trip_and_fail_closed_guards",
+        "test_phenix_stage3_bundle.TestPackagedDedupByteCarrierCodec.test_tuple_metadata_rejected_on_encode_and_mapping_decode",
+        "test_phenix_stage3_bundle.TestPrimaryRefinerWithinTierIndexHelper.test_bundle_verifier_failure_note_helper_preserves_value_error_and_formats_manifest_leaf_diff",
+        "test_phenix_stage3_bundle.TestPrimaryRefinerWithinTierIndexHelper.test_selected_mtz_observation_eligibility_guards",
+        "test_phenix_stage3_bundle.TestPrimaryRefinerWithinTierIndexHelper.test_zero_based_within_tier_index_mapping_and_strict_bounds",
+        "test_phenix_stage3_bundle.TestReadonlyCheckerInventoryAndSymlinkImmutability.test_01_readonly_check_preserves_inventory_hashes_and_metadata_on_success_and_failures",
+        "test_phenix_stage3_bundle.TestReadonlyCheckerInventoryAndSymlinkImmutability.test_02_live_and_dangling_nested_file_and_directory_symlinks_refused_without_target_mutation",
+        "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_01_positive_retained_evaluator_index_and_full_disk_replay",
+        "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_02_missing_and_corrupt_source_and_index_coverage_guards",
+        "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_03_reciprocal_coherent_foreign_bytes_selector_aliases_and_bin_domain_guards",
+        "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_04_heavy_atom_coherent_foreign_model_and_role_swapped_guards",
+        "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_05_t05_covalent_coordinate_dictionary_and_policy_guards",
+        "test_phenix_stage3_bundle.TestRetainedEvaluatorReplayAndDiskControls.test_06_t16_homodimer_lineage_headline_digest_and_unbound_stage2_guards",
+        "test_phenix_stage3_bundle.TestStage3HumanIntegrationAndBundlePackaging.test_bundle_payloads_write_check_and_directory_safety",
+        "test_phenix_stage3_bundle.TestStage3HumanIntegrationAndBundlePackaging.test_committed_default_stage3_bundle_readonly_verification",
+        "test_phenix_stage3_bundle.TestStage3HumanIntegrationAndBundlePackaging.test_human_allocation_seals_and_bounded_session_packet_projections",
+        "test_phenix_stage3_bundle.TestStage3HumanIntegrationAndBundlePackaging.test_human_and_custody_negative_controls_fail_closed",
+        "test_phenix_stage3_bundle.TestStage3HumanIntegrationAndBundlePackaging.test_session_coverage_ledger_and_runtime_custody_status_source_replay",
+        "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_all_48_coordinate_inventories_t16_sequences_and_mutation_negatives",
+        "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_all_48_independent_mtz_resolution_and_asu_completeness_plus_negatives",
+        "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_deterministic_source_identity_json_summaries_and_result_free_flags",
+        "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_independent_cache_cleared_reconstruction_of_all_48_targets",
+        "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_neutral_raw_contents_and_complete_mtz_headers",
+        "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_raw_admission_cohort_quotas_and_rsleep_transform",
+        "test_phenix_stage3_bundle.TestStage3NeutralSourcePool.test_supported_symmetry_setting_operator_and_cell_metric_guards",
+        "test_phenix_stage3_bundle.TestStage3SourceCacheAndDependencyPins.test_external_pycache_prefix_confinement_and_restoration_on_success_and_failure",
+        "test_phenix_stage3_bundle.TestStage3SourceCacheAndDependencyPins.test_warm_cache_source_mutations_sequential_drift_and_dependency_guards",
+        "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_aggregate_admission_replay_and_status_negatives",
+        "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_aggregate_intake_receipt_strict_value_and_type_equality",
+        "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_aggregate_retained_copy_type_and_headline_bindings",
+        "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_aggregate_structural_source_bindings",
+        "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_category_and_representative_aliases",
+        "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_cross_component_source_swaps_and_coverage_omission_negatives",
+        "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_end_to_end_source_contract_assemblies_and_cross_component_joins",
+        "test_phenix_stage3_bundle.TestStage3SourceContractAssemblies.test_target_map_and_summary_view_boolean_strictness"
+      ],
+      "error": null,
+      "fixture_and_framework_residual_seconds": 8.766702376306057e-05,
+      "fixture_events": [],
+      "identity": {
+        "checkout_sha": "2b834d5859b78df4f309fb98f5b86972826e777d",
+        "coverage_mode": "full",
+        "helper_sha256": "6e24702c52e0f105447bb73feb523c779f853428dc526aeddbbb6c6c21144a51",
+        "method_skip_policy": "reject",
+        "module": "test_phenix_stage3_bundle",
+        "partition": "D",
+        "partition_sha256": "9a3e27da39bdd4d2292c3b2c0c204b112ba19d5a0251b6587c972fcb579c28bd",
+        "platform": "macOS-27.2.1-arm64-arm-64bit",
+        "python_executable": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/.venv/bin/python",
+        "reported_pr_head_sha": null,
+        "run_id": "cf48bf29-21d3-4c19-ab83-e8236471e6cd",
+        "source": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/scripts/test_phenix_stage3_bundle.py",
+        "source_sha256": "e8b9ae76f71b9b9d6d9a9a540bfc2dd5e9e53f9fccb229d8cf97cbee97c0a18c"
+      },
+      "import_seconds": 0.7574487079400569,
+      "loader_seconds": 0.0002627910580486059,
+      "started_ids": [
+        "test_phenix_stage3_bundle.TestStage3SourceCacheAndDependencyPins.test_external_pycache_prefix_confinement_and_restoration_on_success_and_failure",
+        "test_phenix_stage3_bundle.TestStage3SourceCacheAndDependencyPins.test_warm_cache_source_mutations_sequential_drift_and_dependency_guards"
+      ],
+      "suite_seconds": 405.06613762513734,
+      "terminals": [
+        {
+          "events": [
+            {
+              "kind": "success"
+            }
+          ],
+          "id": "test_phenix_stage3_bundle.TestStage3SourceCacheAndDependencyPins.test_external_pycache_prefix_confinement_and_restoration_on_success_and_failure",
+          "lifecycle_seconds": 0.9195025830995291
+        },
+        {
+          "events": [
+            {
+              "kind": "success"
+            }
+          ],
+          "id": "test_phenix_stage3_bundle.TestStage3SourceCacheAndDependencyPins.test_warm_cache_source_mutations_sequential_drift_and_dependency_guards",
+          "lifecycle_seconds": 404.14654737501405
+        }
+      ]
+    }
+  },
+  "success": true
+}

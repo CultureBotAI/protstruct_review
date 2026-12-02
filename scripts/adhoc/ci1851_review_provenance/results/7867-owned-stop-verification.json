@@ -1,0 +1,16 @@
+{
+  "at": "2026-12-01T07:41:08.070585+00:00",
+  "status": "DELIBERATELY_STOPPED_FOR_CONFIRMED_1863",
+  "input_count": 1536,
+  "inputs_unchanged": true,
+  "child_group_absent": true,
+  "coordination_link_restored": true,
+  "full_qc_passed": false,
+  "signal_count": 1,
+  "preflights_without_signal": [
+    7862,
+    7863,
+    7864
+  ],
+  "initial_inline_verification": "KeyError on assumed group_absent field; no result accepted; this verifier uses actual group_absent_verified schema"
+}

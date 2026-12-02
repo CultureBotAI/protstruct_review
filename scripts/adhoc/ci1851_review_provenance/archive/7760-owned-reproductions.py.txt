@@ -1,0 +1,91 @@
+"""Historical owned CI receipt reproductions; no scientific execution."""
+from pathlib import Path
+import hashlib
+import importlib.util
+import json
+import os
+import py_compile
+import shutil
+import subprocess
+import sys
+
+E = Path(__file__).resolve().parent
+OUT = E / "7760-owned-reproductions"
+OUT.mkdir(exist_ok=False)
+helper = E / "7760-reviewed-source/scripts/adhoc/ci_scheduling.py"
+expected = "290e9ed19f3a6fa27deecbedbb92f26891193fdc5edb39f68a67a21403e72e6d"
+if hashlib.sha256(helper.read_bytes()).hexdigest() != expected:
+    raise RuntimeError("Historical reviewed helper changed")
+spec = importlib.util.spec_from_file_location("owned_initial_scheduler", helper)
+scheduling = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(scheduling)
+
+fixture_dir = OUT / "stale-bytecode"
+fixture_dir.mkdir()
+fixture = fixture_dir / "owned_stale_fixture.py"
+passing = (
+    "import unittest\n"
+    "class TestOwned(unittest.TestCase):\n"
+    "    def test_one(self): self.assertTrue(True )\n"
+    "if __name__ == '__main__': unittest.main()\n"
+)
+failing = passing.replace("True ", "False")
+assert len(passing) == len(failing) and passing != failing
+(fixture_dir / "original-source.txt").write_text(passing)
+fixture.write_text(passing)
+before = fixture.stat()
+cached = Path(py_compile.compile(
+    str(fixture), doraise=True,
+    invalidation_mode=py_compile.PycInvalidationMode.TIMESTAMP,
+))
+fixture.write_text(failing)
+os.utime(fixture, ns=(before.st_atime_ns, before.st_mtime_ns))
+metadata = scheduling._metadata()
+report = scheduling._schedule(
+    fixture, "owned_stale_fixture", {"owned": ["TestOwned"]},
+    fixture_dir / "scheduled", metadata, workers=1,
+)
+direct = subprocess.run(
+    [sys.executable, str(fixture)], capture_output=True, text=True,
+    timeout=10,
+)
+(fixture_dir / "direct.stdout").write_text(direct.stdout)
+(fixture_dir / "direct.stderr").write_text(direct.stderr)
+result = {
+    "reviewed_helper_sha256": expected,
+    "stale_bytecode": {
+        "source_sha256": hashlib.sha256(fixture.read_bytes()).hexdigest(),
+        "cached_sha256": hashlib.sha256(cached.read_bytes()).hexdigest(),
+        "same_source_size": fixture.stat().st_size == before.st_size,
+        "same_source_mtime_ns": fixture.stat().st_mtime_ns == before.st_mtime_ns,
+        "scheduled_success": report["success"],
+        "scheduled_full_coverage": report["full_coverage"],
+        "receipt_source_matches_current_failing_bytes": report["identity"]["source_sha256"] == hashlib.sha256(fixture.read_bytes()).hexdigest(),
+        "direct_current_source_exit": direct.returncode,
+        "direct_failure_is_test_assertion": "AssertionError: False is not true" in direct.stderr,
+    },
+    "process_records": {},
+}
+original = E / "7759-stage3-canary/helper-canary"
+for name, process in {
+    "missing_fields": {"returncode": 0},
+    "foreign_invalid_fields": {
+        "returncode": 0, "command": ["unrelated-owned-placeholder"],
+        "wall_seconds": -1, "run_id": "foreign-owned-placeholder",
+    },
+}.items():
+    directory = OUT / name
+    shutil.copytree(original, directory)
+    (directory / "process.json").write_text(json.dumps(process) + "\n")
+    request = json.loads((directory / "request.json").read_text())
+    try:
+        scheduling._collect(directory, request)
+    except Exception as error:
+        result["process_records"][name] = {"accepted": False, "error": str(error)}
+    else:
+        result["process_records"][name] = {"accepted": True}
+(OUT / "results.json").write_text(json.dumps(result, indent=2) + "\n")
+assert result["stale_bytecode"]["scheduled_success"] is True
+assert direct.returncode != 0 and result["stale_bytecode"]["direct_failure_is_test_assertion"]
+assert all(row["accepted"] for row in result["process_records"].values())
+print(json.dumps(result, indent=2))

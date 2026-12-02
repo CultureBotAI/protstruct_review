@@ -1,0 +1,9 @@
+{
+  "at": "2026-12-01T10:24:36.355506+00:00",
+  "pid": 53329,
+  "signal": "SIGTERM",
+  "observed_process": "53329 49133 49022 Tue Dec  1 02:24:34 2026     /Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/.venv/bin/python /Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/scripts/adhoc/ci_scheduling.py suite --output-dir /Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/7749-ci-performance-1851/7941-final-ci-layout-root-qc/gate/primary-test_inventory_storage --name test_inventory_storage --attempt-role primary -- /Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/.venv/bin/python /Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/scripts/test_inventory_storage.py",
+  "observed_parent": "49133 49132 49022 Tue Dec  1 02:22:24 2026     bash --noprofile --norc scripts/validate.sh\n",
+  "dispatched": true,
+  "reason": "Filed1869 exact legacy-slide command mismatch; preserve incomplete7941 before expensive suites"
+}

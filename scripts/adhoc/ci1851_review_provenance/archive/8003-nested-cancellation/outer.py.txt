@@ -1,0 +1,56 @@
+import hashlib
+import json
+import os
+from pathlib import Path
+import signal
+import sys
+import time
+from datetime import datetime, timezone
+
+sys.dont_write_bytecode = True
+
+def save(name, value):
+    with (DIRECTORY / name).open("x", encoding="utf-8") as stream:
+        json.dump(value, stream, indent=2, sort_keys=True, default=repr)
+        stream.write("\n")
+
+def readiness():
+    save("ready.json", {
+        "run_id": RUN_ID,
+        "role": ROLE,
+        "pid": os.getpid(),
+        "pgid": os.getpgrp(),
+        "ppid": os.getppid(),
+        "utc": datetime.now(timezone.utc).isoformat(),
+        "monotonic": time.monotonic(),
+    })
+
+RUN_ID = '8003-9c0803f14d4b468686e2d0a6833c991a'
+ROLE = 'outer'
+DIRECTORY = Path('/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8000-pr1865-authorized-merge/8003-run/outer')
+HELPER = Path('/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/scripts/adhoc/ci_scheduling.py')
+HELPER_SHA = 'd48548390751ea50d0c4d626830ed2d2d89244b465fe658d3507a82706c38748'
+CHILD_DIRECTORY = Path('/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8000-pr1865-authorized-merge/8003-run/inner')
+CHILD_COMMAND = ['/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/.venv/bin/python', '/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8000-pr1865-authorized-merge/8003-run/inner.py']
+CHILD_IDENTITY = {'run_id': RUN_ID, 'partition': 'inner'}
+
+readiness()
+print(f"{ROLE}: ready pid={os.getpid()} pgid={os.getpgrp()}", flush=True)
+try:
+    if hashlib.sha256(HELPER.read_bytes()).hexdigest() != HELPER_SHA:
+        raise RuntimeError("Actual helper changed before import")
+    sys.path.insert(0, str(HELPER.parent))
+    import ci_scheduling as scheduling
+    if Path(scheduling.__file__).resolve() != HELPER.resolve():
+        raise RuntimeError("Imported an unexpected helper")
+    receipts = scheduling._run_commands(
+        [(CHILD_DIRECTORY, CHILD_COMMAND, CHILD_IDENTITY)], 1
+    )
+    save("supervisor-return.json", {"kind": "returned", "value": receipts})
+except BaseException as exc:
+    save("supervisor-return.json", {
+        "kind": "raised", "type": type(exc).__name__, "message": str(exc),
+        "monotonic": time.monotonic(),
+    })
+    print(f"{ROLE}: {type(exc).__name__}: {exc}", flush=True)
+    raise SystemExit(1)

@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/.venv/bin/python",
+    "-B",
+    "-c",
+    "import json,sys; print(json.dumps({\"version\":list(sys.version_info[:3]),\"executable\":sys.executable,\"optimize\":sys.flags.optimize}))"
+  ],
+  "measured": {
+    "version": [
+      3,
+      12,
+      11
+    ],
+    "executable": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/.venv/bin/python",
+    "optimize": 0
+  }
+}

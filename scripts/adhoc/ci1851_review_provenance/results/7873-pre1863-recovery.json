@@ -1,0 +1,10 @@
+{
+  "method": "Reverse only documented7866 edits; entire recovered file SHA-256 must match prior observed pin",
+  "helper_input_sha256": "4367e3a79897f130f10ed96d9bc4d46976f69d5306181c68750f86520a0e4822",
+  "tests_input_sha256": "828c23c359df0d4aab03576532a8abf45da47986324e5c796a62643330a48d5b",
+  "author_report": "reports/7866-safe-failed-log-forwarding.md",
+  "files": {
+    "7873-pre1863-helper.py.txt": "eeefc55727e9e7992142ddfe0a2c600d5ab4b2062c42b11eef6cfd80e54eaee5",
+    "7873-pre1863-tests.py.txt": "c4450f197d64717aef4444255834f95d8f4b34bf6a6b0c40866ca0b13d00b2fa"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "at": "2026-12-01T07:04:23.542157+00:00",
+  "status": "CANCELLED_BY_PRIMARY_FOR_NEW_AUTHORIZED_COVERAGE_CORRECTIONS",
+  "input_count": 1521,
+  "inputs_unchanged": true,
+  "coordination_link_restored": true,
+  "owned_child_group_absent": true,
+  "full_qc_passed": false,
+  "explicit_extras_executed": false
+}

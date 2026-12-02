@@ -1,0 +1,59 @@
+"""Owned local reproductions of two fixed CI receipt-review observations."""
+from pathlib import Path
+import hashlib
+import importlib.util
+import json
+import shutil
+import sys
+
+evidence = Path(__file__).resolve().parent
+root = evidence.parents[2]
+worktree = root / '.temp/ci-performance-wt-7749'
+source = worktree / 'scripts/adhoc/ci_scheduling.py'
+expected = 'b689504eb06e00787d9a275da6717e54ac739dc5e528b54c66518c64315f6f3a'
+assert hashlib.sha256(source.read_bytes()).hexdigest() == expected
+out = evidence / '7830-owned-reproductions'
+out.mkdir(exist_ok=False)
+shutil.copy2(source, out / 'reviewed-helper.py.txt')
+spec = importlib.util.spec_from_file_location('owned_ci_review7830', source)
+helper = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = helper
+spec.loader.exec_module(helper)
+fixture = out / 'owned_receipt_fixture.py'
+fixture.write_text('import unittest\nclass Owned(unittest.TestCase):\n    def test_one(self):\n        print("owned retained output")\n        self.assertEqual(2 + 2, 4)\n')
+metadata = helper._metadata()
+baseline = out / 'baseline'
+report = helper._schedule(fixture, 'owned_receipt_fixture', {'owned': ['Owned']}, baseline, metadata, workers=1)
+assert report['success'] and report['full_coverage']
+request = json.loads((baseline / 'owned/request.json').read_text())
+results = {'helper_sha256': expected, 'baseline_success': True, 'cases': {}}
+for name in ('log_replaced', 'child_startup_complete_removed', 'child_startup_complete_true', 'root_startup_promoted'):
+    case = out / name
+    shutil.copytree(baseline, case)
+    if name == 'log_replaced':
+        (case / 'owned/output.log').write_text('replacement of the retained log\n')
+    elif name.startswith('child_startup'):
+        p = case / 'owned/started.json'
+        data = json.loads(p.read_text())
+        if name.endswith('removed'):
+            data.pop('complete')
+        else:
+            data['complete'] = True
+        p.write_text(json.dumps(data))
+    else:
+        p = case / 'started.json'
+        data = json.loads(p.read_text())
+        data.update(success=True, full_coverage=True, error='unexpected startup error')
+        p.write_text(json.dumps(data))
+    try:
+        if name == 'root_startup_promoted':
+            helper._read_success(case)
+        else:
+            helper._collect(case / 'owned', request, producer_metadata=metadata,
+                            producer_directory=baseline / 'owned')
+        results['cases'][name] = {'accepted': True}
+    except Exception as error:
+        results['cases'][name] = {'accepted': False, 'error': repr(error)}
+assert hashlib.sha256(source.read_bytes()).hexdigest() == expected
+(out / 'result.json').write_text(json.dumps(results, indent=2) + '\n')
+print(json.dumps(results))

@@ -1,0 +1,137 @@
+{
+  "at": "2026-12-01T10:22:20.870614+00:00",
+  "cwd": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749",
+  "scope": "Owned hermetic validation only; no scientific/native/provider execution or downloads",
+  "recipe_sha256": "41cd3ca71b0e0ab980199f4f767c91baebd3bdda0659dd4cce4607e14d3b8f92",
+  "removed_environment_keys": [
+    "LD_LIBRARY_PATH"
+  ],
+  "steps": [
+    {
+      "name": "benchmark-sync",
+      "argv": [
+        "/Users/marcin/.local/bin/uv",
+        "sync",
+        "--locked",
+        "--offline",
+        "--python",
+        "3.12",
+        "--extra",
+        "benchmark"
+      ],
+      "returncode": 0,
+      "wall_seconds": 0.07334012499999998,
+      "required_render": false,
+      "diagnostics": null
+    },
+    {
+      "name": "probe-plots",
+      "argv": [
+        "/Users/marcin/.local/bin/uv",
+        "run",
+        "--locked",
+        "--offline",
+        "--python",
+        "3.12",
+        "--extra",
+        "benchmark",
+        "--",
+        "python",
+        "scripts/adhoc/ci_scheduling.py",
+        "stage4",
+        "--suite",
+        "plots",
+        "--absence-probe",
+        "--output-dir",
+        "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/7749-ci-performance-1851/7941-final-ci-layout-root-qc/probe-plots"
+      ],
+      "returncode": 0,
+      "wall_seconds": 1.7218089170000002,
+      "required_render": false,
+      "diagnostics": null
+    },
+    {
+      "name": "probe-bundle",
+      "argv": [
+        "/Users/marcin/.local/bin/uv",
+        "run",
+        "--locked",
+        "--offline",
+        "--python",
+        "3.12",
+        "--extra",
+        "benchmark",
+        "--",
+        "python",
+        "scripts/adhoc/ci_scheduling.py",
+        "stage4",
+        "--suite",
+        "bundle",
+        "--absence-probe",
+        "--output-dir",
+        "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/7749-ci-performance-1851/7941-final-ci-layout-root-qc/probe-bundle"
+      ],
+      "returncode": 0,
+      "wall_seconds": 1.9206864590000001,
+      "required_render": false,
+      "diagnostics": null
+    },
+    {
+      "name": "slides-sync",
+      "argv": [
+        "/Users/marcin/.local/bin/uv",
+        "sync",
+        "--locked",
+        "--offline",
+        "--python",
+        "3.12",
+        "--extra",
+        "benchmark",
+        "--extra",
+        "slides"
+      ],
+      "returncode": 0,
+      "wall_seconds": 0.033833708000000406,
+      "required_render": false,
+      "diagnostics": null
+    },
+    {
+      "name": "validate",
+      "argv": [
+        "/Users/marcin/.local/bin/uv",
+        "run",
+        "--locked",
+        "--offline",
+        "--python",
+        "3.12",
+        "--extra",
+        "benchmark",
+        "--extra",
+        "slides",
+        "--",
+        "bash",
+        "--noprofile",
+        "--norc",
+        "scripts/validate.sh"
+      ],
+      "returncode": 1,
+      "wall_seconds": 131.82755095800002,
+      "required_render": true,
+      "diagnostics": "gate-slides-diagnostics"
+    }
+  ],
+  "passed": false,
+  "stage4_owner": "one complete required gate; separate missing-dependency probes",
+  "interpreter": {
+    "version": [
+      3,
+      12,
+      11
+    ],
+    "executable": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/.venv/bin/python",
+    "optimize": 0
+  },
+  "completed_at": "2026-12-01T10:24:36.813930+00:00",
+  "input_count": 1552,
+  "inputs_unchanged": true
+}

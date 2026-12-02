@@ -1,0 +1,38 @@
+"""One authorized stop of the pinned owned QC wrapper; no process-name signalling."""
+from pathlib import Path
+from datetime import datetime, timezone
+import json
+import os
+import signal
+import subprocess
+
+evidence = Path(__file__).resolve().parent
+pid = 33294
+expected_parent = 15707
+expected_output = str(evidence / '7798-corrected-full-qc/suite-timings/primary-test_phenix_stage3_00_retained_portability')
+receipt = evidence / '7808-owned-stop-request.json'
+if receipt.exists():
+    raise RuntimeError('This one-shot cancellation already has a receipt')
+
+def inspect():
+    text = subprocess.check_output(['ps', '-p', str(pid), '-o', 'pid=,ppid=,pgid=,lstart=,command='], text=True)
+    fields = text.split()
+    if int(fields[0]) != pid or int(fields[1]) != expected_parent:
+        raise RuntimeError('Owned process identity changed')
+    if 'scripts/adhoc/ci_scheduling.py suite --output-dir ' + expected_output not in text:
+        raise RuntimeError('Owned command no longer matches frozen validation')
+    return text
+
+first = inspect()
+record = {'at': datetime.now(timezone.utc).isoformat(), 'pid': pid, 'signal': 'SIGTERM',
+          'reason': 'User-authorized bounded Stage4 phase/timing corrections require a new candidate; preserve current incomplete run',
+          'observed_process': first, 'dispatched': False}
+receipt.write_text(json.dumps(record, indent=2) + '\n')
+with (evidence.parents[1] / 'LOG.md').open('a') as log:
+    log.write('\n' + record['at'] + ' — Authorised one-shot cancellation7808 of owned QC timing wrapper33294 only. Matched parent15707 and7798 output root. Wrapper owns child cleanup; guarded runner must retain failure and restore coordination link. No AGY or unrelated process signalled.\n')
+if inspect() != first:
+    raise RuntimeError('Process identity changed immediately before signal')
+os.kill(pid, signal.SIGTERM)
+record['dispatched'] = True
+receipt.write_text(json.dumps(record, indent=2) + '\n')
+print(json.dumps(record))

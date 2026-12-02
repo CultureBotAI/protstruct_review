@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-01T07:03:17.618238+00:00",
+  "pid": 33294,
+  "signal": "SIGTERM",
+  "reason": "User-authorized bounded Stage4 phase/timing corrections require a new candidate; preserve current incomplete run",
+  "observed_process": "33294 15707 15696 Mon Nov 30 23:02:03 2026     /Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/.venv/bin/python /Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/scripts/adhoc/ci_scheduling.py suite --output-dir /Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/7749-ci-performance-1851/7798-corrected-full-qc/suite-timings/primary-test_phenix_stage3_00_retained_portability --name test_phenix_stage3_00_retained_portability --attempt-role primary -- /Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/.venv/bin/python /Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/ci-performance-wt-7749/scripts/test_phenix_stage3_00_retained_portability.py\n",
+  "dispatched": true
+}

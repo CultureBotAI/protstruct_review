@@ -1,0 +1,56 @@
+"""Verify the one signalled7858 wrapper's retained cleanup and immutable inputs."""
+from pathlib import Path
+from datetime import datetime, timezone
+import json
+import os
+
+evidence = Path(__file__).resolve().parent
+root = evidence.parents[2]
+worktree = root / '.temp/ci-performance-wt-7749'
+run = evidence / '7858-final-matrix-phase-qc'
+before = json.loads((run / 'inputs-before.json').read_text())
+after = json.loads((run / 'inputs-after.json').read_text())
+if before != after:
+    raise RuntimeError('Frozen7858 inputs changed')
+process = json.loads((run / 'gate/primary-test_phenix_stage3_00_retained_portability/process.json').read_text())
+cleanup = process['cleanup']
+if not (cleanup['leader_reaped'] is True and cleanup['group_absent_verified'] is True
+        and cleanup['status'] == 'group_absent' and process['returncode'] == -15):
+    raise RuntimeError('Owned cleanup evidence is incomplete')
+try:
+    os.killpg(process['pid'], 0)
+except ProcessLookupError:
+    pass
+else:
+    raise RuntimeError('Owned child group remains')
+coord = worktree / '.orchestration'
+if not coord.is_symlink() or coord.resolve() != root / '.orchestration':
+    raise RuntimeError('Coordination link was not restored')
+if json.loads((run / 'result.json').read_text())['passed'] is not False:
+    raise RuntimeError('Cancelled run must not be passing')
+post = json.loads((evidence / '7861-log-forwarding-post.json').read_text())
+get = json.loads((evidence / '7861-log-forwarding-get.json').read_text())
+if not (post['number'] == get['number'] == 1863 and post['body'] == get['body'] and get['state'] == 'open'):
+    raise RuntimeError('Issue verification differs')
+receipt = {'at': datetime.now(timezone.utc).isoformat(),
+           'status': 'DELIBERATELY_STOPPED_FOR_CONFIRMED_1863', 'input_count': len(before),
+           'inputs_unchanged': True, 'child_group_absent': True,
+           'coordination_link_restored': True, 'full_qc_passed': False,
+           'signal_count': 1, 'preflights_without_signal': [7862, 7863, 7864],
+           'initial_inline_verification': 'KeyError on assumed group_absent field; no result accepted; this verifier uses actual group_absent_verified schema'}
+with (evidence / '7867-owned-stop-verification.json').open('x') as handle:
+    handle.write(json.dumps(receipt, indent=2) + '\n')
+state_path = evidence / 'state.json'
+state = json.loads(state_path.read_text())
+state.update(last_updated=receipt['at'], status='BOUNDED_1863_FORWARDING_FIX_BEFORE_FINAL_GATE',
+             author_tasks=[7866], live_sessions={}, coordination_link='RESTORED',
+             next='Task7866 safe failed-log forwarding; focused/review/archive and new fullgate')
+state['third_full_qc'] = {'evidence': '7858-final-matrix-phase-qc', 'passed': False,
+                         'reason': 'deliberate cancellation for independently confirmed1863',
+                         'seconds': 341.019858917, 'inputs_unchanged': True}
+state['fresh_findings']['1863'] = 'failed logforwarding follows rejectedalias/blocksFIFO;filedGET7861;author7866active'
+state_path.write_text(json.dumps(state, indent=2) + '\n')
+for name in ('STATE.md', 'LOG.md'):
+    with (root / '.orchestration' / name).open('a') as handle:
+        handle.write('\n' + receipt['at'] + ' — 7858 stopped341.020s for filed1863, one owned wrapper signal7865; preflights7862/63/64 sent none. All ' + str(len(before)) + ' inputs unchanged, group absent, link restored, failure retained. Author7866 active; no fullQC/PR/merge.\n')
+print(json.dumps(receipt))

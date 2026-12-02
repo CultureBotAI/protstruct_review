@@ -1,0 +1,6 @@
+{
+  "sha256": "51c4cb71eac400b531a1faee178fdd60a5c668221f7c0b04f34a44aab0577a6f",
+  "method": "Reconstruct exact pre-7770 helper by reversing its sole documented compile keyword change; SHA-256 equals previously recorded7766pin. No current candidate bytes changed.",
+  "source": "7770 current frozen helper",
+  "preserved_path": "7782-reviewed-1855-prior-helper.py.txt"
+}

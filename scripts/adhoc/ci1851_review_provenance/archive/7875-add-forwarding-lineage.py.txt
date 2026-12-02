@@ -1,0 +1,62 @@
+"""Append exact issue1863 orchestration lineage; retain every earlier archive."""
+from pathlib import Path
+import hashlib
+import json
+
+evidence = Path(__file__).resolve().parent
+root = evidence.parents[2]
+worktree = root / '.temp/ci-performance-wt-7749'
+archive = worktree / 'scripts/adhoc/ci1851_review_provenance'
+manifest_path = archive / 'source_history.json'
+manifest = json.loads(manifest_path.read_text())
+entries = {row['archive_path']: row for row in manifest['files']}
+for relative, row in entries.items():
+    data = (archive / relative).read_bytes()
+    if len(data) != row['bytes'] or hashlib.sha256(data).hexdigest() != row['sha256']:
+        raise RuntimeError('Existing archive differs: ' + relative)
+mapping = {
+    'archive/7862-stop-owned-qc.py.txt': '7862-stop-owned-qc.py',
+    'archive/7863-stop-owned-qc.py.txt': '7863-stop-owned-qc.py',
+    'archive/7864-stop-fixed-validation-child.py.txt': '7864-stop-fixed-validation-child.py',
+    'archive/7865-stop-owned-qc.py.txt': '7865-stop-owned-qc.py',
+    'archive/7867-verify-owned-stop.py.txt': '7867-verify-owned-stop.py',
+    'archive/7873-recover-reviewed-pre1863.py.txt': '7873-recover-reviewed-pre1863.py',
+    'archive/ci_scheduling_pre1863.py.txt': '7873-pre1863-helper.py.txt',
+    'archive/test_ci_scheduling_pre1863.py.txt': '7873-pre1863-tests.py.txt',
+    'archive/7875-add-forwarding-lineage.py.txt': '7875-add-forwarding-lineage.py',
+    'results/7862-no-signal.json': '7862-no-signal.json',
+    'results/7863-7864-no-signal.json': '7863-7864-no-signal.json',
+    'results/7865-owned-stop-request.json': '7865-owned-stop-request.json',
+    'results/7867-owned-stop-verification.json': '7867-owned-stop-verification.json',
+    'results/7873-pre1863-recovery.json': '7873-pre1863-recovery.json',
+    'results/7858-cancelled-result.json': '7858-final-matrix-phase-qc/result.json',
+    'results/7858-cancelled-process.json': '7858-final-matrix-phase-qc/gate/primary-test_phenix_stage3_00_retained_portability/process.json',
+}
+for relative, source_relative in mapping.items():
+    source = evidence / source_relative
+    data = source.read_bytes()
+    destination = archive / relative
+    if destination.exists():
+        if destination.read_bytes() != data:
+            raise RuntimeError('Refusing archive overwrite: ' + relative)
+    else:
+        with destination.open('xb') as handle:
+            handle.write(data)
+    row = {'archive_path': relative,
+           'original_orchestration_path': str(source.relative_to(root / '.orchestration')),
+           'sha256': hashlib.sha256(data).hexdigest(), 'bytes': len(data)}
+    if relative in entries and entries[relative] != row:
+        raise RuntimeError('Archive metadata differs: ' + relative)
+    entries[relative] = row
+manifest['files'] = list(entries.values())
+manifest['current_entry_points'] = {
+    relative: hashlib.sha256((worktree / relative).read_bytes()).hexdigest()
+    for relative in manifest['current_entry_points']
+}
+manifest_path.write_text(json.dumps(manifest, indent=2) + '\n')
+result = {'archive_count': len(entries), 'prior42_preserved': True,
+          'manifest_sha256': hashlib.sha256(manifest_path.read_bytes()).hexdigest(),
+          'current_entry_points': manifest['current_entry_points']}
+with (evidence / '7875-forwarding-lineage.json').open('x') as handle:
+    handle.write(json.dumps(result, indent=2) + '\n')
+print(json.dumps(result))

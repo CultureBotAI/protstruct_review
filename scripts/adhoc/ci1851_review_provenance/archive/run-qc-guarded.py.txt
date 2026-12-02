@@ -1,0 +1,38 @@
+"""PRIMARY-only full QC after manual idle/no-prompt verification; restore coordination link."""
+import sys
+if sys.flags.optimize != 0:
+    raise RuntimeError('Optimized Python is forbidden for mandatory QC/preservation guards')
+from pathlib import Path
+from datetime import datetime, timezone
+import os, re, subprocess, sys
+E = Path(__file__).resolve().parent
+R = E.parents[2]
+W = R / '.temp/ci-performance-wt-7749'
+if len(sys.argv) != 3 or sys.argv[2] != '--secondary-confirmed-idle':
+    raise SystemExit('PRIMARY must first inspect secondary idle/no-prompt, then pass LABEL --secondary-confirmed-idle')
+label = sys.argv[1]
+if re.fullmatch('[a-z0-9-]+', label) is None:
+    raise SystemExit('Invalid QC evidence label')
+coord = W / '.orchestration'
+parked = E / (label + '-parked-coordination-link')
+if not (coord.is_symlink() and coord.resolve() == R / '.orchestration'):
+    raise RuntimeError('Mandatory orchestration guard failed')
+if not (not os.path.lexists(parked) and (not (E / label).exists())):
+    raise RuntimeError('Mandatory orchestration guard failed')
+
+def log(msg):
+    with (R / '.orchestration/LOG.md').open('a') as f:
+        f.write('\n' + datetime.now(timezone.utc).isoformat() + ' — ' + msg + '\n')
+log('PRIMARY starting ' + label + ' hermetic+slides gate; secondary manually confirmed idle. Parking only worktree coordination symlink, retaining its target.')
+os.rename(coord, parked)
+try:
+    result = subprocess.run([sys.executable, '-B', str(E / 'run-qc.py'), label], cwd=R)
+finally:
+    if os.path.lexists(coord):
+        log('QC restoration conflict: worktree coordination path unexpectedly exists; parked link preserved at ' + str(parked))
+        raise RuntimeError('Refusing to overwrite unexpected coordination path')
+    os.rename(parked, coord)
+    if not (coord.is_symlink() and coord.resolve() == R / '.orchestration'):
+        raise RuntimeError('Mandatory orchestration guard failed')
+    log('PRIMARY restored worktree coordination symlink after ' + label + '; target contents unchanged by parking.')
+raise SystemExit(result.returncode)

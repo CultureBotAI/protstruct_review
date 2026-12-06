@@ -31,7 +31,7 @@ def key(name, *, chain="A", residue=1, resname="ALA", altloc="", icode=""):
 
 
 def label(name, *, chain="A", residue=1, resname="ALA", altloc="", icode=""):
-    return f" {chain}{residue:4d}{icode or ' '}{resname} {name:4s}{altloc or ' '}"
+    return f" {chain:1s}{residue:4d}{icode or ' '}{resname} {name:4s}{altloc or ' '}"
 
 
 def contact(source=None, target=None, kind="bo", min_gap="-0.5", gap="-0.5"):
@@ -191,6 +191,184 @@ class PopulationTests(unittest.TestCase):
         same = population.compare_population_evidence(legacy, legacy)
         self.assertTrue(same["recorded_denominator_population_equal"])
         self.assertFalse(same["scientific_comparison_supported"])
+
+    def test_1879_source_selection_must_be_a_subset_of_target_selection(self):
+        for producer in (population.LEGACY, population.PHENIX):
+            with self.subTest(producer=producer):
+                args = self.with_report(self.arguments(producer))
+                accepted = population.build_population_record(**args)
+                self.assertEqual(accepted["reported_population"]["numerator_pairs"], [self.pair])
+                report = json.loads(args["selection_report"])
+                self.assertLess({tuple(k) for k in report["source_keys"]},
+                                {tuple(k) for k in report["target_keys"]})
+                self.assertNotIn(key("O", resname="HOH", residue=20), report["source_keys"])
+                self.assertIn(key("O", resname="HOH", residue=20), report["target_keys"])
+                report["target_keys"].remove(key("N"))
+                # N is still a valid source and H a valid target for the only
+                # raw contact; endpoint checks cannot catch this contradiction.
+                self.assertIn(key("N"), report["source_keys"])
+                self.assertIn(key("H"), report["target_keys"])
+                self.assertNotIn(key("N"), report["target_keys"])
+                self.assertEqual(report["numerator_pairs"], [self.pair])
+                args["selection_report"] = json.dumps(report).encode()
+                with self.assertRaisesRegex(ValueError, "(?i)source.*target|target.*source"):
+                    population.build_population_record(**args)
+
+    def test_1880_blank_chain_with_nonblank_segid_is_explicitly_refused(self):
+        for segid in (b"ABCD", b"A   ", b"   A", b"\t   "):
+            model = b"".join(
+                row[:21] + b" " + row[22:72] + segid + row[76:]
+                for row in self.pdb.splitlines(keepends=True)
+            )
+            with self.subTest(segid=segid, entry="parser"):
+                with self.assertRaisesRegex(ValueError, "(?i)segid"):
+                    population._atoms(model)
+            for producer in (population.LEGACY, population.PHENIX):
+                for model_field in ("original_pdb", "prepared_pdb"):
+                    with self.subTest(segid=segid, producer=producer, model_field=model_field):
+                        args = self.arguments(producer)
+                        args[model_field] = model
+                        # Refusal must come from the unsupported layout, before
+                        # any contact identity or reported-membership check.
+                        args["contacts"] = None
+                        with self.assertRaisesRegex(ValueError, "(?i)segid"):
+                            population.build_population_record(**args)
+
+    def test_1880_supported_chain_and_segid_layouts_keep_matching_contact_identity(self):
+        for chain, segid in (("", b"    "), ("A", b"    "), ("A", b"ABCD")):
+            with self.subTest(chain=chain, segid=segid):
+                model = b"".join(
+                    row[:21] + f"{chain:1s}".encode() + row[22:72] + segid + row[76:]
+                    for row in self.pdb.splitlines(keepends=True)
+                )
+                atoms = population._atoms(model)
+                self.assertEqual(atoms[0]["key"], key("N", chain=chain))
+                self.assertEqual(atoms[0]["probe_label"], label(" N  ", chain=chain))
+                for producer in (population.LEGACY, population.PHENIX):
+                    with self.subTest(producer=producer):
+                        args = self.arguments(producer)
+                        args["original_pdb"] = args["prepared_pdb"] = model
+                        args["contacts"] = contact(source=label(" N  ", chain=chain),
+                                                   target=label(" H  ", chain=chain))
+                        record = population.build_population_record(**args)
+                        self.assertEqual(record["raw_contact_numerator_pairs"],
+                                         [sorted([key("N", chain=chain), key("H", chain=chain)])])
+                        self.assertFalse(record["native_membership_completeness_established"])
+                        self.assertFalse(record["scientific_comparison_supported"])
+
+    def test_1881_pdb_numeric_fields_refuse_exponents_underscores_and_malformed_tokens(self):
+        for field, start, end in (("x", 30, 38), ("y", 38, 46), ("z", 46, 54),
+                                  ("occupancy", 54, 60), ("b", 60, 66)):
+            for token in (b"1e-2", b"1_0.00", b"1..0", b"1.0x", b"1 0", b"+", b""):
+                rows = self.pdb.splitlines(keepends=True)
+                value = token.rjust(end - start)
+                rows[0] = rows[0][:start] + value + rows[0][end:]
+                model = b"".join(rows)
+                with self.subTest(field=field, token=value, entry="parser"):
+                    with self.assertRaises(ValueError):
+                        population._atoms(model)
+                for producer in (population.LEGACY, population.PHENIX):
+                    with self.subTest(field=field, token=value, producer=producer):
+                        args = self.arguments(producer)
+                        # Keep the original occupancy maximum and supported
+                        # argv route fixed while testing prepared PDB syntax.
+                        args["prepared_pdb"] = model
+                        with self.assertRaises(ValueError):
+                            population.build_population_record(**args)
+
+    def test_1881_ordinary_signed_fixed_decimal_fields_remain_supported(self):
+        rows = self.pdb.splitlines(keepends=True)
+        for start, end, value in ((30, 38, b"  -1.125"), (38, 46, b"  +2.250"),
+                                  (46, 54, b"  -0.000"), (54, 60, b" +1.00"),
+                                  (60, 66, b" +2.50")):
+            rows[0] = rows[0][:start] + value + rows[0][end:]
+        model = b"".join(rows)
+        atom = population._atoms(model)[0]
+        self.assertEqual(atom["xyz"], [-1.125, 2.25, 0.0])
+        self.assertEqual(atom["occupancy"], 1.0)
+        self.assertEqual(atom["b"], 2.5)
+        for producer in (population.LEGACY, population.PHENIX):
+            with self.subTest(producer=producer):
+                args = self.arguments(producer)
+                args["original_pdb"] = args["prepared_pdb"] = model
+                record = population.build_population_record(**args)
+                self.assertEqual(record["raw_contact_numerator_pairs"], [self.pair])
+                self.assertIn(key("N"), record["occupancy_prediction"]["passing_keys"])
+                self.assertFalse(record["native_membership_completeness_established"])
+
+    def test_1881_residue_and_model_integer_fields_refuse_underscores(self):
+        for field in ("residue", "model"):
+            if field == "residue":
+                rows = self.pdb.splitlines(keepends=True)
+                rows[0] = rows[0][:22] + b" 1_0" + rows[0][26:]
+                model = b"".join(rows)
+            else:
+                model = b"MODEL      1_0\n" + self.pdb + b"ENDMDL\n"
+            with self.subTest(field=field, entry="parser"):
+                with self.assertRaises(ValueError):
+                    population._atoms(model)
+            for producer in (population.LEGACY, population.PHENIX):
+                with self.subTest(field=field, producer=producer):
+                    args = self.arguments(producer)
+                    args["prepared_pdb"] = model
+                    # No contact label can mask the integer grammar defect.
+                    args["contacts"] = None
+                    with self.assertRaises(ValueError):
+                        population.build_population_record(**args)
+
+    def test_1883_residue_fields_refuse_plus_and_noncanonical_spaces(self):
+        for token in (b"  +1", b"1   ", b" 1  ", b"-1  ", b"1  0", b"-  1"):
+            rows = self.pdb.splitlines(keepends=True)
+            rows[0] = rows[0][:22] + token + rows[0][26:]
+            model = b"".join(rows)
+            with self.subTest(token=token, entry="parser"):
+                with self.assertRaises(ValueError):
+                    population._atoms(model)
+            for producer in (population.LEGACY, population.PHENIX):
+                with self.subTest(token=token, producer=producer):
+                    args = self.arguments(producer)
+                    args["prepared_pdb"] = model
+                    # Exercise residue grammar without a contact-label mismatch.
+                    args["contacts"] = None
+                    with self.assertRaises(ValueError):
+                        population.build_population_record(**args)
+
+    def test_1884_model_header_refuses_nonblank_reserved_padding(self):
+        model = b"MODEL " + b"2   " + b"   1" + b"\n" + self.pdb + b"ENDMDL\n"
+        with self.subTest(entry="parser"):
+            with self.assertRaisesRegex(ValueError, "(?i)model.*padding|padding.*model"):
+                population._atoms(model)
+        for producer in (population.LEGACY, population.PHENIX):
+            for model_field in ("original_pdb", "prepared_pdb"):
+                with self.subTest(producer=producer, model_field=model_field):
+                    args = self.arguments(producer)
+                    args[model_field] = model
+                    args["contacts"] = None
+                    with self.assertRaisesRegex(ValueError, "(?i)model.*padding|padding.*model"):
+                        population.build_population_record(**args)
+
+    def test_1881_signed_decimal_integer_identities_remain_supported(self):
+        for field, token, expected in (("residue", b"  -1", -1),
+                                       ("residue", b"   1", 1),
+                                       ("model", b"   1", 1),
+                                       ("model", b"  +1", 1)):
+            with self.subTest(field=field, token=token):
+                if field == "residue":
+                    rows = self.pdb.splitlines(keepends=True)
+                    rows[0] = rows[0][:22] + token + rows[0][26:]
+                    model = b"".join(rows)
+                else:
+                    model = b"MODEL     " + token + b"\n" + self.pdb + b"ENDMDL\n"
+                atom = population._atoms(model)[0]
+                self.assertEqual(atom["key"][2 if field == "residue" else 0], expected)
+                for producer in (population.LEGACY, population.PHENIX):
+                    with self.subTest(producer=producer):
+                        args = self.arguments(producer)
+                        args["original_pdb"] = args["prepared_pdb"] = model
+                        args["contacts"] = None
+                        record = population.build_population_record(**args)
+                        self.assertEqual(record["selection_status"], "unavailable_selected_membership")
+                        self.assertFalse(record["native_membership_completeness_established"])
 
     def test_1877_hydrogen_inventory_ignores_record_order_but_keeps_atom_properties(self):
         left = self.with_report(self.arguments())

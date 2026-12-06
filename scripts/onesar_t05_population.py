@@ -4,7 +4,8 @@ This module reads supplied bytes; it neither runs a tool nor infers its selected
 population.  It preserves the legacy standalone numerator/denominator definition
 and the separately named PHENIX non-fast, non-condensed raw-contact definition.
 An optional retained selection report is checked for internal consistency and
-coordinate identity.  Its presence is NOT proof that a native process emitted a
+coordinate identity, including source-key inclusion in the target population.
+Its presence is NOT proof that a native process emitted a
 complete selection, that preparation ran, or that two algorithms are equivalent.
 Count-only Probe output cannot replace selected keys.  Every returned record
 keeps scientific admission false, including complete owned synthetic fixtures.
@@ -65,8 +66,16 @@ def _argv(value: Any, name: str) -> list[str]:
 def _atoms(data: bytes) -> list[dict[str, Any]]:
     """A bounded PDB inventory, retaining 7-key identities and literal records.
 
-    A sole explicit MODEL is supported; ambiguous keys, hybrid-36 residue ids,
-    two-character chains, inferred elements and multiple models are refused.
+    A sole explicit MODEL is supported, with four literal ASCII spaces in its
+    reserved columns and a positive signed decimal id. Residue fields allow
+    leading ASCII spaces, an optional minus sign and decimal digits, with no
+    trailing spaces. XYZ/occupancy/B use signed fixed-decimal tokens with at least
+    one digit and at most one decimal point. MODEL and real tokens permit only
+    ASCII-space padding; exponents, underscores and malformed tokens are refused.
+    A literal-space chain requires four literal SEGID spaces; named chains may
+    retain a SEGID.
+    Ambiguous keys, hybrid-36 residue ids, two-character chains, inferred elements
+    and multiple models are refused.
     Native water classification and phantom atoms are not reconstructed here.
     """
     _identity(data)
@@ -76,7 +85,11 @@ def _atoms(data: bytes) -> list[dict[str, Any]]:
     _require(len(models) <= 1 and len(ends) == len(models), "Unsupported MODEL boundaries")
     if models:
         _require(models[0] < ends[0], "Invalid MODEL order")
-        model = int(lines[models[0]][10:14])
+        _require(lines[models[0]][6:10] == "    ", "Unsupported MODEL reserved padding")
+        model_token = lines[models[0]][10:14].strip(" ")
+        _require(bool(re.fullmatch(r"[+-]?[0-9]+", model_token)),
+                 "Unsupported MODEL integer syntax")
+        model = int(model_token)
         _require(model > 0, "MODEL identity must be positive")
     else:
         model = 1
@@ -87,16 +100,25 @@ def _atoms(data: bytes) -> list[dict[str, Any]]:
             continue
         _require(not models or models[0] < number < ends[0], "Atom outside sole MODEL")
         _require(len(line) >= 78 and line[20] == " ", "Unsupported PDB atom layout")
+        _require(line[21] != " " or line[72:76] == "    ",
+                 "Blank-chain PDB atoms with nonblank SEGID are unsupported")
         _require(bool(re.fullmatch(r"[A-Z]{1,2}", line[76:78].strip())),
                  "Explicit uppercase element required")
         _require(bool(line[12:16].strip()) and bool(line[17:20].strip()),
                  "Missing atom/residue identity")
-        key = (model, line[21].strip(), int(line[22:26]), line[26].strip(),
+        residue_token = line[22:26]
+        _require(bool(re.fullmatch(r" *-?[0-9]+", residue_token)),
+                 "Unsupported residue integer syntax")
+        key = (model, line[21].strip(), int(residue_token), line[26].strip(),
                line[17:20].strip(), line[12:16].strip(), line[16].strip())
         _require(key not in seen, "Duplicate or ambiguous atom key")
         seen.add(key)
-        numbers = [float(line[a:b]) for a, b in
-                   ((30, 38), (38, 46), (46, 54), (54, 60), (60, 66))]
+        tokens = [line[a:b].strip(" ") for a, b in
+                  ((30, 38), (38, 46), (46, 54), (54, 60), (60, 66))]
+        _require(all(re.fullmatch(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)", token)
+                     for token in tokens),
+                 "Unsupported PDB numeric syntax: signed fixed-decimal values required")
+        numbers = [float(token) for token in tokens]
         _require(all(math.isfinite(x) for x in numbers), "Nonfinite PDB values")
         _require(numbers[3] >= 0, "Negative occupancy is unsupported")
         atoms.append({
@@ -120,6 +142,8 @@ def source_occupancy_partition(pdb_bytes: bytes, percent: int) -> dict[str, Any]
     The inspected Probe stores occupancy as C float (binary32), then promotes it
     for comparison with the double expression ``N / 100.0``. Decimal 0.33 thus
     passes ogt33; exactly representable 0.50 still fails ogt50's strict comparison.
+    This prediction accepts only the bounded fixed-decimal PDB grammar above;
+    it does not reproduce the vendor parser's permissive prefix handling.
     No water, altloc interaction, phantom-H, bonding or contact filter is implied.
     This prediction must never be substituted for a retained native selection.
     """
@@ -229,7 +253,9 @@ def build_population_record(
 
     Selection reports bind ``binding_sha256`` from a missing-report invocation
     of this same function and give source_keys, target_keys, denominator_keys,
-    and numerator_pairs. They cannot confer native completeness or execution
+    and numerator_pairs. Both supported routes require source keys to be a subset
+    of target keys, consistent with their shared occupancy/global filters and the
+    source-only water exclusion. They cannot confer native completeness or execution
     attestation. ``origin`` distinguishes owned synthetic fixtures from retained
     producer reports. A consistent report yields record-level evidence only.
     """
@@ -315,6 +341,8 @@ def build_population_record(
         denominator_keys = _keys(report["denominator_keys"], prepared_atoms, "denominator")
         _require(bool(source_keys) and bool(target_keys) and bool(denominator_keys),
                  "Empty selected population is unavailable")
+        _require({tuple(k) for k in source_keys} <= {tuple(k) for k in target_keys},
+                 "Reported source population must be a subset of target population")
         predicted = {tuple(k) for k in source_occupancy_partition(prepared_pdb, percent)["passing_keys"]}
         _require(all(tuple(k) in predicted for k in source_keys + target_keys),
                  "Reported contact selection contradicts occupancy selector")

@@ -65,9 +65,54 @@ denominator. Only literal `HOH` is excluded by that historical rule; this is not
 reimplementation of Probe's native water classifier. The occupancy prediction
 likewise makes no native water, altloc-interaction, phantom-H or bonding claim.
 
+The bounded parser accepts a literal ASCII-space chain column only when SEGID
+columns 73–76 are exactly four ASCII spaces; a tab is not a blank space here.
+A named single-character chain remains supported with either blank or nonblank
+SEGID. Probe's `probe.c:2644–2654` substitutes SEGID for a blank chain,
+and `probe.c:5434–5442` writes the effective chain in raw contact labels. The
+contract explicitly refuses that identity-changing layout rather than inventing
+a SEGID-to-chain translation. The inspected `probe.c` SHA-256 is
+`581ad911b362af3910a92714f1d8a65098ecee42436c0f301514f3fa070017df`.
+
+Numeric fields have distinct ASCII lexical boundaries. MODEL reserved columns
+7–10 must be exactly four ASCII spaces; its identity in columns 11–14 must match
+`[+-]?[0-9]+` after removing only ASCII-space padding and must be positive.
+The original four-character residue field in columns 23–26 must match
+` *-?[0-9]+`, with no stripping: leading ASCII spaces, an optional minus sign and
+decimal digits are supported. A plus sign, internal or trailing spaces and
+hybrid-36 residue identities are refused. XYZ, occupancy and B fields, after
+removing only ASCII-space padding, must match
+`[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)`: an optional sign, at least one decimal
+digit and at most one decimal point. Integer-form real values, `.5` and `1.` are
+supported; exponent/underscore forms, blank tokens and malformed or partly parsed
+values are refused before conversion. Finite-value and nonnegative-occupancy
+checks remain in force, as does the subsequent binary32 occupancy rounding.
+Probe's occupancy reader (`readPDBrecs.c:212–214`, SHA-256
+`f1a6d7d8f2267599b9344f3b65f7ba6f20dd6b7b2eed51635ebcb7ba20c73bec`) uses
+`utility.c:86–114::parseReal` (SHA-256
+`79d91dfa059ad97cf0dbc7fb2dae5549427e69ad0819a55aa3b580cd79c543ae`). That parser
+reads the prefix of `1e-2` as 1, whereas Python `float` reads 0.01. The bounded
+contract refuses the token instead of emulating vendor prefix parsing or
+claiming that an arbitrary Python numeric token predicts native selection.
+
+The distinct residue boundary follows `readPDBrecs.c:182–188` and
+`hybrid_36_c.c:106–124` (SHA-256
+`05d4a944a68de05c199690387d41b728815f3f27339fe2a6bf5e94f428c70a99`). The contract
+supports only the stated decimal subset and does not implement hybrid-36.
+The MODEL reader instead calls `parseInteger(line, 6, 8)`
+(`readPDBrecs.c:149–158`; `utility.c:59–83`, source identities above). Requiring
+literal spaces in its reserved columns prevents a prefix there from supplying a
+different native MODEL identity than the contract's columns 11–14. These source
+checks do not attest to native execution or membership.
+
 An optional retained selection report must bind the complete material/argv/source
 identity. Its selected keys must exist in the prepared coordinates; its raw
-contact endpoints, replayed numerator and denominator counts must agree. The
+contact endpoints, replayed numerator and denominator counts must agree. In both
+supported routes, reported source keys must be a subset of reported target keys:
+source `ogtN not water` implies target `ogtN` under the same global filters
+(`probe.c:2673–2682`, source identity above). Equality is not required; target-only
+water keys are allowed. This is a necessary consistency check on supplied reports,
+not an inference of native selected keys or membership completeness. The
 PHENIX path requires retained count output as well. Its denominator keys must
 also satisfy the source occupancy predicate and equal the reported contact-source
 keys, because the supported count/source operations use the same input and
@@ -120,6 +165,13 @@ The tests cover the committed archive member; strict occupancy boundaries;
 water/H/D/altloc/insertion identities; the unfiltered legacy denominator;
 producer-specific contact rules; changed material/argv/source bindings;
 malformed, duplicate or foreign keys; mismatched counts; absent/count-only
-membership; and complete owned synthetic reports. They preserve original data
+membership; complete owned synthetic reports with proper source/target subsets;
+blank-chain/SEGID layout boundaries; and accepted signed decimal versus refused
+exponent, underscore and malformed numeric fields. They also preserve ordinary
+and negative residue identities while refusing residue plus/trailing-space forms,
+and preserve canonical/plus MODEL identities while refusing nonblank reserved
+padding. The synthetic contact-label
+helper preserves the blank chain column when exercising the supported blank-chain
+case. The tests preserve original data
 and invoke no native tool. PR-level full validation and exact-head CI are recorded
 separately, not asserted by this amendment before those checks run.

@@ -4341,6 +4341,60 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
             },
         ]
 
+    def _make_packet_evidence(
+        self,
+        schedule: dict[str, Any],
+        seal: dict[str, Any],
+        trajectory_id: str,
+    ) -> tuple[dict[str, Any], dict[str, Any]]:
+        """Materialize an owned packet and audit its actual bytes, never a placeholder."""
+        entry = next(e for e in schedule["entries"] if e["trajectory_id"] == trajectory_id)
+        artifacts = {
+            "inputs/common_analysis_derivative.mtz": self.deriv_bytes,
+            "inputs/starting_model.pdb": self.starting_model_bytes,
+            "restraints/LIG1.cif": self.restraint_bytes_by_id["LIG1"],
+        }
+        descriptors = [
+            {
+                "role": role,
+                "relpath": path,
+                "sha256": hashlib.sha256(artifacts[path]).hexdigest(),
+                "byte_length": len(artifacts[path]),
+                **({"restraint_id": "LIG1"} if role == "allowed_restraint" else {}),
+            }
+            for role, path in (
+                ("common_analysis_derivative", "inputs/common_analysis_derivative.mtz"),
+                ("starting_model", "inputs/starting_model.pdb"),
+                ("allowed_restraint", "restraints/LIG1.cif"),
+            )
+        ]
+        packet = {
+            "schema": RSLEEP_COMPARATIVE_PACKET_SCHEMA,
+            "packet_id": f"packet_{trajectory_id}",
+            **{key: entry[key] for key in ("target_id", "trajectory_id", "arm_id", "track_id", "session_id")},
+            "artifacts": descriptors,
+        }
+        evidence = {
+            "packet_bytes": canonical_json_bytes(packet),
+            "artifact_bytes_by_relpath": artifacts,
+        }
+        audit = audit_rsleep_comparative_packet(
+            evidence["packet_bytes"],
+            artifact_bytes_by_relpath=artifacts,
+            custodian_seal=seal,
+            expected_custodian_id=self.custodian_id,
+            expected_synthetic_hmac_key=self.hmac_key,
+            expected_schedule=schedule,
+            parent_mtz_bytes=self.parent_bytes,
+            common_analysis_derivative_bytes=self.deriv_bytes,
+            hygiene_matched_pre_rsleep_control_bytes=self.ctrl_bytes,
+            starting_model_bytes=self.starting_model_bytes,
+            allowed_restraint_bytes_by_id=self.restraint_bytes_by_id,
+            plan_receipt=self.plan_receipt,
+            transformation_manifest=self.transformation_manifest,
+        )
+        return evidence, audit
+
     def _build_complete_valid_fixture(self) -> dict[str, Any]:
         schedule = freeze_rsleep_comparative_schedule(
             schedule_id="sched_anon_t01_v1",
@@ -4366,7 +4420,14 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
             plan_receipt=self.plan_receipt,
             transformation_manifest=self.transformation_manifest,
         )
-        packet_audit_sha = hashlib.sha256(b"synthetic_packet_audit_v1").hexdigest()
+        packet_evidence: dict[str, Any] = {}
+        packet_audits: dict[str, Any] = {}
+        for entry in schedule["entries"]:
+            tid = entry["trajectory_id"]
+            if tid != "traj_3a_deriv":
+                packet_evidence[tid], packet_audits[tid] = self._make_packet_evidence(
+                    schedule, seal, tid
+                )
 
         events: list[dict[str, Any]] = [
             {
@@ -4515,7 +4576,7 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
                     "allowed_restraints_digest_sha256": seal[
                         "allowed_restraints_digest_sha256"
                     ],
-                    "comparative_packet_audit_sha256": packet_audit_sha,
+                    "comparative_packet_audit_sha256": packet_audits[tid]["comparative_packet_audit_sha256"],
                 }
                 events.append(start_evt)
 
@@ -4706,6 +4767,8 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
             "schedule": schedule,
             "seal": seal,
             "custody_manifest": custody_manifest,
+            "packet_evidence": packet_evidence,
+            "packet_audits": packet_audits,
         }
 
     def test_valid_complete_custody_schedule_with_success_failed_and_pre_execution_unavailable_trajectories(
@@ -4746,6 +4809,7 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
 
         receipt = verify_rsleep_custody_ordering_contract(
             canonical_json_bytes(fx["custody_manifest"]),
+            comparative_packet_evidence_by_trajectory_id=fx["packet_evidence"],
             expected_schedule=fx["schedule"],
             expected_custodian_seal=fx["seal"],
             expected_custodian_id=self.custodian_id,
@@ -4887,6 +4951,13 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
             transformation_manifest=self.transformation_manifest,
         )
 
+        staged_packet_evidence: dict[str, Any] = {}
+        staged_packet_audits: dict[str, Any] = {}
+        for tid in ("traj_1a_clean", "traj_1b_clean", "traj_3b_only"):
+            staged_packet_evidence[tid], staged_packet_audits[tid] = self._make_packet_evidence(
+                pending_schedule, pending_seal, tid
+            )
+
         base_events: list[dict[str, Any]] = [
             {
                 "sequence_index": 1,
@@ -4950,9 +5021,7 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
                 "allowed_restraints_digest_sha256": pending_seal[
                     "allowed_restraints_digest_sha256"
                 ],
-                "comparative_packet_audit_sha256": hashlib.sha256(
-                    b"pkt_1a"
-                ).hexdigest(),
+                "comparative_packet_audit_sha256": staged_packet_audits["traj_1a_clean"]["comparative_packet_audit_sha256"],
             },
         ]
 
@@ -4969,6 +5038,9 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
         }
         staged_receipt = verify_rsleep_custody_ordering_contract(
             staged_manifest,
+            comparative_packet_evidence_by_trajectory_id={
+                "traj_1a_clean": staged_packet_evidence["traj_1a_clean"]
+            },
             expected_schedule=pending_schedule,
             expected_custodian_seal=pending_seal,
             expected_custodian_id=self.custodian_id,
@@ -5019,6 +5091,42 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
         self.assertFalse(
             staged_receipt["synthetic_evaluator_unlock_event_verified"]
         )
+
+        # Materialized human packet bytes do not change the independent pending disposition.
+        pending_human_evidence, pending_human_audit = self._make_packet_evidence(
+            pending_schedule, pending_seal, "traj_2_human_s1"
+        )
+        pending_start_manifest = copy.deepcopy(staged_manifest)
+        pending_start = copy.deepcopy(base_events[2])
+        pending_start.update({
+            "sequence_index": 4,
+            "event_id": "evt_pending_human_start",
+            "event_nonce": "nonce_pending_human_start",
+            "trajectory_id": "traj_2_human_s1",
+            "arm_id": "2",
+            "session_id": "human_session_01",
+            "comparative_packet_audit_sha256": pending_human_audit["comparative_packet_audit_sha256"],
+        })
+        pending_start_manifest["events"].append(pending_start)
+        with self.assertRaisesRegex(ValueError, "pending_human_session.*#1432"):
+            verify_rsleep_custody_ordering_contract(
+                pending_start_manifest,
+                comparative_packet_evidence_by_trajectory_id={
+                    "traj_1a_clean": staged_packet_evidence["traj_1a_clean"],
+                    "traj_2_human_s1": pending_human_evidence,
+                },
+                expected_schedule=pending_schedule,
+                expected_custodian_seal=pending_seal,
+                expected_custodian_id=self.custodian_id,
+                expected_synthetic_hmac_key=self.hmac_key,
+                parent_mtz_bytes=self.parent_bytes,
+                common_analysis_derivative_bytes=self.deriv_bytes,
+                hygiene_matched_pre_rsleep_control_bytes=self.ctrl_bytes,
+                starting_model_bytes=self.starting_model_bytes,
+                allowed_restraint_bytes_by_id=self.restraint_bytes_by_id,
+                plan_receipt=self.plan_receipt,
+                transformation_manifest=self.transformation_manifest,
+            )
 
         # #1471: Two valid signed staged histories with the SAME manifest_id and event count
         # (computational success vs computational failure, different terminal/model hashes
@@ -5195,9 +5303,7 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
                 "allowed_restraints_digest_sha256": pending_seal[
                     "allowed_restraints_digest_sha256"
                 ],
-                "comparative_packet_audit_sha256": hashlib.sha256(
-                    b"pkt_3b_only"
-                ).hexdigest(),
+                "comparative_packet_audit_sha256": staged_packet_audits["traj_3b_only"]["comparative_packet_audit_sha256"],
             }
             evts.append(start_3b)
 
@@ -5253,9 +5359,7 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
                 "allowed_restraints_digest_sha256": pending_seal[
                     "allowed_restraints_digest_sha256"
                 ],
-                "comparative_packet_audit_sha256": hashlib.sha256(
-                    b"pkt_1b"
-                ).hexdigest(),
+                "comparative_packet_audit_sha256": staged_packet_audits["traj_1b_clean"]["comparative_packet_audit_sha256"],
             }
             evts.append(start_1b)
 
@@ -5290,6 +5394,7 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
 
         rec_succ = verify_rsleep_custody_ordering_contract(
             staged_succ_manifest,
+            comparative_packet_evidence_by_trajectory_id=staged_packet_evidence,
             expected_schedule=pending_schedule,
             expected_custodian_seal=pending_seal,
             expected_custodian_id=self.custodian_id,
@@ -5304,6 +5409,7 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
         )
         rec_fail = verify_rsleep_custody_ordering_contract(
             staged_fail_manifest,
+            comparative_packet_evidence_by_trajectory_id=staged_packet_evidence,
             expected_schedule=pending_schedule,
             expected_custodian_seal=pending_seal,
             expected_custodian_id=self.custodian_id,
@@ -5536,6 +5642,9 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
         ):
             verify_rsleep_custody_ordering_contract(
                 forged_pending_manifest,
+                comparative_packet_evidence_by_trajectory_id={
+                    "traj_1a_clean": staged_packet_evidence["traj_1a_clean"]
+                },
                 expected_schedule=pending_schedule,
                 expected_custodian_seal=pending_seal,
                 expected_custodian_id=self.custodian_id,
@@ -5559,6 +5668,7 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
         ):
             verify_rsleep_custody_ordering_contract(
                 fx_complete["custody_manifest"],
+                comparative_packet_evidence_by_trajectory_id=fx_complete["packet_evidence"],
                 expected_schedule=pending_schedule,
                 expected_custodian_seal=pending_seal,
                 expected_custodian_id=self.custodian_id,
@@ -5666,6 +5776,7 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
         ):
             verify_rsleep_custody_ordering_contract(
                 missing_failed_manifest,
+                comparative_packet_evidence_by_trajectory_id=fx["packet_evidence"],
                 expected_schedule=fx["schedule"],
                 expected_custodian_seal=fx["seal"],
                 expected_custodian_id=self.custodian_id,
@@ -5710,6 +5821,7 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
         ):
             verify_rsleep_custody_ordering_contract(
                 dup_lock_manifest,
+                comparative_packet_evidence_by_trajectory_id=fx["packet_evidence"],
                 expected_schedule=fx["schedule"],
                 expected_custodian_seal=fx["seal"],
                 expected_custodian_id=self.custodian_id,
@@ -5738,6 +5850,7 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
         ):
             verify_rsleep_custody_ordering_contract(
                 stale_hash_manifest,
+                comparative_packet_evidence_by_trajectory_id=fx["packet_evidence"],
                 expected_schedule=fx["schedule"],
                 expected_custodian_seal=fx["seal"],
                 expected_custodian_id=self.custodian_id,
@@ -5764,6 +5877,7 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
         ):
             verify_rsleep_custody_ordering_contract(
                 wrong_arm_manifest,
+                comparative_packet_evidence_by_trajectory_id=fx["packet_evidence"],
                 expected_schedule=fx["schedule"],
                 expected_custodian_seal=fx["seal"],
                 expected_custodian_id=self.custodian_id,
@@ -5784,6 +5898,7 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
         ):
             verify_rsleep_custody_ordering_contract(
                 wrong_target_manifest,
+                comparative_packet_evidence_by_trajectory_id=fx["packet_evidence"],
                 expected_schedule=fx["schedule"],
                 expected_custodian_seal=fx["seal"],
                 expected_custodian_id=self.custodian_id,
@@ -5818,6 +5933,7 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
         ):
             verify_rsleep_custody_ordering_contract(
                 lock_before_finish,
+                comparative_packet_evidence_by_trajectory_id=fx["packet_evidence"],
                 expected_schedule=fx["schedule"],
                 expected_custodian_seal=fx["seal"],
                 expected_custodian_id=self.custodian_id,
@@ -5839,6 +5955,9 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
             if e.get("event_type")
             == "comparative_trajectory_pre_execution_unavailable"
         )
+        invented_evidence, invented_audit = self._make_packet_evidence(
+            fx["schedule"], fx["seal"], "traj_3a_deriv"
+        )
         invented_start = {
             "sequence_index": 0,
             "event_id": "evt_invented_start_3a",
@@ -5859,9 +5978,7 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
             "allowed_restraints_digest_sha256": fx["seal"][
                 "allowed_restraints_digest_sha256"
             ],
-            "comparative_packet_audit_sha256": hashlib.sha256(
-                b"pkt_3a"
-            ).hexdigest(),
+            "comparative_packet_audit_sha256": invented_audit["comparative_packet_audit_sha256"],
         }
         invented_start_manifest["events"].insert(unavail_idx, invented_start)
         for idx, evt in enumerate(invented_start_manifest["events"], start=1):
@@ -5872,6 +5989,9 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
         ):
             verify_rsleep_custody_ordering_contract(
                 invented_start_manifest,
+                comparative_packet_evidence_by_trajectory_id={
+                    **fx["packet_evidence"], "traj_3a_deriv": invented_evidence
+                },
                 expected_schedule=fx["schedule"],
                 expected_custodian_seal=fx["seal"],
                 expected_custodian_id=self.custodian_id,
@@ -5900,6 +6020,7 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
         ):
             verify_rsleep_custody_ordering_contract(
                 lock_after_ctrl,
+                comparative_packet_evidence_by_trajectory_id=fx["packet_evidence"],
                 expected_schedule=fx["schedule"],
                 expected_custodian_seal=fx["seal"],
                 expected_custodian_id=self.custodian_id,
@@ -5925,6 +6046,7 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
         ):
             verify_rsleep_custody_ordering_contract(
                 outside_enclave,
+                comparative_packet_evidence_by_trajectory_id=fx["packet_evidence"],
                 expected_schedule=fx["schedule"],
                 expected_custodian_seal=fx["seal"],
                 expected_custodian_id=self.custodian_id,
@@ -5953,6 +6075,7 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
         ):
             verify_rsleep_custody_ordering_contract(
                 missing_hygiene,
+                comparative_packet_evidence_by_trajectory_id=fx["packet_evidence"],
                 expected_schedule=fx["schedule"],
                 expected_custodian_seal=fx["seal"],
                 expected_custodian_id=self.custodian_id,
@@ -5981,6 +6104,7 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
         ):
             verify_rsleep_custody_ordering_contract(
                 modified_parent_ctrl,
+                comparative_packet_evidence_by_trajectory_id=fx["packet_evidence"],
                 expected_schedule=fx["schedule"],
                 expected_custodian_seal=fx["seal"],
                 expected_custodian_id=self.custodian_id,
@@ -6010,6 +6134,7 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
         ):
             verify_rsleep_custody_ordering_contract(
                 premature_unlock,
+                comparative_packet_evidence_by_trajectory_id=fx["packet_evidence"],
                 expected_schedule=fx["schedule"],
                 expected_custodian_seal=fx["seal"],
                 expected_custodian_id=self.custodian_id,
@@ -6115,6 +6240,7 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
                 ):
                     verify_rsleep_custody_ordering_contract(
                         forged_manifest,
+                        comparative_packet_evidence_by_trajectory_id=fx["packet_evidence"],
                         expected_schedule=fx["schedule"],
                         expected_custodian_seal=fx["seal"],
                         expected_custodian_id=self.custodian_id,
@@ -6138,6 +6264,7 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
         ):
             verify_rsleep_custody_ordering_contract(
                 replayed_nonce_manifest,
+                comparative_packet_evidence_by_trajectory_id=fx["packet_evidence"],
                 expected_schedule=fx["schedule"],
                 expected_custodian_seal=fx["seal"],
                 expected_custodian_id=self.custodian_id,
@@ -6165,6 +6292,7 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
         ):
             verify_rsleep_custody_ordering_contract(
                 mutated_lock_manifest,
+                comparative_packet_evidence_by_trajectory_id=fx["packet_evidence"],
                 expected_schedule=fx["schedule"],
                 expected_custodian_seal=fx["seal"],
                 expected_custodian_id=self.custodian_id,
@@ -8476,6 +8604,180 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
                             "Expected ValueError from audit_rsleep_comparative_packet"
                         )
 
+    def test_packet_evidence_replay_binds_actual_bytes_and_refuses_validly_signed_wrong_references(self) -> None:
+        """#1478: exercise the byte-evidence join after constructing coherent signed histories."""
+        fx = self._build_complete_valid_fixture()
+
+        def verify(manifest: dict[str, Any], evidence: Any) -> dict[str, Any]:
+            return verify_rsleep_custody_ordering_contract(
+                manifest,
+                comparative_packet_evidence_by_trajectory_id=evidence,
+                expected_schedule=fx["schedule"],
+                expected_custodian_seal=fx["seal"],
+                expected_custodian_id=self.custodian_id,
+                expected_synthetic_hmac_key=self.hmac_key,
+                parent_mtz_bytes=self.parent_bytes,
+                common_analysis_derivative_bytes=self.deriv_bytes,
+                hygiene_matched_pre_rsleep_control_bytes=self.ctrl_bytes,
+                starting_model_bytes=self.starting_model_bytes,
+                allowed_restraint_bytes_by_id=self.restraint_bytes_by_id,
+                plan_receipt=self.plan_receipt,
+                transformation_manifest=self.transformation_manifest,
+            )
+
+        def with_signed_reference(reference: str) -> dict[str, Any]:
+            # Rebind the start, every lock, both controls and unlock, so refusals
+            # cannot be explained by the older #1519 stale signed-lock guard.
+            manifest = copy.deepcopy(fx["custody_manifest"])
+            starts: dict[str, str] = {}
+            locks: dict[str, str] = {}
+            controls: dict[str, str] = {}
+            for event in manifest["events"]:
+                if event["event_type"] == "comparative_trajectory_start":
+                    if event["trajectory_id"] == "traj_1a_clean":
+                        event["comparative_packet_audit_sha256"] = reference
+                    starts[event["trajectory_id"]] = canonical_json_sha256(event)
+            for index, event in enumerate(manifest["events"]):
+                if event["event_type"] == "comparative_trajectory_lock":
+                    if event["lock_mode"] == "executed_trajectory":
+                        event["start_event_sha256"] = starts[event["trajectory_id"]]
+                    event = sign_rsleep_custody_event(event, synthetic_hmac_key=self.hmac_key)
+                    manifest["events"][index] = event
+                    locks[event["trajectory_id"]] = canonical_json_sha256(event)
+            lock_digest = canonical_json_sha256({"locked_trajectories": dict(sorted(locks.items()))})
+            for index, event in enumerate(manifest["events"]):
+                if event["event_type"] == "enclave_control_execution":
+                    event["all_comparative_locks_digest_sha256"] = lock_digest
+                    event = sign_rsleep_custody_event(event, synthetic_hmac_key=self.hmac_key)
+                    manifest["events"][index] = event
+                    controls[event["control_type"]] = canonical_json_sha256(event)
+            control_digest = canonical_json_sha256({"enclave_controls": dict(sorted(controls.items()))})
+            for index, event in enumerate(manifest["events"]):
+                if event["event_type"] == "evaluator_unlock":
+                    event["all_comparative_locks_digest_sha256"] = lock_digest
+                    event["enclave_controls_digest_sha256"] = control_digest
+                    manifest["events"][index] = sign_rsleep_custody_event(
+                        event, synthetic_hmac_key=self.hmac_key
+                    )
+            return manifest
+
+        receipt = verify(fx["custody_manifest"], fx["packet_evidence"])
+        for tid, evidence in fx["packet_evidence"].items():
+            lineage = receipt["trajectory_lineage_by_id"][tid]
+            self.assertEqual(lineage["replayed_comparative_packet_audit"], fx["packet_audits"][tid])
+            self.assertEqual(
+                lineage["comparative_packet_bytes_sha256"],
+                hashlib.sha256(evidence["packet_bytes"]).hexdigest(),
+            )
+            self.assertEqual(
+                lineage["comparative_packet_audit_sha256"],
+                lineage["replayed_comparative_packet_audit"]["comparative_packet_audit_sha256"],
+            )
+        unavailable = receipt["trajectory_lineage_by_id"]["traj_3a_deriv"]
+        self.assertEqual(unavailable["terminal_disposition"], "pre_execution_unavailable")
+        self.assertIsNone(unavailable["replayed_comparative_packet_audit"])
+        self.assertIsNone(unavailable["comparative_packet_bytes_sha256"])
+        for key in ("held_out_enrolled", "frozen_result_free", "execution_authorized", "outcomes_included", "custodian_enclave_locked"):
+            self.assertIs(receipt[key], False)
+        self.assertEqual(receipt["runtime_attestation_status"], "unassessed")
+
+        # Missing/receipt-only/context-overriding evidence cannot become a start.
+        with self.assertRaisesRegex(ValueError, "missing retained packet evidence"):
+            verify(fx["custody_manifest"], None)
+        with self.assertRaisesRegex(ValueError, "must be a mapping"):
+            verify(fx["custody_manifest"], [])
+        for label, replacement, error in (
+            ("submitted_audit", {"audit_receipt": fx["packet_audits"]["traj_1a_clean"]}, "requires packet_bytes"),
+            ("packet_mapping", {**fx["packet_evidence"]["traj_1a_clean"], "packet_bytes": {}}, "requires non-empty packet_bytes"),
+            ("context_override", {**fx["packet_evidence"]["traj_1a_clean"], "expected_schedule": fx["schedule"]}, "context overrides are not admitted"),
+        ):
+            with self.subTest(label=label):
+                evidence = copy.deepcopy(fx["packet_evidence"])
+                evidence["traj_1a_clean"] = replacement
+                with self.assertRaisesRegex(ValueError, error):
+                    verify(fx["custody_manifest"], evidence)
+        missing = copy.deepcopy(fx["packet_evidence"])
+        del missing["traj_1b_clean"]
+        with self.assertRaisesRegex(ValueError, "missing retained packet evidence.*traj_1b_clean"):
+            verify(fx["custody_manifest"], missing)
+        extra = copy.deepcopy(fx["packet_evidence"])
+        extra["traj_3a_deriv"], _ = self._make_packet_evidence(fx["schedule"], fx["seal"], "traj_3a_deriv")
+        with self.assertRaisesRegex(ValueError, "exactly the trajectories with observed comparative starts"):
+            verify(fx["custody_manifest"], extra)
+
+        # A syntactically valid signed reference remains insufficient. The canonical
+        # packet and private-wrapper digest domains are not the comparative audit.
+        genuine_audit = fx["packet_audits"]["traj_1a_clean"]
+        for label, wrong_reference in (
+            ("fabricated", "a" * 64),
+            ("canonical_packet", genuine_audit["comparative_packet_sha256"]),
+            ("private_wrapper", canonical_json_sha256({"rsleep_packet_audit": genuine_audit})),
+        ):
+            with self.subTest(label=label):
+                signed = with_signed_reference(wrong_reference)
+                with self.assertRaisesRegex(ValueError, "replayed comparative_packet_audit_sha256 does not match"):
+                    verify(signed, fx["packet_evidence"])
+
+        # A genuine audit for a different scheduled trajectory is still the wrong input.
+        swapped = copy.deepcopy(fx["packet_evidence"])
+        swapped["traj_1a_clean"] = copy.deepcopy(swapped["traj_1b_clean"])
+        with self.assertRaisesRegex(ValueError, "replayed packet trajectory_id does not match"):
+            verify(
+                with_signed_reference(fx["packet_audits"]["traj_1b_clean"]["comparative_packet_audit_sha256"]),
+                swapped,
+            )
+
+        # Wrong packet identities and changed metadata are inspected from materialized
+        # bytes, not accepted from a caller's receipt. Each signed chain is coherent.
+        for field, wrong_value, error in (
+            ("target_id", "ANON_T99", "does not match Custodian seal"),
+            ("session_id", "wrong_session", "does not match scheduled entry"),
+            ("arm_id", "1b", "does not match scheduled entry"),
+            ("track_id", "perturbation_recovery", "does not match scheduled entry"),
+            ("packet_metadata", {"anonymized_bundle_version": "changed"}, "replayed comparative_packet_audit_sha256 does not match"),
+        ):
+            with self.subTest(field=field):
+                evidence = copy.deepcopy(fx["packet_evidence"])
+                packet = json.loads(evidence["traj_1a_clean"]["packet_bytes"])
+                packet[field] = wrong_value
+                evidence["traj_1a_clean"]["packet_bytes"] = canonical_json_bytes(packet)
+                signed = with_signed_reference(genuine_audit["comparative_packet_audit_sha256"])
+                with self.assertRaisesRegex(ValueError, error):
+                    verify(signed, evidence)
+        mutated_artifact = copy.deepcopy(fx["packet_evidence"])
+        mutated_artifact["traj_1a_clean"]["artifact_bytes_by_relpath"]["inputs/starting_model.pdb"] += b"REMARK changed\n"
+        with self.assertRaisesRegex(ValueError, r"packet\.artifacts\[1\].*does not match inspected bytes"):
+            verify(with_signed_reference(genuine_audit["comparative_packet_audit_sha256"]), mutated_artifact)
+
+        # Identical packet/artifact bytes under another valid schedule or seal yield
+        # different audit identities. The outer independent context wins.
+        alternate_schedule = freeze_rsleep_comparative_schedule(
+            schedule_id="sched_anon_t01_other",
+            target_id=self.target_id,
+            entries=self._build_schedule_entries(),
+            synthetic_fixture=True,
+        )
+        for label, schedule in (("wrong_schedule", alternate_schedule), ("wrong_seal", fx["schedule"])):
+            with self.subTest(label=label):
+                seal = build_rsleep_custodian_seal(
+                    seal_id=f"seal_{label}", target_id=self.target_id,
+                    custodian_id=self.custodian_id, seal_nonce=f"nonce_{label}",
+                    synthetic_hmac_key=self.hmac_key,
+                    parent_mtz_bytes=self.parent_bytes,
+                    common_analysis_derivative_bytes=self.deriv_bytes,
+                    hygiene_matched_pre_rsleep_control_bytes=self.ctrl_bytes,
+                    starting_model_bytes=self.starting_model_bytes,
+                    comparative_schedule=schedule,
+                    allowed_restraints=self.restraint_specs,
+                    allowed_restraint_bytes_by_id=self.restraint_bytes_by_id,
+                    plan_receipt=self.plan_receipt,
+                    transformation_manifest=self.transformation_manifest,
+                )
+                _, foreign_audit = self._make_packet_evidence(schedule, seal, "traj_1a_clean")
+                self.assertNotEqual(foreign_audit["comparative_packet_audit_sha256"], genuine_audit["comparative_packet_audit_sha256"])
+                with self.assertRaisesRegex(ValueError, "replayed comparative_packet_audit_sha256 does not match"):
+                    verify(with_signed_reference(foreign_audit["comparative_packet_audit_sha256"]), fx["packet_evidence"])
+
     def test_task2554_signed_lock_binds_canonical_start_event_sha256_and_rejects_post_hoc_start_mutation(
         self,
     ) -> None:
@@ -8483,6 +8785,7 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
         fx = self._build_complete_valid_fixture()
         complete_rec = verify_rsleep_custody_ordering_contract(
             fx["custody_manifest"],
+            comparative_packet_evidence_by_trajectory_id=fx["packet_evidence"],
             expected_schedule=fx["schedule"],
             expected_custodian_seal=fx["seal"],
             expected_custodian_id=self.custodian_id,
@@ -8504,8 +8807,9 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
         self.assertIsNone(lin_3a["start_event_sha256"])
         self.assertIsNone(lin_3a["lock_start_event_sha256"])
 
-        # 1. PRIMARY2552 counterexample: mutating ONLY preceding comparative_trajectory_start.comparative_packet_audit_sha256
-        #    while keeping every signature, lock, control, and unlock unchanged must be rejected.
+        # 1. PRIMARY2552 counterexample: an arbitrary replacement audit digest now
+        # fails the earlier actual-byte replay join (#1478). The independent lock
+        # guard is exercised below with a genuine replacement packet and with nonce mutation.
         mutated_pkt_manifest = copy.deepcopy(fx["custody_manifest"])
         start_1a_evt = next(
             e
@@ -8520,10 +8824,11 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
         ):
             with self.assertRaisesRegex(
                 ValueError,
-                r"lock fields do not match executed trajectory start/finish records for 'traj_1a_clean'",
+                r"replayed comparative_packet_audit_sha256 does not match",
             ):
                 verify_rsleep_custody_ordering_contract(
                     m_input,
+                    comparative_packet_evidence_by_trajectory_id=fx["packet_evidence"],
                     expected_schedule=fx["schedule"],
                     expected_custodian_seal=fx["seal"],
                     expected_custodian_id=self.custodian_id,
@@ -8554,6 +8859,7 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
         ):
             verify_rsleep_custody_ordering_contract(
                 mutated_nonce_manifest,
+                comparative_packet_evidence_by_trajectory_id=fx["packet_evidence"],
                 expected_schedule=fx["schedule"],
                 expected_custodian_seal=fx["seal"],
                 expected_custodian_id=self.custodian_id,
@@ -8627,6 +8933,37 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
             transformation_manifest=self.transformation_manifest,
         )
         fresh_pkt_sha = fresh_pkt_audit["comparative_packet_audit_sha256"]
+        fresh_evidence = copy.deepcopy(fx["packet_evidence"])
+        fresh_evidence["traj_1a_clean"] = {
+            "packet_bytes": canonical_json_bytes(fresh_packet),
+            "artifact_bytes_by_relpath": {
+                "inputs/common_analysis_derivative.mtz": self.deriv_bytes,
+                "inputs/starting_model.pdb": self.starting_model_bytes,
+                "restraints/LIG1.cif": lig_bytes,
+            },
+        }
+
+        genuine_replacement_old_lock = copy.deepcopy(mutated_pkt_manifest)
+        genuine_replacement_old_lock["events"][2]["comparative_packet_audit_sha256"] = fresh_pkt_sha
+        with self.assertRaisesRegex(
+            ValueError,
+            r"lock fields do not match executed trajectory start/finish records for 'traj_1a_clean'",
+        ):
+            verify_rsleep_custody_ordering_contract(
+                genuine_replacement_old_lock,
+                comparative_packet_evidence_by_trajectory_id=fresh_evidence,
+                expected_schedule=fx["schedule"],
+                expected_custodian_seal=fx["seal"],
+                expected_custodian_id=self.custodian_id,
+                expected_synthetic_hmac_key=self.hmac_key,
+                parent_mtz_bytes=self.parent_bytes,
+                common_analysis_derivative_bytes=self.deriv_bytes,
+                hygiene_matched_pre_rsleep_control_bytes=self.ctrl_bytes,
+                starting_model_bytes=self.starting_model_bytes,
+                allowed_restraint_bytes_by_id=self.restraint_bytes_by_id,
+                plan_receipt=self.plan_receipt,
+                transformation_manifest=self.transformation_manifest,
+            )
 
         def _resign_complete_manifest(
             manifest_doc: dict[str, Any],
@@ -8700,6 +9037,7 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
         fresh_chain_manifest = _resign_complete_manifest(fresh_chain_manifest)
         fresh_rec = verify_rsleep_custody_ordering_contract(
             fresh_chain_manifest,
+            comparative_packet_evidence_by_trajectory_id=fresh_evidence,
             expected_schedule=fx["schedule"],
             expected_custodian_seal=fx["seal"],
             expected_custodian_id=self.custodian_id,
@@ -8750,6 +9088,7 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
         ):
             verify_rsleep_custody_ordering_contract(
                 missing_start_sha_manifest,
+                comparative_packet_evidence_by_trajectory_id=fx["packet_evidence"],
                 expected_schedule=fx["schedule"],
                 expected_custodian_seal=fx["seal"],
                 expected_custodian_id=self.custodian_id,
@@ -8800,6 +9139,7 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, expected_err):
                 verify_rsleep_custody_ordering_contract(
                     bad_exec_lock_manifest,
+                    comparative_packet_evidence_by_trajectory_id=fx["packet_evidence"],
                     expected_schedule=fx["schedule"],
                     expected_custodian_seal=fx["seal"],
                     expected_custodian_id=self.custodian_id,
@@ -8835,6 +9175,7 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
         ):
             verify_rsleep_custody_ordering_contract(
                 missing_unavail_start_sha_manifest,
+                comparative_packet_evidence_by_trajectory_id=fx["packet_evidence"],
                 expected_schedule=fx["schedule"],
                 expected_custodian_seal=fx["seal"],
                 expected_custodian_id=self.custodian_id,
@@ -8870,6 +9211,7 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
             ):
                 verify_rsleep_custody_ordering_contract(
                     bad_unavail_lock_manifest,
+                    comparative_packet_evidence_by_trajectory_id=fx["packet_evidence"],
                     expected_schedule=fx["schedule"],
                     expected_custodian_seal=fx["seal"],
                     expected_custodian_id=self.custodian_id,
@@ -8909,6 +9251,9 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
             plan_receipt=self.plan_receipt,
             transformation_manifest=self.transformation_manifest,
         )
+        staged_evidence_2554, staged_audit_2554 = self._make_packet_evidence(
+            staged_sched, staged_seal, "traj_1a_clean"
+        )
         staged_start_1a = {
             "sequence_index": 3,
             "event_id": "evt_s2554_03_start_1a",
@@ -8929,7 +9274,7 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
             "allowed_restraints_digest_sha256": staged_seal[
                 "allowed_restraints_digest_sha256"
             ],
-            "comparative_packet_audit_sha256": fresh_pkt_sha,
+            "comparative_packet_audit_sha256": staged_audit_2554["comparative_packet_audit_sha256"],
         }
         staged_term_1a = hashlib.sha256(b"staged_term_1a_2554").hexdigest()
         staged_model_1a = hashlib.sha256(b"staged_model_1a_2554").hexdigest()
@@ -9048,6 +9393,7 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
         }
         staged_rec_2554 = verify_rsleep_custody_ordering_contract(
             staged_manifest_2554,
+            comparative_packet_evidence_by_trajectory_id={"traj_1a_clean": staged_evidence_2554},
             expected_schedule=staged_sched,
             expected_custodian_seal=staged_seal,
             expected_custodian_id=self.custodian_id,
@@ -9075,10 +9421,15 @@ class RsleepCustodyAndOrderingTests(unittest.TestCase):
             mutated_staged["events"][2][staged_field] = staged_bad_val
             with self.assertRaisesRegex(
                 ValueError,
-                r"lock fields do not match executed trajectory start/finish records for 'traj_1a_clean'",
+                (
+                    r"replayed comparative_packet_audit_sha256 does not match"
+                    if staged_field == "comparative_packet_audit_sha256"
+                    else r"lock fields do not match executed trajectory start/finish records for 'traj_1a_clean'"
+                ),
             ):
                 verify_rsleep_custody_ordering_contract(
                     mutated_staged,
+                    comparative_packet_evidence_by_trajectory_id={"traj_1a_clean": staged_evidence_2554},
                     expected_schedule=staged_sched,
                     expected_custodian_seal=staged_seal,
                     expected_custodian_id=self.custodian_id,

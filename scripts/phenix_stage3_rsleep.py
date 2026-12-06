@@ -7149,6 +7149,7 @@ def verify_rsleep_custody_ordering_contract(
     allowed_restraint_bytes_by_id: Mapping[str, bytes] | None = None,
     plan_receipt: bytes | Mapping[str, Any] | None = None,
     transformation_manifest: bytes | Mapping[str, Any] | None = None,
+    comparative_packet_evidence_by_trajectory_id: Mapping[str, Mapping[str, Any]] | None = None,
     **extra_kwargs: Any,
 ) -> dict[str, Any]:
     """Validate the Stage 3 Custodian seal, comparative schedule, and post-trajectory ordering state machine.
@@ -7158,6 +7159,17 @@ def verify_rsleep_custody_ordering_contract(
     and every declared start field) into the signed ``comparative_trajectory_lock``
     payload for ``lock_mode == 'executed_trajectory'``, and requires
     ``start_event_sha256 is None`` for ``lock_mode == 'pre_execution_unavailable'`` (#1519).
+
+    Every start additionally requires retained ``packet_bytes`` and
+    ``artifact_bytes_by_relpath`` in its trajectory's evidence entry (#1478).
+    The packet auditor replays those bytes against this call's independent schedule,
+    seal and source inputs before state advancement. An entry may additionally supply
+    the auditor's ``readout_contract`` and ``forbidden_pdb_accessions``; it cannot
+    override the independent context or substitute a submitted audit receipt.
+    Evidence keys must equal the trajectories with observed starts, including failed
+    executions. Unavailable/no-start and pending-human trajectories require no packet
+    evidence. This validates supplied synthetic bytes, not real runtime execution,
+    access enforcement, the full study allocation, or enclave attestation.
     """
     _reject_extra_kwargs(
         extra_kwargs, context="verify_rsleep_custody_ordering_contract"
@@ -7284,6 +7296,30 @@ def verify_rsleep_custody_ordering_contract(
         or len(raw_events) == 0
     ):
         raise ValueError("custody_manifest.events must be a non-empty sequence.")
+
+    if comparative_packet_evidence_by_trajectory_id is None:
+        packet_evidence_by_id: dict[str, Any] = {}
+    elif isinstance(comparative_packet_evidence_by_trajectory_id, Mapping):
+        packet_evidence_by_id = copy.deepcopy(dict(comparative_packet_evidence_by_trajectory_id))
+    else:
+        raise ValueError("comparative_packet_evidence_by_trajectory_id must be a mapping.")
+    for evidence_tid, evidence_entry in packet_evidence_by_id.items():
+        _validate_custody_safe_id(evidence_tid, field_name="packet evidence trajectory_id")
+        if not isinstance(evidence_entry, Mapping):
+            raise ValueError(f"Packet evidence for {evidence_tid!r} must be a mapping.")
+        required_evidence_keys = {"packet_bytes", "artifact_bytes_by_relpath"}
+        optional_evidence_keys = {"readout_contract", "forbidden_pdb_accessions"}
+        if not required_evidence_keys <= set(evidence_entry) or not set(evidence_entry) <= (
+            required_evidence_keys | optional_evidence_keys
+        ):
+            raise ValueError(
+                f"Packet evidence for {evidence_tid!r} requires packet_bytes and "
+                "artifact_bytes_by_relpath; only readout_contract and "
+                "forbidden_pdb_accessions are optional. Submitted receipts or context "
+                "overrides are not admitted."
+            )
+        if type(evidence_entry["packet_bytes"]) is not bytes or not evidence_entry["packet_bytes"]:
+            raise ValueError(f"Packet evidence for {evidence_tid!r} requires non-empty packet_bytes.")
 
     schedule_by_id: dict[str, dict[str, Any]] = {
         e["trajectory_id"]: e for e in verified_schedule["entries"]
@@ -7620,12 +7656,57 @@ def verify_rsleep_custody_ordering_contract(
                     raw_evt["comparative_packet_audit_sha256"],
                     field_name=f"{evt_ctx}.comparative_packet_audit_sha256",
                 )
+                if traj_id not in packet_evidence_by_id:
+                    raise ValueError(
+                        f"{evt_ctx}: missing retained packet evidence for trajectory {traj_id!r}."
+                    )
+                evidence_entry = packet_evidence_by_id[traj_id]
+                replayed_packet_audit = audit_rsleep_comparative_packet(
+                    evidence_entry["packet_bytes"],
+                    artifact_bytes_by_relpath=evidence_entry["artifact_bytes_by_relpath"],
+                    custodian_seal=expected_custodian_seal,
+                    expected_custodian_id=indep_custodian_id,
+                    expected_synthetic_hmac_key=indep_key,
+                    expected_schedule=verified_schedule,
+                    parent_mtz_bytes=parent_mtz_bytes,
+                    common_analysis_derivative_bytes=common_analysis_derivative_bytes,
+                    hygiene_matched_pre_rsleep_control_bytes=hygiene_matched_pre_rsleep_control_bytes,
+                    starting_model_bytes=starting_model_bytes,
+                    allowed_restraint_bytes_by_id=allowed_restraint_bytes_by_id,
+                    plan_receipt=plan_receipt,
+                    transformation_manifest=transformation_manifest,
+                    readout_contract=evidence_entry.get("readout_contract"),
+                    forbidden_pdb_accessions=evidence_entry.get("forbidden_pdb_accessions"),
+                )
+                for identity_field, expected_identity in (
+                    ("target_id", target_id),
+                    ("trajectory_id", traj_id),
+                    ("arm_id", sched_entry["arm_id"]),
+                    ("track_id", sched_entry["track_id"]),
+                    ("session_id", sched_entry["session_id"]),
+                    ("schedule_sha256", schedule_sha),
+                    ("custodian_seal_sha256", seal_sha),
+                ):
+                    if replayed_packet_audit[identity_field] != expected_identity:
+                        raise ValueError(
+                            f"{evt_ctx}: replayed packet {identity_field} does not match "
+                            "the started trajectory's independent identity."
+                        )
+                if replayed_packet_audit["comparative_packet_audit_sha256"] != pkt_audit_sha:
+                    raise ValueError(
+                        f"{evt_ctx}: replayed comparative_packet_audit_sha256 does not "
+                        "match the start's retained packet audit reference."
+                    )
                 traj_state[traj_id] = "started"
                 traj_start_event_id[traj_id] = event_id
                 traj_start_info[traj_id] = {
                     "start_event_id": event_id,
                     "start_event_sha256": canonical_json_sha256(raw_evt),
                     "comparative_packet_audit_sha256": pkt_audit_sha,
+                    "comparative_packet_bytes_sha256": sha256_bytes(
+                        evidence_entry["packet_bytes"], field_name="packet_bytes"
+                    ),
+                    "replayed_comparative_packet_audit": copy.deepcopy(replayed_packet_audit),
                 }
                 if sched_entry["arm_id"] in RSLEEP_COMPARATIVE_COMPUTATIONAL_ARM_IDS:
                     computational_activity_count += 1
@@ -8186,6 +8267,12 @@ def verify_rsleep_custody_ordering_contract(
         else None
     )
 
+    if set(packet_evidence_by_id) != set(traj_start_info):
+        raise ValueError(
+            "Packet evidence collection must contain exactly the trajectories with "
+            "observed comparative starts; unused or unavailable/pending entries are not admitted."
+        )
+
     trajectory_terminal_dispositions: dict[str, str] = {}
     trajectory_lineage_by_id: dict[str, dict[str, Any]] = {}
     for tid in sorted(all_barrier_ids):
@@ -8241,6 +8328,16 @@ def verify_rsleep_custody_ordering_contract(
             ),
             "comparative_packet_audit_sha256": (
                 start_rec["comparative_packet_audit_sha256"]
+                if start_rec is not None
+                else None
+            ),
+            "comparative_packet_bytes_sha256": (
+                start_rec["comparative_packet_bytes_sha256"]
+                if start_rec is not None
+                else None
+            ),
+            "replayed_comparative_packet_audit": (
+                copy.deepcopy(start_rec["replayed_comparative_packet_audit"])
                 if start_rec is not None
                 else None
             ),

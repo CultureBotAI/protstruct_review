@@ -1,0 +1,71 @@
+{
+  "record_kind": "slide_source_expectations_not_new_execution",
+  "date": "2026-12-05",
+  "issue": 1104,
+  "slide_id": "S20h",
+  "source_revision": "d6fe2440d434747276eb7b328235d2605ecb637c",
+  "policy": {
+    "path": "ref/research/1sar_rerun_2026_11_07_hydrogen_policy.json",
+    "sha256": "3b0cf35c7cd12465527306c4f6691f02980da337a5953ab30293f455494be13f",
+    "decision": "keep_defaults_disclose",
+    "make_hydr": "MAKE HYDR All",
+    "make_hout": "MAKE HOUT No"
+  },
+  "attempts": [
+    {
+      "attempt_id": "attempt03",
+      "subject_id": "R4",
+      "native_execution_commit": "e7ad32b420718cf6606610db060edb16c585c766",
+      "producer": "installed_ccp4_refmac5_5.8.0431",
+      "pdb": {
+        "path": "data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt03/refmac/refmac/refmac_xyzout.pdb",
+        "sha256": "7b8b33b6b05baf4069a4130526043b5b3e85ff9e982f99ff541f06891378af34",
+        "heavy": 1641,
+        "H": 0,
+        "D": 0
+      },
+      "mmcif": {
+        "path": "data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt03/refmac/refmac/refmac_xyzout.mmcif",
+        "sha256": "61e107999e5e35b5c31c70ce079fe0ad1b9b63201363207d3558b74e1024344f",
+        "data_block_count": 3,
+        "atom_site_block_name": "xxxx",
+        "atom_site_rows": 3035,
+        "heavy": 1641,
+        "H": 1394,
+        "D": 0,
+        "H_occupancy_tokens": {"1.000": 1326, "0.000": 68}
+      },
+      "status_path": "data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt03_reparse/diagnostic_reparse.json",
+      "scientific_admission": false
+    },
+    {
+      "attempt_id": "attempt04",
+      "subject_id": "R4",
+      "native_execution_commit": "75c0442c51a1bd679a54bc268334b8378af3a5dd",
+      "producer": "refmac_5_8_0431_instrumented_attempt4_v1",
+      "pdb": {
+        "path": "data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt04/refmac/refmac_xyzout.pdb",
+        "sha256": "1c495e84880beb4b85bebd9f33095c4fed519a3cfaed9d8f76427f7784111ee6",
+        "heavy": 1641,
+        "H": 0,
+        "D": 0
+      },
+      "mmcif": {
+        "path": "data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt04/refmac/refmac_xyzout.mmcif",
+        "sha256": "61e107999e5e35b5c31c70ce079fe0ad1b9b63201363207d3558b74e1024344f",
+        "data_block_count": 3,
+        "atom_site_block_name": "xxxx",
+        "atom_site_rows": 3035,
+        "heavy": 1641,
+        "H": 1394,
+        "D": 0,
+        "H_occupancy_tokens": {"1.000": 1326, "0.000": 68}
+      },
+      "status_path": "data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt04_analysis/current/result.json",
+      "scientific_admission": false
+    }
+  ],
+  "internal_active_scatterer_population_proven": false,
+  "native_execution_performed_for_amendment": false,
+  "external_rendered_destination_verified": false
+}

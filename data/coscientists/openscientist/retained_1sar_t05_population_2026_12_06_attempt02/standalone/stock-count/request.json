@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "/Users/marcin/tools/probe-src/probe",
+    "-q",
+    "-mc",
+    "-het",
+    "-dumpatominfo",
+    "ogt33 not water",
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt02/standalone/prepared.pdb"
+  ],
+  "complete": false,
+  "executable": {
+    "bytes": 348002,
+    "path": "/Users/marcin/tools/probe-src/probe",
+    "resolved_path": "/Users/marcin/tools/probe-src/probe",
+    "sha256": "9a026a9e4031a88680e7df9af3e8f1307f51992a15cbf0eae3869053430927ea"
+  },
+  "input": {
+    "bytes": 241803,
+    "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt02/standalone/prepared.pdb",
+    "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt02/standalone/prepared.pdb",
+    "sha256": "ab197192e7316d973ec6af9805e421ad69ed239ac92d7ea798894ceb41f2dfd5"
+  },
+  "input_mode": "argv_file",
+  "observer_sidecar": null,
+  "process_group": "inherits_owning_worker_group",
+  "stdin_sha256": null
+}

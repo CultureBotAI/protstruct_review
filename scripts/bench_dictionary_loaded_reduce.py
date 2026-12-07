@@ -284,7 +284,7 @@ def retain_helper_commands(entry_dir: Path, allowed: set[str]):
 def recount_legacy_ec(raw: bytes, h_bytes: bytes) -> dict:
     """Read-only replay of the unchanged helper's EC rules, not a new definition."""
     pairs = set()
-    for line in raw.decode(errors="ignore").splitlines():
+    for line in raw.decode("ascii").splitlines():
         if not line.strip():
             continue
         fields = line.split(":")

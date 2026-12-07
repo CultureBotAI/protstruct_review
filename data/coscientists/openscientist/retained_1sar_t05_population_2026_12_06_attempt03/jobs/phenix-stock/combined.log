@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/onesar_t05_phenix_capture.py", line 651, in <module>
+    raise SystemExit(main())
+  File "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/onesar_t05_phenix_capture.py", line 643, in main
+    capture(request)
+  File "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/onesar_t05_phenix_capture.py", line 587, in capture
+    result = vendor.clashscore.clashscore(
+  File "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/mmtbx/validation/clashscore.py", line 193, in __init__
+    self.pdb_hierarchy = iotbx.pdb.input(
+TypeError: input() got an unexpected keyword argument 'pdb_string'
+
+[entry_sandbox cleanup] {"cleanup": {"group_absent_verified": true, "pgid": 27869, "signal_attempts": [], "status": "group_absent"}, "leader_returncode": 1, "timed_out": false}

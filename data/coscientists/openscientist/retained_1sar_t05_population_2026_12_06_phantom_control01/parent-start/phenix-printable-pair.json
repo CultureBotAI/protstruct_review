@@ -1,0 +1,75 @@
+{
+  "observer": {
+    "argv": [
+      "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/probe-observer",
+      "-u",
+      "-q",
+      "-mc",
+      "-het",
+      "-once",
+      "ogt1 not water",
+      "ogt1",
+      "-"
+    ],
+    "executable": {
+      "bytes": 332592,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/probe-observer",
+      "sha256": "56667ad866d2d0b270ab407229b199a7e1d1899e4b49c551b2669fd73ad2eabe"
+    },
+    "input_bytes": {
+      "bytes": 241519,
+      "path": "phenix-stock/prepared.pdb",
+      "sha256": "4202c445135d8b5e0e92c4412f5f56b8cfbcc4ac5011a6be73ce8d3abf1bf287"
+    },
+    "returncode": 0,
+    "stderr": {
+      "bytes": 0,
+      "path": "phenix-observer/observer-printable/stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 6538022,
+      "path": "phenix-observer/observer-printable/stdout",
+      "sha256": "2fec4437b9d6279d6227fb6e623be096f72ee0a796edc981558ddd5152ed22c0"
+    },
+    "trace": {
+      "bytes": 794830,
+      "path": "phenix-observer/observer-printable/trace",
+      "sha256": "088171bb15ecd332321860ab3040440fbeb9c3af783fc4989db07837a03d0575"
+    }
+  },
+  "stock": {
+    "argv": [
+      "/Users/marcin/phenix-2.0-5936/share/cctbx/probe/exe/probe",
+      "-u",
+      "-q",
+      "-mc",
+      "-het",
+      "-once",
+      "ogt1 not water",
+      "ogt1",
+      "-"
+    ],
+    "executable": {
+      "bytes": 301280,
+      "path": "/Users/marcin/phenix-2.0-5936/share/cctbx/probe/exe/probe",
+      "sha256": "c4d65d4981e3262a3b4fb102c72f2a22bf97f61ab57f03998478f1cef3bba403"
+    },
+    "input_bytes": {
+      "bytes": 241519,
+      "path": "phenix-stock/prepared.pdb",
+      "sha256": "4202c445135d8b5e0e92c4412f5f56b8cfbcc4ac5011a6be73ce8d3abf1bf287"
+    },
+    "returncode": 0,
+    "stderr": {
+      "bytes": 0,
+      "path": "phenix-stock/04-printable/stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 6538022,
+      "path": "phenix-stock/04-printable/stdout",
+      "sha256": "2fec4437b9d6279d6227fb6e623be096f72ee0a796edc981558ddd5152ed22c0"
+    }
+  }
+}

@@ -1,0 +1,2114 @@
+{
+  "owned_control": {
+    "clash_pair_count": 0,
+    "clashscore": 0.0,
+    "contact_definition": "unordered bo/wo pairs; field5 min_gap <= -0.4; no H-bond subtraction",
+    "contact_invocation": {
+      "observer": {
+        "argv": [
+          "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/probe-observer",
+          "-u",
+          "-q",
+          "-mc",
+          "-het",
+          "-once",
+          "ogt33 not water",
+          "ogt33",
+          "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_phantom_control01/original.pdb"
+        ],
+        "executable": {
+          "bytes": 332592,
+          "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/probe-observer",
+          "retained_content_verified": false,
+          "sha256": "56667ad866d2d0b270ab407229b199a7e1d1899e4b49c551b2669fd73ad2eabe"
+        },
+        "input": {
+          "bytes": 244,
+          "sha256": "4cbae66e53513101345822733d1e2d75f0a274223127f199e60ec5fa7a045ea3"
+        },
+        "returncode": 0,
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 5826,
+          "sha256": "25c983db8a6be309f9e15337a630ebdbc27a488bf0796807046b3d32f152a5f7"
+        },
+        "trace": {
+          "bytes": 985,
+          "sha256": "a933618dcf6034525610a6db6998b5e113c78a2980247d9e7a7f0863e52027d1"
+        }
+      },
+      "stock": {
+        "argv": [
+          "/Users/marcin/tools/probe-src/probe",
+          "-u",
+          "-q",
+          "-mc",
+          "-het",
+          "-once",
+          "ogt33 not water",
+          "ogt33",
+          "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_phantom_control01/original.pdb"
+        ],
+        "executable": {
+          "bytes": 348002,
+          "path": "/Users/marcin/tools/probe-src/probe",
+          "retained_content_verified": false,
+          "sha256": "9a026a9e4031a88680e7df9af3e8f1307f51992a15cbf0eae3869053430927ea"
+        },
+        "input": {
+          "bytes": 244,
+          "sha256": "4cbae66e53513101345822733d1e2d75f0a274223127f199e60ec5fa7a045ea3"
+        },
+        "returncode": 0,
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 5826,
+          "sha256": "25c983db8a6be309f9e15337a630ebdbc27a488bf0796807046b3d32f152a5f7"
+        }
+      },
+      "stock_observer_stdout_equal": true
+    },
+    "contact_phase_inventories": {
+      "effective": [
+        {
+          "altloc_hex": "20",
+          "atom_type": 9,
+          "atomname_hex": "204f2020",
+          "b_factor": 20.0,
+          "b_factor_hex": "0x1.4p+4",
+          "chain_hex": "2042",
+          "coordinates": [
+            0.0,
+            3.0,
+            0.0
+          ],
+          "coordinates_hex": [
+            "0x0p+0",
+            "0x1.8p+1",
+            "0x0p+0"
+          ],
+          "file_number": 1,
+          "flags": 3,
+          "generated": false,
+          "hy36_residue_hex": "20202031",
+          "icode_hex": "20",
+          "id": 1,
+          "model": 0,
+          "occupancy": 1.0,
+          "occupancy_hex": "0x1p+0",
+          "parent_id": 0,
+          "properties": 209850433,
+          "residue_number": 1,
+          "resname_hex": "414c41",
+          "segid_hex": "20202020"
+        },
+        {
+          "altloc_hex": "20",
+          "atom_type": 9,
+          "atomname_hex": "204f2020",
+          "b_factor": 20.0,
+          "b_factor_hex": "0x1.4p+4",
+          "chain_hex": "2041",
+          "coordinates": [
+            3.0,
+            0.0,
+            0.0
+          ],
+          "coordinates_hex": [
+            "0x1.8p+1",
+            "0x0p+0",
+            "0x0p+0"
+          ],
+          "file_number": 1,
+          "flags": 3,
+          "generated": false,
+          "hy36_residue_hex": "20202031",
+          "icode_hex": "20",
+          "id": 2,
+          "model": 0,
+          "occupancy": 1.0,
+          "occupancy_hex": "0x1p+0",
+          "parent_id": 0,
+          "properties": 209850433,
+          "residue_number": 1,
+          "resname_hex": "414c41",
+          "segid_hex": "20202020"
+        },
+        {
+          "altloc_hex": "20",
+          "atom_type": 9,
+          "atomname_hex": "204f2020",
+          "b_factor": 20.0,
+          "b_factor_hex": "0x1.4p+4",
+          "chain_hex": "2057",
+          "coordinates": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "coordinates_hex": [
+            "0x0p+0",
+            "0x0p+0",
+            "0x0p+0"
+          ],
+          "file_number": 1,
+          "flags": 2,
+          "generated": false,
+          "hy36_residue_hex": "20202031",
+          "icode_hex": "20",
+          "id": 3,
+          "model": 0,
+          "occupancy": 1.0,
+          "occupancy_hex": "0x1p+0",
+          "parent_id": 0,
+          "properties": 268567616,
+          "residue_number": 1,
+          "resname_hex": "484f48",
+          "segid_hex": "20202020"
+        },
+        {
+          "altloc_hex": "20",
+          "atom_type": 5,
+          "atomname_hex": "20483f20",
+          "b_factor": 20.0,
+          "b_factor_hex": "0x1.4p+4",
+          "chain_hex": "2057",
+          "coordinates": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "coordinates_hex": [
+            "0x0p+0",
+            "0x1p+0",
+            "0x0p+0"
+          ],
+          "file_number": 1,
+          "flags": 2,
+          "generated": true,
+          "hy36_residue_hex": "20202031",
+          "icode_hex": "20",
+          "id": 4,
+          "model": 0,
+          "occupancy": 1.0,
+          "occupancy_hex": "0x1p+0",
+          "parent_id": 3,
+          "properties": 268502080,
+          "residue_number": 1,
+          "resname_hex": "484f48",
+          "segid_hex": "20202020"
+        },
+        {
+          "altloc_hex": "20",
+          "atom_type": 5,
+          "atomname_hex": "20483f20",
+          "b_factor": 20.0,
+          "b_factor_hex": "0x1.4p+4",
+          "chain_hex": "2057",
+          "coordinates": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "coordinates_hex": [
+            "0x1p+0",
+            "0x0p+0",
+            "0x0p+0"
+          ],
+          "file_number": 1,
+          "flags": 2,
+          "generated": true,
+          "hy36_residue_hex": "20202031",
+          "icode_hex": "20",
+          "id": 5,
+          "model": 0,
+          "occupancy": 1.0,
+          "occupancy_hex": "0x1p+0",
+          "parent_id": 3,
+          "properties": 268502080,
+          "residue_number": 1,
+          "resname_hex": "484f48",
+          "segid_hex": "20202020"
+        }
+      ],
+      "original": [
+        {
+          "altloc_hex": "20",
+          "atom_type": 9,
+          "atomname_hex": "204f2020",
+          "b_factor": 20.0,
+          "b_factor_hex": "0x1.4p+4",
+          "chain_hex": "2042",
+          "coordinates": [
+            0.0,
+            3.0,
+            0.0
+          ],
+          "coordinates_hex": [
+            "0x0p+0",
+            "0x1.8p+1",
+            "0x0p+0"
+          ],
+          "file_number": 1,
+          "flags": 3,
+          "generated": false,
+          "hy36_residue_hex": "20202031",
+          "icode_hex": "20",
+          "id": 1,
+          "model": 0,
+          "occupancy": 1.0,
+          "occupancy_hex": "0x1p+0",
+          "parent_id": 0,
+          "properties": 209850433,
+          "residue_number": 1,
+          "resname_hex": "414c41",
+          "segid_hex": "20202020"
+        },
+        {
+          "altloc_hex": "20",
+          "atom_type": 9,
+          "atomname_hex": "204f2020",
+          "b_factor": 20.0,
+          "b_factor_hex": "0x1.4p+4",
+          "chain_hex": "2041",
+          "coordinates": [
+            3.0,
+            0.0,
+            0.0
+          ],
+          "coordinates_hex": [
+            "0x1.8p+1",
+            "0x0p+0",
+            "0x0p+0"
+          ],
+          "file_number": 1,
+          "flags": 3,
+          "generated": false,
+          "hy36_residue_hex": "20202031",
+          "icode_hex": "20",
+          "id": 2,
+          "model": 0,
+          "occupancy": 1.0,
+          "occupancy_hex": "0x1p+0",
+          "parent_id": 0,
+          "properties": 209850433,
+          "residue_number": 1,
+          "resname_hex": "414c41",
+          "segid_hex": "20202020"
+        },
+        {
+          "altloc_hex": "20",
+          "atom_type": 9,
+          "atomname_hex": "204f2020",
+          "b_factor": 20.0,
+          "b_factor_hex": "0x1.4p+4",
+          "chain_hex": "2057",
+          "coordinates": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "coordinates_hex": [
+            "0x0p+0",
+            "0x0p+0",
+            "0x0p+0"
+          ],
+          "file_number": 1,
+          "flags": 2,
+          "generated": false,
+          "hy36_residue_hex": "20202031",
+          "icode_hex": "20",
+          "id": 3,
+          "model": 0,
+          "occupancy": 1.0,
+          "occupancy_hex": "0x1p+0",
+          "parent_id": 0,
+          "properties": 197696,
+          "residue_number": 1,
+          "resname_hex": "484f48",
+          "segid_hex": "20202020"
+        }
+      ]
+    },
+    "count_invocation": {
+      "observer": {
+        "argv": [
+          "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/probe-observer",
+          "-q",
+          "-mc",
+          "-het",
+          "-dumpatominfo",
+          "ogt33 not water",
+          "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_phantom_control01/original.pdb"
+        ],
+        "executable": {
+          "bytes": 332592,
+          "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/probe-observer",
+          "retained_content_verified": false,
+          "sha256": "56667ad866d2d0b270ab407229b199a7e1d1899e4b49c551b2669fd73ad2eabe"
+        },
+        "input": {
+          "bytes": 244,
+          "sha256": "4cbae66e53513101345822733d1e2d75f0a274223127f199e60ec5fa7a045ea3"
+        },
+        "returncode": 0,
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 18,
+          "sha256": "e7c60b66f3c76c5dc0f8d0df47e8d42ec42091b12107f2eed1153c734328d5c8"
+        },
+        "trace": {
+          "bytes": 1107,
+          "sha256": "aa43e5f736c3732882b338106768363be69a03f258f7161380ae62264827844e"
+        }
+      },
+      "stock": {
+        "argv": [
+          "/Users/marcin/tools/probe-src/probe",
+          "-q",
+          "-mc",
+          "-het",
+          "-dumpatominfo",
+          "ogt33 not water",
+          "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_phantom_control01/original.pdb"
+        ],
+        "executable": {
+          "bytes": 348002,
+          "path": "/Users/marcin/tools/probe-src/probe",
+          "retained_content_verified": false,
+          "sha256": "9a026a9e4031a88680e7df9af3e8f1307f51992a15cbf0eae3869053430927ea"
+        },
+        "input": {
+          "bytes": 244,
+          "sha256": "4cbae66e53513101345822733d1e2d75f0a274223127f199e60ec5fa7a045ea3"
+        },
+        "returncode": 0,
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 18,
+          "sha256": "e7c60b66f3c76c5dc0f8d0df47e8d42ec42091b12107f2eed1153c734328d5c8"
+        }
+      },
+      "stock_observer_stdout_equal": true
+    },
+    "count_phase_inventories": {
+      "count": [
+        {
+          "altloc_hex": "20",
+          "atom_type": 9,
+          "atomname_hex": "204f2020",
+          "b_factor": 20.0,
+          "b_factor_hex": "0x1.4p+4",
+          "chain_hex": "2042",
+          "coordinates": [
+            0.0,
+            3.0,
+            0.0
+          ],
+          "coordinates_hex": [
+            "0x0p+0",
+            "0x1.8p+1",
+            "0x0p+0"
+          ],
+          "file_number": 1,
+          "flags": 1,
+          "generated": false,
+          "hy36_residue_hex": "20202031",
+          "icode_hex": "20",
+          "id": 1,
+          "model": 0,
+          "occupancy": 1.0,
+          "occupancy_hex": "0x1p+0",
+          "parent_id": 0,
+          "properties": 209850433,
+          "residue_number": 1,
+          "resname_hex": "414c41",
+          "segid_hex": "20202020"
+        },
+        {
+          "altloc_hex": "20",
+          "atom_type": 9,
+          "atomname_hex": "204f2020",
+          "b_factor": 20.0,
+          "b_factor_hex": "0x1.4p+4",
+          "chain_hex": "2041",
+          "coordinates": [
+            3.0,
+            0.0,
+            0.0
+          ],
+          "coordinates_hex": [
+            "0x1.8p+1",
+            "0x0p+0",
+            "0x0p+0"
+          ],
+          "file_number": 1,
+          "flags": 1,
+          "generated": false,
+          "hy36_residue_hex": "20202031",
+          "icode_hex": "20",
+          "id": 2,
+          "model": 0,
+          "occupancy": 1.0,
+          "occupancy_hex": "0x1p+0",
+          "parent_id": 0,
+          "properties": 209850433,
+          "residue_number": 1,
+          "resname_hex": "414c41",
+          "segid_hex": "20202020"
+        },
+        {
+          "altloc_hex": "20",
+          "atom_type": 9,
+          "atomname_hex": "204f2020",
+          "b_factor": 20.0,
+          "b_factor_hex": "0x1.4p+4",
+          "chain_hex": "2057",
+          "coordinates": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "coordinates_hex": [
+            "0x0p+0",
+            "0x0p+0",
+            "0x0p+0"
+          ],
+          "file_number": 1,
+          "flags": 0,
+          "generated": false,
+          "hy36_residue_hex": "20202031",
+          "icode_hex": "20",
+          "id": 3,
+          "model": 0,
+          "occupancy": 1.0,
+          "occupancy_hex": "0x1p+0",
+          "parent_id": 0,
+          "properties": 197696,
+          "residue_number": 1,
+          "resname_hex": "484f48",
+          "segid_hex": "20202020"
+        }
+      ],
+      "effective": [
+        {
+          "altloc_hex": "20",
+          "atom_type": 9,
+          "atomname_hex": "204f2020",
+          "b_factor": 20.0,
+          "b_factor_hex": "0x1.4p+4",
+          "chain_hex": "2042",
+          "coordinates": [
+            0.0,
+            3.0,
+            0.0
+          ],
+          "coordinates_hex": [
+            "0x0p+0",
+            "0x1.8p+1",
+            "0x0p+0"
+          ],
+          "file_number": 1,
+          "flags": 1,
+          "generated": false,
+          "hy36_residue_hex": "20202031",
+          "icode_hex": "20",
+          "id": 1,
+          "model": 0,
+          "occupancy": 1.0,
+          "occupancy_hex": "0x1p+0",
+          "parent_id": 0,
+          "properties": 209850433,
+          "residue_number": 1,
+          "resname_hex": "414c41",
+          "segid_hex": "20202020"
+        },
+        {
+          "altloc_hex": "20",
+          "atom_type": 9,
+          "atomname_hex": "204f2020",
+          "b_factor": 20.0,
+          "b_factor_hex": "0x1.4p+4",
+          "chain_hex": "2041",
+          "coordinates": [
+            3.0,
+            0.0,
+            0.0
+          ],
+          "coordinates_hex": [
+            "0x1.8p+1",
+            "0x0p+0",
+            "0x0p+0"
+          ],
+          "file_number": 1,
+          "flags": 1,
+          "generated": false,
+          "hy36_residue_hex": "20202031",
+          "icode_hex": "20",
+          "id": 2,
+          "model": 0,
+          "occupancy": 1.0,
+          "occupancy_hex": "0x1p+0",
+          "parent_id": 0,
+          "properties": 209850433,
+          "residue_number": 1,
+          "resname_hex": "414c41",
+          "segid_hex": "20202020"
+        },
+        {
+          "altloc_hex": "20",
+          "atom_type": 9,
+          "atomname_hex": "204f2020",
+          "b_factor": 20.0,
+          "b_factor_hex": "0x1.4p+4",
+          "chain_hex": "2057",
+          "coordinates": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "coordinates_hex": [
+            "0x0p+0",
+            "0x0p+0",
+            "0x0p+0"
+          ],
+          "file_number": 1,
+          "flags": 0,
+          "generated": false,
+          "hy36_residue_hex": "20202031",
+          "icode_hex": "20",
+          "id": 3,
+          "model": 0,
+          "occupancy": 1.0,
+          "occupancy_hex": "0x1p+0",
+          "parent_id": 0,
+          "properties": 197696,
+          "residue_number": 1,
+          "resname_hex": "484f48",
+          "segid_hex": "20202020"
+        }
+      ],
+      "original": [
+        {
+          "altloc_hex": "20",
+          "atom_type": 9,
+          "atomname_hex": "204f2020",
+          "b_factor": 20.0,
+          "b_factor_hex": "0x1.4p+4",
+          "chain_hex": "2042",
+          "coordinates": [
+            0.0,
+            3.0,
+            0.0
+          ],
+          "coordinates_hex": [
+            "0x0p+0",
+            "0x1.8p+1",
+            "0x0p+0"
+          ],
+          "file_number": 1,
+          "flags": 1,
+          "generated": false,
+          "hy36_residue_hex": "20202031",
+          "icode_hex": "20",
+          "id": 1,
+          "model": 0,
+          "occupancy": 1.0,
+          "occupancy_hex": "0x1p+0",
+          "parent_id": 0,
+          "properties": 209850433,
+          "residue_number": 1,
+          "resname_hex": "414c41",
+          "segid_hex": "20202020"
+        },
+        {
+          "altloc_hex": "20",
+          "atom_type": 9,
+          "atomname_hex": "204f2020",
+          "b_factor": 20.0,
+          "b_factor_hex": "0x1.4p+4",
+          "chain_hex": "2041",
+          "coordinates": [
+            3.0,
+            0.0,
+            0.0
+          ],
+          "coordinates_hex": [
+            "0x1.8p+1",
+            "0x0p+0",
+            "0x0p+0"
+          ],
+          "file_number": 1,
+          "flags": 1,
+          "generated": false,
+          "hy36_residue_hex": "20202031",
+          "icode_hex": "20",
+          "id": 2,
+          "model": 0,
+          "occupancy": 1.0,
+          "occupancy_hex": "0x1p+0",
+          "parent_id": 0,
+          "properties": 209850433,
+          "residue_number": 1,
+          "resname_hex": "414c41",
+          "segid_hex": "20202020"
+        },
+        {
+          "altloc_hex": "20",
+          "atom_type": 9,
+          "atomname_hex": "204f2020",
+          "b_factor": 20.0,
+          "b_factor_hex": "0x1.4p+4",
+          "chain_hex": "2057",
+          "coordinates": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "coordinates_hex": [
+            "0x0p+0",
+            "0x0p+0",
+            "0x0p+0"
+          ],
+          "file_number": 1,
+          "flags": 0,
+          "generated": false,
+          "hy36_residue_hex": "20202031",
+          "icode_hex": "20",
+          "id": 3,
+          "model": 0,
+          "occupancy": 1.0,
+          "occupancy_hex": "0x1p+0",
+          "parent_id": 0,
+          "properties": 197696,
+          "residue_number": 1,
+          "resname_hex": "484f48",
+          "segid_hex": "20202020"
+        }
+      ]
+    },
+    "count_role": "supplemental_membership_check",
+    "denominator_count": 2,
+    "denominator_keys": [
+      [
+        1,
+        "A",
+        1,
+        "",
+        "ALA",
+        "O",
+        ""
+      ],
+      [
+        1,
+        "B",
+        1,
+        "",
+        "ALA",
+        "O",
+        ""
+      ]
+    ],
+    "denominator_semantics": "all prepared ATOM/HETATM except literal HOH; occupancy unfiltered",
+    "effective_target": {
+      "generated_observer_ids": [
+        4,
+        5
+      ],
+      "prepared_keys": [
+        [
+          1,
+          "A",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        [
+          1,
+          "B",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        [
+          1,
+          "W",
+          1,
+          "",
+          "HOH",
+          "O",
+          ""
+        ]
+      ]
+    },
+    "generated_target_nodes": [
+      {
+        "node": {
+          "altloc_hex": "20",
+          "atom_type": 5,
+          "atomname_hex": "20483f20",
+          "b_factor": 20.0,
+          "b_factor_hex": "0x1.4p+4",
+          "chain_hex": "2057",
+          "coordinates": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "coordinates_hex": [
+            "0x0p+0",
+            "0x1p+0",
+            "0x0p+0"
+          ],
+          "file_number": 1,
+          "flags": 2,
+          "generated": true,
+          "hy36_residue_hex": "20202031",
+          "icode_hex": "20",
+          "id": 4,
+          "model": 0,
+          "occupancy": 1.0,
+          "occupancy_hex": "0x1p+0",
+          "parent_id": 3,
+          "properties": 268502080,
+          "residue_number": 1,
+          "resname_hex": "484f48",
+          "segid_hex": "20202020"
+        },
+        "parent_observer_id": 3,
+        "parent_prepared_key": [
+          1,
+          "W",
+          1,
+          "",
+          "HOH",
+          "O",
+          ""
+        ],
+        "raw_label": " W   1 HOH  H?  "
+      },
+      {
+        "node": {
+          "altloc_hex": "20",
+          "atom_type": 5,
+          "atomname_hex": "20483f20",
+          "b_factor": 20.0,
+          "b_factor_hex": "0x1.4p+4",
+          "chain_hex": "2057",
+          "coordinates": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "coordinates_hex": [
+            "0x1p+0",
+            "0x0p+0",
+            "0x0p+0"
+          ],
+          "file_number": 1,
+          "flags": 2,
+          "generated": true,
+          "hy36_residue_hex": "20202031",
+          "icode_hex": "20",
+          "id": 5,
+          "model": 0,
+          "occupancy": 1.0,
+          "occupancy_hex": "0x1p+0",
+          "parent_id": 3,
+          "properties": 268502080,
+          "residue_number": 1,
+          "resname_hex": "484f48",
+          "segid_hex": "20202020"
+        },
+        "parent_observer_id": 3,
+        "parent_prepared_key": [
+          1,
+          "W",
+          1,
+          "",
+          "HOH",
+          "O",
+          ""
+        ],
+        "raw_label": " W   1 HOH  H?  "
+      }
+    ],
+    "independent_oracle": false,
+    "installed_binary_internals_attested": false,
+    "limitations": [
+      "Collector process and pre/post identity receipts remain separate from this supplied-byte replay.",
+      "Duplicate generated raw labels give candidate node groups, not unique endpoint attribution.",
+      "Preparation, selection, contact and denominator differences do not isolate causal effects."
+    ],
+    "model_binding": "native implicit 0 to prepared default 1",
+    "native_membership_available": true,
+    "original_input": {
+      "bytes": 244,
+      "sha256": "4cbae66e53513101345822733d1e2d75f0a274223127f199e60ec5fa7a045ea3"
+    },
+    "prepared_atoms": [
+      {
+        "b": 20.0,
+        "element": "O",
+        "key": [
+          1,
+          "W",
+          1,
+          "",
+          "HOH",
+          "O",
+          ""
+        ],
+        "legacy_hoh": true,
+        "occupancy": 1.0,
+        "probe_label": " W   1 HOH  O   ",
+        "record_type": "HETATM",
+        "xyz": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "b": 20.0,
+        "element": "O",
+        "key": [
+          1,
+          "A",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "legacy_hoh": false,
+        "occupancy": 1.0,
+        "probe_label": " A   1 ALA  O   ",
+        "record_type": "ATOM",
+        "xyz": [
+          3.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "b": 20.0,
+        "element": "O",
+        "key": [
+          1,
+          "B",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "legacy_hoh": false,
+        "occupancy": 1.0,
+        "probe_label": " B   1 ALA  O   ",
+        "record_type": "ATOM",
+        "xyz": [
+          0.0,
+          3.0,
+          0.0
+        ]
+      }
+    ],
+    "prepared_hydrogen_keys": [],
+    "prepared_input": {
+      "bytes": 244,
+      "sha256": "4cbae66e53513101345822733d1e2d75f0a274223127f199e60ec5fa7a045ea3"
+    },
+    "prepared_source_keys": [
+      [
+        1,
+        "A",
+        1,
+        "",
+        "ALA",
+        "O",
+        ""
+      ],
+      [
+        1,
+        "B",
+        1,
+        "",
+        "ALA",
+        "O",
+        ""
+      ]
+    ],
+    "prepared_target_keys": [
+      [
+        1,
+        "A",
+        1,
+        "",
+        "ALA",
+        "O",
+        ""
+      ],
+      [
+        1,
+        "B",
+        1,
+        "",
+        "ALA",
+        "O",
+        ""
+      ],
+      [
+        1,
+        "W",
+        1,
+        "",
+        "HOH",
+        "O",
+        ""
+      ]
+    ],
+    "producer": "standalone_legacy_ec",
+    "provenance": {
+      "artifacts": {
+        "observer_build_receipt": {
+          "bytes": 6430,
+          "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_phantom_control01/observer-build/build.json",
+          "retained_content_verified": false,
+          "sha256": "7dd9b9f27ad107f2f0b59ca63e1720f1221c41f6c00473713cbaf41cf86dda5b"
+        },
+        "observer_source": {
+          "bytes": 7116,
+          "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/adhoc/onesar_probe_observer_v1.c",
+          "retained_content_verified": false,
+          "sha256": "857a8e2435a5551b02b032b9c6c7c84c52157a0238a0709db8a11310c80ed732"
+        },
+        "probe_source_manifest": {
+          "bytes": 2155,
+          "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/SOURCE_SHA256SUMS",
+          "retained_content_verified": false,
+          "sha256": "75a20e48eefb2bc5334dab54f47ccdb5381504391f7c63a1ee41a93c039d105c"
+        },
+        "producer_source": {
+          "bytes": 74450,
+          "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/onesar_t05_diagnostic.py",
+          "retained_content_verified": false,
+          "sha256": "359e99e5070921a45ab6a90752fd61caba601bbc0219d4f5778059299a9d78b4"
+        }
+      },
+      "identity_origin": "collector_pre_post_observations_not_runtime_attestation",
+      "not_applicable_artifact_roles": [
+        "preparation_dictionary",
+        "preparation_executable"
+      ],
+      "preparation_argv": [],
+      "preparation_mode": "owned_unprepared_control"
+    },
+    "raw_contact_rows": [
+      {
+        "line_number": 1,
+        "source_key": [
+          1,
+          "A",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " A   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 2,
+        "source_key": [
+          1,
+          "A",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " A   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 3,
+        "source_key": [
+          1,
+          "A",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " A   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 4,
+        "source_key": [
+          1,
+          "A",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " A   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 5,
+        "source_key": [
+          1,
+          "A",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " A   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 6,
+        "source_key": [
+          1,
+          "A",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " A   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 7,
+        "source_key": [
+          1,
+          "A",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " A   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 8,
+        "source_key": [
+          1,
+          "A",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " A   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 9,
+        "source_key": [
+          1,
+          "A",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " A   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 10,
+        "source_key": [
+          1,
+          "A",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " A   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 11,
+        "source_key": [
+          1,
+          "A",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " A   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 12,
+        "source_key": [
+          1,
+          "A",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " A   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 13,
+        "source_key": [
+          1,
+          "A",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " A   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 14,
+        "source_key": [
+          1,
+          "A",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " A   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 15,
+        "source_key": [
+          1,
+          "A",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " A   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 16,
+        "source_key": [
+          1,
+          "A",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " A   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 17,
+        "source_key": [
+          1,
+          "A",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " A   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 18,
+        "source_key": [
+          1,
+          "A",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " A   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 19,
+        "source_key": [
+          1,
+          "A",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " A   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 20,
+        "source_key": [
+          1,
+          "A",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " A   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 21,
+        "source_key": [
+          1,
+          "A",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " A   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 22,
+        "source_key": [
+          1,
+          "A",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " A   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 23,
+        "source_key": [
+          1,
+          "B",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " B   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 24,
+        "source_key": [
+          1,
+          "B",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " B   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 25,
+        "source_key": [
+          1,
+          "B",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " B   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 26,
+        "source_key": [
+          1,
+          "B",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " B   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 27,
+        "source_key": [
+          1,
+          "B",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " B   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 28,
+        "source_key": [
+          1,
+          "B",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " B   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 29,
+        "source_key": [
+          1,
+          "B",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " B   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 30,
+        "source_key": [
+          1,
+          "B",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " B   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 31,
+        "source_key": [
+          1,
+          "B",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " B   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 32,
+        "source_key": [
+          1,
+          "B",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " B   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 33,
+        "source_key": [
+          1,
+          "B",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " B   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 34,
+        "source_key": [
+          1,
+          "B",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " B   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 35,
+        "source_key": [
+          1,
+          "B",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " B   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 36,
+        "source_key": [
+          1,
+          "B",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " B   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 37,
+        "source_key": [
+          1,
+          "B",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " B   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 38,
+        "source_key": [
+          1,
+          "B",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " B   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 39,
+        "source_key": [
+          1,
+          "B",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " B   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 40,
+        "source_key": [
+          1,
+          "B",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " B   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 41,
+        "source_key": [
+          1,
+          "B",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " B   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 42,
+        "source_key": [
+          1,
+          "B",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " B   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 43,
+        "source_key": [
+          1,
+          "B",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " B   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 44,
+        "source_key": [
+          1,
+          "B",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " B   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 45,
+        "source_key": [
+          1,
+          "B",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " B   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 46,
+        "source_key": [
+          1,
+          "B",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " B   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      },
+      {
+        "line_number": 47,
+        "source_key": [
+          1,
+          "B",
+          1,
+          "",
+          "ALA",
+          "O",
+          ""
+        ],
+        "source_label": " B   1 ALA  O   ",
+        "target_binding": {
+          "kind": "generated_label_group",
+          "observer_ids": [
+            4,
+            5
+          ],
+          "unique_row_to_node_association_available": false
+        },
+        "target_label": " W   1 HOH  H?  ",
+        "type": "hb"
+      }
+    ],
+    "record_sha256": "ecb7d993703331f078003dde1f4bb8e902b12d211d836be395050f5d42084298",
+    "schema": "protstruct_onesar_t05_native_population_v1",
+    "scientific_comparison_admitted": false,
+    "serious_pairs": [],
+    "status": "instrumented_native_membership_consistent",
+    "study_execution_authorized": false,
+    "synthetic": true
+  }
+}

@@ -1,0 +1,30 @@
+#!/bin/bash
+# Task 8220 replacement recipe, saved before execution after issue 1916.
+# The original recipe and its incomplete result remain retained unchanged.
+# Invoke from this branch's repository root, passing a fresh canonical evidence directory.
+set -euo pipefail
+evidence="$1"
+test -d "$evidence"
+test "$(git branch --show-current)" = fix/1006-native-population-evidence
+test "$(git rev-parse HEAD)" = 065bbf1c998cb71a029cb27ed7f17e59faffe9ba
+date -u > "$evidence/start.txt"
+git status --short --branch > "$evidence/status.txt"
+git diff --binary > "$evidence/tracked.diff"
+git diff --check
+git ls-files --cached --others --exclude-standard -z > "$evidence/candidate.paths0"
+LC_ALL=C sort -zu "$evidence/candidate.paths0" > "$evidence/candidate.sorted.paths0"
+: > "$evidence/candidate.sha256"
+: > "$evidence/symlinks.tsv"
+while IFS= read -r -d '' candidate; do
+    if test -L "$candidate"; then
+        link_target=$(readlink "$candidate")
+        printf '%s\t%s\n' "$candidate" "$link_target" >> "$evidence/symlinks.tsv"
+    elif test -f "$candidate"; then
+        shasum -a 256 "$candidate" >> "$evidence/candidate.sha256"
+    else
+        printf 'Unclassified candidate: %s\n' "$candidate" >&2
+        exit 1
+    fi
+done < "$evidence/candidate.sorted.paths0"
+shasum -a 256 "$evidence/tracked.diff" "$evidence/candidate.sha256" "$evidence/symlinks.tsv" > "$evidence/receipt.sha256"
+date -u > "$evidence/complete.txt"

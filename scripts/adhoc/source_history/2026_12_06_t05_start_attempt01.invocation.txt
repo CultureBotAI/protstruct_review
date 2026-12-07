@@ -1,0 +1,5 @@
+Working directory: /Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167
+UV_OFFLINE=1 uv run --locked --extra benchmark --extra slides -- python scripts/onesar_t05_diagnostic.py --execute --output-root /Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt01 --observer-build /Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/build.json
+Outer stdout: canonical evidence8167/8198-start.stdout
+Outer stderr: canonical evidence8167/8198-start.stderr
+The product collector owns sequential child sessions and fresh retained outputs. No PROTSTRUCT override is supplied.

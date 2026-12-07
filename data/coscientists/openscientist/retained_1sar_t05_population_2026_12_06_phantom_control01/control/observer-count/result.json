@@ -1,0 +1,48 @@
+{
+  "argv": [
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/probe-observer",
+    "-q",
+    "-mc",
+    "-het",
+    "-dumpatominfo",
+    "ogt33 not water",
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_phantom_control01/original.pdb"
+  ],
+  "complete": true,
+  "elapsed_seconds": 0.0063712080009281635,
+  "executable": {
+    "bytes": 332592,
+    "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/probe-observer",
+    "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/probe-observer",
+    "sha256": "56667ad866d2d0b270ab407229b199a7e1d1899e4b49c551b2669fd73ad2eabe"
+  },
+  "input": {
+    "bytes": 244,
+    "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_phantom_control01/original.pdb",
+    "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_phantom_control01/original.pdb",
+    "sha256": "4cbae66e53513101345822733d1e2d75f0a274223127f199e60ec5fa7a045ea3"
+  },
+  "input_mode": "argv_file",
+  "observer_sidecar": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_phantom_control01/control/observer-count/trace",
+  "process_group": "inherits_owning_worker_group",
+  "returncode": 0,
+  "stderr": {
+    "bytes": 0,
+    "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_phantom_control01/control/observer-count/stderr",
+    "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_phantom_control01/control/observer-count/stderr",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "stdin_sha256": null,
+  "stdout": {
+    "bytes": 18,
+    "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_phantom_control01/control/observer-count/stdout",
+    "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_phantom_control01/control/observer-count/stdout",
+    "sha256": "e7c60b66f3c76c5dc0f8d0df47e8d42ec42091b12107f2eed1153c734328d5c8"
+  },
+  "trace": {
+    "bytes": 1107,
+    "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_phantom_control01/control/observer-count/trace",
+    "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_phantom_control01/control/observer-count/trace",
+    "sha256": "aa43e5f736c3732882b338106768363be69a03f258f7161380ae62264827844e"
+  }
+}

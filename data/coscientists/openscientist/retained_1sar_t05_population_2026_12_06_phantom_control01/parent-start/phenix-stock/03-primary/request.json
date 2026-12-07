@@ -1,0 +1,32 @@
+{
+  "argv": [
+    "/Users/marcin/phenix-2.0-5936/share/cctbx/probe/exe/probe",
+    "-u",
+    "-q",
+    "-mc",
+    "-het",
+    "-once",
+    "-NOVDWOUT",
+    "ogt1 not water",
+    "ogt1",
+    "-"
+  ],
+  "complete": false,
+  "dictionary": null,
+  "executable": {
+    "path": "/Users/marcin/phenix-2.0-5936/share/cctbx/probe/exe/probe",
+    "resolved_path": "/Users/marcin/phenix-2.0-5936/share/cctbx/probe/exe/probe",
+    "sha256": "c4d65d4981e3262a3b4fb102c72f2a22bf97f61ab57f03998478f1cef3bba403",
+    "size_bytes": 301280
+  },
+  "parent_request": "\"/Users/marcin/phenix-2.0-5936/share/cctbx/probe/exe/probe\" -u -q -mc -het -once -NOVDWOUT   \"ogt1 not water\" \"ogt1\" -",
+  "role": "primary",
+  "session_policy": "inherits_outer_owner_process_group",
+  "stdin": {
+    "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt04/phenix-stock/03-primary/stdin",
+    "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt04/phenix-stock/03-primary/stdin",
+    "sha256": "4202c445135d8b5e0e92c4412f5f56b8cfbcc4ac5011a6be73ce8d3abf1bf287",
+    "size_bytes": 241519
+  },
+  "timeout_seconds": 200
+}

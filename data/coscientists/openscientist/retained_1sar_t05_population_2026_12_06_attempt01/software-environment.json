@@ -1,0 +1,94 @@
+{
+  "external_tools": {
+    "phenix": {
+      "parsed_build": "2.0-5936",
+      "reported_version": "-------------------------------------------------------------------------------\n  Phenix: Python-based Hierarchical ENvironment for Integrated Xtallography\n  Version: 2.0\n  Release tag: 5936\n  User: marcin\n-------------------------------------------------------------------------------",
+      "reported_version_source": "vendor_setup_environment",
+      "version_probe": {
+        "argv": [
+          "/Users/marcin/phenix-2.0-5936/bin/phenix.version"
+        ],
+        "configured_path": "/Users/marcin/phenix-2.0-5936/phenix_bin/phenix.version",
+        "configured_prefix": "/Users/marcin/phenix-2.0-5936",
+        "ignored_inherited_shell_hooks": [],
+        "ignored_inherited_version_variables": [],
+        "parsed_build": "2.0-5936",
+        "probe_mode": "vendor_setup_environment",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/bin/phenix.version",
+        "resolved_prefix": "/Users/marcin/phenix-2.0-5936",
+        "returncode": 0,
+        "setup_argv": [
+          "/bin/bash",
+          "--noprofile",
+          "--norc",
+          "-c",
+          "builtin unset -f export unset printf . exit 2>/dev/null || true; builtin unset PHENIX_VERSION PHENIX_RELEASE_TAG BASH_ENV ENV; builtin . \"$1\"; status=$?; if [ \"$status\" -ne 0 ]; then builtin exit \"$status\"; fi; builtin printf \"\\0PHENIX_VERSION=%s\\0PHENIX_RELEASE_TAG=%s\\0\" \"${PHENIX_VERSION+set}:${PHENIX_VERSION-}\" \"${PHENIX_RELEASE_TAG+set}:${PHENIX_RELEASE_TAG-}\"",
+          "protstruct-phenix-setup",
+          "/Users/marcin/phenix-2.0-5936/phenix_env.sh"
+        ],
+        "setup_configured_path": "/Users/marcin/phenix-2.0-5936/phenix_env.sh",
+        "setup_parsed_build": "2.0-5936",
+        "setup_resolved_path": "/Users/marcin/phenix-2.0-5936/phenix_env.sh",
+        "setup_returncode": 0,
+        "setup_sha256": "1e0d9ef0f77d31c216e5a297ef8695a0d1a8097e41b55aff2edc8bd6f5a3872c",
+        "setup_stderr": "",
+        "setup_stdout": "",
+        "setup_version_fields": {
+          "PHENIX_RELEASE_TAG": null,
+          "PHENIX_VERSION": "2.0-5936"
+        },
+        "sha256": "7892ca35343f3aafa50d548506c484561128a1e6c56e8fafd0fee9ccd866abd7",
+        "stderr": "",
+        "stdout": "-------------------------------------------------------------------------------\n  Phenix: Python-based Hierarchical ENvironment for Integrated Xtallography\n  Version: 2.0\n  Release tag: 5936\n  User: marcin\n-------------------------------------------------------------------------------\n\n"
+      }
+    },
+    "probe": {
+      "argv": [
+        "/Users/marcin/tools/probe-src/probe",
+        "-version"
+      ],
+      "executable": {
+        "bytes": 348002,
+        "path": "/Users/marcin/tools/probe-src/probe",
+        "resolved_path": "/Users/marcin/tools/probe-src/probe",
+        "sha256": "9a026a9e4031a88680e7df9af3e8f1307f51992a15cbf0eae3869053430927ea"
+      },
+      "returncode": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "f848ffa125f574d04d692e55bd1ebe5bf60d1127d689a90137753902b9bb1dee",
+      "version_operation_only": true
+    },
+    "reduce": {
+      "argv": [
+        "/Users/marcin/tools/reduce-src/build/reduce_src/reduce",
+        "-version"
+      ],
+      "executable": {
+        "bytes": 2399683,
+        "path": "/Users/marcin/tools/reduce-src/build/reduce_src/reduce",
+        "resolved_path": "/Users/marcin/tools/reduce-src/build/reduce_src/reduce",
+        "sha256": "9d633cc9e2ae539a7f0871fe96a8e4303448a6a5aba8adee03dd0dda63049ff4"
+      },
+      "returncode": 2,
+      "stderr_sha256": "f9cbaa4c383853cacbde8d39cd3846d64d59c0cbeb45fa9214b70900b6628b77",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "version_operation_only": true
+    }
+  },
+  "python": {
+    "executable": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/.venv/bin/python3",
+    "implementation": "CPython",
+    "version": "3.12.11"
+  },
+  "python_packages": {
+    "DockQ": "2.1.3",
+    "PyYAML": "6.0.3",
+    "biotite": "1.7.1",
+    "gemmi": "0.7.5",
+    "linkml": "1.9.6",
+    "numpy": "1.26.4",
+    "pydantic": "2.13.4",
+    "scipy": "1.17.1"
+  },
+  "recorded_at": "2026-12-07T02:46:11.038646+00:00"
+}

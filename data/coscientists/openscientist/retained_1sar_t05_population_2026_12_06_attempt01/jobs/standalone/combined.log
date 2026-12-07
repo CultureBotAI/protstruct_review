@@ -1,0 +1,3 @@
+T05 diagnostic refused: standalone producer returned nonzero, including refused status 1
+
+[entry_sandbox cleanup] {"cleanup": {"group_absent_verified": true, "pgid": 44129, "signal_attempts": [], "status": "group_absent"}, "leader_returncode": 2, "timed_out": false}

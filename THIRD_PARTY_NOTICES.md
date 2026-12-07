@@ -36,3 +36,14 @@ Evaluation records, logs, figures, and reports may quote or derive measurements 
 wwPDB, journal articles, and other tools. Their inclusion does not relicense the underlying tools,
 documentation, publications, or deposited data. Retain source identifiers and citations when
 reusing those records.
+
+## Probe source for the T05 observation build
+
+`ref/research/data/probe_835c2c63_source/` contains the unchanged, bounded
+build-source closure from `rlabduke/probe` commit
+`835c2c63dd14b8c30599900b07c2296925cc933c`, under Apache License 2.0. Its upstream
+`LICENSE.txt`, `README.probe.txt` and source notices are retained. See the
+directory's `PROVENANCE.md` and `SOURCE_SHA256SUMS` for scope and exact file
+identities. The repository-owned observer include and transformation are kept
+separately; generated modified sources carry a modification notice. No installed
+vendor binary or licensed PHENIX installation files are distributed here.

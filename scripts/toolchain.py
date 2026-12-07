@@ -1090,6 +1090,7 @@ def run_to_file(
     env: Mapping[str, str] | None = None,
     ccp4: bool = False,
     stderr: int | IO[str] = subprocess.DEVNULL,
+    input_text: str | None = None,
 ) -> subprocess.CompletedProcess[str]:
     """Run an argument vector with stdout written to a data/output file."""
     environment = ccp4_environment() if ccp4 else (dict(env) if env is not None else None)
@@ -1103,6 +1104,7 @@ def run_to_file(
             timeout=timeout,
             env=environment,
             check=False,
+            input=input_text,
         )
 
 

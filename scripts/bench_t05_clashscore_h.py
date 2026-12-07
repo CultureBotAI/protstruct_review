@@ -7,19 +7,18 @@ backed by a single in-repo observation (1SAR: 3.13 cctbx vs 3.63 standalone):
   - Clashscore  ± 1.0
   - H-placement  H-atom count within ± 2 %, clashscore delta within ± 1.0
 
-Both come from one run per model, because both paths are the same pipeline —
-build hydrogens, then count serious overlaps — differing in implementation:
+Both measurements come from each pipeline's preparation and contact analysis.
+Preparation, selected atoms, contact definitions and denominators can differ:
 
   - cctbx path:      `phenix.clashscore model.pdb` (adds H internally via reduce)
-  - standalone path: Richardson `reduce -build`, then `probe`, with the clashscore
-    summed here by the MolProbity definition — serious clashes (overlap ≥ 0.4 Å)
-    per 1000 atoms, counting each atom pair once.
+  - standalone path: Richardson `reduce -build`, then `probe`, with this helper's
+    retained contact-pair and atom-count rules used to calculate clashscore.
 
-The dominant expected term is the **H-build convention**: cctbx defaults to
-electron-cloud-center hydrogen positions for X-ray models, standalone `reduce`
-defaults to nuclear positions. Running standalone `reduce` both ways (`-build` and
-`-nuclear`) separates that convention effect from the implementation noise floor —
-which is the thing the tolerance is supposed to bound.
+Running standalone `reduce` with both H conventions compares pipeline outputs;
+it does not isolate a hydrogen-placement effect or an implementation noise floor.
+Selection, contact and denominator differences require their own retained
+evidence. Matching H coordinates alone would not establish a counting-only
+effect. Causal attribution remains unresolved by this benchmark.
 
 Usage:
     python3 scripts/bench_t05_clashscore_h.py 1ABC 2DEF --cache DIR --json out.json
@@ -128,7 +127,7 @@ def run_probe_clashscore(model_h: Path, work: Path,
             or hashlib.sha256(executable.read_bytes()).hexdigest() != executable_hash):
         raise RuntimeError(f"Probe input changed during execution; retained evidence: {attempt}")
     pairs = set()
-    for line in out.read_text(errors="ignore").splitlines():
+    for line in out.read_text(encoding="ascii").splitlines():
         if not line.strip():
             continue
         fields = line.split(":")

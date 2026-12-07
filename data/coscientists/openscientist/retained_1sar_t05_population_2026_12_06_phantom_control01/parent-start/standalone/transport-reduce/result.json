@@ -1,0 +1,62 @@
+{
+  "argv": [
+    "/Users/marcin/tools/reduce-src/build/reduce_src/reduce",
+    "-quiet",
+    "-build",
+    "-DB",
+    "/Users/marcin/tools/reduce-src/reduce_wwPDB_het_dict.txt",
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt04/original.pdb"
+  ],
+  "complete": true,
+  "dictionary": {
+    "bytes": 66390773,
+    "path": "/Users/marcin/tools/reduce-src/reduce_wwPDB_het_dict.txt",
+    "resolved_path": "/Users/marcin/tools/reduce-src/reduce_wwPDB_het_dict.txt",
+    "sha256": "0da5ec87a909bb0eb8df480c42ce74bef92e710ff939764f960a62b0d9b38ab9"
+  },
+  "dictionary_after": {
+    "bytes": 66390773,
+    "path": "/Users/marcin/tools/reduce-src/reduce_wwPDB_het_dict.txt",
+    "resolved_path": "/Users/marcin/tools/reduce-src/reduce_wwPDB_het_dict.txt",
+    "sha256": "0da5ec87a909bb0eb8df480c42ce74bef92e710ff939764f960a62b0d9b38ab9"
+  },
+  "elapsed_seconds": 0.7144266671966761,
+  "executable": {
+    "bytes": 2399683,
+    "path": "/Users/marcin/tools/reduce-src/build/reduce_src/reduce",
+    "resolved_path": "/Users/marcin/tools/reduce-src/build/reduce_src/reduce",
+    "sha256": "9d633cc9e2ae539a7f0871fe96a8e4303448a6a5aba8adee03dd0dda63049ff4"
+  },
+  "executable_after": {
+    "bytes": 2399683,
+    "path": "/Users/marcin/tools/reduce-src/build/reduce_src/reduce",
+    "resolved_path": "/Users/marcin/tools/reduce-src/build/reduce_src/reduce",
+    "sha256": "9d633cc9e2ae539a7f0871fe96a8e4303448a6a5aba8adee03dd0dda63049ff4"
+  },
+  "input": {
+    "bytes": 118588,
+    "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt04/original.pdb",
+    "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt04/original.pdb",
+    "sha256": "6b34c5d0dec6647df20eae9021ff7d511d6dedc03b4349c0b634d8e5b1f869e4"
+  },
+  "input_after": {
+    "bytes": 118588,
+    "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt04/original.pdb",
+    "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt04/original.pdb",
+    "sha256": "6b34c5d0dec6647df20eae9021ff7d511d6dedc03b4349c0b634d8e5b1f869e4"
+  },
+  "producer_stdout_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt04/standalone/reduce_dictionary_v1/.e7a20ea53a7977ef-vws7qkw5/original_h_ec_e7a20ea53a7977ef.pdb",
+  "returncode": 0,
+  "stderr": {
+    "bytes": 0,
+    "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt04/standalone/transport-reduce/stderr",
+    "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt04/standalone/transport-reduce/stderr",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "stdout": {
+    "bytes": 241803,
+    "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt04/standalone/transport-reduce/stdout",
+    "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt04/standalone/transport-reduce/stdout",
+    "sha256": "ab197192e7316d973ec6af9805e421ad69ed239ac92d7ea798894ceb41f2dfd5"
+  }
+}

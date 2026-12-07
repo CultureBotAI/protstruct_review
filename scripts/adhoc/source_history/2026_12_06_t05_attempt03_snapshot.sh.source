@@ -1,0 +1,43 @@
+#!/bin/bash
+set -euo pipefail
+cd /Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167
+snapshot=/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8210-t05-preexecution
+mkdir "$snapshot"
+date -u +%Y-%m-%dT%H:%M:%SZ > "$snapshot/start-utc.txt"
+git rev-parse HEAD > "$snapshot/base.sha"
+git branch --show-current > "$snapshot/branch.txt"
+git status --short > "$snapshot/status.txt"
+git diff --binary HEAD > "$snapshot/tracked.diff"
+git ls-files --modified --others --exclude-standard > "$snapshot/changed.paths"
+cp "$snapshot/changed.paths" "$snapshot/source.paths.unsorted"
+cat >> "$snapshot/source.paths.unsorted" <<'PATHS'
+uv.lock
+pyproject.toml
+.python-version
+scripts/entry_sandbox.py
+scripts/benchmark_environment.py
+scripts/refinement_cache.py
+scripts/standalone_reduce.py
+scripts/onesar_t05_population.py
+ref/research/1sar_rerun_2026_11_06_preregistration.md
+PATHS
+LC_ALL=C sort -u "$snapshot/source.paths.unsorted" > "$snapshot/source.paths"
+mkdir "$snapshot/source"
+while IFS= read -r relative; do
+  test -f "$relative"
+  test ! -L "$relative"
+  mkdir -p "$snapshot/source/$(dirname "$relative")"
+  cp -p "$relative" "$snapshot/source/$relative"
+  cmp "$relative" "$snapshot/source/$relative"
+  shasum -a 256 "$relative"
+done < "$snapshot/source.paths" > "$snapshot/source.sha256"
+cp -Rp /Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01 "$snapshot/observer-build"
+shasum -a 256 /Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/probe-observer "$snapshot/observer-build/probe-observer" > "$snapshot/observer-binary.sha256"
+shasum -a 256 "$HOME/tools/reduce-src/build/reduce_src/reduce" "$HOME/tools/reduce-src/reduce_wwPDB_het_dict.txt" "$HOME/tools/probe-src/probe" "$HOME/phenix-2.0-5936/share/cctbx/reduce/exe/reduce" "$HOME/phenix-2.0-5936/share/cctbx/probe/exe/probe" "$HOME/phenix-2.0-5936/lib/python3.9/site-packages/reduce/reduce_wwPDB_het_dict.txt" > "$snapshot/installed-tool-dictionary.sha256"
+shasum -a 256 -c /Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8077-milestone-review-2026-12-03/raw105.sha256 > "$snapshot/raw105-check.log"
+shasum -a 256 -c /Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8077-milestone-review-2026-12-03/historical830.sha256 > "$snapshot/historical830-check.log"
+shasum -a 256 /Users/marcin/Documents/VIMSS/ontology/protstruct_review/prompts/handoff-refinement-assessment-2026-10-18.md > "$snapshot/handoff.sha256"
+shasum -a 256 data/coscientists/openscientist/cdba2c07-daff-4f60-ae96-12452b3a5fbb_artifacts.zip > "$snapshot/archive.sha256"
+shasum -a 256 "$HOME/phenix-2.0-5936/lib/python3.9/site-packages/reduce/reduce_src/main.cpp" "$HOME/phenix-2.0-5936/lib/python3.9/site-packages/reduce/command_line/reduce.py" > "$snapshot/trim-source-witness.sha256"
+shasum -a 256 -c /Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8167-1006-native-population-integration/8203-failed-attempts01-02.sha256 > "$snapshot/failed-attempt01-02-check.log"
+date -u +%Y-%m-%dT%H:%M:%SZ > "$snapshot/complete-utc.txt"

@@ -1,0 +1,396 @@
+{
+  "argv": [
+    "/Users/marcin/tools/probe-src/probe",
+    "-u",
+    "-q",
+    "-mc",
+    "-het",
+    "-once",
+    "ogt33 not water",
+    "ogt33",
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt02/standalone/prepared.pdb"
+  ],
+  "model_sha256": "ab197192e7316d973ec6af9805e421ad69ed239ac92d7ea798894ceb41f2dfd5",
+  "executable_sha256": "9a026a9e4031a88680e7df9af3e8f1307f51992a15cbf0eae3869053430927ea",
+  "returncode": 0,
+  "score_status": "measured",
+  "stdout_sha256": "df8dd13c0df12df64e60efccf16ba3b6cb2610c1ddb8531641c05bad4818229b",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "atom_count": 2884,
+  "clash_pair_count": 93,
+  "clashscore": 32.246879334257976,
+  "clash_pairs": [
+    [
+      " A   6 VAL HG13 ",
+      " A  90 SER  HB3 "
+    ],
+    [
+      " A   6 VAL HG21 ",
+      " A  11 LEU HD21 "
+    ],
+    [
+      " A   8 LEU  O   ",
+      " A   8 LEU HD23 "
+    ],
+    [
+      " A   8 LEU HD22 ",
+      " A  16 THR HG23 "
+    ],
+    [
+      " A  11 LEU HD13 ",
+      " A  81 TYR  CD2 "
+    ],
+    [
+      " A  14 GLU  CD  ",
+      " A  14 GLU  H   "
+    ],
+    [
+      " A  16 THR  O   ",
+      " A  20 ASN  ND2 "
+    ],
+    [
+      " A  20 ASN  O   ",
+      " A  23 ALA  N   "
+    ],
+    [
+      " A  21 LEU HD23 ",
+      " A  27 PRO  O   "
+    ],
+    [
+      " A  22 ILE HD11 ",
+      " A  55 TYR  CD2 "
+    ],
+    [
+      " A  30 TYR  HB3 ",
+      " A  32 GLN  OE1 "
+    ],
+    [
+      " A  32 GLN  CD  ",
+      " A  32 GLN  H   "
+    ],
+    [
+      " A  32 GLN  O   ",
+      " A  34 GLY  N   "
+    ],
+    [
+      " A  33 ASP  OD2 ",
+      " A  56 THR  HG1 "
+    ],
+    [
+      " A  33 ASP  OD2 ",
+      " A  56 THR  OG1 "
+    ],
+    [
+      " A  38 GLN  O   ",
+      " A  39 ASN  ND2 "
+    ],
+    [
+      " A  39 ASN  CG  ",
+      " A  39 ASN  O   "
+    ],
+    [
+      " A  39 ASN  O   ",
+      " A  40 ARG  C   "
+    ],
+    [
+      " A  39 ASN  O   ",
+      " A  41 GLU  N   "
+    ],
+    [
+      " A  47 GLN  CB  ",
+      " A  51 TYR  CD2 "
+    ],
+    [
+      " A  47 GLN  HB3 ",
+      " A  51 TYR  CD2 "
+    ],
+    [
+      " A  47 GLN  HG3 ",
+      " A  51 TYR  CE2 "
+    ],
+    [
+      " A  51 TYR  CE1 ",
+      " A  74 GLU  HB3 "
+    ],
+    [
+      " A  51 TYR  HE1 ",
+      " A  74 GLU  HB3 "
+    ],
+    [
+      " A  53 HIS  HB2 ",
+      " A  72 CYS  HB2 "
+    ],
+    [
+      " A  54 GLU  OE1 ",
+      " A  69 ARG  HD2 "
+    ],
+    [
+      " A  55 TYR  HE2 ",
+      " A  72 CYS  HG  "
+    ],
+    [
+      " A  55 TYR  HE2 ",
+      " A  72 CYS  SG  "
+    ],
+    [
+      " A  56 THR HG22 ",
+      " A  57 VAL  C   "
+    ],
+    [
+      " A  58 ILE HD13 ",
+      " A  59 THR  H   "
+    ],
+    [
+      " A  62 ALA  HB1 ",
+      " A  97 SO4  O1  "
+    ],
+    [
+      " A  63 ARG  NH1 ",
+      " A  97 SO4  O4  "
+    ],
+    [
+      " A  64 THR HG23 ",
+      " A  97 SO4  O1  "
+    ],
+    [
+      " A  66 GLY  O   ",
+      " A  69 ARG  NH1 "
+    ],
+    [
+      " A  68 ARG  HA  ",
+      " A  82 THR  O   "
+    ],
+    [
+      " A  68 ARG  HG2 ",
+      " A  83 GLY  HA2 "
+    ],
+    [
+      " A  69 ARG  H   ",
+      " A  82 THR HG23 "
+    ],
+    [
+      " A  71 ILE  HA  ",
+      " A  71 ILE HD13 "
+    ],
+    [
+      " A  75 ALA  HB3 ",
+      " A  78 GLU  CB  "
+    ],
+    [
+      " A  75 ALA  HB3 ",
+      " A  78 GLU  HB2 "
+    ],
+    [
+      " A  76 THR HG22 ",
+      " A  77 GLN  HG3 "
+    ],
+    [
+      " A  78 GLU  OE1 ",
+      " A  80 TYR  OH  "
+    ],
+    [
+      " A  80 TYR  CE2 ",
+      " A  91 LEU HD23 "
+    ],
+    [
+      " A  81 TYR  C   ",
+      " A  81 TYR  CD1 "
+    ],
+    [
+      " A  84 ASP  OD1 ",
+      " A  88 THR  HG1 "
+    ],
+    [
+      " A  84 ASP  OD1 ",
+      " A  88 THR  OG1 "
+    ],
+    [
+      " A  85 HIS  C   ",
+      " A  86 TYR  CD2 "
+    ],
+    [
+      " A  85 HIS  O   ",
+      " A  86 TYR  HD2 "
+    ],
+    [
+      " B   1 ASP  N   ",
+      " B  43 VAL  O   "
+    ],
+    [
+      " B   2 VAL HG21 ",
+      " B  80 TYR  CE2 "
+    ],
+    [
+      " B   6 VAL HG21 ",
+      " B  11 LEU HD21 "
+    ],
+    [
+      " B   8 LEU HD11 ",
+      " B  16 THR  OG1 "
+    ],
+    [
+      " B  18 THR  O   ",
+      " B  21 LEU  N   "
+    ],
+    [
+      " B  20 ASN  HA  ",
+      " B  23 ALA  CB  "
+    ],
+    [
+      " B  24 SER  O   ",
+      " B  24 SER  OG  "
+    ],
+    [
+      " B  24 SER  OG  ",
+      " B  26 GLY  O   "
+    ],
+    [
+      " B  26 GLY  HA3 ",
+      " B  27 PRO  HA  "
+    ],
+    [
+      " B  30 TYR  CD2 ",
+      " B  56 THR HG21 "
+    ],
+    [
+      " B  31 SER  C   ",
+      " B  33 ASP  H   "
+    ],
+    [
+      " B  31 SER  C   ",
+      " B  33 ASP  N   "
+    ],
+    [
+      " B  31 SER  O   ",
+      " B  33 ASP  N   "
+    ],
+    [
+      " B  31 SER  OG  ",
+      " B  32 GLN  N   "
+    ],
+    [
+      " B  33 ASP  OD2 ",
+      " B  56 THR  HB  "
+    ],
+    [
+      " B  34 GLY  N   ",
+      " B  54 GLU  O   "
+    ],
+    [
+      " B  36 VAL HG13 ",
+      " B  53 HIS  CD2 "
+    ],
+    [
+      " B  37 PHE  H   ",
+      " B  53 HIS  HA  "
+    ],
+    [
+      " B  37 PHE  N   ",
+      " B  52 TYR  O   "
+    ],
+    [
+      " B  39 ASN  C   ",
+      " B  41 GLU  H   "
+    ],
+    [
+      " B  39 ASN  C   ",
+      " B  41 GLU  N   "
+    ],
+    [
+      " B  39 ASN  O   ",
+      " B  41 GLU  N   "
+    ],
+    [
+      " B  39 ASN  OD1 ",
+      " B  44 LEU  HB2 "
+    ],
+    [
+      " B  51 TYR  CE1 ",
+      " B  74 GLU  N   "
+    ],
+    [
+      " B  52 TYR  HA  ",
+      " B  72 CYS  O   "
+    ],
+    [
+      " B  57 VAL  CG2 ",
+      " B  70 ILE HD13 "
+    ],
+    [
+      " B  57 VAL HG21 ",
+      " B  70 ILE HD13 "
+    ],
+    [
+      " B  58 ILE  O   ",
+      " B  60 PRO  HD3 "
+    ],
+    [
+      " B  63 ARG  CZ  ",
+      " B  63 ARG  HB2 "
+    ],
+    [
+      " B  64 THR  C   ",
+      " B  66 GLY  N   "
+    ],
+    [
+      " B  65 ARG  HB2 ",
+      " B  69 ARG HH12 "
+    ],
+    [
+      " B  69 ARG  H   ",
+      " B  82 THR  CG2 "
+    ],
+    [
+      " B  69 ARG  H   ",
+      " B  82 THR HG22 "
+    ],
+    [
+      " B  69 ARG  HD3 ",
+      " B  86 TYR  HE1 "
+    ],
+    [
+      " B  69 ARG  O   ",
+      " B  70 ILE HD12 "
+    ],
+    [
+      " B  70 ILE HD11 ",
+      " B  81 TYR  HD2 "
+    ],
+    [
+      " B  71 ILE  HB  ",
+      " B  80 TYR  HB2 "
+    ],
+    [
+      " B  75 ALA  HB3 ",
+      " B  78 GLU  OE2 "
+    ],
+    [
+      " B  75 ALA  O   ",
+      " B  78 GLU  HB3 "
+    ],
+    [
+      " B  84 ASP  N   ",
+      " B  84 ASP  OD1 "
+    ],
+    [
+      " B  84 ASP  O   ",
+      " B  86 TYR  H   "
+    ],
+    [
+      " B  84 ASP  O   ",
+      " B  86 TYR  N   "
+    ],
+    [
+      " B  84 ASP  OD1 ",
+      " B  88 THR  OG1 "
+    ],
+    [
+      " B  84 ASP  OD2 ",
+      " B  87 ALA  HB3 "
+    ],
+    [
+      " B  91 LEU HD23 ",
+      " B  92 ILE  N   "
+    ]
+  ]
+}

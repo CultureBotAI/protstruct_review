@@ -1,0 +1,10 @@
+{
+  "capture_root": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt04/phenix-stock",
+  "observer": {
+    "bytes": 332592,
+    "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/probe-observer",
+    "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/probe-observer",
+    "sha256": "56667ad866d2d0b270ab407229b199a7e1d1899e4b49c551b2669fd73ad2eabe"
+  },
+  "output_root": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt04/phenix-observer"
+}

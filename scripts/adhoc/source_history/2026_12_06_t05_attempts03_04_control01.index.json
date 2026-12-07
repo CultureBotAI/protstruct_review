@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "kind": "retrospective_t05_attempt_helper_and_plan_source_map",
+  "execution_base_commit": "065bbf1c998cb71a029cb27ed7f17e59faffe9ba",
+  "lock": {
+    "path": "uv.lock",
+    "sha256": "5b2c902800e9e17bce09b78001e7f908a7b0ed53f4c9306599ad650bc9d4cc80"
+  },
+  "common_sources_reference": {
+    "path": "scripts/adhoc/source_history/2026_12_06_t05_failed_attempts01_02.index.json",
+    "sha256": "15ac694dbb215760a6b66513831100added40c47a422617c33e7a5f72c138669",
+    "json_pointer": "/common_sources",
+    "expected_entry_count": 8
+  },
+  "source_map_resolution": "For each attempt, combine the eight referenced common sources with its three attempt_sources entries; the eleven logical paths are unique.",
+  "observer_build": {
+    "retained_build": "8189-observer-build-attempt01",
+    "binary_sha256": "56667ad866d2d0b270ab407229b199a7e1d1899e4b49c551b2669fd73ad2eabe",
+    "additional_build_performed": false
+  },
+  "supplemental_context": [
+    {
+      "path": "ref/research/1sar_t05_trim_completion_amendment_2026-12-06.md",
+      "sha256": "34ef6ba428c8f906d57174a7df0442e1828d9acf02e18b3852b8f807000cc9e8",
+      "role": "supplemental_context_not_a_helpers_before_member"
+    }
+  ],
+  "retrospective_publication_is_preexecution_chronology_proof": false,
+  "later_helper_replay_can_promote_failed_attempt": false,
+  "scientific_admission_implied": false,
+  "study_readiness_promoted": false,
+  "attempts": [
+    {
+      "id": "attempt03",
+      "kind": "retained_start_diagnostic",
+      "outcome": "failed",
+      "root": "data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt03",
+      "manifest": {
+        "path": "data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt03/manifest.json",
+        "sha256": "9f61fbe6408faba633945cd488d276bf17aa7cc97bff1ad73dfcb4a95f61a0eb"
+      },
+      "preexecution_snapshot": {
+        "directory": ".orchestration/evidence/8210-t05-preexecution",
+        "source_manifest_path": ".orchestration/evidence/8210-t05-preexecution/source.sha256",
+        "source_manifest_sha256": "9ed59d0d92fe57e4d6a93eb2a43a4b2046a4a22c978dac561799fd14ad8395f3",
+        "availability": "canonical_local_evidence_not_part_of_a_fresh_clone"
+      },
+      "snapshot_recipe": {
+        "path": "scripts/adhoc/source_history/2026_12_06_t05_attempt03_snapshot.sh.source",
+        "sha256": "7277d0d8bc56e324f3f75ce1e016cb3ca7a81fcbb4467c625fd27bd48a58246d",
+        "saved_before_actual_bash_invocation": true
+      },
+      "invocation_script": {
+        "path": "scripts/adhoc/source_history/2026_12_06_t05_start_attempt03.sh.source",
+        "sha256": "955139ac59424aa87a07fc3767253db2f0543b546d9e8335724243a4174bd6ed",
+        "saved_before_actual_bash_invocation": true
+      },
+      "attempt_sources": [
+        {
+          "logical_path": "scripts/onesar_t05_diagnostic.py",
+          "retained_path": "scripts/adhoc/source_history/t05_attempt03/scripts/onesar_t05_diagnostic.py.source",
+          "sha256": "359e99e5070921a45ab6a90752fd61caba601bbc0219d4f5778059299a9d78b4",
+          "retention": "nonexecuted_exact_source_archive"
+        },
+        {
+          "logical_path": "scripts/onesar_t05_phenix_capture.py",
+          "retained_path": "scripts/adhoc/source_history/t05_attempt03/scripts/onesar_t05_phenix_capture.py.source",
+          "sha256": "54919fa9e4f5aac10e8353ef38685fc44655eddee4ab28303ba62131a1cb8441",
+          "retention": "nonexecuted_exact_source_archive"
+        },
+        {
+          "logical_path": "ref/research/1sar_t05_native_capture_plan_2026-12-06.md",
+          "retained_path": "ref/research/1sar_t05_native_capture_plan_2026-12-06.md",
+          "sha256": "18a5046c604f46a618f86d75faed5ec0c3abdd9791078830d97ff75514d79bda",
+          "retention": "identical_repository_file"
+        }
+      ]
+    },
+    {
+      "id": "attempt04",
+      "kind": "retained_start_diagnostic",
+      "outcome": "complete",
+      "completion_scope": "operational_diagnostic_only_not_scientific_admission",
+      "root": "data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt04",
+      "manifest": {
+        "path": "data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt04/manifest.json",
+        "sha256": "ef54a865cc9671ca21c64189111a9b4e05ed2a4e6814c2210e40ea37c8251979"
+      },
+      "preexecution_snapshot": {
+        "directory": ".orchestration/evidence/8213-t05-preexecution",
+        "source_manifest_path": ".orchestration/evidence/8213-t05-preexecution/source.sha256",
+        "source_manifest_sha256": "9ea52281892fd41b92a2c4e75bffddfda0588b3ad28eeb509507db822ae9a565",
+        "availability": "canonical_local_evidence_not_part_of_a_fresh_clone"
+      },
+      "snapshot_recipe": {
+        "path": "scripts/adhoc/source_history/2026_12_06_t05_attempt04_snapshot.sh.source",
+        "sha256": "6f598f6ff82c8ba0bb5363a515c19671afe9cb374b1aced00ba0b41b105c642d",
+        "saved_before_actual_bash_invocation": true
+      },
+      "invocation_script": {
+        "path": "scripts/adhoc/source_history/2026_12_06_t05_start_attempt04.sh.source",
+        "sha256": "256b8abf67df974820e97596e799b948e0f8eef90b03c368739df7dc2506f631",
+        "saved_before_actual_bash_invocation": true
+      },
+      "attempt_sources": [
+        {
+          "logical_path": "scripts/onesar_t05_diagnostic.py",
+          "retained_path": "scripts/adhoc/source_history/t05_attempt03/scripts/onesar_t05_diagnostic.py.source",
+          "sha256": "359e99e5070921a45ab6a90752fd61caba601bbc0219d4f5778059299a9d78b4",
+          "retention": "nonexecuted_exact_source_archive"
+        },
+        {
+          "logical_path": "scripts/onesar_t05_phenix_capture.py",
+          "retained_path": "scripts/onesar_t05_phenix_capture.py",
+          "sha256": "255f962fca04059a680a87343fff35c13c8f772e731153ae562957d2d1d66c70",
+          "retention": "identical_repository_file"
+        },
+        {
+          "logical_path": "ref/research/1sar_t05_native_capture_plan_2026-12-06.md",
+          "retained_path": "ref/research/1sar_t05_native_capture_plan_2026-12-06.md",
+          "sha256": "18a5046c604f46a618f86d75faed5ec0c3abdd9791078830d97ff75514d79bda",
+          "retention": "identical_repository_file"
+        }
+      ]
+    },
+    {
+      "id": "phantom_control01",
+      "kind": "owned_synthetic_phantom_control",
+      "outcome": "complete",
+      "completion_scope": "operational_control_only_not_scientific_admission",
+      "root": "data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_phantom_control01",
+      "manifest": {
+        "path": "data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_phantom_control01/manifest.json",
+        "sha256": "769d1e2891b67fcb264c12f990dae523fccfe21d727ddcf067ab41d6d31cfad3"
+      },
+      "preexecution_snapshot": {
+        "directory": ".orchestration/evidence/8215-control-preexecution",
+        "source_manifest_path": ".orchestration/evidence/8215-control-preexecution/source.sha256",
+        "source_manifest_sha256": "a1c6adb8d621173126c06e82143cacabb0a746dbcbfa6144aa4f16c4ce51ed2a",
+        "availability": "canonical_local_evidence_not_part_of_a_fresh_clone"
+      },
+      "snapshot_recipe": {
+        "path": "scripts/adhoc/source_history/2026_12_06_t05_control01_snapshot.sh.source",
+        "sha256": "b4ca41d4a7751b64279a5c08ebec17d6ea2f8137ff4b2cc48f6a32d7484d7f95",
+        "saved_before_actual_bash_invocation": true
+      },
+      "invocation_script": {
+        "path": "scripts/adhoc/source_history/2026_12_06_t05_control01.sh.source",
+        "sha256": "642c903f7a6ae8bd855f75fba3befd2f5602d0bcbe4ff001f1cb60c3dad7eae1",
+        "saved_before_actual_bash_invocation": true
+      },
+      "attempt_sources": [
+        {
+          "logical_path": "scripts/onesar_t05_diagnostic.py",
+          "retained_path": "scripts/adhoc/source_history/t05_attempt03/scripts/onesar_t05_diagnostic.py.source",
+          "sha256": "359e99e5070921a45ab6a90752fd61caba601bbc0219d4f5778059299a9d78b4",
+          "retention": "nonexecuted_exact_source_archive"
+        },
+        {
+          "logical_path": "scripts/onesar_t05_phenix_capture.py",
+          "retained_path": "scripts/onesar_t05_phenix_capture.py",
+          "sha256": "255f962fca04059a680a87343fff35c13c8f772e731153ae562957d2d1d66c70",
+          "retention": "identical_repository_file"
+        },
+        {
+          "logical_path": "ref/research/1sar_t05_native_capture_plan_2026-12-06.md",
+          "retained_path": "ref/research/1sar_t05_native_capture_plan_2026-12-06.md",
+          "sha256": "18a5046c604f46a618f86d75faed5ec0c3abdd9791078830d97ff75514d79bda",
+          "retention": "identical_repository_file"
+        }
+      ]
+    }
+  ]
+}

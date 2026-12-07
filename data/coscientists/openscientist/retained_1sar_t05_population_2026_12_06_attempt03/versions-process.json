@@ -1,0 +1,23 @@
+{
+  "arguments": [
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/.venv/bin/python3",
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/onesar_t05_diagnostic.py",
+    "--execute",
+    "--worker",
+    "versions",
+    "--request",
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt03/versions-request.json"
+  ],
+  "cleanup": {
+    "group_absent_verified": true,
+    "pgid": 27205,
+    "signal_attempts": [],
+    "status": "group_absent"
+  },
+  "pgid": 27205,
+  "pid": 27205,
+  "returncode": 0,
+  "start_new_session": true,
+  "termination_signal": null,
+  "timed_out": false
+}

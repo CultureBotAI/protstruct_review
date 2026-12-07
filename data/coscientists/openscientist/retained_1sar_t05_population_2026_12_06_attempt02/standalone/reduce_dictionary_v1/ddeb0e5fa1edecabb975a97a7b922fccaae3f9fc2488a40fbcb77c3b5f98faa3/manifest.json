@@ -1,0 +1,30 @@
+{
+  "invocation": {
+    "contract": 1,
+    "inputs": {
+      "model": {
+        "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt02/original.pdb",
+        "sha256": "6b34c5d0dec6647df20eae9021ff7d511d6dedc03b4349c0b634d8e5b1f869e4"
+      },
+      "executable": {
+        "path": "/Users/marcin/tools/reduce-src/build/reduce_src/reduce",
+        "sha256": "9d633cc9e2ae539a7f0871fe96a8e4303448a6a5aba8adee03dd0dda63049ff4"
+      },
+      "dictionary": {
+        "path": "/Users/marcin/tools/reduce-src/reduce_wwPDB_het_dict.txt",
+        "sha256": "0da5ec87a909bb0eb8df480c42ce74bef92e710ff939764f960a62b0d9b38ab9"
+      }
+    },
+    "argv": [
+      "/Users/marcin/tools/reduce-src/build/reduce_src/reduce",
+      "-quiet",
+      "-build",
+      "-DB",
+      "/Users/marcin/tools/reduce-src/reduce_wwPDB_het_dict.txt",
+      "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt02/original.pdb"
+    ]
+  },
+  "returncode": 0,
+  "output_sha256": "ab197192e7316d973ec6af9805e421ad69ed239ac92d7ea798894ceb41f2dfd5",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

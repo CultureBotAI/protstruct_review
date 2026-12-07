@@ -1,0 +1,18 @@
+#!/bin/bash
+# Exact retained final-candidate check recipe for Task 8220; saved before execution.
+# Invoke from this branch's repository root, passing the canonical evidence directory.
+# This hashes existing bytes only; it does not run structural tools or alter results.
+set -euo pipefail
+evidence="$1"
+test -d "$evidence"
+test "$(git branch --show-current)" = fix/1006-native-population-evidence
+test "$(git rev-parse HEAD)" = 065bbf1c998cb71a029cb27ed7f17e59faffe9ba
+date -u > "$evidence/start.txt"
+git status --short --branch > "$evidence/status.txt"
+git diff --binary > "$evidence/tracked.diff"
+git diff --check
+git ls-files --cached --others --exclude-standard -z > "$evidence/candidate.paths0"
+LC_ALL=C sort -zu "$evidence/candidate.paths0" > "$evidence/candidate.sorted.paths0"
+xargs -0 shasum -a 256 < "$evidence/candidate.sorted.paths0" > "$evidence/candidate.sha256"
+shasum -a 256 "$evidence/tracked.diff" "$evidence/candidate.sha256" > "$evidence/receipt.sha256"
+date -u > "$evidence/complete.txt"

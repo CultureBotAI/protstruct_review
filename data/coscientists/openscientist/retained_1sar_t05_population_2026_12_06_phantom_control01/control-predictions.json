@@ -1,0 +1,32 @@
+{
+  "all_predictions_met": true,
+  "checks": {
+    "duplicate_native_labels_preserved": true,
+    "independent_native_count_is_two": true,
+    "native_phantom_name": true,
+    "observed_generated_target_hbond": true,
+    "one_parent_water": true,
+    "parent_observed_as_water": true,
+    "target_only_generated_flags": true,
+    "three_original_oxygen_atoms": true,
+    "two_distinct_generated_nodes": true,
+    "two_selected_original_source_atoms": true
+  },
+  "count_observations": [
+    {
+      "cardinality": 2,
+      "flag": 1,
+      "visited": 3
+    }
+  ],
+  "generated_node_ids": [
+    4,
+    5
+  ],
+  "native_label_to_unique_node_mapping_inferred": false,
+  "original_nodes": 3,
+  "parent_ids": [
+    3
+  ],
+  "scientific_score_prediction": null
+}

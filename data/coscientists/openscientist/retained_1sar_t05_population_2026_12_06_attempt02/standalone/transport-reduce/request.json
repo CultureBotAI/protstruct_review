@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "/Users/marcin/tools/reduce-src/build/reduce_src/reduce",
+    "-quiet",
+    "-build",
+    "-DB",
+    "/Users/marcin/tools/reduce-src/reduce_wwPDB_het_dict.txt",
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt02/original.pdb"
+  ],
+  "complete": false,
+  "dictionary": {
+    "bytes": 66390773,
+    "path": "/Users/marcin/tools/reduce-src/reduce_wwPDB_het_dict.txt",
+    "resolved_path": "/Users/marcin/tools/reduce-src/reduce_wwPDB_het_dict.txt",
+    "sha256": "0da5ec87a909bb0eb8df480c42ce74bef92e710ff939764f960a62b0d9b38ab9"
+  },
+  "executable": {
+    "bytes": 2399683,
+    "path": "/Users/marcin/tools/reduce-src/build/reduce_src/reduce",
+    "resolved_path": "/Users/marcin/tools/reduce-src/build/reduce_src/reduce",
+    "sha256": "9d633cc9e2ae539a7f0871fe96a8e4303448a6a5aba8adee03dd0dda63049ff4"
+  },
+  "input": {
+    "bytes": 118588,
+    "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt02/original.pdb",
+    "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt02/original.pdb",
+    "sha256": "6b34c5d0dec6647df20eae9021ff7d511d6dedc03b4349c0b634d8e5b1f869e4"
+  },
+  "producer_stdout_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt02/standalone/reduce_dictionary_v1/.ddeb0e5fa1edecab-95shepqd/original_h_ec_ddeb0e5fa1edecab.pdb"
+}

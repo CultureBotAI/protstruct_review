@@ -1,0 +1,121 @@
+Processing file: --standard input--
+Building His ring NH Hydrogens.
+Building or keeping OH & SH Hydrogens.
+Rotating existing OH & SH Hydrogens
+VDW dot density = 16/A^2
+Orientation penalty scale = 9999 (999900%)
+Eliminate contacts within 3 bonds.
+Ignore atoms with |occupancy| <= 0.01 during adjustments.
+Waters ignored if B-Factor >= 40 or |occupancy| < 0.66
+Aromatic rings in amino acids accept hydrogen bonds.
+Flipping Asn, Gln and His groups.
+For each flip state, bumps where gap is more than 0.4A are indicated with '!'.
+Rotating NH3 Hydrogens.
+Not processing Met methyls.
+ Singles(size 74): A   1 ASP N   : A   3 SER OG  : A   5 THR OG1 : A   9 SER OG  
+  : A  16 THR OG1 : A  18 THR OG1 : A  20 ASN     : A  24 SER OG  : A  30 TYR OH  
+  : A  31 SER OG  : A  32 GLN     : A  38 GLN     : A  39 ASN     : A  42 SER OG  
+  : A  46 THR OG1 : A  47 GLN     : A  48 SER OG  : A  49 TYR OH  : A  51 TYR OH  
+  : A  52 TYR OH  : A  53 HIS     : A  56 THR OG1 : A  59 THR OG1 : A  64 THR OG1 
+  : A  67 THR OG1 : A  76 THR OG1 : A  77 GLN     : A  80 TYR OH  : A  81 TYR OH  
+  : A  82 THR OG1 : A  85 HIS     : A  86 TYR OH  : A  88 THR OG1 : A  90 SER OG  
+  : A  94 GLN     : A  95 THR OG1 : B   1 ASP N   : B   3 SER OG  : B   5 THR OG1 
+  : B   9 SER OG  : B  16 THR OG1 : B  18 THR OG1 : B  20 ASN     : B  24 SER OG  
+  : B  30 TYR OH  : B  31 SER OG  : B  32 GLN     : B  38 GLN     : B  39 ASN     
+  : B  42 SER OG  : B  46 THR OG1 : B  47 GLN     : B  48 SER OG  : B  49 TYR OH  
+  : B  51 TYR OH  : B  52 TYR OH  : B  53 HIS     : B  55 TYR OH  : B  56 THR OG1 
+  : B  59 THR OG1 : B  64 THR OG1 : B  67 THR OG1 : B  72 CYS SG  : B  76 THR OG1 
+  : B  77 GLN     : B  80 TYR OH  : B  81 TYR OH  : B  82 THR OG1 : B  85 HIS     
+  : B  86 TYR OH  : B  88 THR OG1 : B  90 SER OG  : B  94 GLN     : B  95 THR OG1 
+ Set 1 (size 2): A  72 CYS SG  : A  55 TYR OH  
+ orientation 1: A   1 ASP N   :NH3+    180: bump=-0.027, HB=0.462, total=0.434
+ orientation 1: A   3 SER OG  :   rot  180: bump=0.000, HB=0.000, total=0.000
+ orientation 1: A   5 THR OG1 :   rot  180: bump=-0.100, HB=0.000, total=-0.100
+ orientation 1: A   9 SER OG  :   rot  180: bump=0.000, HB=0.000, total=0.000
+ orientation 4: A  16 THR OG1 :   rot   71: bump=-0.235, HB=1.478, total=1.243
+ orientation 2: A  18 THR OG1 :   rot -170: bump=0.000, HB=0.689, total=0.689
+ orientation 1: A  20 ASN     :      amide: bump=-1.286, HB=1.462, total=0.176
+ orientation 2: A  24 SER OG  :   rot  110: bump=0.000, HB=0.062, total=0.062
+ orientation 4: A  30 TYR OH  :   rot   30: bump=-0.610, HB=0.000, total=-0.610
+ orientation 1: A  31 SER OG  :   rot  180: bump=0.000, HB=0.000, total=0.000
+ orientation 1: A  32 GLN     :      amide: bump=-5.681, HB=0.000, total=-5.681, BADBUMP
+ orientation 1: A  38 GLN     :      amide: bump=-1.840, HB=0.000, total=-1.840, BADBUMP
+ orientation 1: A  39 ASN     :      amide: bump=-2.048, HB=1.235, total=-0.814, BADBUMP
+ orientation 1: A  42 SER OG  :   rot  130: bump=0.000, HB=0.000, total=0.000
+ orientation 1: A  46 THR OG1 :   rot  130: bump=0.000, HB=0.008, total=0.008
+ orientation 1: A  47 GLN     :      amide: bump=-0.073, HB=0.000, total=-0.073
+ orientation 1: A  48 SER OG  :   rot  180: bump=0.000, HB=0.005, total=0.005
+ orientation 1: A  49 TYR OH  :   rot  180: bump=-0.169, HB=0.000, total=-0.169
+ orientation 10: A  51 TYR OH  :   rot -104: bump=0.000, HB=0.160, total=0.160
+ orientation 6: A  52 TYR OH  :   rot    9: bump=-0.139, HB=1.362, total=1.223
+ orientation 1: A  53 HIS     :     no HD1: bump=-0.708, HB=0.000, total=-0.708
+ orientation 2: A  56 THR OG1 :   rot   81: bump=-2.324, HB=1.974, total=-0.350, BADBUMP
+ orientation 1: A  59 THR OG1 :   rot  180: bump=0.000, HB=0.000, total=0.000
+ orientation 1: A  64 THR OG1 :   rot  180: bump=0.000, HB=0.000, total=0.000
+ orientation 3: A  67 THR OG1 :   rot   -1: bump=-0.817, HB=1.120, total=0.303, BADBUMP
+ orientation 1: A  76 THR OG1 :   rot  180: bump=0.000, HB=0.000, total=0.000
+ orientation 1: A  77 GLN     :      amide: bump=-3.365, HB=0.000, total=-3.365, BADBUMP
+ orientation 6: A  80 TYR OH  :   rot   -8: bump=-1.376, HB=1.208, total=-0.168
+ orientation 4: A  81 TYR OH  :   rot  130: bump=-0.013, HB=0.000, total=-0.013
+ orientation 2: A  82 THR OG1 :   rot   65: bump=0.000, HB=0.439, total=0.439
+ orientation 2: A  85 HIS     :     no HE2: bump=-0.081, HB=0.179, total=0.098
+ orientation 5: A  86 TYR OH  :   rot   20: bump=0.000, HB=0.109, total=0.109
+ orientation 6: A  88 THR OG1 :   rot  -77: bump=-1.263, HB=1.596, total=0.333, BADBUMP
+ orientation 1: A  90 SER OG  :   rot  180: bump=-0.048, HB=0.000, total=-0.048
+ orientation 1: A  94 GLN     :      amide: bump=-0.323, HB=0.000, total=-0.323
+ orientation 2: A  95 THR OG1 :   rot   44: bump=-0.098, HB=0.986, total=0.888
+ orientation 2: B   1 ASP N   :NH3+   -143: bump=-0.383, HB=1.191, total=0.808
+ orientation 1: B   3 SER OG  :   rot  180: bump=0.000, HB=0.088, total=0.088
+ orientation 1: B   5 THR OG1 :   rot  180: bump=0.000, HB=0.000, total=0.000
+ orientation 4: B   9 SER OG  :   rot  -19: bump=-1.213, HB=1.119, total=-0.094
+ orientation 1: B  16 THR OG1 :   rot  180: bump=-2.032, HB=0.000, total=-2.032, BADBUMP
+ orientation 4: B  18 THR OG1 :   rot -172: bump=0.000, HB=1.000, total=1.000
+ orientation 1: B  20 ASN     :      amide: bump=-0.316, HB=0.000, total=-0.316
+ orientation 8: B  24 SER OG  :   rot  -90: bump=-1.808, HB=1.384, total=-0.424, BADBUMP
+ orientation 1: B  30 TYR OH  :   rot  180: bump=0.000, HB=0.000, total=0.000
+ orientation 1: B  31 SER OG  :   rot  180: bump=-0.685, HB=0.009, total=-0.676
+ orientation 1: B  32 GLN     :      amide: bump=-0.081, HB=0.000, total=-0.081
+ orientation 1: B  38 GLN     :      amide: bump=0.000, HB=0.000, total=0.000
+ orientation 1: B  39 ASN     :      amide: bump=-5.890, HB=0.340, total=-5.550, BADBUMP
+ orientation 1: B  42 SER OG  :   rot  180: bump=0.000, HB=0.000, total=0.000
+ orientation 2: B  46 THR OG1 :   rot   40: bump=-0.036, HB=0.247, total=0.211
+ orientation 1: B  47 GLN     :      amide: bump=-0.638, HB=1.908, total=1.270
+ orientation 1: B  48 SER OG  :   rot  180: bump=0.000, HB=0.000, total=0.000
+ orientation 1: B  49 TYR OH  :   rot  180: bump=0.000, HB=0.000, total=0.000
+ orientation 11: B  51 TYR OH  :   rot -100: bump=0.000, HB=1.256, total=1.256
+ orientation 7: B  52 TYR OH  :   rot  -15: bump=-0.327, HB=0.339, total=0.012
+ orientation 1: B  53 HIS     :     no HD1: bump=-2.313, HB=0.000, total=-2.313
+ orientation 1: B  55 TYR OH  :   rot  180: bump=0.000, HB=0.000, total=0.000
+ orientation 1: B  56 THR OG1 :   rot -170: bump=-0.490, HB=0.000, total=-0.490
+ orientation 1: B  59 THR OG1 :   rot  180: bump=-0.717, HB=0.000, total=-0.717
+ orientation 1: B  64 THR OG1 :   rot  180: bump=0.000, HB=0.021, total=0.021
+ orientation 1: B  67 THR OG1 :   rot  180: bump=0.000, HB=0.072, total=0.072
+ orientation 1: B  72 CYS SG  :   rot  180: bump=0.000, HB=0.000, total=0.000
+ orientation 1: B  76 THR OG1 :   rot  180: bump=0.000, HB=0.000, total=0.000
+ orientation 1: B  77 GLN     :      amide: bump=0.000, HB=0.000, total=0.000
+ orientation 7: B  80 TYR OH  :   rot   -8: bump=0.000, HB=0.253, total=0.253
+ orientation 1: B  81 TYR OH  :   rot  180: bump=0.000, HB=0.000, total=0.000
+ orientation 1: B  82 THR OG1 :   rot   53: bump=-0.098, HB=0.686, total=0.588
+ orientation 1: B  85 HIS     :     no HD1: bump=0.000, HB=0.000, total=0.000
+ orientation 11: B  86 TYR OH  :   rot  -25: bump=-0.211, HB=1.345, total=1.135
+ orientation 3: B  88 THR OG1 :   rot  -20: bump=-1.477, HB=0.818, total=-0.658, BADBUMP
+ orientation 1: B  90 SER OG  :   rot  180: bump=0.000, HB=0.000, total=0.000
+ orientation 1: B  94 GLN     :      amide: bump=-0.786, HB=0.000, total=-0.786
+ orientation 4: B  95 THR OG1 :   rot  -45: bump=-0.512, HB=1.501, total=0.989
+
+ Processing set: A  72 CYS SG  [8]: A  55 TYR OH  [11]
+ permutations: 88
+ Computing dot scores
+ Num optimizations problems to be solved for this clique: 1
+ Beginning Optimization
+ Dynamic programming succeeded to fully optimize hypergraph
+ Optimal score following low resolution optimization: -0.502
+> : -0.502       > : -0.502       > : -0.502       > : -0.502       > : -0.502       > : -0.502       > : -0.502       > : -0.502       > : -0.502       > : -0.464       > : -0.464       > : -0.464       > : -0.464       > : -0.464       > : -0.464       > : -0.464       > : -0.464       > : -0.464       > : -0.464       > : -0.464       > : -0.464       > : -0.464       > : -0.464       > : -0.464       > : -0.464       > : -0.464       > : -0.464       > : -0.464       > : -0.464       > : -0.464       > : -0.464       > : -0.464       > : -0.464       > : -0.464       > : -0.464       > : -0.464       > : -0.464       > : -0.464       > : -0.464       > : -0.464       
+ Optimal score following high resolution, local optimization: -0.464
+Found 0 hydrogens (0 hets)
+Standardized 0 hydrogens (0 hets)
+Added 1390 hydrogens (0 hets)
+Adjusted 58 group(s)
+If you publish work which uses reduce, please cite:
+Word, et. al. (1999) J. Mol. Biol. 285, 1735-1747.
+For more information see http://kinemage.biochem.duke.edu

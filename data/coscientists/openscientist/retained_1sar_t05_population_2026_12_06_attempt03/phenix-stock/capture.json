@@ -1,0 +1,552 @@
+{
+  "calls": [
+    {
+      "argv": [
+        "/Users/marcin/phenix-2.0-5936/share/cctbx/reduce/exe/reduce",
+        "-DB",
+        "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/reduce/reduce_wwPDB_het_dict.txt",
+        "-ALLALT",
+        "-quiet",
+        "-trim",
+        "-"
+      ],
+      "caller_return_code": 0,
+      "complete": true,
+      "completion_interpretation": {
+        "argv": [
+          "/Users/marcin/phenix-2.0-5936/share/cctbx/reduce/exe/reduce",
+          "-DB",
+          "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/reduce/reduce_wwPDB_het_dict.txt",
+          "-ALLALT",
+          "-quiet",
+          "-trim",
+          "-"
+        ],
+        "caller_return_code": 0,
+        "complete_atom_count": 1498,
+        "dictionary": {
+          "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/reduce/reduce_wwPDB_het_dict.txt",
+          "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/reduce/reduce_wwPDB_het_dict.txt",
+          "sha256": "0da5ec87a909bb0eb8df480c42ce74bef92e710ff939764f960a62b0d9b38ab9",
+          "size_bytes": 66390773
+        },
+        "evidence_source": "source_bound_adapter_interpretation",
+        "native_executable": {
+          "path": "/Users/marcin/phenix-2.0-5936/share/cctbx/reduce/exe/reduce",
+          "resolved_path": "/Users/marcin/phenix-2.0-5936/share/cctbx/reduce/exe/reduce",
+          "sha256": "3944b4d0c8b9bdcbc3ccbe89bb00822c0b32137c2700c003f2833b0d76376200",
+          "size_bytes": 779824
+        },
+        "native_return_code": 255,
+        "no_hydrogen_or_deuterium": true,
+        "observed_dispatcher_exit_status": null,
+        "original_pdb_sha256": "6b34c5d0dec6647df20eae9021ff7d511d6dedc03b4349c0b634d8e5b1f869e4",
+        "reduce_dispatcher_source": {
+          "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/reduce/command_line/reduce.py",
+          "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/reduce/command_line/reduce.py",
+          "sha256": "2dfc35322cb70d0991943268070b4cc690a4e654cfaad5c66e552ac73f2f1968",
+          "size_bytes": 855
+        },
+        "reduce_main_source": {
+          "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/reduce/reduce_src/main.cpp",
+          "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/reduce/reduce_src/main.cpp",
+          "sha256": "9dcd81951ebd1b2811c5e5a174a4a2e90677d30899524ee510f948dfc27b523b",
+          "size_bytes": 45972
+        },
+        "schema": "protstruct_reduce_trim_completion_v1",
+        "scientific_comparison_admitted": false,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdin_sha256": "f6915f3dc6300364ef3aa3a965fe92053822e3081822654dab566f33fa2888bd",
+        "stdout_relation": "exact_zero_hydrogen_report_plus_exact_serialized_input",
+        "stdout_sha256": "8c270ab44f0c0edb3fb49be50a251ec7f6c95bd3464817c7439d89436605e6a5"
+      },
+      "dictionary": {
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/reduce/reduce_wwPDB_het_dict.txt",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/reduce/reduce_wwPDB_het_dict.txt",
+        "sha256": "0da5ec87a909bb0eb8df480c42ce74bef92e710ff939764f960a62b0d9b38ab9",
+        "size_bytes": 66390773
+      },
+      "elapsed_seconds": 0.12680554200000005,
+      "executable": {
+        "path": "/Users/marcin/phenix-2.0-5936/share/cctbx/reduce/exe/reduce",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/share/cctbx/reduce/exe/reduce",
+        "sha256": "3944b4d0c8b9bdcbc3ccbe89bb00822c0b32137c2700c003f2833b0d76376200",
+        "size_bytes": 779824
+      },
+      "parent_request": "molprobity.reduce  -quiet -trim -",
+      "return_code": 255,
+      "role": "trim",
+      "session_policy": "inherits_outer_owner_process_group",
+      "stderr": {
+        "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt03/phenix-stock/01-trim/stderr",
+        "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt03/phenix-stock/01-trim/stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size_bytes": 0
+      },
+      "stderr_nonempty": false,
+      "stdin": {
+        "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt03/phenix-stock/01-trim/stdin",
+        "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt03/phenix-stock/01-trim/stdin",
+        "sha256": "f6915f3dc6300364ef3aa3a965fe92053822e3081822654dab566f33fa2888bd",
+        "size_bytes": 118350
+      },
+      "stdout": {
+        "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt03/phenix-stock/01-trim/stdout",
+        "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt03/phenix-stock/01-trim/stdout",
+        "sha256": "8c270ab44f0c0edb3fb49be50a251ec7f6c95bd3464817c7439d89436605e6a5",
+        "size_bytes": 118408
+      },
+      "timeout_seconds": 200
+    },
+    {
+      "argv": [
+        "/Users/marcin/phenix-2.0-5936/share/cctbx/reduce/exe/reduce",
+        "-DB",
+        "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/reduce/reduce_wwPDB_het_dict.txt",
+        "-ALLALT",
+        "-oh",
+        "-his",
+        "-flip",
+        "-keep",
+        "-allalt",
+        "-limit120",
+        "-pen9999",
+        "-"
+      ],
+      "caller_return_code": 0,
+      "complete": true,
+      "dictionary": {
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/reduce/reduce_wwPDB_het_dict.txt",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/reduce/reduce_wwPDB_het_dict.txt",
+        "sha256": "0da5ec87a909bb0eb8df480c42ce74bef92e710ff939764f960a62b0d9b38ab9",
+        "size_bytes": 66390773
+      },
+      "elapsed_seconds": 0.45319325,
+      "executable": {
+        "path": "/Users/marcin/phenix-2.0-5936/share/cctbx/reduce/exe/reduce",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/share/cctbx/reduce/exe/reduce",
+        "sha256": "3944b4d0c8b9bdcbc3ccbe89bb00822c0b32137c2700c003f2833b0d76376200",
+        "size_bytes": 779824
+      },
+      "parent_request": "molprobity.reduce -oh -his -flip -keep -allalt -limit120 -pen9999 -",
+      "return_code": 0,
+      "role": "build",
+      "session_policy": "inherits_outer_owner_process_group",
+      "stderr": {
+        "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt03/phenix-stock/02-build/stderr",
+        "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt03/phenix-stock/02-build/stderr",
+        "sha256": "52d76cea263689796a04d8512dcb43d5c83cb30a2bc1debbaae9a1f5cd5b53e7",
+        "size_bytes": 9174
+      },
+      "stderr_nonempty": true,
+      "stdin": {
+        "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt03/phenix-stock/02-build/stdin",
+        "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt03/phenix-stock/02-build/stdin",
+        "sha256": "8c270ab44f0c0edb3fb49be50a251ec7f6c95bd3464817c7439d89436605e6a5",
+        "size_bytes": 118408
+      },
+      "stdout": {
+        "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt03/phenix-stock/02-build/stdout",
+        "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt03/phenix-stock/02-build/stdout",
+        "sha256": "1fa13de8619866b6d4dbff189cd8306d99c8e031003172c683080b4c5bf4fa28",
+        "size_bytes": 241520
+      },
+      "timeout_seconds": 200
+    },
+    {
+      "argv": [
+        "/Users/marcin/phenix-2.0-5936/share/cctbx/probe/exe/probe",
+        "-u",
+        "-q",
+        "-mc",
+        "-het",
+        "-once",
+        "-NOVDWOUT",
+        "ogt1 not water",
+        "ogt1",
+        "-"
+      ],
+      "caller_return_code": 0,
+      "complete": true,
+      "dictionary": null,
+      "elapsed_seconds": 0.472186958,
+      "executable": {
+        "path": "/Users/marcin/phenix-2.0-5936/share/cctbx/probe/exe/probe",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/share/cctbx/probe/exe/probe",
+        "sha256": "c4d65d4981e3262a3b4fb102c72f2a22bf97f61ab57f03998478f1cef3bba403",
+        "size_bytes": 301280
+      },
+      "parent_request": "\"/Users/marcin/phenix-2.0-5936/share/cctbx/probe/exe/probe\" -u -q -mc -het -once -NOVDWOUT   \"ogt1 not water\" \"ogt1\" -",
+      "return_code": 0,
+      "role": "primary",
+      "session_policy": "inherits_outer_owner_process_group",
+      "stderr": {
+        "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt03/phenix-stock/03-primary/stderr",
+        "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt03/phenix-stock/03-primary/stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size_bytes": 0
+      },
+      "stderr_nonempty": false,
+      "stdin": {
+        "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt03/phenix-stock/03-primary/stdin",
+        "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt03/phenix-stock/03-primary/stdin",
+        "sha256": "4202c445135d8b5e0e92c4412f5f56b8cfbcc4ac5011a6be73ce8d3abf1bf287",
+        "size_bytes": 241519
+      },
+      "stdout": {
+        "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt03/phenix-stock/03-primary/stdout",
+        "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt03/phenix-stock/03-primary/stdout",
+        "sha256": "36e26734b33e686a8ae176e7e7eb338e6b5ff9fe2dbd3c48506c26b9ff95ef36",
+        "size_bytes": 2247437
+      },
+      "timeout_seconds": 200
+    },
+    {
+      "argv": [
+        "/Users/marcin/phenix-2.0-5936/share/cctbx/probe/exe/probe",
+        "-u",
+        "-q",
+        "-mc",
+        "-het",
+        "-once",
+        "ogt1 not water",
+        "ogt1",
+        "-"
+      ],
+      "caller_return_code": 0,
+      "complete": true,
+      "dictionary": null,
+      "elapsed_seconds": 0.2947474159999999,
+      "executable": {
+        "path": "/Users/marcin/phenix-2.0-5936/share/cctbx/probe/exe/probe",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/share/cctbx/probe/exe/probe",
+        "sha256": "c4d65d4981e3262a3b4fb102c72f2a22bf97f61ab57f03998478f1cef3bba403",
+        "size_bytes": 301280
+      },
+      "parent_request": "\"/Users/marcin/phenix-2.0-5936/share/cctbx/probe/exe/probe\" -u -q -mc -het -once  \"ogt1 not water\" \"ogt1\" -",
+      "return_code": 0,
+      "role": "printable",
+      "session_policy": "inherits_outer_owner_process_group",
+      "stderr": {
+        "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt03/phenix-stock/04-printable/stderr",
+        "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt03/phenix-stock/04-printable/stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size_bytes": 0
+      },
+      "stderr_nonempty": false,
+      "stdin": {
+        "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt03/phenix-stock/04-printable/stdin",
+        "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt03/phenix-stock/04-printable/stdin",
+        "sha256": "4202c445135d8b5e0e92c4412f5f56b8cfbcc4ac5011a6be73ce8d3abf1bf287",
+        "size_bytes": 241519
+      },
+      "stdout": {
+        "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt03/phenix-stock/04-printable/stdout",
+        "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt03/phenix-stock/04-printable/stdout",
+        "sha256": "2fec4437b9d6279d6227fb6e623be096f72ee0a796edc981558ddd5152ed22c0",
+        "size_bytes": 6538022
+      },
+      "timeout_seconds": 200
+    },
+    {
+      "argv": [
+        "/Users/marcin/phenix-2.0-5936/share/cctbx/probe/exe/probe",
+        "-q",
+        "-mc",
+        "-het",
+        "-dumpatominfo",
+        "ogt1 not water",
+        "-"
+      ],
+      "caller_return_code": 0,
+      "complete": true,
+      "dictionary": null,
+      "elapsed_seconds": 0.02146712500000003,
+      "executable": {
+        "path": "/Users/marcin/phenix-2.0-5936/share/cctbx/probe/exe/probe",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/share/cctbx/probe/exe/probe",
+        "sha256": "c4d65d4981e3262a3b4fb102c72f2a22bf97f61ab57f03998478f1cef3bba403",
+        "size_bytes": 301280
+      },
+      "parent_request": "\"/Users/marcin/phenix-2.0-5936/share/cctbx/probe/exe/probe\" -q -mc -het -dumpatominfo  \"ogt1 not water\" -",
+      "return_code": 0,
+      "role": "count",
+      "session_policy": "inherits_outer_owner_process_group",
+      "stderr": {
+        "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt03/phenix-stock/05-count/stderr",
+        "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt03/phenix-stock/05-count/stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size_bytes": 0
+      },
+      "stderr_nonempty": false,
+      "stdin": {
+        "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt03/phenix-stock/05-count/stdin",
+        "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt03/phenix-stock/05-count/stdin",
+        "sha256": "4202c445135d8b5e0e92c4412f5f56b8cfbcc4ac5011a6be73ce8d3abf1bf287",
+        "size_bytes": 241519
+      },
+      "stdout": {
+        "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt03/phenix-stock/05-count/stdout",
+        "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt03/phenix-stock/05-count/stdout",
+        "sha256": "2d12ef2682b29e987b2de156a8e1729f67f19fdd037565488b720e5d8edf9b32",
+        "size_bytes": 21
+      },
+      "timeout_seconds": 200
+    }
+  ],
+  "cli_options": {
+    "b_factor_cutoff": null,
+    "condensed_probe": false,
+    "do_flips": false,
+    "fast": false,
+    "force_unique_chain_ids": false,
+    "keep_hydrogens": false,
+    "nuclear": false,
+    "save_modified_hierarchy": true,
+    "time_limit": 120,
+    "verbose": false
+  },
+  "complete": false,
+  "development_frozen": false,
+  "error": "input() got an unexpected keyword argument 'pdb_string'",
+  "error_type": "TypeError",
+  "evidence_source": "vendor_python_transport_capture",
+  "execution_authorized": false,
+  "frozen_result_free": false,
+  "held_out_enrolled": false,
+  "hierarchy_max_occupancy": 1.0,
+  "identity_scope": "source_and_file_receipts_not_runtime_attestation",
+  "input": {
+    "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt03/original.pdb",
+    "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt03/original.pdb",
+    "sha256": "6b34c5d0dec6647df20eae9021ff7d511d6dedc03b4349c0b634d8e5b1f869e4",
+    "size_bytes": 118588
+  },
+  "native_identities": {
+    "dictionary": {
+      "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/reduce/reduce_wwPDB_het_dict.txt",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/reduce/reduce_wwPDB_het_dict.txt",
+      "sha256": "0da5ec87a909bb0eb8df480c42ce74bef92e710ff939764f960a62b0d9b38ab9",
+      "size_bytes": 66390773
+    },
+    "probe": {
+      "path": "/Users/marcin/phenix-2.0-5936/share/cctbx/probe/exe/probe",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/share/cctbx/probe/exe/probe",
+      "sha256": "c4d65d4981e3262a3b4fb102c72f2a22bf97f61ab57f03998478f1cef3bba403",
+      "size_bytes": 301280
+    },
+    "reduce": {
+      "path": "/Users/marcin/phenix-2.0-5936/share/cctbx/reduce/exe/reduce",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/share/cctbx/reduce/exe/reduce",
+      "sha256": "3944b4d0c8b9bdcbc3ccbe89bb00822c0b32137c2700c003f2833b0d76376200",
+      "size_bytes": 779824
+    }
+  },
+  "outcomes_included": false,
+  "pass_criterion_bindings": [],
+  "phenix_prefix": "/Users/marcin/phenix-2.0-5936",
+  "probe_occupancy_selector_percent": 1,
+  "schema_version": 1,
+  "selected_identifier": null,
+  "sources_before": {
+    "lib/python3.9/site-packages/mmtbx/programs/clashscore.py": {
+      "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/mmtbx/programs/clashscore.py",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/mmtbx/programs/clashscore.py",
+      "sha256": "f3f7263647a9bb292a9525ef424177b0ae1100f78d549e9271ba1763554c78cd",
+      "size_bytes": 4791
+    },
+    "lib/python3.9/site-packages/mmtbx/utils/__init__.py": {
+      "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/mmtbx/utils/__init__.py",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/mmtbx/utils/__init__.py",
+      "sha256": "1129ff4ced44f5e39ae45a253630bb595786d3cd242fcbc530a4df89f18baadd",
+      "size_bytes": 86546
+    },
+    "lib/python3.9/site-packages/mmtbx/validation/clashscore.py": {
+      "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/mmtbx/validation/clashscore.py",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/mmtbx/validation/clashscore.py",
+      "sha256": "d7d3e75109ec826b79d182bef8c2a8cae64f2c9b34d9f71bc600af21f30eb1fa",
+      "size_bytes": 32520
+    },
+    "lib/python3.9/site-packages/probe/CMakeLists.txt": {
+      "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/CMakeLists.txt",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/CMakeLists.txt",
+      "sha256": "5b3ce7685bec107e14ae850cb25da022e29816fb79f50510b9659328e5292c13",
+      "size_bytes": 544
+    },
+    "lib/python3.9/site-packages/probe/LICENSE.txt": {
+      "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/LICENSE.txt",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/LICENSE.txt",
+      "sha256": "8c3b2ee8c48594f8f5601de1ebe623e105ada4c6f22c6a4770addba32c1f5f5b",
+      "size_bytes": 9191
+    },
+    "lib/python3.9/site-packages/probe/Makefile": {
+      "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/Makefile",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/Makefile",
+      "sha256": "fdda5f941cf7f3a759a33395943e04c7015298dfc4921477b45d4978d05e751c",
+      "size_bytes": 1268
+    },
+    "lib/python3.9/site-packages/probe/README.probe.txt": {
+      "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/README.probe.txt",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/README.probe.txt",
+      "sha256": "a11da42648e754a1b34bbea9c7d9fabd2fd542f5f4b87ff79189e28e8ea89358",
+      "size_bytes": 10203
+    },
+    "lib/python3.9/site-packages/probe/abin.c": {
+      "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/abin.c",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/abin.c",
+      "sha256": "f212e1331453da77d6b31aef9a1a40a75d31e8d1fbeaaeae5b667bd00cc7e8c0",
+      "size_bytes": 3741
+    },
+    "lib/python3.9/site-packages/probe/abin.h": {
+      "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/abin.h",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/abin.h",
+      "sha256": "5fa11874e3e3275ab08b97772cf3d70315f9e9dde52f7cf72a33673e69536f74",
+      "size_bytes": 4197
+    },
+    "lib/python3.9/site-packages/probe/atomprops.c": {
+      "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/atomprops.c",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/atomprops.c",
+      "sha256": "a68e5f1ee3a1e6c6cb9f7daf1c51037417facfc8a9681dc38b8e539a2e43c289",
+      "size_bytes": 14295
+    },
+    "lib/python3.9/site-packages/probe/atomprops.h": {
+      "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/atomprops.h",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/atomprops.h",
+      "sha256": "3d60f2f3de24f7542f6d559dda6877d574f54ffa2901f98996b7ca4e904cb04e",
+      "size_bytes": 14998
+    },
+    "lib/python3.9/site-packages/probe/autobondrot.c": {
+      "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/autobondrot.c",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/autobondrot.c",
+      "sha256": "5bfcaec4659e0ff18d9079c0eea328a4cb519e2c74103698b6ca1fb22f53976b",
+      "size_bytes": 34288
+    },
+    "lib/python3.9/site-packages/probe/autobondrot.h": {
+      "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/autobondrot.h",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/autobondrot.h",
+      "sha256": "9c7957c4519daff8f173344ccb3d98e368e693f3678c1207ca81fa01843a69be",
+      "size_bytes": 4145
+    },
+    "lib/python3.9/site-packages/probe/dots.c": {
+      "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/dots.c",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/dots.c",
+      "sha256": "94d16086b18d8ff5c2e4eca4bea10401bc9cbb12cf359e7a1ab9460087632312",
+      "size_bytes": 2503
+    },
+    "lib/python3.9/site-packages/probe/dots.h": {
+      "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/dots.h",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/dots.h",
+      "sha256": "cb292de78b0246ec0a47af9dc6693ac55a5e1a067d21cbed5ff0417240663875",
+      "size_bytes": 1104
+    },
+    "lib/python3.9/site-packages/probe/geom3d.c": {
+      "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/geom3d.c",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/geom3d.c",
+      "sha256": "4f69bd6f993a12628eb1bacab3dde886685a898e4584a5aeb73f8a80c6fa3990",
+      "size_bytes": 6346
+    },
+    "lib/python3.9/site-packages/probe/geom3d.h": {
+      "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/geom3d.h",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/geom3d.h",
+      "sha256": "6be5c758b9ac274b26839cf6f617702d678431b46b4e84d0273e687172712987",
+      "size_bytes": 2295
+    },
+    "lib/python3.9/site-packages/probe/hybrid_36_c.c": {
+      "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/hybrid_36_c.c",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/hybrid_36_c.c",
+      "sha256": "05d4a944a68de05c199690387d41b728815f3f27339fe2a6bf5e94f428c70a99",
+      "size_bytes": 7459
+    },
+    "lib/python3.9/site-packages/probe/hybrid_36_c.h": {
+      "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/hybrid_36_c.h",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/hybrid_36_c.h",
+      "sha256": "76e73f22e29826dae390a84c8aefd6b04a712c6c589c131d7850288758650348",
+      "size_bytes": 508
+    },
+    "lib/python3.9/site-packages/probe/parse.c": {
+      "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/parse.c",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/parse.c",
+      "sha256": "33a8a280dc0df73c080fd49cc881b846cbd687aff5116ebb74c88a6116961862",
+      "size_bytes": 27025
+    },
+    "lib/python3.9/site-packages/probe/parse.h": {
+      "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/parse.h",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/parse.h",
+      "sha256": "a568cf1478ecfa0f9e406518d2dc4bc84fece33f6b801fd2b2304a1b1b3ae14f",
+      "size_bytes": 4075
+    },
+    "lib/python3.9/site-packages/probe/probe.c": {
+      "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/probe.c",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/probe.c",
+      "sha256": "581ad911b362af3910a92714f1d8a65098ecee42436c0f301514f3fa070017df",
+      "size_bytes": 278695
+    },
+    "lib/python3.9/site-packages/probe/probe.h": {
+      "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/probe.h",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/probe.h",
+      "sha256": "c55d3a4597c16bcfdc586081b26134eab01e21cec8e49820e16d55b21233bf67",
+      "size_bytes": 10904
+    },
+    "lib/python3.9/site-packages/probe/readPDBrecs.c": {
+      "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/readPDBrecs.c",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/readPDBrecs.c",
+      "sha256": "f1a6d7d8f2267599b9344f3b65f7ba6f20dd6b7b2eed51635ebcb7ba20c73bec",
+      "size_bytes": 6771
+    },
+    "lib/python3.9/site-packages/probe/readPDBrecs.h": {
+      "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/readPDBrecs.h",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/readPDBrecs.h",
+      "sha256": "54ade605e508a11c28dad9a9fa8358728b0deed51d90999fe5489ded971e41a9",
+      "size_bytes": 1867
+    },
+    "lib/python3.9/site-packages/probe/select.c": {
+      "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/select.c",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/select.c",
+      "sha256": "f1a87ead9ebc43a42cd121041916ac33734987dcad142dbdf7a27c0f3c6220f8",
+      "size_bytes": 32127
+    },
+    "lib/python3.9/site-packages/probe/select.h": {
+      "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/select.h",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/select.h",
+      "sha256": "3773a39dcd5689bd54ae6d6020e2ddd28de9ba0ddab2d42a77f418447a7f4460",
+      "size_bytes": 1469
+    },
+    "lib/python3.9/site-packages/probe/stdconntable.c": {
+      "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/stdconntable.c",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/stdconntable.c",
+      "sha256": "50722c3c4697870c48e5f21c3b8b95fd5477944d7db5187e2dabd1837a637c72",
+      "size_bytes": 97313
+    },
+    "lib/python3.9/site-packages/probe/stdconntable.h": {
+      "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/stdconntable.h",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/stdconntable.h",
+      "sha256": "fe9bf030835d4efcac97e2e1d91540a4180ad49f15b7fff7f8e5cb98e369a6c2",
+      "size_bytes": 1085
+    },
+    "lib/python3.9/site-packages/probe/utility.c": {
+      "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/utility.c",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/utility.c",
+      "sha256": "79d91dfa059ad97cf0dbc7fb2dae5549427e69ad0819a55aa3b580cd79c543ae",
+      "size_bytes": 3940
+    },
+    "lib/python3.9/site-packages/probe/utility.h": {
+      "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/utility.h",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/probe/utility.h",
+      "sha256": "d3304c2d656be33895df8d0a1ba15b7f93619b55965e26160761653a3a07ff90",
+      "size_bytes": 1536
+    },
+    "lib/python3.9/site-packages/reduce/command_line/reduce.py": {
+      "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/reduce/command_line/reduce.py",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/reduce/command_line/reduce.py",
+      "sha256": "2dfc35322cb70d0991943268070b4cc690a4e654cfaad5c66e552ac73f2f1968",
+      "size_bytes": 855
+    },
+    "lib/python3.9/site-packages/reduce/reduce_src/main.cpp": {
+      "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/reduce/reduce_src/main.cpp",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/reduce/reduce_src/main.cpp",
+      "sha256": "9dcd81951ebd1b2811c5e5a174a4a2e90677d30899524ee510f948dfc27b523b",
+      "size_bytes": 45972
+    }
+  },
+  "study_execution_authorized": false
+}

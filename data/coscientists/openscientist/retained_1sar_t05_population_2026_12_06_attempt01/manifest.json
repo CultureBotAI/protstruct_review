@@ -1,0 +1,260 @@
+{
+  "artifacts": {
+    "jobs/standalone/combined.log": {
+      "bytes": 267,
+      "path": "jobs/standalone/combined.log",
+      "sha256": "9288cee65848ee5aac7285bebf7adeaa9d48ae410a666bfa56fee442bea696ff"
+    },
+    "jobs/versions/combined.log": {
+      "bytes": 178,
+      "path": "jobs/versions/combined.log",
+      "sha256": "c39b10366809222096fa63e4d6a8e3b47eb5d95626d1e7e61ad128460fea8703"
+    },
+    "observer-build/build.json": {
+      "bytes": 6430,
+      "path": "observer-build/build.json",
+      "sha256": "7dd9b9f27ad107f2f0b59ca63e1720f1221c41f6c00473713cbaf41cf86dda5b"
+    },
+    "observer-build/compile.stderr": {
+      "bytes": 0,
+      "path": "observer-build/compile.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "observer-build/compile.stdout": {
+      "bytes": 0,
+      "path": "observer-build/compile.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "observer-build/compiler-version.stderr": {
+      "bytes": 0,
+      "path": "observer-build/compiler-version.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "observer-build/compiler-version.stdout": {
+      "bytes": 157,
+      "path": "observer-build/compiler-version.stdout",
+      "sha256": "7656124e47978db7276c4783b040238fd3951ab2f3b824834660fcfb5b37eac1"
+    },
+    "observer-build/live-file-verification.json": {
+      "bytes": 40936,
+      "path": "observer-build/live-file-verification.json",
+      "sha256": "0d8ab9f9d7fad9bb270820c83fcf2f925a109da2f136a6c0fdb65939e26ff79b"
+    },
+    "original.pdb": {
+      "bytes": 118588,
+      "path": "original.pdb",
+      "sha256": "6b34c5d0dec6647df20eae9021ff7d511d6dedc03b4349c0b634d8e5b1f869e4"
+    },
+    "software-environment.json": {
+      "bytes": 4379,
+      "path": "software-environment.json",
+      "sha256": "02298a0160656f6cf681fb3c51a04f25df031169146f4972ebd57574ef36e0e9"
+    },
+    "standalone-process.json": {
+      "bytes": 818,
+      "path": "standalone-process.json",
+      "sha256": "dd07df05944096d43fa170656efe3b3077d04e2a4030fa5738f54311e393cb73"
+    },
+    "standalone-request.json": {
+      "bytes": 915,
+      "path": "standalone-request.json",
+      "sha256": "3acf1981d2d1fece31b22105f74fca5c2e004a6b83c642e94cc919ec1a64513e"
+    },
+    "standalone/probe_evidence_8i5rlo8n/stderr.log": {
+      "bytes": 0,
+      "path": "standalone/probe_evidence_8i5rlo8n/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "standalone/probe_evidence_8i5rlo8n/stdout.txt": {
+      "bytes": 0,
+      "path": "standalone/probe_evidence_8i5rlo8n/stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "standalone/reduce_dictionary_v1/1c9668ca633675bb047c51dcf7a6cc229622f091b4e8e7a0c286eed90e3f1ecc/manifest.json": {
+      "bytes": 1355,
+      "path": "standalone/reduce_dictionary_v1/1c9668ca633675bb047c51dcf7a6cc229622f091b4e8e7a0c286eed90e3f1ecc/manifest.json",
+      "sha256": "65d8faf368662282a52e9d49871809675565cecde4c7cdbcbf3b24f9cfc040aa"
+    },
+    "standalone/reduce_dictionary_v1/1c9668ca633675bb047c51dcf7a6cc229622f091b4e8e7a0c286eed90e3f1ecc/original_h_ec_1c9668ca633675bb.pdb": {
+      "bytes": 241803,
+      "path": "standalone/reduce_dictionary_v1/1c9668ca633675bb047c51dcf7a6cc229622f091b4e8e7a0c286eed90e3f1ecc/original_h_ec_1c9668ca633675bb.pdb",
+      "sha256": "ab197192e7316d973ec6af9805e421ad69ed239ac92d7ea798894ceb41f2dfd5"
+    },
+    "standalone/reduce_dictionary_v1/1c9668ca633675bb047c51dcf7a6cc229622f091b4e8e7a0c286eed90e3f1ecc/stderr.log": {
+      "bytes": 0,
+      "path": "standalone/reduce_dictionary_v1/1c9668ca633675bb047c51dcf7a6cc229622f091b4e8e7a0c286eed90e3f1ecc/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "standalone/transport-reduce/request.json": {
+      "bytes": 1796,
+      "path": "standalone/transport-reduce/request.json",
+      "sha256": "d55789b073e2149c5c879a90fb4b9e7f96ee54c57cb7cdde56493d91c72def23"
+    },
+    "standalone/transport-reduce/result.json": {
+      "bytes": 4130,
+      "path": "standalone/transport-reduce/result.json",
+      "sha256": "b3cb722a7b012c3404fc0ac246d8a70dbe9f68d8bea9ce6bbf67040be8dd9069"
+    },
+    "standalone/transport-reduce/stderr": {
+      "bytes": 0,
+      "path": "standalone/transport-reduce/stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "standalone/transport-reduce/stdout": {
+      "bytes": 241803,
+      "path": "standalone/transport-reduce/stdout",
+      "sha256": "ab197192e7316d973ec6af9805e421ad69ed239ac92d7ea798894ceb41f2dfd5"
+    },
+    "standalone/transport-stock-contact/request.json": {
+      "bytes": 1756,
+      "path": "standalone/transport-stock-contact/request.json",
+      "sha256": "0fae9a64d25e323560b84def8279831bbe37218d61acde88c4d878f0073645cd"
+    },
+    "standalone/transport-stock-contact/result.json": {
+      "bytes": 3119,
+      "path": "standalone/transport-stock-contact/result.json",
+      "sha256": "f2f5335fe5c28622b635e999b54dd582490252c2153e8b4fba17e35dda16d710"
+    },
+    "standalone/transport-stock-contact/stderr": {
+      "bytes": 0,
+      "path": "standalone/transport-stock-contact/stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "standalone/transport-stock-contact/stdout": {
+      "bytes": 0,
+      "path": "standalone/transport-stock-contact/stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "versions-process.json": {
+      "bytes": 814,
+      "path": "versions-process.json",
+      "sha256": "f69142d86100bb84336a7a320fa1d5838cfacd0fb5de77c38c20343be86cb5f3"
+    },
+    "versions-request.json": {
+      "bytes": 228,
+      "path": "versions-request.json",
+      "sha256": "c54594db5ea079ed19857a0341dde7d8d22e038ffaedf1d1b427031e3b4b87f4"
+    },
+    "versions/probe.stderr": {
+      "bytes": 0,
+      "path": "versions/probe.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "versions/probe.stdout": {
+      "bytes": 18,
+      "path": "versions/probe.stdout",
+      "sha256": "f848ffa125f574d04d692e55bd1ebe5bf60d1127d689a90137753902b9bb1dee"
+    },
+    "versions/reduce.stderr": {
+      "bytes": 19,
+      "path": "versions/reduce.stderr",
+      "sha256": "f9cbaa4c383853cacbde8d39cd3846d64d59c0cbeb45fa9214b70900b6628b77"
+    },
+    "versions/reduce.stdout": {
+      "bytes": 0,
+      "path": "versions/reduce.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "versions/versions.json": {
+      "bytes": 3728,
+      "path": "versions/versions.json",
+      "sha256": "582aac712310b1f3f5a52afc3c4eaafbf8e668061ca811a819b201391403e683"
+    }
+  },
+  "complete": false,
+  "diagnostic_native_execution_requested": true,
+  "failure": {
+    "message": "owning process group did not complete with verified absence",
+    "type": "DiagnosticError"
+  },
+  "helpers_before": {
+    "ref/research/1sar_t05_native_capture_plan_2026-12-06.md": {
+      "bytes": 10439,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/1sar_t05_native_capture_plan_2026-12-06.md",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/1sar_t05_native_capture_plan_2026-12-06.md",
+      "sha256": "d825108c4f5817409d5420a0813e0dded94a36fdcd950fb69b4358b6e87a2403"
+    },
+    "scripts/adhoc/onesar_probe_observer_v1.c": {
+      "bytes": 7116,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/adhoc/onesar_probe_observer_v1.c",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/adhoc/onesar_probe_observer_v1.c",
+      "sha256": "857a8e2435a5551b02b032b9c6c7c84c52157a0238a0709db8a11310c80ed732"
+    },
+    "scripts/bench_t05_clashscore_h.py": {
+      "bytes": 13071,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/bench_t05_clashscore_h.py",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/bench_t05_clashscore_h.py",
+      "sha256": "5be2a4ee11910b6e4bc6bdd69a10ac0beb36fe98607e665ebc8526bf4346b6c6"
+    },
+    "scripts/entry_sandbox.py": {
+      "bytes": 13183,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/entry_sandbox.py",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/entry_sandbox.py",
+      "sha256": "abeeb0f2307b1ea13e4aa45057137f799a80428b0b3c5036c7b8f931bb9c50cd"
+    },
+    "scripts/onesar_probe_observer.py": {
+      "bytes": 19992,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/onesar_probe_observer.py",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/onesar_probe_observer.py",
+      "sha256": "070003e008a24d825326006ff6adaec14116bbeb9f336a4949612fd6bfb0c4a6"
+    },
+    "scripts/onesar_t05_diagnostic.py": {
+      "bytes": 71783,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/onesar_t05_diagnostic.py",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/onesar_t05_diagnostic.py",
+      "sha256": "61b15f80d0ba61edb6b58ba5afdd88943cf3b812cf1626b1842370755aaf1c4e"
+    },
+    "scripts/onesar_t05_native_population.py": {
+      "bytes": 26185,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/onesar_t05_native_population.py",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/onesar_t05_native_population.py",
+      "sha256": "5605a1294a769114cb87b0c4abf7ce62bce5849cd0ea0a0b3d3c128570313d54"
+    },
+    "scripts/onesar_t05_phenix_capture.py": {
+      "bytes": 23666,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/onesar_t05_phenix_capture.py",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/onesar_t05_phenix_capture.py",
+      "sha256": "0e89b24e901e1e2749e1e7d17e0f27bdbd7cda9a6b2c3cbe0c93bcc704667a4e"
+    },
+    "scripts/onesar_t05_population.py": {
+      "bytes": 22471,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/onesar_t05_population.py",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/onesar_t05_population.py",
+      "sha256": "65540f78f9e6ed9ce8848835b81a42a49e9bbf994d2444646767418fec9e730f"
+    },
+    "scripts/standalone_reduce.py": {
+      "bytes": 4407,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/standalone_reduce.py",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/standalone_reduce.py",
+      "sha256": "f47a37c89eb967487f196a18927a5fcbfd7c0ef03b70e1b848dd61dee3aa46dc"
+    },
+    "scripts/toolchain.py": {
+      "bytes": 44613,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/toolchain.py",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/toolchain.py",
+      "sha256": "10a5199b0b41e81ed4a97432ab6a70dd947a040dfd7f2853587cd0f974691ad2"
+    }
+  },
+  "input_origin": {
+    "archive_sha256": "9fc5352284b7ffa7763c633a3eb4d3d0db96b8c25a1be9bcea361722d2c53054",
+    "member": "data/1sar.pdb",
+    "member_sha256": "6b34c5d0dec6647df20eae9021ff7d511d6dedc03b4349c0b634d8e5b1f869e4"
+  },
+  "parent_start_manifest": null,
+  "parent_start_origin": null,
+  "recorded_root": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt01",
+  "schema_version": 1,
+  "scientific_holds": {
+    "actual_outcomes": [],
+    "development_frozen": false,
+    "execution_authorized": false,
+    "frozen_result_free": false,
+    "held_out_enrolled": false,
+    "outcomes_included": false,
+    "pass_criterion_bindings": [],
+    "refmac_followup": "held",
+    "selected_identifier": null
+  },
+  "source_identity_scope": "file_receipts_not_runtime_attestation",
+  "subject": "archived_1sar_START"
+}

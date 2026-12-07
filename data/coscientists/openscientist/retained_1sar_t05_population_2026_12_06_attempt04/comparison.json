@@ -1,0 +1,18 @@
+{
+  "causal_decomposition_established": false,
+  "equal_dimensions": {
+    "contact_definition": false,
+    "denominator_keys": true,
+    "prepared_hydrogen_keys": true,
+    "prepared_input": false,
+    "prepared_source_keys": false,
+    "prepared_target_keys": false
+  },
+  "hydrogen_coordinates_equal": false,
+  "records": [
+    "d19abd7269d60b2a22925851e6442edc73bd43c6dd65fcf3fec39acf6063627f",
+    "6e381d5bf33f8ea692b0867d7a6a8cd9fb9b44b7898e6f4edd9f920384ef5c6e"
+  ],
+  "scientific_comparison_admitted": false,
+  "status": "separate_population_dimensions_reported"
+}

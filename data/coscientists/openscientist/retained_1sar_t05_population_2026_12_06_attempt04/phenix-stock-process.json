@@ -1,0 +1,20 @@
+{
+  "arguments": [
+    "/Users/marcin/phenix-2.0-5936/phenix_bin/phenix.python",
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/onesar_t05_phenix_capture.py",
+    "--request",
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt04/phenix-stock-request.json"
+  ],
+  "cleanup": {
+    "group_absent_verified": true,
+    "pgid": 42700,
+    "signal_attempts": [],
+    "status": "group_absent"
+  },
+  "pgid": 42700,
+  "pid": 42700,
+  "returncode": 0,
+  "start_new_session": true,
+  "termination_signal": null,
+  "timed_out": false
+}

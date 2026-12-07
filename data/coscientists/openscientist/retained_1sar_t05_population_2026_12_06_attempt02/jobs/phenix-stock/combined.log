@@ -1,0 +1,3 @@
+PHENIX T05 capture refused: native trim returned 255
+
+[entry_sandbox cleanup] {"cleanup": {"group_absent_verified": true, "pgid": 62412, "signal_attempts": [], "status": "group_absent"}, "leader_returncode": 2, "timed_out": false}

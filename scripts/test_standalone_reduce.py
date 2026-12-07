@@ -193,6 +193,31 @@ class ProbeEvidenceTests(unittest.TestCase):
             kwargs["stderr"].write(self.stderr)
         return subprocess.CompletedProcess(arguments, self.returncode)
 
+    def test_invalid_probe_bytes_are_preserved_and_refused(self):
+        valid_row = contact().encode("ascii")
+        for payload in (b"\xff\n", valid_row.replace(b"bo", b"b\xffo", 1)):
+            with self.subTest(payload=payload):
+                evidence = {}
+                before = set(self.root.glob("probe_evidence_*"))
+
+                def invalid_bytes(argv, output, **kwargs):
+                    Path(output).write_bytes(payload)
+                    stderr_path = kwargs.get("stderr_path")
+                    if stderr_path is not None:
+                        Path(stderr_path).write_bytes(b"")
+                    return subprocess.CompletedProcess(argv, 0)
+
+                with mock.patch.object(t05, "run_to_file", side_effect=invalid_bytes):
+                    with self.assertRaises((UnicodeDecodeError, RuntimeError)):
+                        t05.run_probe_clashscore(self.model, self.root, evidence)
+                created = set(self.root.glob("probe_evidence_*")) - before
+                self.assertEqual(len(created), 1)
+                retained = created.pop()
+                self.assertEqual((retained / "stdout.txt").read_bytes(), payload)
+                manifest = json.loads((retained / "manifest.json").read_text())
+                self.assertEqual(manifest["score_status"], "unparsed")
+                self.assertEqual(evidence, {})
+
     def test_failed_empty_probe_cannot_become_zero_clashes(self):
         self.returncode = 1
         with self.assertRaisesRegex(RuntimeError, "Probe failed"):

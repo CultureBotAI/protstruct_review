@@ -1,0 +1,34 @@
+{
+  "argv": [
+    "/Users/marcin/phenix-2.0-5936/share/cctbx/reduce/exe/reduce",
+    "-DB",
+    "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/reduce/reduce_wwPDB_het_dict.txt",
+    "-ALLALT",
+    "-quiet",
+    "-trim",
+    "-"
+  ],
+  "complete": false,
+  "dictionary": {
+    "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/reduce/reduce_wwPDB_het_dict.txt",
+    "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/reduce/reduce_wwPDB_het_dict.txt",
+    "sha256": "0da5ec87a909bb0eb8df480c42ce74bef92e710ff939764f960a62b0d9b38ab9",
+    "size_bytes": 66390773
+  },
+  "executable": {
+    "path": "/Users/marcin/phenix-2.0-5936/share/cctbx/reduce/exe/reduce",
+    "resolved_path": "/Users/marcin/phenix-2.0-5936/share/cctbx/reduce/exe/reduce",
+    "sha256": "3944b4d0c8b9bdcbc3ccbe89bb00822c0b32137c2700c003f2833b0d76376200",
+    "size_bytes": 779824
+  },
+  "parent_request": "molprobity.reduce  -quiet -trim -",
+  "role": "trim",
+  "session_policy": "inherits_outer_owner_process_group",
+  "stdin": {
+    "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt03/phenix-stock/01-trim/stdin",
+    "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt03/phenix-stock/01-trim/stdin",
+    "sha256": "f6915f3dc6300364ef3aa3a965fe92053822e3081822654dab566f33fa2888bd",
+    "size_bytes": 118350
+  },
+  "timeout_seconds": 200
+}

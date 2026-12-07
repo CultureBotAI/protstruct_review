@@ -1,0 +1,18 @@
+{
+  "probe": {
+    "argv": [
+      "/Users/marcin/tools/probe-src/probe",
+      "-version"
+    ],
+    "executable": {
+      "bytes": 348002,
+      "path": "/Users/marcin/tools/probe-src/probe",
+      "resolved_path": "/Users/marcin/tools/probe-src/probe",
+      "sha256": "9a026a9e4031a88680e7df9af3e8f1307f51992a15cbf0eae3869053430927ea"
+    },
+    "returncode": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "f848ffa125f574d04d692e55bd1ebe5bf60d1127d689a90137753902b9bb1dee",
+    "version_operation_only": true
+  }
+}

@@ -37,6 +37,20 @@ def contact() -> str:
                      "0", "0", "0", "20", "20"]) + "\n"
 
 
+class StrictProbeReplayTests(unittest.TestCase):
+    def test_invalid_probe_bytes_cannot_replay_as_measured_contacts(self):
+        valid_row = contact().encode("ascii")
+        for payload in (b"\xff\n", valid_row.replace(b"bo", b"b\xffo", 1)):
+            with self.subTest(payload=payload):
+                with self.assertRaises(UnicodeDecodeError):
+                    driver.recount_legacy_ec(payload, atom().encode("ascii"))
+
+    def test_genuine_empty_probe_output_replays_zero_contacts(self):
+        replay = driver.recount_legacy_ec(b"", atom().encode("ascii"))
+        self.assertEqual(replay["clash_pair_count"], 0)
+        self.assertEqual(replay["clashscore"], 0.0)
+
+
 class Response:
     status = 200
     headers = {"Date": "Synthetic HTTP date", "ETag": "synthetic-etag"}

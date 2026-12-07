@@ -1,0 +1,10 @@
+#!/bin/bash
+set -uo pipefail
+cd /Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167 || exit 1
+receipt=/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8167-1006-native-population-integration
+date -u +%Y-%m-%dT%H:%M:%SZ > "$receipt/8213-start-began.txt"
+native_status=0
+UV_OFFLINE=1 uv run --locked --extra benchmark --extra slides -- python scripts/onesar_t05_diagnostic.py --execute --output-root /Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt04 --observer-build /Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/build.json > "$receipt/8213-start.stdout" 2> "$receipt/8213-start.stderr" || native_status=$?
+printf '%s\n' "$native_status" > "$receipt/8213-start.exit"
+date -u +%Y-%m-%dT%H:%M:%SZ > "$receipt/8213-start-ended.txt"
+exit "$native_status"

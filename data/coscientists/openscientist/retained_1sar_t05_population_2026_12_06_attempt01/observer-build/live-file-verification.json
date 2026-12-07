@@ -1,0 +1,465 @@
+{
+  "binary": {
+    "bytes": 332592,
+    "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/probe-observer",
+    "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/probe-observer",
+    "sha256": "56667ad866d2d0b270ab407229b199a7e1d1899e4b49c551b2669fd73ad2eabe"
+  },
+  "compiler": {
+    "bytes": 200560,
+    "path": "/usr/bin/clang",
+    "resolved_path": "/usr/bin/clang",
+    "sha256": "ed6f5284033aa2aae6a58427c25ba3ab119947b40365627b24e5d51a4b70a1cd"
+  },
+  "include": {
+    "bytes": 7116,
+    "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/adhoc/onesar_probe_observer_v1.c",
+    "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/adhoc/onesar_probe_observer_v1.c",
+    "sha256": "857a8e2435a5551b02b032b9c6c7c84c52157a0238a0709db8a11310c80ed732"
+  },
+  "patched_source": {
+    "bytes": 279052,
+    "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/probe-observed.c",
+    "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/probe-observed.c",
+    "sha256": "bb010bbc5740f3bb9d5e800d4e71c5b344d523ebb70d529dbbfa42b6de2346a7"
+  },
+  "receipt": {
+    "build_helper_sha256": "070003e008a24d825326006ff6adaec14116bbeb9f336a4949612fd6bfb0c4a6",
+    "commands": [
+      {
+        "argv": [
+          "/usr/bin/clang",
+          "--version"
+        ],
+        "label": "compiler-version",
+        "returncode": 0,
+        "stderr_path": "compiler-version.stderr",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_path": "compiler-version.stdout",
+        "stdout_sha256": "7656124e47978db7276c4783b040238fd3951ab2f3b824834660fcfb5b37eac1"
+      },
+      {
+        "argv": [
+          "/usr/bin/clang",
+          "-I",
+          "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream",
+          "-o",
+          "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/probe-observer",
+          "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/probe-observed.c",
+          "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/abin.c",
+          "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/atomprops.c",
+          "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/autobondrot.c",
+          "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/dots.c",
+          "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/geom3d.c",
+          "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/hybrid_36_c.c",
+          "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/parse.c",
+          "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/readPDBrecs.c",
+          "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/select.c",
+          "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/stdconntable.c",
+          "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/utility.c",
+          "-lm"
+        ],
+        "label": "compile",
+        "returncode": 0,
+        "stderr_path": "compile.stderr",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_path": "compile.stdout",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "compiler": {
+      "requested_path": "/usr/bin/clang",
+      "resolved_path": "/usr/bin/clang",
+      "sha256": "ed6f5284033aa2aae6a58427c25ba3ab119947b40365627b24e5d51a4b70a1cd"
+    },
+    "compiler_environment": {
+      "LC_ALL": "C"
+    },
+    "executable": {
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/probe-observer",
+      "sha256": "56667ad866d2d0b270ab407229b199a7e1d1899e4b49c551b2669fd73ad2eabe"
+    },
+    "installed_binary_internals_attested": false,
+    "observer_include_sha256": "857a8e2435a5551b02b032b9c6c7c84c52157a0238a0709db8a11310c80ed732",
+    "output_directory": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01",
+    "patched_probe_sha256": "bb010bbc5740f3bb9d5e800d4e71c5b344d523ebb70d529dbbfa42b6de2346a7",
+    "schema": "protstruct_probe_observer_build_v1",
+    "source_manifest_sha256": "75a20e48eefb2bc5334dab54f47ccdb5381504391f7c63a1ee41a93c039d105c",
+    "source_sha256": {
+      "CMakeLists.txt": "5b3ce7685bec107e14ae850cb25da022e29816fb79f50510b9659328e5292c13",
+      "LICENSE.txt": "8c3b2ee8c48594f8f5601de1ebe623e105ada4c6f22c6a4770addba32c1f5f5b",
+      "Makefile": "fdda5f941cf7f3a759a33395943e04c7015298dfc4921477b45d4978d05e751c",
+      "README.probe.txt": "a11da42648e754a1b34bbea9c7d9fabd2fd542f5f4b87ff79189e28e8ea89358",
+      "abin.c": "f212e1331453da77d6b31aef9a1a40a75d31e8d1fbeaaeae5b667bd00cc7e8c0",
+      "abin.h": "5fa11874e3e3275ab08b97772cf3d70315f9e9dde52f7cf72a33673e69536f74",
+      "atomprops.c": "a68e5f1ee3a1e6c6cb9f7daf1c51037417facfc8a9681dc38b8e539a2e43c289",
+      "atomprops.h": "3d60f2f3de24f7542f6d559dda6877d574f54ffa2901f98996b7ca4e904cb04e",
+      "autobondrot.c": "5bfcaec4659e0ff18d9079c0eea328a4cb519e2c74103698b6ca1fb22f53976b",
+      "autobondrot.h": "9c7957c4519daff8f173344ccb3d98e368e693f3678c1207ca81fa01843a69be",
+      "dots.c": "94d16086b18d8ff5c2e4eca4bea10401bc9cbb12cf359e7a1ab9460087632312",
+      "dots.h": "cb292de78b0246ec0a47af9dc6693ac55a5e1a067d21cbed5ff0417240663875",
+      "geom3d.c": "4f69bd6f993a12628eb1bacab3dde886685a898e4584a5aeb73f8a80c6fa3990",
+      "geom3d.h": "6be5c758b9ac274b26839cf6f617702d678431b46b4e84d0273e687172712987",
+      "hybrid_36_c.c": "05d4a944a68de05c199690387d41b728815f3f27339fe2a6bf5e94f428c70a99",
+      "hybrid_36_c.h": "76e73f22e29826dae390a84c8aefd6b04a712c6c589c131d7850288758650348",
+      "parse.c": "33a8a280dc0df73c080fd49cc881b846cbd687aff5116ebb74c88a6116961862",
+      "parse.h": "a568cf1478ecfa0f9e406518d2dc4bc84fece33f6b801fd2b2304a1b1b3ae14f",
+      "probe.c": "581ad911b362af3910a92714f1d8a65098ecee42436c0f301514f3fa070017df",
+      "probe.h": "c55d3a4597c16bcfdc586081b26134eab01e21cec8e49820e16d55b21233bf67",
+      "readPDBrecs.c": "f1a6d7d8f2267599b9344f3b65f7ba6f20dd6b7b2eed51635ebcb7ba20c73bec",
+      "readPDBrecs.h": "54ade605e508a11c28dad9a9fa8358728b0deed51d90999fe5489ded971e41a9",
+      "select.c": "f1a87ead9ebc43a42cd121041916ac33734987dcad142dbdf7a27c0f3c6220f8",
+      "select.h": "3773a39dcd5689bd54ae6d6020e2ddd28de9ba0ddab2d42a77f418447a7f4460",
+      "stdconntable.c": "50722c3c4697870c48e5f21c3b8b95fd5477944d7db5187e2dabd1837a637c72",
+      "stdconntable.h": "fe9bf030835d4efcac97e2e1d91540a4180ad49f15b7fff7f8e5cb98e369a6c2",
+      "utility.c": "79d91dfa059ad97cf0dbc7fb2dae5549427e69ad0819a55aa3b580cd79c543ae",
+      "utility.h": "d3304c2d656be33895df8d0a1ba15b7f93619b55965e26160761653a3a07ff90"
+    },
+    "success": true,
+    "upstream_commit": "835c2c63dd14b8c30599900b07c2296925cc933c"
+  },
+  "receipt_identity": {
+    "bytes": 6430,
+    "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/build.json",
+    "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/build.json",
+    "sha256": "7dd9b9f27ad107f2f0b59ca63e1720f1221c41f6c00473713cbaf41cf86dda5b"
+  },
+  "source_files": {
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/CMakeLists.txt": {
+      "bytes": 544,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/CMakeLists.txt",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/CMakeLists.txt",
+      "sha256": "5b3ce7685bec107e14ae850cb25da022e29816fb79f50510b9659328e5292c13"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/LICENSE.txt": {
+      "bytes": 9191,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/LICENSE.txt",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/LICENSE.txt",
+      "sha256": "8c3b2ee8c48594f8f5601de1ebe623e105ada4c6f22c6a4770addba32c1f5f5b"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/Makefile": {
+      "bytes": 1268,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/Makefile",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/Makefile",
+      "sha256": "fdda5f941cf7f3a759a33395943e04c7015298dfc4921477b45d4978d05e751c"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/README.probe.txt": {
+      "bytes": 10203,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/README.probe.txt",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/README.probe.txt",
+      "sha256": "a11da42648e754a1b34bbea9c7d9fabd2fd542f5f4b87ff79189e28e8ea89358"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/abin.c": {
+      "bytes": 3741,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/abin.c",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/abin.c",
+      "sha256": "f212e1331453da77d6b31aef9a1a40a75d31e8d1fbeaaeae5b667bd00cc7e8c0"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/abin.h": {
+      "bytes": 4197,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/abin.h",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/abin.h",
+      "sha256": "5fa11874e3e3275ab08b97772cf3d70315f9e9dde52f7cf72a33673e69536f74"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/atomprops.c": {
+      "bytes": 14295,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/atomprops.c",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/atomprops.c",
+      "sha256": "a68e5f1ee3a1e6c6cb9f7daf1c51037417facfc8a9681dc38b8e539a2e43c289"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/atomprops.h": {
+      "bytes": 14998,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/atomprops.h",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/atomprops.h",
+      "sha256": "3d60f2f3de24f7542f6d559dda6877d574f54ffa2901f98996b7ca4e904cb04e"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/autobondrot.c": {
+      "bytes": 34288,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/autobondrot.c",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/autobondrot.c",
+      "sha256": "5bfcaec4659e0ff18d9079c0eea328a4cb519e2c74103698b6ca1fb22f53976b"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/autobondrot.h": {
+      "bytes": 4145,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/autobondrot.h",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/autobondrot.h",
+      "sha256": "9c7957c4519daff8f173344ccb3d98e368e693f3678c1207ca81fa01843a69be"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/dots.c": {
+      "bytes": 2503,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/dots.c",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/dots.c",
+      "sha256": "94d16086b18d8ff5c2e4eca4bea10401bc9cbb12cf359e7a1ab9460087632312"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/dots.h": {
+      "bytes": 1104,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/dots.h",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/dots.h",
+      "sha256": "cb292de78b0246ec0a47af9dc6693ac55a5e1a067d21cbed5ff0417240663875"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/geom3d.c": {
+      "bytes": 6346,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/geom3d.c",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/geom3d.c",
+      "sha256": "4f69bd6f993a12628eb1bacab3dde886685a898e4584a5aeb73f8a80c6fa3990"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/geom3d.h": {
+      "bytes": 2295,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/geom3d.h",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/geom3d.h",
+      "sha256": "6be5c758b9ac274b26839cf6f617702d678431b46b4e84d0273e687172712987"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/hybrid_36_c.c": {
+      "bytes": 7459,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/hybrid_36_c.c",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/hybrid_36_c.c",
+      "sha256": "05d4a944a68de05c199690387d41b728815f3f27339fe2a6bf5e94f428c70a99"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/hybrid_36_c.h": {
+      "bytes": 508,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/hybrid_36_c.h",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/hybrid_36_c.h",
+      "sha256": "76e73f22e29826dae390a84c8aefd6b04a712c6c589c131d7850288758650348"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/parse.c": {
+      "bytes": 27025,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/parse.c",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/parse.c",
+      "sha256": "33a8a280dc0df73c080fd49cc881b846cbd687aff5116ebb74c88a6116961862"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/parse.h": {
+      "bytes": 4075,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/parse.h",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/parse.h",
+      "sha256": "a568cf1478ecfa0f9e406518d2dc4bc84fece33f6b801fd2b2304a1b1b3ae14f"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/probe.c": {
+      "bytes": 278695,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/probe.c",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/probe.c",
+      "sha256": "581ad911b362af3910a92714f1d8a65098ecee42436c0f301514f3fa070017df"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/probe.h": {
+      "bytes": 10904,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/probe.h",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/probe.h",
+      "sha256": "c55d3a4597c16bcfdc586081b26134eab01e21cec8e49820e16d55b21233bf67"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/readPDBrecs.c": {
+      "bytes": 6771,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/readPDBrecs.c",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/readPDBrecs.c",
+      "sha256": "f1a6d7d8f2267599b9344f3b65f7ba6f20dd6b7b2eed51635ebcb7ba20c73bec"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/readPDBrecs.h": {
+      "bytes": 1867,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/readPDBrecs.h",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/readPDBrecs.h",
+      "sha256": "54ade605e508a11c28dad9a9fa8358728b0deed51d90999fe5489ded971e41a9"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/select.c": {
+      "bytes": 32127,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/select.c",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/select.c",
+      "sha256": "f1a87ead9ebc43a42cd121041916ac33734987dcad142dbdf7a27c0f3c6220f8"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/select.h": {
+      "bytes": 1469,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/select.h",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/select.h",
+      "sha256": "3773a39dcd5689bd54ae6d6020e2ddd28de9ba0ddab2d42a77f418447a7f4460"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/stdconntable.c": {
+      "bytes": 97313,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/stdconntable.c",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/stdconntable.c",
+      "sha256": "50722c3c4697870c48e5f21c3b8b95fd5477944d7db5187e2dabd1837a637c72"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/stdconntable.h": {
+      "bytes": 1085,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/stdconntable.h",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/stdconntable.h",
+      "sha256": "fe9bf030835d4efcac97e2e1d91540a4180ad49f15b7fff7f8e5cb98e369a6c2"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/utility.c": {
+      "bytes": 3940,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/utility.c",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/utility.c",
+      "sha256": "79d91dfa059ad97cf0dbc7fb2dae5549427e69ad0819a55aa3b580cd79c543ae"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/utility.h": {
+      "bytes": 1536,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/utility.h",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8189-observer-build-attempt01/upstream/utility.h",
+      "sha256": "d3304c2d656be33895df8d0a1ba15b7f93619b55965e26160761653a3a07ff90"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/CMakeLists.txt": {
+      "bytes": 544,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/CMakeLists.txt",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/CMakeLists.txt",
+      "sha256": "5b3ce7685bec107e14ae850cb25da022e29816fb79f50510b9659328e5292c13"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/LICENSE.txt": {
+      "bytes": 9191,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/LICENSE.txt",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/LICENSE.txt",
+      "sha256": "8c3b2ee8c48594f8f5601de1ebe623e105ada4c6f22c6a4770addba32c1f5f5b"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/Makefile": {
+      "bytes": 1268,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/Makefile",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/Makefile",
+      "sha256": "fdda5f941cf7f3a759a33395943e04c7015298dfc4921477b45d4978d05e751c"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/README.probe.txt": {
+      "bytes": 10203,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/README.probe.txt",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/README.probe.txt",
+      "sha256": "a11da42648e754a1b34bbea9c7d9fabd2fd542f5f4b87ff79189e28e8ea89358"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/abin.c": {
+      "bytes": 3741,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/abin.c",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/abin.c",
+      "sha256": "f212e1331453da77d6b31aef9a1a40a75d31e8d1fbeaaeae5b667bd00cc7e8c0"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/abin.h": {
+      "bytes": 4197,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/abin.h",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/abin.h",
+      "sha256": "5fa11874e3e3275ab08b97772cf3d70315f9e9dde52f7cf72a33673e69536f74"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/atomprops.c": {
+      "bytes": 14295,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/atomprops.c",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/atomprops.c",
+      "sha256": "a68e5f1ee3a1e6c6cb9f7daf1c51037417facfc8a9681dc38b8e539a2e43c289"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/atomprops.h": {
+      "bytes": 14998,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/atomprops.h",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/atomprops.h",
+      "sha256": "3d60f2f3de24f7542f6d559dda6877d574f54ffa2901f98996b7ca4e904cb04e"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/autobondrot.c": {
+      "bytes": 34288,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/autobondrot.c",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/autobondrot.c",
+      "sha256": "5bfcaec4659e0ff18d9079c0eea328a4cb519e2c74103698b6ca1fb22f53976b"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/autobondrot.h": {
+      "bytes": 4145,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/autobondrot.h",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/autobondrot.h",
+      "sha256": "9c7957c4519daff8f173344ccb3d98e368e693f3678c1207ca81fa01843a69be"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/dots.c": {
+      "bytes": 2503,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/dots.c",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/dots.c",
+      "sha256": "94d16086b18d8ff5c2e4eca4bea10401bc9cbb12cf359e7a1ab9460087632312"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/dots.h": {
+      "bytes": 1104,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/dots.h",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/dots.h",
+      "sha256": "cb292de78b0246ec0a47af9dc6693ac55a5e1a067d21cbed5ff0417240663875"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/geom3d.c": {
+      "bytes": 6346,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/geom3d.c",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/geom3d.c",
+      "sha256": "4f69bd6f993a12628eb1bacab3dde886685a898e4584a5aeb73f8a80c6fa3990"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/geom3d.h": {
+      "bytes": 2295,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/geom3d.h",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/geom3d.h",
+      "sha256": "6be5c758b9ac274b26839cf6f617702d678431b46b4e84d0273e687172712987"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/hybrid_36_c.c": {
+      "bytes": 7459,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/hybrid_36_c.c",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/hybrid_36_c.c",
+      "sha256": "05d4a944a68de05c199690387d41b728815f3f27339fe2a6bf5e94f428c70a99"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/hybrid_36_c.h": {
+      "bytes": 508,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/hybrid_36_c.h",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/hybrid_36_c.h",
+      "sha256": "76e73f22e29826dae390a84c8aefd6b04a712c6c589c131d7850288758650348"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/parse.c": {
+      "bytes": 27025,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/parse.c",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/parse.c",
+      "sha256": "33a8a280dc0df73c080fd49cc881b846cbd687aff5116ebb74c88a6116961862"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/parse.h": {
+      "bytes": 4075,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/parse.h",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/parse.h",
+      "sha256": "a568cf1478ecfa0f9e406518d2dc4bc84fece33f6b801fd2b2304a1b1b3ae14f"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/probe.c": {
+      "bytes": 278695,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/probe.c",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/probe.c",
+      "sha256": "581ad911b362af3910a92714f1d8a65098ecee42436c0f301514f3fa070017df"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/probe.h": {
+      "bytes": 10904,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/probe.h",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/probe.h",
+      "sha256": "c55d3a4597c16bcfdc586081b26134eab01e21cec8e49820e16d55b21233bf67"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/readPDBrecs.c": {
+      "bytes": 6771,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/readPDBrecs.c",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/readPDBrecs.c",
+      "sha256": "f1a6d7d8f2267599b9344f3b65f7ba6f20dd6b7b2eed51635ebcb7ba20c73bec"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/readPDBrecs.h": {
+      "bytes": 1867,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/readPDBrecs.h",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/readPDBrecs.h",
+      "sha256": "54ade605e508a11c28dad9a9fa8358728b0deed51d90999fe5489ded971e41a9"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/select.c": {
+      "bytes": 32127,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/select.c",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/select.c",
+      "sha256": "f1a87ead9ebc43a42cd121041916ac33734987dcad142dbdf7a27c0f3c6220f8"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/select.h": {
+      "bytes": 1469,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/select.h",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/select.h",
+      "sha256": "3773a39dcd5689bd54ae6d6020e2ddd28de9ba0ddab2d42a77f418447a7f4460"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/stdconntable.c": {
+      "bytes": 97313,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/stdconntable.c",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/stdconntable.c",
+      "sha256": "50722c3c4697870c48e5f21c3b8b95fd5477944d7db5187e2dabd1837a637c72"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/stdconntable.h": {
+      "bytes": 1085,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/stdconntable.h",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/stdconntable.h",
+      "sha256": "fe9bf030835d4efcac97e2e1d91540a4180ad49f15b7fff7f8e5cb98e369a6c2"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/utility.c": {
+      "bytes": 3940,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/utility.c",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/utility.c",
+      "sha256": "79d91dfa059ad97cf0dbc7fb2dae5549427e69ad0819a55aa3b580cd79c543ae"
+    },
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/utility.h": {
+      "bytes": 1536,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/utility.h",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/data/probe_835c2c63_source/utility.h",
+      "sha256": "d3304c2d656be33895df8d0a1ba15b7f93619b55965e26160761653a3a07ff90"
+    }
+  }
+}

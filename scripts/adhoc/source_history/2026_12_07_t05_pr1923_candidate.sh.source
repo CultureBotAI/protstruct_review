@@ -1,0 +1,28 @@
+#!/bin/bash
+# Task 8241 post-review candidate snapshot; saved before execution.
+# The original Task 8227 snapshot remains preserved separately.
+set -euo pipefail
+evidence="$1"
+test -d "$evidence"
+test "$(git branch --show-current)" = fix/1006-native-population-evidence
+test "$(git rev-parse HEAD)" = 037e3919972c4aa5cfd49117ea3144dc3fb78d12
+date -u > "$evidence/start.txt"
+git status --short --untracked-files=all > "$evidence/status.txt"
+git diff --binary > "$evidence/tracked.diff"
+git diff --check
+git ls-files --cached --others --exclude-standard -z > "$evidence/candidate.paths0"
+LC_ALL=C sort -zu "$evidence/candidate.paths0" > "$evidence/candidate.sorted.paths0"
+: > "$evidence/candidate.sha256"
+: > "$evidence/symlinks.tsv"
+while IFS= read -r -d '' path; do
+    if test -L "$path"; then
+        printf '%s\t%s\n' "$path" "$(readlink "$path")" >> "$evidence/symlinks.tsv"
+    elif test -f "$path"; then
+        shasum -a 256 "$path" >> "$evidence/candidate.sha256"
+    else
+        printf 'Unsupported candidate path: %s\n' "$path" >&2
+        exit 1
+    fi
+done < "$evidence/candidate.sorted.paths0"
+shasum -a 256 "$evidence/tracked.diff" "$evidence/candidate.sha256" "$evidence/symlinks.tsv" > "$evidence/receipt.sha256"
+date -u > "$evidence/complete.txt"

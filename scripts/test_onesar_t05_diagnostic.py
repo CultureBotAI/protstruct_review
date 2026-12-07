@@ -1114,6 +1114,50 @@ class DiagnosticTests(unittest.TestCase):
         manifest["artifacts"] = diagnostic._inventory(root)
         write_json(root / "manifest.json", manifest)
 
+    def test_replay_rejects_coherently_failed_or_changed_observer_build(self):
+        build, _, _, _, _ = self.integrated_transport_fixture()
+        baseline = self.root / "observer-build-admission-baseline"
+        self.assertTrue(diagnostic.execute(baseline, build)["complete"])
+        self.assertTrue(diagnostic.replay(baseline)["complete"])
+        mutations = [
+            ("failed-build", ("success",), False),
+            ("schema", ("schema",), "unsupported-observer-build"),
+            ("upstream", ("upstream_commit",), "0" * 40),
+            ("environment", ("compiler_environment",), {"LC_ALL": "C", "CPATH": "/foreign"}),
+            ("version-status", ("commands", 0, "returncode"), 1),
+            ("compile-status", ("commands", 1, "returncode"), 1),
+            ("recipe", ("commands", 1, "argv"), ["unrelated-compiler"]),
+            ("label", ("commands", 1, "label"), "unrelated-build-step"),
+            ("log-hash", ("commands", 1, "stdout_sha256"), "0" * 64),
+            ("log-path", ("commands", 1, "stdout_path"), "unrelated.stdout"),
+            ("log-bytes", None, b"changed retained compiler output\n"),
+        ]
+        for label, keys, value in mutations:
+            with self.subTest(label=label):
+                altered = self.root / ("observer-build-admission-" + label)
+                shutil.copytree(baseline, altered)
+                self.assertTrue(diagnostic.replay(altered)["complete"])
+                build_path = altered / "observer-build/build.json"
+                retained_build = json.loads(build_path.read_text())
+                if keys is None:
+                    (altered / "observer-build/compile.stdout").write_bytes(value)
+                else:
+                    target = retained_build
+                    for key in keys[:-1]:
+                        target = target[key]
+                    target[keys[-1]] = value
+                    write_json(build_path, retained_build)
+                materials_path = altered / "materials.json"
+                materials = json.loads(materials_path.read_text())
+                for material in materials.values():
+                    pin = material["identities"]["artifacts"]["observer_build_receipt"]
+                    pin.update(sha256=diagnostic._sha(build_path.read_bytes()), bytes=build_path.stat().st_size)
+                write_json(materials_path, materials)
+                self.reseal_fixture(altered, rebuild_populations=True)
+                self.assert_fixture_transport_joins(altered)
+                with self.assertRaises(diagnostic.DiagnosticError):
+                    diagnostic.replay(altered)
+
     def test_replay_joins_retained_full_observer_binary_identity(self):
         build, _, _, _, _ = self.integrated_transport_fixture()
         baseline = self.root / "observer-verification-baseline"

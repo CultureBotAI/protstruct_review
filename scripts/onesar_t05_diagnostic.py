@@ -334,6 +334,70 @@ def _build_record(root, material):
     return build_native_population_record(**_hydrate_material(root, material))
 
 
+def _validate_observer_build_receipt(receipt, retained_root):
+    """Check portable build evidence without reopening historical tool paths.
+
+    Compiler and output-directory paths are recipe labels. Only the four logs
+    beneath retained_root are opened; live source/tool/binary checks remain in
+    verify_observer_build.
+    """
+    if (not isinstance(receipt, dict)
+            or receipt.get("schema") != "protstruct_probe_observer_build_v1"
+            or receipt.get("success") is not True
+            or receipt.get("upstream_commit") != UPSTREAM_COMMIT
+            or receipt.get("installed_binary_internals_attested") is not False
+            or receipt.get("compiler_environment") != {"LC_ALL": "C"}):
+        raise DiagnosticError("observer build receipt is unsupported or incomplete")
+    sources = _pinned_probe_sources()
+    if receipt.get("source_manifest_sha256") != SOURCE_MANIFEST_SHA256:
+        raise DiagnosticError("Probe source closure manifest does not match")
+    if receipt.get("source_sha256") != sources:
+        raise DiagnosticError("observer build did not bind the whole source closure")
+    compiler = receipt.get("compiler")
+    output_directory = receipt.get("output_directory")
+    executable = receipt.get("executable")
+    if (not isinstance(compiler, dict)
+            or not isinstance(compiler.get("resolved_path"), str)
+            or not Path(compiler["resolved_path"]).is_absolute()
+            or not isinstance(output_directory, str)
+            or not Path(output_directory).is_absolute()
+            or not isinstance(executable, dict)):
+        raise DiagnosticError("observer build recipe paths are incomplete")
+    recorded_root = Path(output_directory)
+    binary = recorded_root / "probe-observer"
+    if executable.get("path") != str(binary):
+        raise DiagnosticError("observer build binary path differs from its recipe")
+    stems = (
+        "abin", "atomprops", "autobondrot", "dots", "geom3d", "hybrid_36_c",
+        "parse", "readPDBrecs", "select", "stdconntable", "utility",
+    )
+    expected_commands = (
+        [compiler["resolved_path"], "--version"],
+        [compiler["resolved_path"], "-I", str(recorded_root / "upstream"), "-o", str(binary),
+         str(recorded_root / "probe-observed.c"),
+         *[str(recorded_root / "upstream" / (stem + ".c")) for stem in stems], "-lm"],
+    )
+    commands = receipt.get("commands")
+    if not isinstance(commands, list) or len(commands) != 2:
+        raise DiagnosticError("observer build command evidence is incomplete")
+    for command, expected, label in zip(commands, expected_commands, ("compiler-version", "compile")):
+        if (not isinstance(command, dict) or command.get("argv") != expected
+                or type(command.get("returncode")) is not int or command["returncode"] != 0
+                or command.get("label") != label):
+            raise DiagnosticError("observer build command recipe differs")
+        for stream in ("stdout", "stderr"):
+            relative = label + "." + stream
+            if command.get(stream + "_path") != relative:
+                raise DiagnosticError("observer build log binding differs")
+            try:
+                raw = (Path(retained_root) / relative).read_bytes()
+            except OSError as error:
+                raise DiagnosticError("observer build log is unavailable") from error
+            if _sha(raw) != command.get(stream + "_sha256"):
+                raise DiagnosticError("observer build log binding differs")
+    return sources
+
+
 def verify_observer_build(build_path):
     """Bind the separate build to its actual closure, recipe, logs and binary."""
     import onesar_probe_observer as observer
@@ -341,24 +405,7 @@ def verify_observer_build(build_path):
     build_path = Path(build_path).resolve(strict=True)
     root = build_path.parent
     receipt = json.loads(build_path.read_text(encoding="ascii"))
-    if (receipt.get("schema") != "protstruct_probe_observer_build_v1"
-            or receipt.get("success") is not True
-            or receipt.get("upstream_commit") != UPSTREAM_COMMIT
-            or receipt.get("installed_binary_internals_attested") is not False
-            or receipt.get("compiler_environment") != {"LC_ALL": "C"}):
-        raise DiagnosticError("observer build receipt is unsupported or incomplete")
-    manifest_raw = (PROBE_SOURCE / "SOURCE_SHA256SUMS").read_bytes()
-    if (_sha(manifest_raw) != SOURCE_MANIFEST_SHA256
-            or receipt.get("source_manifest_sha256") != SOURCE_MANIFEST_SHA256):
-        raise DiagnosticError("Probe source closure manifest does not match")
-    sources = {}
-    for line in manifest_raw.decode("ascii").splitlines():
-        match = re.fullmatch(r"([0-9a-f]{64})  ([A-Za-z0-9_.]+)", line)
-        if match is None or match[2] in sources:
-            raise DiagnosticError("invalid Probe source closure manifest")
-        sources[match[2]] = match[1]
-    if len(sources) != 28 or receipt.get("source_sha256") != sources:
-        raise DiagnosticError("observer build did not bind the whole source closure")
+    sources = _validate_observer_build_receipt(receipt, root)
     actual = {}
     for name, digest in sources.items():
         for path in (PROBE_SOURCE / name, root / "upstream" / name):
@@ -387,27 +434,6 @@ def verify_observer_build(build_path):
             or _identity(binary)["sha256"] != executable.get("sha256")
             or Path(receipt.get("output_directory", "")).resolve() != root):
         raise DiagnosticError("observer binary/build directory identity mismatch")
-    stems = (
-        "abin", "atomprops", "autobondrot", "dots", "geom3d", "hybrid_36_c",
-        "parse", "readPDBrecs", "select", "stdconntable", "utility",
-    )
-    expected_commands = (
-        [str(compiler_path), "--version"],
-        [str(compiler_path), "-I", str(root / "upstream"), "-o", str(binary),
-         str(root / "probe-observed.c"),
-         *[str(root / "upstream" / (stem + ".c")) for stem in stems], "-lm"],
-    )
-    commands = receipt.get("commands")
-    if not isinstance(commands, list) or len(commands) != 2:
-        raise DiagnosticError("observer build command evidence is incomplete")
-    for command, expected, label in zip(commands, expected_commands, ("compiler-version", "compile")):
-        if command.get("argv") != expected or command.get("returncode") != 0 or command.get("label") != label:
-            raise DiagnosticError("observer build command recipe differs")
-        for stream in ("stdout", "stderr"):
-            relative = label + "." + stream
-            if (command.get(stream + "_path") != relative
-                    or _identity(root / relative)["sha256"] != command.get(stream + "_sha256")):
-                raise DiagnosticError("observer build log binding differs")
     return {
         "receipt": receipt,
         "receipt_identity": _identity(build_path),
@@ -1251,6 +1277,7 @@ def _replay_native_joins(root, manifest, materials):
     recorded_root = Path(manifest["recorded_root"])
     build_raw = (root / "observer-build/build.json").read_bytes()
     build = json.loads(build_raw.decode("ascii"))
+    _validate_observer_build_receipt(build, root / "observer-build")
     _replay_transport_receipts(root, manifest, materials, build)
 
     for name, material in materials.items():

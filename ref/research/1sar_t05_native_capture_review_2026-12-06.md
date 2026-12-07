@@ -57,6 +57,7 @@ state the retained source/interpretation boundaries.
 | [#1918](https://github.com/CultureBotAI/protstruct_review/issues/1918) | Offline consistency guards join per-call originals and aggregate records. | Implemented fix |
 | [#1920](https://github.com/CultureBotAI/protstruct_review/issues/1920) | Reads the retained version record at `versions/versions.json`. | Implemented fix |
 | [#1922](https://github.com/CultureBotAI/protstruct_review/issues/1922) | Uses the full retained `verify_observer_build.binary` identity from live-file-verification evidence, without live binary reads during replay. | Implemented fix |
+| [#1924](https://github.com/CultureBotAI/protstruct_review/issues/1924) | Reuses portable build success, recipe, source-closure and retained-log admission during offline replay, without live tool reads. | Implemented fix |
 
 ## Build, witnesses, provenance and validation
 
@@ -91,7 +92,7 @@ The successful START attempt04 and owned control used capture helper SHA-256
 Their completion is operational only. Attempts01/02/03 remain failed with their
 original helper versions, raw outputs and manifests preserved.
 
-The later #1917/#1918 offline guards belong to the current candidate driver.
+The later #1917/#1918/#1924 offline guards belong to the current candidate driver.
 They were not present in the archived execution-time driver and must not be
 retroactively represented as controls applied during those native runs. Their
 acceptance uses retained bytes and owned regressions; no new native run is

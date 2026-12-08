@@ -3,8 +3,10 @@
 
 from __future__ import annotations
 
+from contextlib import redirect_stderr, redirect_stdout
 import hashlib
 import importlib.util
+import io
 from pathlib import Path
 import subprocess
 import sys
@@ -67,6 +69,85 @@ class TestLaunchBindings(unittest.TestCase):
         with patch.object(assessment_mcp.importlib.util, "find_spec", return_value=None):
             with self.assertRaisesRegex(assessment_mcp.AgentConfigurationError, "MCP SDK missing"):
                 assessment_mcp.create_server({})
+
+    def test_discoverable_sdk_missing_metadata_has_actionable_error_with_cause(self) -> None:
+        missing_metadata = assessment_mcp.importlib.metadata.PackageNotFoundError("mcp")
+        with (
+            patch.object(assessment_mcp.importlib.util, "find_spec", return_value=object()) as discover,
+            patch.object(assessment_mcp.importlib.metadata, "version",
+                         side_effect=missing_metadata) as version,
+        ):
+            try:
+                assessment_mcp.create_server({})
+            except assessment_mcp.AgentConfigurationError as error:
+                self.assertIs(error.__cause__, missing_metadata)
+                self.assertIn("mcp", str(error).lower())
+                self.assertIn("metadata", str(error).lower())
+                self.assertIn("uv sync --locked --extra benchmark --extra agent", str(error))
+            except Exception as error:
+                self.fail(
+                    "create_server must translate missing MCP distribution metadata into "
+                    f"AgentConfigurationError with the original cause; got {type(error).__name__}: {error}"
+                )
+            else:
+                self.fail("create_server accepted discoverable MCP without distribution metadata")
+        discover.assert_called_once_with("mcp")
+        version.assert_called_once_with("mcp")
+
+    def test_cli_discoverable_sdk_missing_metadata_refuses_without_running_server(self) -> None:
+        temp_root = ROOT / ".temp"
+        temp_root.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="mcp-missing-metadata-", dir=temp_root) as temporary:
+            descriptor = Path(temporary) / "descriptor.json"
+            descriptor.write_text("{}\n", encoding="utf-8")
+            before = descriptor.read_bytes()
+            stdout, stderr = io.StringIO(), io.StringIO()
+            missing_metadata = assessment_mcp.importlib.metadata.PackageNotFoundError("mcp")
+            # Resolve the installed SDK run hook before replacing metadata lookup.
+            # Keep the real main/create_server/binding path; serving is a tripwire.
+            with (
+                patch("mcp.server.MCPServer.run",
+                      side_effect=AssertionError("Server must not run without MCP metadata")) as run,
+                patch.object(assessment_mcp.importlib.util, "find_spec", return_value=object()) as discover,
+                patch.object(assessment_mcp.importlib.metadata, "version",
+                             side_effect=missing_metadata) as version,
+                redirect_stdout(stdout), redirect_stderr(stderr),
+            ):
+                try:
+                    status = assessment_mcp.main(["--job", "job", str(descriptor)])
+                except Exception as error:
+                    self.fail(
+                        "main must handle missing MCP metadata through AgentConfigurationError, "
+                        "write its stderr refusal and return 2; "
+                        f"got {type(error).__name__}: {error}"
+                    )
+            self.assertEqual(status, 2)
+            self.assertEqual(stdout.getvalue(), "")
+            self.assertIn("MCP launch refused:", stderr.getvalue())
+            self.assertIn("metadata", stderr.getvalue().lower())
+            self.assertIn("uv sync --locked --extra benchmark --extra agent", stderr.getvalue())
+            run.assert_not_called()
+            discover.assert_called_once_with("mcp")
+            version.assert_called_once_with("mcp")
+            self.assertEqual(descriptor.read_bytes(), before)
+
+    def test_wrong_sdk_version_still_refuses(self) -> None:
+        with (
+            patch.object(assessment_mcp.importlib.util, "find_spec", return_value=object()),
+            patch.object(assessment_mcp.importlib.metadata, "version", return_value="0.0.0"),
+            self.assertRaisesRegex(assessment_mcp.AgentConfigurationError, "requires mcp==2.3.0"),
+        ):
+            assessment_mcp.create_server({})
+
+    def test_broken_installed_sdk_import_remains_an_import_failure(self) -> None:
+        with (
+            patch.object(assessment_mcp.importlib.util, "find_spec", return_value=object()),
+            patch.object(assessment_mcp.importlib.metadata, "version",
+                         return_value=assessment_mcp.SDK_VERSION),
+            patch.dict(sys.modules, {"mcp.server": None}),
+            self.assertRaisesRegex(ModuleNotFoundError, "mcp.server"),
+        ):
+            assessment_mcp.create_server({})
 
 
 class TestStdioProtocol(unittest.IsolatedAsyncioTestCase):

@@ -93,3 +93,27 @@ Linux/macOS results after candidate freeze. This dated audit need not be edited
 merely to repeat CI status; genuinely pending finding dispositions must be
 updated from their new evidence before final acceptance. Each PR merge remains
 a separate approval decision.
+
+## 2026-12-08 follow-up — missing MCP distribution metadata
+
+After publication of [PR #1942](https://github.com/CultureBotAI/protstruct_review/pull/1942)
+at [11296ca3bf542cc651b374e9e26be2e5aee3ab20](https://github.com/CultureBotAI/protstruct_review/commit/11296ca3bf542cc651b374e9e26be2e5aee3ab20),
+[#1945](https://github.com/CultureBotAI/protstruct_review/issues/1945) records a conditional
+startup defect: discoverable `mcp` with missing distribution metadata leaked
+`PackageNotFoundError` instead of the controlled configuration refusal. The correction
+catches only that exception around version lookup and raises actionable
+`AgentConfigurationError` from the original cause. This changes error classification,
+not admission: exact-version checking, broken installed-import failures, launch bindings
+and serving behavior remain intact. The repeated-binding observation was examined and
+is not a demonstrated defect; duplicate-ID and direct public API validation contracts
+are retained.
+
+Before the source correction, PRIMARY ran the seven-method regression suite: exactly
+two intended missing-metadata API/CLI assertion failures, five preservation/protocol
+passes, exit 1 in 4.369 seconds. The initial uv-cache sandbox denial never started tests
+and is retained separately. After correction, PRIMARY reran all seven tests successfully
+in 4.193 seconds, exit 0. Independent fix review, the new required local gate and exact-head
+Ubuntu/macOS CI are separate PR acceptance requirements; their actual results belong in
+the PR acceptance records. Any CI result for the old published head cannot qualify the
+later correction. Earlier accepted review records and scientific holds remain unchanged;
+this correction alone does not close issue #1945.

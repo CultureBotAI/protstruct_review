@@ -52,7 +52,13 @@ def create_server(job_descriptors: Mapping[str, str | Path]) -> Any:
         raise AgentConfigurationError(
             "MCP SDK missing: run uv sync --locked --extra benchmark --extra agent"
         )
-    if importlib.metadata.version("mcp") != SDK_VERSION:
+    try:
+        installed_version = importlib.metadata.version("mcp")
+    except importlib.metadata.PackageNotFoundError as error:
+        raise AgentConfigurationError(
+            "MCP SDK metadata missing: run uv sync --locked --extra benchmark --extra agent"
+        ) from error
+    if installed_version != SDK_VERSION:
         raise AgentConfigurationError(f"This interface requires mcp=={SDK_VERSION}")
     # Broken installed imports are failures, not an optional-dependency skip.
     from mcp.server import MCPServer

@@ -4,17 +4,44 @@ A curated working view of substantive work not yet done. **GitHub Issues are the
 for what is open; this file carries execution detail and context, and names every open item that has
 **no** issue as such, so an empty queue is never mistaken for an empty backlog.
 
-**Last reconciled: 2026-11-05**, against `main` at
-[`0320d1a2`](https://github.com/CultureBotAI/protstruct_review/commit/0320d1a2b95301076e59056d2ab390a5a844a305)
-(PR [#916](https://github.com/CultureBotAI/protstruct_review/pull/916)): **7 open issues, 0 open PRs**,
-with both complete lists checked against independent GitHub API totals (`search/issues` 7 open issues, 0 open PRs).
-The date is local (America/Los_Angeles; 2026-11-05 UTC).
-Issue bodies and comments, exact merged PRs, current code and retained records were reviewed;
-this was a documentation reconciliation after PR [#916](https://github.com/CultureBotAI/protstruct_review/pull/916) merged to `main`, not a new scientific benchmark campaign or installation inventory.
-The live ledger and proposed work directions are under [Open](#open). **Check GitHub before execution;
+**Last reconciled: 2026-12-08**, against `main` at
+[`638682d7`](https://github.com/CultureBotAI/protstruct_review/commit/638682d7ce0ffba622a2ebf2bf8f7639fa9d2178)
+(PR [#1923](https://github.com/CultureBotAI/protstruct_review/pull/1923)): **50 open issues, 0 open PRs**
+in the complete saved issue/PR lists at `2026-12-08T09:00:28Z`
+(2026-12-08 America/Los_Angeles), with a separate independent GitHub total receipt
+confirming 50 issues, 0 PRs, and the unchanged main SHA. The preceding complete review covered
+37 issues and all 345 comments; their histories and relevant source continuity were checked against
+the prior complete review. The earlier independently checked refresh at `2026-12-08T07:49:44Z`
+confirmed those 37 issues unchanged and added the three owner-approved implementation leaves
+#1925–#1927 (40 issues, 0 PRs). The next refresh added development-input leaf #1931 and
+review findings #1928/#1929/#1930/#1932 (45 issues, 0 PRs). This bounded refresh adds
+review findings #1933/#1934/#1935, first-use gate finding #1936, and operational-recipe
+root-guard finding #1937; their exact saved bodies were read. All 49 issues from the
+preceding `-04` refresh retain identical body/title/labels/update/URL fields, so the
+unchanged historical audit was not repeated. The current counts are from
+`current-open-issues-05.json` and `current-open-prs-05.json`, with collection time in
+`current-collection-time-05.txt`; the separate independent count and main-SHA receipt
+is `current-totals-05.json`.
+Collection receipts are retained locally under
+`.orchestration/evidence/8266-three-goal-readiness-2026-12-07/` and
+`.orchestration/evidence/8270-approved-roadmap-2026-12-08/`.
+This document/source update is local on `docs/current-presentation-2026-12-08`, based on that main SHA;
+the approved presentation, resource, and integration work is not yet delivered on main.
+No new scientific benchmark or installation inventory was performed for reconciliation.
+The live ledger and approved next directions are under [Open](#open). **Check GitHub before execution;
 this file does not mirror it in real time.**
 
-**Previous reconciliation history:** the 2026-10-18 review checked `main` at `922fae2` (PR #912),
+**Previous reconciliation history:** the 2026-12-08 `-04` receipts checked the same main SHA
+with 49 open issues and 0 open PRs at `2026-12-08T08:45:37Z`.
+The intervening 2026-12-08 `-03` receipts checked the same
+main SHA with 48 open issues and 0 open PRs, without a separate collection-time receipt.
+The earlier 2026-12-08 refresh checked 45 open issues and 0 open PRs at
+`2026-12-08T08:17:18Z`, recorded in the `-02` issue/PR,
+collection-time, and independent-total receipts. The 2026-12-07 refresh checked `main` at `638682d7` (PR #1923),
+with 40 open issues and 0 open PRs, verified against independent API totals at `2026-12-08T07:49:44Z`.
+The 2026-11-05 review checked `main` at `0320d1a2` (PR #916),
+with 7 open issues and 0 open PRs, verified against independent API totals.
+The 2026-10-18 review checked `main` at `922fae2` (PR #912),
 with 8 open issues and 0 open PRs; merging PR [#916](https://github.com/CultureBotAI/protstruct_review/pull/916)
 ([`0320d1a2`](https://github.com/CultureBotAI/protstruct_review/commit/0320d1a2b95301076e59056d2ab390a5a844a305))
 subsequently closed #911 and its 32 accepted review-finding issues (#917–#922 and #926–#951;
@@ -335,16 +362,105 @@ Record new ones there. The operative few, for anyone about to add a tolerance or
 
 ## Open
 
-The live ledger, reconciled **2026-11-05** against `main` at
-[`0320d1a2`](https://github.com/CultureBotAI/protstruct_review/commit/0320d1a2b95301076e59056d2ab390a5a844a305)
-(PR [#916](https://github.com/CultureBotAI/protstruct_review/pull/916)):
-**7 open issues, 0 open PRs**, verified against independent GitHub API totals (`search/issues`
-7 open issues, 0 open PRs). Every open issue is listed below. GitHub is authoritative for tracker
-state. Items marked **proposed / no issue** are work recommendations, not delivered features or
-scheduled experiments. Engineering and policy delivery do not complete a scientific measurement or
-authorize grading.
+The live ledger, reconciled **2026-12-08** against `main` at
+[`638682d7`](https://github.com/CultureBotAI/protstruct_review/commit/638682d7ce0ffba622a2ebf2bf8f7639fa9d2178)
+(PR [#1923](https://github.com/CultureBotAI/protstruct_review/pull/1923)):
+**50 open issues, 0 open PRs**, from the complete saved `-05` lists at
+`2026-12-08T09:00:28Z` (2026-12-08 America/Los_Angeles), confirmed by the separate
+`current-totals-05.json` receipt.
+Every open issue is visible below: the 37 unchanged issues reviewed with their complete histories,
+plus thirteen current implementation/review leaves #1925–#1937. The current list and independent-total
+receipts are identified at the top of this document.
+GitHub is authoritative for tracker state. The approved roadmap
+is active engineering work; each PR still requires its own merge approval. Items marked
+**proposed / no issue** remain recommendations. Engineering and policy delivery do not complete a
+scientific measurement, release a held run, or authorize grading.
 
 ### Tracked on GitHub
+
+**Approved delivery leaves.** These are current work, not completed features on main. The presentation
+and first-use resource can proceed in parallel; retained-job integration follows the frozen resource API.
+
+| Issue | Status / priority | Remaining work and bounded acceptance |
+|---|---|---|
+| [#1925](https://github.com/CultureBotAI/protstruct_review/issues/1925) | Active presentation; P1 | Dated 1SAR/2VXN/control source package, START population and R4 hydrogen figures, local PDF/PNG export, claim/source manifest, and visual inspection of every slide. Preserve historical packages, R7 absence and all scientific holds. Local branch: `docs/current-presentation-2026-12-08`; this reconciliation is part of that delivery. |
+| [#1926](https://github.com/CultureBotAI/protstruct_review/issues/1926) | Active reusable resource; P1 | Copyable retained-assessment/T05 replay guide, current informational EVAL→contract-4 QDS example, and bounded own-input before/after interface. Acceptance uses a clean locked Python 3.12 environment, native tools unavailable, nonempty persisted outputs, complete control/START replay, and coherent wrong-subject/context refusals. Local branch: `feat/assessment-first-use-2026-12-08`. |
+| [#1927](https://github.com/CultureBotAI/protstruct_review/issues/1927) | Approved integration; P1 after #1926 API | Retained-PHENIX-job report adapter and transport-independent read-only agent interface; pin the applicable external interface before CLI/MCP compatibility claims. Retain exact model/data/job/command identities, failures and unavailable evidence; program-reported claims remain distinct from independent observations. Complete/incomplete retained examples and relocation/refusal checks precede a separate PR. |
+| [#1931](https://github.com/CultureBotAI/protstruct_review/issues/1931) | Approved local input inventory; P1 within #1047/#1048 | Inventory the 23 development exclusions using existing records, retained archive and explicitly supplied local cache roots. Keep all 22 source-attested controls and distinct 1SAR roles visible; record found/missing/unsearched bytes and hash agreement. A structural mmCIF is not a ligand-restraint dictionary; column names are not observed free-value encoding. Retain the helper/result and missing/mismatch fixtures, with no download, enrollment or readiness promotion. |
+
+**Current implementation review findings.** All remain open in the saved queue. Local fixes and
+their accepted reviews/checks are recorded separately from remaining frozen-candidate acceptance.
+The #1933/#1934 source fixes and focused checks pass; all 38 slides are visually accepted.
+The #1935 fresh Python 3.12 bootstrap and offline first-use canary pass. These are local,
+unmerged results pending PRs, required full validation, and reviewed-head CI; they are not
+main-branch deliveries or automatic tracker closure. The earlier resource full gate failed
+at referential integrity on noncanonical scratch EVAL/QDS carriers; #1936 now has an accepted
+local fix, 12 passing focused tests, passing reference checks, and a passing fresh canary.
+All three subsequent gates were cleanly interrupted for the filed #1937 recipe root-guard
+correction, with owned-process cleanup verified; that interruption is not a product failure.
+Full-gate completion remains pending. A successful first-use canary does not establish it.
+Local evidence: canonical reports
+`8291-deck-label-derivative-review.md`, `8287-bootstrap-fix-independent-review.md`, and
+`8290-primary-canary-and-visual-acceptance.md`, `8303-first-use-archive-fix-review.md`, and
+`8305-operational-recipe-root-policy-note.md` under `.orchestration/reports/`, supplemented
+by PRIMARY's final visual, focused-check, canary, and interruption checkpoint, with the
+retained run receipts under the collection roots named above.
+
+| Issue | Scope / disposition | Next bounded action and acceptance |
+|---|---|---|
+| [#1928](https://github.com/CultureBotAI/protstruct_review/issues/1928) | #1926 source-owner correctness; P2 | The first-use QDS generator's T17 selector lacked a corresponding ensemble owner and actual emission refused. Bind the source through the existing typed contract, preserve the failed unissued candidate, and verify the informational 1D3Z observation plus coherent wrong-context refusal. Do not weaken projection or invent a quality claim. |
+| [#1929](https://github.com/CultureBotAI/protstruct_review/issues/1929) | #1925 rendered-layout correctness; P2 | Preserve fixed readable type and full-size historical figures while fitting measured text extents. The earlier layout check passed 34 slides and identified four wrapping titles; those four titles are shortened locally. Export06 remains preserved, and all 38 slides in the corrected candidate are now visually accepted, including #1933/#1934. Local export acceptance remains separate from main delivery. Keep overflow refusal and failed-export evidence. |
+| [#1930](https://github.com/CultureBotAI/protstruct_review/issues/1930) | #1926 optional numerical dependency boundary; P2 | Keep pure pair/QDS checks active on supported configurations; run the exact NMR numerical canary only with its evidence-producing optional Biotite version. Required locked Python 3.12 benchmark CI must execute it. Distinguish absent/wrong optional versions from broken installed imports, with truthful skips/refusals and no producer-identity weakening. |
+| [#1932](https://github.com/CultureBotAI/protstruct_review/issues/1932) | #1925 interpretation-source provenance; P2 | The new deck's corrected geometry caveat cited the older superseded interpretation. Local GEOM citations now pin current `638682d7`, with consistent claims/notes, while fig05 bytes and historical `f3cfad3` scientific inputs remain unchanged. Source validation and separate fix review must verify both roles. |
+| [#1933](https://github.com/CultureBotAI/protstruct_review/issues/1933) | #1925 three-panel wording; P3; local fix/review accepted, pending PR | S06 now names evidence, policy, and FIT-registration history as three panels; S05's reading cue, notes, narrative, and C03 agree. Source review, focused checks, and corrected-slide inspection pass; all 38 slides are visually accepted. Required full validation and PR/CI closeout remain; historical fig07 and all scientific values remain unchanged. |
+| [#1934](https://github.com/CultureBotAI/protstruct_review/issues/1934) | #1925 cohort-label spacing; P3; local fix/review accepted, pending PR | The dated 2026-12-08 fig01 derivative wraps the two stratum labels with their unchanged counts. It reuses the builder at `638682d7`, retains scientific inputs at `f3cfad3`, and records its own output identity without rewriting November files. Source review, focused render checks, and presentation-size inspection pass; all 38 slides are visually accepted. Full validation and PR/CI remain; local success is not main delivery. |
+| [#1935](https://github.com/CultureBotAI/protstruct_review/issues/1935) | #1926 Python selection; P2; local fix/review accepted, pending PR | Explicit `uv sync --python 3.12` retains the interpreter/prefix postchecks. The fresh Python 3.12.11/Biotite 1.7.1 benchmark+slides bootstrap and all three offline first-use paths pass in a new detached checkout with an inventoried precommit overlay; source/checkout manifests agree. Preserve the failed Python 3.11 checkout and receipts. Required full validation, PR, and reviewed-head CI remain; no native scientific tool was run. |
+| [#1936](https://github.com/CultureBotAI/protstruct_review/issues/1936) | #1926 noncanonical replay carriers; P2; local fix/review accepted, pending PR | The resource full gate (Task8296) failed early at referential integrity on replayed QDS and rejected EVAL scratch `.yaml` carriers. The local fix retains those non-issued artifacts as `.yaml.source` archives with path/hash receipts and a specific wrong-context refusal; the issued example and carrier guard remain unchanged. Independent source review, 12 focused tests, reference checks, and a fresh persisted-output canary pass. Preserve the earlier failed evidence. Full-gate completion and PR/CI remain pending; the later gate was cleanly interrupted for #1937. |
+| [#1937](https://github.com/CultureBotAI/protstruct_review/issues/1937) | Operational recipe root guard; P2; local fix pending, unmerged | Derive each recipe's owning worktree root from `BASH_SOURCE` and refuse a different physical cwd before any output or enumeration. The snapshot recipe can otherwise certify only a subtree. Cover wrong-subdirectory/wrong-worktree refusal and normal root use without adding a runner framework. All actual snapshots/gates used the correct roots; all three gates were cleanly interrupted with owned cleanup verified before recipe edits. Preserve their exact bytes and interrupted-run receipts, then complete validation on frozen corrected candidates. No product failure or scientific change is implied by those interruptions. |
+
+**Scientific and route-specific engineering queue.** P1 is a prerequisite within the named route,
+not a universal blocker to the scoped presentation or offline reporting. P2 is supporting/optional.
+The seven earlier scientific registrations keep their detailed dispositions below; the additional
+current issues are accounted for here without silently collapsing trackers and children.
+
+| Issue | Current disposition | Next bounded action, dependency, and evidence |
+|---|---|---|
+| [#1014](https://github.com/CultureBotAI/protstruct_review/issues/1014) | Partial engineering; P1 before affected legacy PHENIX worker route | Independently attempt partial and diagnostic artifact writes, retain primary/secondary causes and test owned failures. `scripts/onesar_phenix_measure.py` still places the two writes in one try. No native run is needed; the separate T05 replay is not blocked. |
+| [#1017](https://github.com/CultureBotAI/protstruct_review/issues/1017) | Still open; likely closeout candidate, P2 | Map the exact issue scope to landed #1007 cache success/failure and regression coverage in `scripts/test_onesar_rerun.py`. No concrete new implementation or admission prerequisite is established; closure is a separate GitHub action. |
+| [#1044](https://github.com/CultureBotAI/protstruct_review/issues/1044) | Still open; likely closeout candidate, P2 | Structured readback/terminal failures and saved-receipt assertions are delivered in `onesar_refmac.py` and `test_onesar_refmac.py`. Complete exact-scope accounting and identify a concrete residual before scheduling a new fix. |
+| [#1045](https://github.com/CultureBotAI/protstruct_review/issues/1045) | Partial ownership contract; P2 | Direct text/JSON retention fixes landed; broad concurrent pathname guarantees remain scoped. Select one additional ownership guarantee only if needed. Do not reopen the fixed sequential-deletion issue or promise arbitrary concurrent atomicity. |
+| [#1047](https://github.com/CultureBotAI/protstruct_review/issues/1047) | Prospective-study umbrella; P1 for real qualification | Approved next packet: development-tier/input/tool prerequisites, selected profile bindings, and finite outstanding choices. Existing development material (22 Tier-1 plus one Tier-3 subjects) does not establish four-tier evidence or runnable inputs. Source: `ref/research/phenix_stage2_profiles_guards_2026-11-16.md`. |
+| [#1048](https://github.com/CultureBotAI/protstruct_review/issues/1048) | Prospective-study umbrella; P1 for real study | Approved result-free packet must distinguish implementable bindings from live choices and Gate A from staged Gate B. Real controller/evaluator compatibility, intake/custody/freeze and outcomes remain absent. `ref/research/phenix_stage4_contracts_readiness_2026-11-28.md` records synthetic scope and false/null/empty readiness. No provider/trial execution is released. |
+| [#1050](https://github.com/CultureBotAI/protstruct_review/issues/1050) | Partial retention; P2 | Descriptor/checkpoint/nullable-observation fixes landed. Select one remaining malformed-path or ownership refusal guarantee if the route is reused. `ref/research/bounded_engineering_followups_2026-11-12.md` preserves the limits; no universal atomic snapshot claim. |
+| [#1102](https://github.com/CultureBotAI/protstruct_review/issues/1102) | Held independent-REFMAC admission; P1 when released | Role-aware dataset policy is selected; apply it prospectively to a validated receipt without changing historical gates. F3/Attempt 05 stays held until a real Stage 4 freeze and applicable approval. `ref/research/1sar_rerun_2026_11_09_contract_assessment.md`. |
+| [#1109](https://github.com/CultureBotAI/protstruct_review/issues/1109) | Partial proof, held REFMAC; P1 when released | LSQ/export/print lineage and replay advanced; F1/F2–F4/runtime witnesses remain and Gate 5 is false. Scope finite source-pinned witness work under the existing hold; no scale fitting or tolerance adjustment. Contract assessment §6.3 and retained Attempt-04 result. |
+| [#1110](https://github.com/CultureBotAI/protstruct_review/issues/1110) | Native membership captured; admission held | Work/free/excluded membership is retained, but Gate 3 remains false. Implement the selected input-eligibility policy with excluded/padding rows preserved; never replace the domain with positive-only observations. Retained Attempt-04 membership ledgers and current result. |
+| [#1111](https://github.com/CultureBotAI/protstruct_review/issues/1111) | Native bins captured; admission held | J=1..20 and exact binary32 bounds are retained; Gate 4 remains false. Reconcile namespaces/reporting under selected policy. No midpoint tuning or retrospective admission from capture alone. Retained `native_bin_bounds.json` and residual/completeness replay. |
+| [#1112](https://github.com/CultureBotAI/protstruct_review/issues/1112) | Reporting fixed; held prospective model-policy work, P2 | SAR equivalence clauses are selected for sulfate order/record type and ion element case. Implement prospectively with examples; historical Gate 6 stays false. Do not re-ask settled SAR selections. Contract assessment and XYZOUT audit. |
+| [#1154](https://github.com/CultureBotAI/protstruct_review/issues/1154) | Partial QC accounting; P2 | Map each requested continued-observation witness to permanent/owned checks in `test_refmac_diagnostic_profile.py`, and name any residual. An old checker failure alone does not establish current product evidence loss. |
+| [#1157](https://github.com/CultureBotAI/protstruct_review/issues/1157) | Bounded regression gap; P2 | Three owned-fault cases in `test_onesar_refmac.py` need both saved D0/M0 artifacts reopened with content/hash/size/reference assertions. Separate F2 reopen work is delivered. No native rerun. |
+| [#1168](https://github.com/CultureBotAI/protstruct_review/issues/1168) | Partial lifecycle contract; P2 | Pre-open lookup/traversal/initial-descriptor boundaries remain explicit exclusions in `bounded_retention_followups_2026-11-11.md`. Specify one additional observation guarantee before implementation; observed partial state is not a trusted pin. |
+| [#1273](https://github.com/CultureBotAI/protstruct_review/issues/1273) | Original ordering fixed; broader scope remains, P2 | Cause/receipt metadata precede finalization in `onesar_refmac.py`, with regression coverage. Reconcile any broader durable-after-interruption promise only if needed; the original ordering is not still broken. |
+| [#1708](https://github.com/CultureBotAI/protstruct_review/issues/1708) | Locally corrected archival helper; optional P2 | Preserve original optimization-mode assertion failure and corrected local source. Reconcile if reused; the archival helper is not a new product API. |
+| [#1709](https://github.com/CultureBotAI/protstruct_review/issues/1709) | Locally corrected archival runtime pin; optional P2 | Corrected helper checks Python 3.12; retain candidate-bound runtime proof if reused. No wrong-Python scientific outcome is established. |
+| [#1763](https://github.com/CultureBotAI/protstruct_review/issues/1763) | Bounded T16 selector gap; P2 before affected route exposure | Enforce a positive selector in the affected Stage-3 builder/verifier with zero/negative/bool refusals and valid positives. Source: `scripts/phenix_stage3_evaluators.py`; this is not a finding against all native T16 parsers. |
+| [#1814](https://github.com/CultureBotAI/protstruct_review/issues/1814) | Locally corrected archival arithmetic oracle; optional P2 | Helper 7176 separates binary64 arithmetic from displayed formatting. Preserve original failure/correction; no product tolerance change. |
+| [#1815](https://github.com/CultureBotAI/protstruct_review/issues/1815) | Locally corrected archival identity check; optional P2 | Helper 7176 includes independent model and dataset identities. Preserve both controls; no demonstrated product identity corruption. |
+| [#1818](https://github.com/CultureBotAI/protstruct_review/issues/1818) | Locally corrected archival runtime check; optional P2 | Preserve failed original and corrected Python-3.12-bound AST-preview helper 7225 if reused. |
+| [#1819](https://github.com/CultureBotAI/protstruct_review/issues/1819) | Partial archival plan wording; P2 | Helper/comment correction is local; reconcile the prospective verification-plan scope separately. Neither a renderer failure nor whole-scope closure follows from the comment fix. |
+| [#1821](https://github.com/CultureBotAI/protstruct_review/issues/1821) | Locally corrected archival serialization; optional P2 | Helper 7240 applies narrow NumPy-bool output conversion. Retain original partial JSON and corrected complete result; no broad coercion framework. |
+| [#1823](https://github.com/CultureBotAI/protstruct_review/issues/1823) | Locally corrected archival lineage oracle; optional P2 | Helper 7246 rederives the changed unit-bound digest while preserving other identities. Do not ignore arbitrary hash differences. |
+| [#1826](https://github.com/CultureBotAI/protstruct_review/issues/1826) | Locally corrected archival layout oracle; optional P2 | Helper 7344 uses the real gutter/ownership boundary. Keep clipping/collision controls; the prior artificial boundary did not establish product clipping. |
+| [#1828](https://github.com/CultureBotAI/protstruct_review/issues/1828) | Locally corrected archival render binding; optional P2 | Helper 7335 binds the same Figure/SVG and paint/clip/substitution controls. Use candidate-bound serialization before reuse; no current product corruption is established. |
+| [#1829](https://github.com/CultureBotAI/protstruct_review/issues/1829) | Locally corrected archival allocation oracle; optional P2 | Helper 7335 separates unpublished object allocation from actual raster/publication limits. Preserve no-write/refusal checks and real render bounds. |
+| [#1830](https://github.com/CultureBotAI/protstruct_review/issues/1830) | Locally corrected archival formatting oracle; optional P2 | Helper 7335 separates decimal/half-even display from raw values; retain signed-zero/extreme cases and the original failure. No scientific arithmetic change. |
+| [#1831](https://github.com/CultureBotAI/protstruct_review/issues/1831) | Locally corrected archival dense-fixture selector; optional P2 | Helper 7358 selects exact pair IDs/endpoints while retaining dense stress rows. Preserve source-bound selection checks; no product defect is demonstrated. |
+
+Archival helper numbers above refer to retained local evidence, primarily
+`.orchestration/evidence/5177-merge1678-stage4/`; they are not new operational APIs.
+`scripts/adhoc/pr1843_review/README.md` distinguishes historical non-operational sources from product
+commands. Corrected local evidence does not silently close an open GitHub issue. These supporting
+items remain visible without outranking the approved owner-facing deliveries.
 
 - **Standalone dictionary benchmark — incomplete and intentionally stopped**
   ([#799](https://github.com/CultureBotAI/protstruct_review/issues/799), P1). PR #811 delivered explicit
@@ -397,12 +513,15 @@ authorize grading.
   preserving the owned group, actual arguments, statuses, and streams. Verify timeout cleanup and
   exact payload behavior hermetically; retain scientific scoring semantics and label the transport
   adaptation. The delivered generic EntrySandbox cleanup does not resolve detached helper groups.
+  PR #1923 supplies bounded ownership for its configured T05 capture calls; audit intended study
+  caller reuse before treating that specific delivery as satisfying this broader registration.
 - **Retain native Reduce status through the PHENIX dispatcher for #790**
   ([#873](https://github.com/CultureBotAI/protstruct_review/issues/873), P2 execution prerequisite).
-  Dispatcher success can mask native failure. Record the native executable's status and streams with
-  the dispatcher's exact injected flags, and add a hermetic native-nonzero regression before a builder
-  canary. Label the adaptation and preserve installed tools. This is specific to the PHENIX study;
-  the standalone-only #799 path does not use that dispatcher.
+  Dispatcher success can mask native failure. PR #1923 now retains native statuses and the actual
+  configured START calls in `onesar_t05_phenix_capture.py`; this advances the specific T05 path.
+  Broader intended caller reuse still needs exact arguments/status/stream bindings and owned refusal
+  checks before the shared-H study. Do not infer blanket closure from the new caller. Label the
+  adaptation and preserve installed tools; the standalone-only #799 path does not use that dispatcher.
 - **P3a — cross-version PHENIX reproducibility (round 43)**
   ([#760](https://github.com/CultureBotAI/protstruct_review/issues/760), P2, access-blocked).
   The remaining item of the [Codex action plan](ref/research/codex_review_action_plan.md), registered in
@@ -418,6 +537,27 @@ authorize grading.
   under [stopping criteria](ref/research/stopping_criteria.md), and no cross-version result is claimed.
 
 ### Delivered prerequisites (not open reruns)
+
+- **#1006 actual START T05/native population evidence:** merged PR
+  [#1923](https://github.com/CultureBotAI/protstruct_review/pull/1923) at `638682d7` closed #1006 and its
+  39 review findings. The retained START and owned three-oxygen control have portable offline replay,
+  actual preparation/contact/count capture, and explicit native population/denominator semantics.
+  Source: [`1sar_t05_native_population_results_2026-12-06.md`](ref/research/1sar_t05_native_population_results_2026-12-06.md).
+  It is START-only diagnostic evidence, with shared Probe lineage, unequal H coordinates and no causal
+  decomposition or independent scientific admission. It does not complete a trajectory, restart #799,
+  resolve caller adoption under #872/#873, or release REFMAC follow-up. Failed Attempts 01–03 remain.
+- **#1104 hydrogen disclosure and #1478 trajectory custody replay:** merged PR
+  [#1878](https://github.com/CultureBotAI/protstruct_review/pull/1878) closed both delivered scopes.
+  The [December S20h amendment](data/coscientists/openscientist/slides_2026-12-05_1sar_hydrogen_disclosure/README.md)
+  retains **Keep defaults, disclose**, the H-free PDB/H-bearing mmCIF distinction, separate producer
+  identities and unproven internal active-scatterer population. Actual-byte trajectory custody replay
+  is implemented. These engineering/documentation deliveries do not establish an external deck
+  destination, general caller adoption, real study enrollment, or independent REFMAC admission.
+- **Stage 3/4 and selected-policy prerequisites:** retained implementation and selected D/P and U/SAR
+  decisions have landed; [Stage 4 readiness](ref/research/phenix_stage4_contracts_readiness_2026-11-28.md)
+  explicitly identifies synthetic targets, schedules and seven plot families. Technical freezes remain
+  false, provider selection null and actual outcomes empty. #1047/#1048 and held REFMAC admission remain
+  live; a successful software gate or synthetic fixture is not comparative performance evidence.
 
 - **#911 ProSMART Ramachandran-Z capability correction, X-ray refinement assessment, and T01–T17 tools guide:**
   PR [#916](https://github.com/CultureBotAI/protstruct_review/pull/916)
@@ -502,6 +642,50 @@ authorize grading.
 
 ### Recommended next directions
 
+**Active owner-approved roadmap (2026-12-08).** This supersedes the assessment-only stop and the
+older proposed ordering. Use both [project goals](CLAUDE.md#project-goals): assess actual refinement
+results and explain what the tools/measurements establish. Implementation approval is in hand;
+merges remain separate decisions for each reviewed PR.
+
+1. **Deliver the current presentation and local export (#1925).** Present the retained 1SAR case,
+   2VXN and control/geometry distributions in a dated package with sources, claim table, the R4
+   hydrogen disclosure, and the new START-only native population evidence. The default is a
+   30–40 minute research methods review for structural-biology and agent-workflow researchers.
+   Preserve the November scientific pins and old decks. Acceptance requires an inspected PDF/PNG
+   export, with Terms and experiment/reading definitions, accurate populations/denominators, explicit
+   synthetic/unadmitted limits, and no superiority claim. The distinct 1NAR request remains an open
+   question; it does not block an explicitly labeled 1SAR presentation.
+2. **Make the checkout useful on first use (#1926), in parallel.** Document retained report generation
+   and offline T05 control/START replay, supply a complete informational current-contract EVAL→QDS
+   example, and add a bounded own-input manifest/interface. A clean Python 3.12 benchmark+slides
+   environment with native binaries unavailable must follow the guide verbatim and persist nonempty,
+   truthful fields/dates/source identities. Include coherent wrong-subject/context refusal and
+   supported-coordinate positives/refusals. This is a bounded resource, not a universal scorer.
+3. **Integrate retained PHENIX jobs after the resource API is frozen (#1927).** Deliver a versioned
+   artifact-to-report adapter and transport-independent read-only interface, then the appropriate
+   CLI/MCP adapter against independently pinned external documentation. Separate current conversational
+   `phenix.agent`/MCP, plan-driven `phenix.ai_agent`, and the frozen installed U12 witness. Record
+   program claims, independent observations, unavailable evidence, and failures separately. A profile
+   or adapter does not prove mandatory runtime enforcement or scientific benefit.
+4. **Prepare a parallel result-free qualification packet (#1047/#1048; local input leaf #1931).** Bind already selected
+   implementable policy clauses, enumerate finite live scientific choices, and state development-tier,
+   input/tool prerequisites and Gate A versus staged Gate B. Do not fabricate real-freeze authority.
+   Keep the REFMAC F3/Attempt-05 hold and all false/null/empty readiness fields. Real enrollment,
+   provider calls, canaries and campaigns require their own applicable prerequisites and authorization.
+
+Each implementation PR needs focused checks, a separate adversarial source/output review with finding
+accounting and in-scope fixes, the required locked Python 3.12 benchmark+slides gate on the frozen
+candidate, and green Linux/macOS CI on the reviewed head. Continue independent approved work while
+another PR waits for its merge decision. No new native refinement campaign, paid/provider call,
+held-out download/enrollment, vendor edit, external publication, or scientific-state promotion is
+included. #1014 and #1763 are conditional prerequisites only for their affected routes; #1157 is a
+bounded later REFMAC regression task. Optional #790 causality and #765 calibration do not delay the
+scoped presentation/resource.
+
+**Historical direction closeout (2026-11-05).** The following delivery account preserves the prior
+roadmap and its linked issue history. Its completed items are not pending work; the cryo-EM extension
+remains **proposed / no issue** as listed under open questions below.
+
 Use the two [project goals](CLAUDE.md#project-goals) together: assess refinement results and explain
 the landscape of tools and measurements. The scientific-guide correction (PR #912, `922fae2`), the
 ProSMART Ramachandran-Z capability correction (#911/#949), the X-ray before/after refinement assessment
@@ -567,8 +751,8 @@ and recorded above; only the cryo-EM real-space extension under direction 2 rema
    epistemic layers (documented capability, runnable local integration, retained independent evidence,
    and calibrated interpretation vs informational reporting).
 
-For the tracked benchmark work, prioritize #876's diagnostic **design** and #765's input-population
-design when their measurements are needed. Resolve #872/#873 before scheduling optional #790; retain
+The earlier conditional benchmark recommendation remains: prioritize #876's diagnostic **design**
+and #765's input-population design when their measurements are needed. Resolve #872/#873 before scheduling optional #790; retain
 #760 as access-blocked. These benchmark dependencies are independent of the delivered X-ray assessment
 and tools guide and of the optional cryo-EM assessment extension.
 Apply the existing [stopping criteria](ref/research/stopping_criteria.md) when choosing another
@@ -576,6 +760,20 @@ benchmark or assurance pass; a further audit is a deliberate scoped investment, 
 
 ### Open questions and optional work (no issue)
 
+- **The distinct requested 1NAR example.** The retained current deck/case study concern **1SAR**
+  (ribonuclease Sa). **1NAR** (narbonin) is a different entry and remains an unresolved owner identifier
+  question. The bounded ignored-inclusive search in the complete assessment found no pre-existing
+  1NAR case in the inspected source/evidence/deck material; it did not establish global absence.
+  A deliberate 1NAR request needs its actual start/final coordinates, experimental inputs and retained
+  assessment. Keep this visible without relabeling 1SAR or blocking the approved 1SAR methods deck.
+- **44-row/41-accession calibration independence audit.** The complete assessment identifies this
+  remaining untracked evidence question. Before using pooled calibration rows as independent samples,
+  reconcile repeated accessions, source provenance and the intended sampling/analysis unit. This is
+  an evidence/design task, not permission to rerun, regrade, or revise a threshold.
+- **Cryo-EM real-space assessment extension (T04/T08/T12).** Still proposed and untracked, distinct
+  from the delivered retained X-ray workflow and approved bounded own-input resource. Define the
+  map/half-map, masking, reference-frame and measurement subset before claiming supported own-input
+  cryo-EM assessment. No new map downloads or native runs are scheduled here.
 - **Is an R-free cross-tool offset band wanted?** Undecided as of 2026-09-26. #576 and #669 closed with
   only the scoping half done: the §3 agreement row governs directly summed R-work, while R-free offsets
   and `gemmi_rfactor.py`'s bin-rescaled estimator stay informational "pending matched benchmarks", so T03
@@ -596,8 +794,12 @@ benchmark or assurance pass; a further audit is a deliberate scoped investment, 
   pinned MTZ (008); and CCP4 EDSTATS RSZD/RSZO plus a matched limiting-radius RSCC comparison for the three
   ligand sites (009–011). No retained independent implementation of the Holton energy ratio exists, so
   nothing currently closes WAIVER_007. Adjudicating the reported round-7 model needs coordinates that were never retained (see
-  [Not actionable](#not-actionable-in-this-repo-listed-so-the-gaps-are-explained-not-recommended)). Worth
-  doing only if 1SAR becomes load-bearing.
+  [Not actionable](#not-actionable-in-this-repo-listed-so-the-gaps-are-explained-not-recommended)).
+  **2026-12-08 qualification:** the new START T05 diagnostic (#1006/PR #1923) and R4 hydrogen/custody
+  deliveries (#1104/#1478/PR #1878) advance their named evidence scopes; they do not supply the missing
+  independent endpoint measurements or close these waivers. The methods presentation can report
+  those limits now. A complete measured START/R4/R5/R6 trajectory remains a separate choice, and
+  the held REFMAC channel remains governed by #1102/#1109–#1112.
 - **T10 ligand assessment** — no registered ligand-specific pose criterion (pose RMSD stays informational,
   #723), and no script runs EDSTATS although the CCP4 install ships it and the catalog registers it for
   T05/T06/T10. Low priority unless T10 becomes a regression target.
@@ -726,6 +928,12 @@ an independent-calibration certificate.
   datasets are bound to a content digest (`mtz:sha256:…`). So "the measured model is the claimed model" —
   the question the 1SAR packaging error raised — rests on the skill and the records, not on a gate that
   hashes coordinates. Review for both by reading.
+
+**2026-12-08 qualification of the September guard account:** PR #1878's actual-byte per-trajectory
+custody replay and PR #1923's source/model/native-capture pins now provide additional bounded evidence.
+The paragraph above preserves the earlier guards' scope; it is not a claim that no coordinate-byte
+checks exist today. These new routes still do not imply universal caller adoption or retroactively
+repair missing raw provenance in historical measurements.
 
 ## Not actionable in this repo (listed so the gaps are explained, not recommended)
 

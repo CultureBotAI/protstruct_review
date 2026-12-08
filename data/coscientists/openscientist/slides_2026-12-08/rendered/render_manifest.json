@@ -1,0 +1,8252 @@
+{
+  "canvas_logical_px": [
+    1664,
+    936
+  ],
+  "contact_sheet": {
+    "dimensions_px": [
+      1664,
+      2340
+    ],
+    "file": "contact_sheet.png",
+    "sha256": "f565c5912282dd2da603d892afbad9f4311e6ded6b1278cd131810558b68cb64"
+  },
+  "date": "2026-12-08",
+  "deck_schema": "protstruct_presentation_v1",
+  "deck_slide_count": 38,
+  "deck_slide_ids": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08",
+    "S09",
+    "S10",
+    "S11",
+    "S12",
+    "S13",
+    "S14",
+    "S15",
+    "S16",
+    "S17",
+    "S18",
+    "S19",
+    "S20",
+    "S21",
+    "S22",
+    "S23",
+    "S24",
+    "S25",
+    "S26",
+    "S27",
+    "S28",
+    "S29",
+    "S30",
+    "S31",
+    "S32",
+    "S33",
+    "S34",
+    "S35",
+    "S36",
+    "S37",
+    "S38"
+  ],
+  "determinism_scope": "Fixed inputs, layout, font and metadata; renderer, font rasterizer and compression versions can affect bytes across platforms.",
+  "human_visual_review_recorded": false,
+  "human_visual_review_required": true,
+  "inputs": {
+    "authoring": [
+      {
+        "path": "data/coscientists/openscientist/slides_2026-12-08/deck.json",
+        "sha256": "ce2236b0e37fc1d2c12d717e2897a1bde3f88eaf64a25be5ea6a6056fd01ca0a"
+      },
+      {
+        "path": "data/coscientists/openscientist/slides_2026-12-08/claims.json",
+        "sha256": "e90c645c9ca0afd8cb67364d2eeac0536c89e0d79237185519d5c6334b8f45bb"
+      },
+      {
+        "path": "data/coscientists/openscientist/slides_2026-12-08/outline.md",
+        "sha256": "3a224e7e18a13f7206968bcafefe2e98b20c4dc2ed10a01f1a892f4e0e44f0a6"
+      },
+      {
+        "path": "data/coscientists/openscientist/slides_2026-12-08/slides.md",
+        "sha256": "98f3b0760fbb879e9a08d00e46607c540d9a0945f8e003b860eb29cef34efff1"
+      },
+      {
+        "path": "data/coscientists/openscientist/slides_2026-12-08/questions.md",
+        "sha256": "ba9a93de1ecb80b6e436cbd65183f7dd3747847fab6f3a99501d9c5f23b4507e"
+      },
+      {
+        "path": "data/coscientists/openscientist/slides_2026-12-08/README.md",
+        "sha256": "51505877cf7a4652275f260471fd6f771011b57f48892c12e3243f02461d5fd5"
+      },
+      {
+        "path": "data/coscientists/openscientist/slides_2026-12-08/build_deck.py",
+        "sha256": "2155a5a5ade4c5b940a8dc2a0d36170f59ec9047e83310f48dde7a56bdd85595"
+      }
+    ],
+    "committed_sources": [
+      {
+        "bytes": 21513,
+        "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178",
+        "path": "CODING_STANDARDS.md",
+        "sha256": "792ebd9180e6b21b9914c5cb135930a7e9f738744776e3760416b2c3e2fb6636"
+      },
+      {
+        "bytes": 440411,
+        "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178",
+        "path": "data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt03/refmac/refmac/refmac_xyzout.mmcif",
+        "sha256": "61e107999e5e35b5c31c70ce079fe0ad1b9b63201363207d3558b74e1024344f"
+      },
+      {
+        "bytes": 135253,
+        "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178",
+        "path": "data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt03/refmac/refmac/refmac_xyzout.pdb",
+        "sha256": "7b8b33b6b05baf4069a4130526043b5b3e85ff9e982f99ff541f06891378af34"
+      },
+      {
+        "bytes": 440411,
+        "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178",
+        "path": "data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt04/refmac/refmac_xyzout.mmcif",
+        "sha256": "61e107999e5e35b5c31c70ce079fe0ad1b9b63201363207d3558b74e1024344f"
+      },
+      {
+        "bytes": 135253,
+        "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178",
+        "path": "data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt04/refmac/refmac_xyzout.pdb",
+        "sha256": "1c495e84880beb4b85bebd9f33095c4fed519a3cfaed9d8f76427f7784111ee6"
+      },
+      {
+        "bytes": 574,
+        "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178",
+        "path": "data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt04/comparison.json",
+        "sha256": "60632134f5413cd3de03ca3e6e6866227055d63e11669b3ea2f5182ff08ad5b8"
+      },
+      {
+        "bytes": 33709,
+        "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178",
+        "path": "data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt04/manifest.json",
+        "sha256": "ef54a865cc9671ca21c64189111a9b4e05ed2a4e6814c2210e40ea37c8251979"
+      },
+      {
+        "bytes": 66955236,
+        "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178",
+        "path": "data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt04/populations.json",
+        "sha256": "aecce2e6853c52228c67aa217f55381ecf6c4e0112bb4a14defd1a35f22755b2"
+      },
+      {
+        "bytes": 129967,
+        "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178",
+        "path": "data/coscientists/openscientist/slides_2026-11-06/build_figures.py",
+        "sha256": "b2b230956a960e66d4f2302f5b7755c9c745ff2bc8b09ef525ad999bf3444a2e"
+      },
+      {
+        "bytes": 68579,
+        "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178",
+        "path": "data/coscientists/openscientist/slides_2026-11-06/figures.json",
+        "sha256": "01175ce2734852596d3154a1772c66ee131279f8d2c9a8e07e587deeec4e144d"
+      },
+      {
+        "bytes": 802730,
+        "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178",
+        "path": "data/coscientists/openscientist/slides_2026-11-06/figures/fig01_cohort_resolution.png",
+        "sha256": "3c59dd434fa8f8de19491ea629c114c1868ee951d5a207d5cd0feee723e6e1eb"
+      },
+      {
+        "bytes": 649327,
+        "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178",
+        "path": "data/coscientists/openscientist/slides_2026-11-06/figures/fig02_r9_null_delta_rfree.png",
+        "sha256": "271f86e2937fb042803a5bc91bc72237d59ecc48973765214b8ac6fa3da7c7b8"
+      },
+      {
+        "bytes": 802997,
+        "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178",
+        "path": "data/coscientists/openscientist/slides_2026-11-06/figures/fig03_r9_isot_vs_anis_paired.png",
+        "sha256": "a9530c947983c7816ab8d89a7be7cc3dc959a900e3e45a0cedd4167d700b9367"
+      },
+      {
+        "bytes": 675842,
+        "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178",
+        "path": "data/coscientists/openscientist/slides_2026-11-06/figures/fig04_r10_recovery_delta_rfree.png",
+        "sha256": "2ab9b2bbdc61eb6398cfbf3494c0c70bfb15269324d553f2b0dd5b66721cbd00"
+      },
+      {
+        "bytes": 868234,
+        "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178",
+        "path": "data/coscientists/openscientist/slides_2026-11-06/figures/fig05_bond_rmsd_abc.png",
+        "sha256": "8029688a9e1b035488bb333727baa0d3b482cf35dbaf8bba58efd75b03307ac0"
+      },
+      {
+        "bytes": 786991,
+        "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178",
+        "path": "data/coscientists/openscientist/slides_2026-11-06/figures/fig06_round46_rotamer_outlier_pct.png",
+        "sha256": "d7c0c9567934d86ec080cb52ea9bcdfbf7068418d00d15e3a112708cd1060e68"
+      },
+      {
+        "bytes": 794708,
+        "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178",
+        "path": "data/coscientists/openscientist/slides_2026-11-06/figures/fig07_threshold_evidence_history.png",
+        "sha256": "fe71d6e95647f66d8cb61368c076076211f0456028506a4abc3d4f641ae24dad"
+      },
+      {
+        "bytes": 118894,
+        "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178",
+        "path": "data/coscientists/openscientist/slides_2026-11-06/slides.md",
+        "sha256": "faf942f898483cf45aa7760dae909787d51d1508497057843453fc917293a86d"
+      },
+      {
+        "bytes": 2885,
+        "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178",
+        "path": "data/coscientists/openscientist/slides_2026-12-05_1sar_hydrogen_disclosure/evidence.json",
+        "sha256": "b8ea899e0afa13d40742ebb2a75940f7cba2bc6521802a4f0f77bc4c4a69ef4f"
+      },
+      {
+        "bytes": 4469,
+        "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178",
+        "path": "data/coscientists/openscientist/slides_2026-12-05_1sar_hydrogen_disclosure/slides.md",
+        "sha256": "f70183076e7deff647aa85bc0bec8ee8dfd44649997167e79012a97e8538a862"
+      },
+      {
+        "bytes": 22076,
+        "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178",
+        "path": "ref/quality_reporting.md",
+        "sha256": "beee88355894f3a26e2b1c84661bb1a75e81039b55a616c516e99177a1ce5bd2"
+      },
+      {
+        "bytes": 8170,
+        "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178",
+        "path": "ref/research/1sar_rerun_2026_11_07_hydrogen_policy.json",
+        "sha256": "3b0cf35c7cd12465527306c4f6691f02980da337a5953ab30293f455494be13f"
+      },
+      {
+        "bytes": 53625,
+        "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178",
+        "path": "ref/research/1sar_rerun_2026_11_09_contract_assessment.md",
+        "sha256": "bec85a39d339aa28564e9f5825b2fabe8df5c4489eac94b84dfe46e2b0bbf681"
+      },
+      {
+        "bytes": 7222,
+        "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178",
+        "path": "ref/research/1sar_t05_native_population_results_2026-12-06.md",
+        "sha256": "0243b45bd1d8d1b1233accc8d460b04dcc8ee4cbffd7f90acacfaf102f497117"
+      },
+      {
+        "bytes": 148610,
+        "commit": "f3cfad326f28ddbf652dcdb0c5858443bee6e413",
+        "path": "ref/research/data/negative_control_round10_recover.json",
+        "sha256": "1c6e710e87bb08c23d77b1fa3a7aea2fe18a136b00cec6d35d40e2d171b78bb7"
+      },
+      {
+        "bytes": 32626,
+        "commit": "f3cfad326f28ddbf652dcdb0c5858443bee6e413",
+        "path": "ref/research/data/negative_control_round2_enrolled.json",
+        "sha256": "02fc974da9d1f8a2d8fb3c496c13196c200b31d182f1b7323cb25dcc59cbe7da"
+      },
+      {
+        "bytes": 71947,
+        "commit": "f3cfad326f28ddbf652dcdb0c5858443bee6e413",
+        "path": "ref/research/data/negative_control_round2_screen.json",
+        "sha256": "dfebc4b131a8df1ceac4190c00bc1d60eeaba00846167530e5a4d1a2152cb313"
+      },
+      {
+        "bytes": 57846,
+        "commit": "f3cfad326f28ddbf652dcdb0c5858443bee6e413",
+        "path": "ref/research/data/negative_control_round3_bench.json",
+        "sha256": "3635bd878d160c770594c2c5ed92a1139dbbd8d63daa28a48aa249656d7f6dee"
+      },
+      {
+        "bytes": 11333,
+        "commit": "f3cfad326f28ddbf652dcdb0c5858443bee6e413",
+        "path": "ref/research/data/negative_control_round6_hygiene.json",
+        "sha256": "603ac6d7891c8013942a1bbf368a6960a85bc94edfddcfee5e373584e1d4264f"
+      },
+      {
+        "bytes": 26338,
+        "commit": "f3cfad326f28ddbf652dcdb0c5858443bee6e413",
+        "path": "ref/research/data/negative_control_round9_anis.json",
+        "sha256": "d323cdf1ccbb02d5a131b7f1a0912a31fd607e78c63618adb5c9bafb39ebbb46"
+      },
+      {
+        "bytes": 69055,
+        "commit": "f3cfad326f28ddbf652dcdb0c5858443bee6e413",
+        "path": "ref/research/data/round46_vs_deposited.json",
+        "sha256": "53df0c9a43883969e5583edc44414483ac49429a22ae336714ccef4ce362a829"
+      },
+      {
+        "bytes": 4526,
+        "commit": "f3cfad326f28ddbf652dcdb0c5858443bee6e413",
+        "path": "ref/research/negative_control_round11.md",
+        "sha256": "3810583fa293fe4066fe0ed1a4b07025e21ac6eed974ed8fe087b0e1c6e4f54e"
+      },
+      {
+        "bytes": 4815,
+        "commit": "f3cfad326f28ddbf652dcdb0c5858443bee6e413",
+        "path": "ref/research/negative_control_round4_preregistration.md",
+        "sha256": "2caaca4f4061665dc953162f0b3643701f605500a07bedf95133eb11e96cb494"
+      },
+      {
+        "bytes": 37683,
+        "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178",
+        "path": "ref/research/phenix_stage2_profiles_guards_2026-11-16.md",
+        "sha256": "a75735f04f4a3964f6433539d7392be2ec3204de683788bf5b6bc07a0bc0f173"
+      },
+      {
+        "bytes": 16233,
+        "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178",
+        "path": "ref/research/phenix_stage4_contracts_readiness_2026-11-28.md",
+        "sha256": "304e9cdfe214abb1ba7dcb4d31444fa7e278cbd363763e78ac59f946d7ca78d0"
+      },
+      {
+        "bytes": 30057,
+        "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178",
+        "path": "ref/research/refinement_assessment_case_study_2026-10-18.md",
+        "sha256": "8d87b64eec4c7bf17f03424e754ea20a275aff036e499850466bfdfd96250cef"
+      },
+      {
+        "bytes": 12896,
+        "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178",
+        "path": "ref/research/refinement_assessment_source_corrections_2026-11-09.md",
+        "sha256": "23f67bf1cc008297a51c834f09f3831af74dabdf88c3fcd75e4470dac9c367ce"
+      },
+      {
+        "bytes": 6185,
+        "commit": "f3cfad326f28ddbf652dcdb0c5858443bee6e413",
+        "path": "ref/research/t05_classification_floor_adoption_2026-09-27.md",
+        "sha256": "27f42ce4f4238782559c5c260abaeba6aaadc4d656033a88e44509cb2a984b94"
+      },
+      {
+        "bytes": 7099,
+        "commit": "f3cfad326f28ddbf652dcdb0c5858443bee6e413",
+        "path": "ref/research/tolerance_benchmark_bond_rmsd.md",
+        "sha256": "d08bf39912cdd382f0e3eafad1d15154c05b36824b8b9661c6e5793d2e90ba3d"
+      },
+      {
+        "bytes": 8556,
+        "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178",
+        "path": "ref/research/tolerance_benchmark_restraint_library.md",
+        "sha256": "86dcd91b42298c64cb003cfd99e1805252f2c75fd3885cbdc6dd33f47726f8ab"
+      },
+      {
+        "bytes": 7494,
+        "commit": "f3cfad326f28ddbf652dcdb0c5858443bee6e413",
+        "path": "ref/research/tolerance_benchmark_restraint_library.md",
+        "sha256": "d4309bfb3a2b891cf6cd8ad2948348392982defbb3afbeb111119dbf19c768b2"
+      },
+      {
+        "bytes": 31223,
+        "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178",
+        "path": "ref/threshold_evidence_status.yaml",
+        "sha256": "28cfeef2a94f016ab4c18a0b92637f6d4c0e6ba82a1d67c8da8fa08d75007ccb"
+      },
+      {
+        "bytes": 31223,
+        "commit": "f3cfad326f28ddbf652dcdb0c5858443bee6e413",
+        "path": "ref/threshold_evidence_status.yaml",
+        "sha256": "adc91d21fc554d97f57412698899a3bdcf8d613b7358fa13206ccc81e9b97cb8"
+      },
+      {
+        "bytes": 79306,
+        "commit": "f3cfad326f28ddbf652dcdb0c5858443bee6e413",
+        "path": "ref/thresholds_and_standards.md",
+        "sha256": "5ba9b0c057e41a82bd7fad8bd16625f101a5362f7e4d183b561b5930f59c0a2e"
+      },
+      {
+        "bytes": 91195,
+        "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178",
+        "path": "ref/tools_and_measurements_guide.md",
+        "sha256": "66c379ac73fb20dc9d2b73a0b1aff1b4010643db017370414cbefc8153e45227"
+      },
+      {
+        "bytes": 104629,
+        "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178",
+        "path": "scripts/assess_refinement.py",
+        "sha256": "ecfc6f16f9e5b1c845427934036e8f0efd8274c15d8145467444cbca9fb0628d"
+      },
+      {
+        "bytes": 17442,
+        "commit": "f3cfad326f28ddbf652dcdb0c5858443bee6e413",
+        "path": "scripts/bench_recover_leg.py",
+        "sha256": "b5686def212d890e4678d041dedce425a18f60a66128e1f958f88d3ccab3726f"
+      }
+    ]
+  },
+  "layout_check": "Actual Agg text and image bounds fit assigned regions without element overlap.",
+  "mode": "full",
+  "pdf": {
+    "bytes": 2858363,
+    "file": "presentation.pdf",
+    "sha256": "0954f4cd54b941c3003ed264288101b82fd5e3faf0f2429c12eb2a1fb813ba60"
+  },
+  "render_scale": 2,
+  "runtime": {
+    "backend": "Agg",
+    "font_family": "DejaVu Sans",
+    "font_sha256": "3fdf69cabf06049ea70a00b5919340e2ce1e6d02b0cc3c4b44fb6801bd1e0d22",
+    "freetype": "2.14.3",
+    "matplotlib": "3.11.2",
+    "pdf_fonttype": 42,
+    "pillow": "11.3.0",
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "python": "3.12.11",
+    "zlib": "1.2.12"
+  },
+  "schema": "protstruct_presentation_render_v1",
+  "sidecars": [
+    {
+      "bytes": 40457,
+      "file": "notes.md",
+      "sha256": "2e338e3889a63638ee91d0574bbe6302d473884e369d4c9d18fcc002baff49cc"
+    },
+    {
+      "bytes": 97982,
+      "file": "figures_manifest.json",
+      "sha256": "ed0e9047671ae0b02dd5eaa024a5dc8b009756176690375c2a6c8aff3e3117e4"
+    }
+  ],
+  "slide_count": 38,
+  "slide_ids": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08",
+    "S09",
+    "S10",
+    "S11",
+    "S12",
+    "S13",
+    "S14",
+    "S15",
+    "S16",
+    "S17",
+    "S18",
+    "S19",
+    "S20",
+    "S21",
+    "S22",
+    "S23",
+    "S24",
+    "S25",
+    "S26",
+    "S27",
+    "S28",
+    "S29",
+    "S30",
+    "S31",
+    "S32",
+    "S33",
+    "S34",
+    "S35",
+    "S36",
+    "S37",
+    "S38"
+  ],
+  "slides": [
+    {
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/01_S01.png",
+      "id": "S01",
+      "kind": "opening",
+      "layout_bounds": [
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            30.0,
+            756.5,
+            54.222
+          ],
+          "box": [
+            60,
+            30,
+            1544,
+            76
+          ],
+          "font_pt": 32,
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            106.0,
+            982.938,
+            33.889
+          ],
+          "box": [
+            60,
+            106,
+            1544,
+            45
+          ],
+          "font_pt": 20,
+          "id": "subtitle",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            151.0,
+            1469.82,
+            71.167
+          ],
+          "box": [
+            60,
+            151,
+            1544,
+            99
+          ],
+          "font_pt": 21,
+          "id": "message",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            273.0,
+            173.484,
+            35.583
+          ],
+          "box": [
+            82.0,
+            273,
+            1500.0,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            338.0,
+            689.125,
+            42.361
+          ],
+          "box": [
+            82.0,
+            338,
+            1500.0,
+            480
+          ],
+          "font_pt": 25,
+          "id": "group0-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            403.361,
+            1032.0,
+            42.361
+          ],
+          "box": [
+            82.0,
+            403.3611111111111,
+            1500.0,
+            414.6388888888889
+          ],
+          "font_pt": 25,
+          "id": "group0-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            904.0,
+            196.953,
+            30.5
+          ],
+          "box": [
+            60,
+            904,
+            1120,
+            32
+          ],
+          "font_pt": 18,
+          "id": "citations",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1190.0,
+            904.0,
+            298.5,
+            30.5
+          ],
+          "box": [
+            1190,
+            904,
+            414,
+            32
+          ],
+          "font_pt": 18,
+          "id": "identity",
+          "kind": "text"
+        }
+      ],
+      "number": 1,
+      "pixel_sha256": "c9ee251df49e7e74ac2707f402a6a2ead310937acf35ee346e03f9475e294d81",
+      "sha256": "4c38b5a4e4d6dfc7e7d55d94cd90659b6107150be1eaf742cf40e60dbc7883fd"
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/02_S02.png",
+      "id": "S02",
+      "kind": "concept",
+      "layout_bounds": [
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            30.0,
+            756.5,
+            54.222
+          ],
+          "box": [
+            60,
+            30,
+            1544,
+            76
+          ],
+          "font_pt": 32,
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            106.0,
+            1053.172,
+            33.889
+          ],
+          "box": [
+            60,
+            106,
+            1544,
+            45
+          ],
+          "font_pt": 20,
+          "id": "subtitle",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            151.0,
+            1085.234,
+            35.583
+          ],
+          "box": [
+            60,
+            151,
+            1544,
+            99
+          ],
+          "font_pt": 21,
+          "id": "message",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            273.0,
+            173.484,
+            35.583
+          ],
+          "box": [
+            82.0,
+            273,
+            1500.0,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            338.0,
+            831.734,
+            42.361
+          ],
+          "box": [
+            82.0,
+            338,
+            1500.0,
+            480
+          ],
+          "font_pt": 25,
+          "id": "group0-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            403.361,
+            757.5,
+            42.361
+          ],
+          "box": [
+            82.0,
+            403.3611111111111,
+            1500.0,
+            414.6388888888889
+          ],
+          "font_pt": 25,
+          "id": "group0-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            468.722,
+            900.438,
+            42.361
+          ],
+          "box": [
+            82.0,
+            468.7222222222222,
+            1500.0,
+            349.2777777777778
+          ],
+          "font_pt": 25,
+          "id": "group0-item2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            904.0,
+            196.953,
+            30.5
+          ],
+          "box": [
+            60,
+            904,
+            1120,
+            32
+          ],
+          "font_pt": 18,
+          "id": "citations",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1190.0,
+            904.0,
+            298.5,
+            30.5
+          ],
+          "box": [
+            1190,
+            904,
+            414,
+            32
+          ],
+          "font_pt": 18,
+          "id": "identity",
+          "kind": "text"
+        }
+      ],
+      "number": 2,
+      "pixel_sha256": "41bf7cf4015bb879b511df6606e60fc8aaa99dde15973f5298d199d36921f1ec",
+      "sha256": "b711f27287d2df60d44cdaef9ec9a9be8c4ac3cae054c90df15539bd8934befb"
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/03_S03.png",
+      "id": "S03",
+      "kind": "concept",
+      "layout_bounds": [
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            30.0,
+            1088.383,
+            54.222
+          ],
+          "box": [
+            60,
+            30,
+            1544,
+            76
+          ],
+          "font_pt": 32,
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            106.0,
+            959.891,
+            33.889
+          ],
+          "box": [
+            60,
+            106,
+            1544,
+            45
+          ],
+          "font_pt": 20,
+          "id": "subtitle",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            151.0,
+            625.0,
+            35.583
+          ],
+          "box": [
+            60,
+            151,
+            1544,
+            99
+          ],
+          "font_pt": 21,
+          "id": "message",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            273.0,
+            173.484,
+            35.583
+          ],
+          "box": [
+            82.0,
+            273,
+            1500.0,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            338.0,
+            678.391,
+            42.361
+          ],
+          "box": [
+            82.0,
+            338,
+            1500.0,
+            480
+          ],
+          "font_pt": 25,
+          "id": "group0-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            403.361,
+            760.125,
+            42.361
+          ],
+          "box": [
+            82.0,
+            403.3611111111111,
+            1500.0,
+            414.6388888888889
+          ],
+          "font_pt": 25,
+          "id": "group0-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            468.722,
+            840.969,
+            42.361
+          ],
+          "box": [
+            82.0,
+            468.7222222222222,
+            1500.0,
+            349.2777777777778
+          ],
+          "font_pt": 25,
+          "id": "group0-item2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            534.083,
+            699.5,
+            42.361
+          ],
+          "box": [
+            82.0,
+            534.0833333333333,
+            1500.0,
+            283.91666666666674
+          ],
+          "font_pt": 25,
+          "id": "group0-item3",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            904.0,
+            302.953,
+            30.5
+          ],
+          "box": [
+            60,
+            904,
+            1120,
+            32
+          ],
+          "font_pt": 18,
+          "id": "citations",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1190.0,
+            904.0,
+            298.5,
+            30.5
+          ],
+          "box": [
+            1190,
+            904,
+            414,
+            32
+          ],
+          "font_pt": 18,
+          "id": "identity",
+          "kind": "text"
+        }
+      ],
+      "number": 3,
+      "pixel_sha256": "729a4c5931f647ac509cb8953564207d7be33b1f5a107751d26d1a7c990ac483",
+      "sha256": "c2532c7645a21b66b75027a1e02ee8d02911d84f70b6d0c6dfec88af1d53a6a8"
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/04_S04.png",
+      "id": "S04",
+      "kind": "concept",
+      "layout_bounds": [
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            30.0,
+            989.0,
+            54.222
+          ],
+          "box": [
+            60,
+            30,
+            1544,
+            76
+          ],
+          "font_pt": 32,
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            106.0,
+            896.391,
+            33.889
+          ],
+          "box": [
+            60,
+            106,
+            1544,
+            45
+          ],
+          "font_pt": 20,
+          "id": "subtitle",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            151.0,
+            1117.0,
+            35.583
+          ],
+          "box": [
+            60,
+            151,
+            1544,
+            99
+          ],
+          "font_pt": 21,
+          "id": "message",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            273.0,
+            173.484,
+            35.583
+          ],
+          "box": [
+            82.0,
+            273,
+            710.5,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            338.0,
+            544.367,
+            33.889
+          ],
+          "box": [
+            82.0,
+            338,
+            710.5,
+            480
+          ],
+          "font_pt": 20,
+          "id": "group0-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            394.889,
+            671.375,
+            33.889
+          ],
+          "box": [
+            82.0,
+            394.8888888888889,
+            710.5,
+            423.1111111111111
+          ],
+          "font_pt": 20,
+          "id": "group0-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            451.778,
+            659.008,
+            33.889
+          ],
+          "box": [
+            82.0,
+            451.7777777777778,
+            710.5,
+            366.2222222222222
+          ],
+          "font_pt": 20,
+          "id": "group0-item2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            871.5,
+            273.0,
+            97.625,
+            35.583
+          ],
+          "box": [
+            871.5,
+            273,
+            710.5,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            871.5,
+            338.0,
+            100.5,
+            35.583
+          ],
+          "box": [
+            871.5,
+            338,
+            710.5,
+            480
+          ],
+          "font_pt": 21,
+          "id": "group1-item0-term",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            871.5,
+            382.583,
+            579.156,
+            33.889
+          ],
+          "box": [
+            871.5,
+            382.58333333333337,
+            710.5,
+            435.41666666666663
+          ],
+          "font_pt": 20,
+          "id": "group1-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            871.5,
+            439.472,
+            96.5,
+            35.583
+          ],
+          "box": [
+            871.5,
+            439.4722222222223,
+            710.5,
+            378.5277777777777
+          ],
+          "font_pt": 21,
+          "id": "group1-item1-term",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            871.5,
+            484.056,
+            672.641,
+            33.889
+          ],
+          "box": [
+            871.5,
+            484.0555555555556,
+            710.5,
+            333.9444444444444
+          ],
+          "font_pt": 20,
+          "id": "group1-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            871.5,
+            540.944,
+            93.5,
+            35.583
+          ],
+          "box": [
+            871.5,
+            540.9444444444445,
+            710.5,
+            277.05555555555554
+          ],
+          "font_pt": 21,
+          "id": "group1-item2-term",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            871.5,
+            585.528,
+            607.391,
+            67.778
+          ],
+          "box": [
+            871.5,
+            585.5277777777778,
+            710.5,
+            232.47222222222217
+          ],
+          "font_pt": 20,
+          "id": "group1-item2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            904.0,
+            300.953,
+            30.5
+          ],
+          "box": [
+            60,
+            904,
+            1120,
+            32
+          ],
+          "font_pt": 18,
+          "id": "citations",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1190.0,
+            904.0,
+            298.5,
+            30.5
+          ],
+          "box": [
+            1190,
+            904,
+            414,
+            32
+          ],
+          "font_pt": 18,
+          "id": "identity",
+          "kind": "text"
+        }
+      ],
+      "number": 4,
+      "pixel_sha256": "d41d0a15d34ccdbc8aacec6af0ff6fcad0ed3736336cdb2ccee2681a5f9f244b",
+      "sha256": "4ef5aa1cb48e3e8e3e2f46c79fe42b0e5415fa3c640dfbcba583d469464cb1c9"
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/05_S05.png",
+      "id": "S05",
+      "kind": "intro",
+      "layout_bounds": [
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            30.0,
+            1202.5,
+            54.222
+          ],
+          "box": [
+            60,
+            30,
+            1544,
+            76
+          ],
+          "font_pt": 32,
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            106.0,
+            778.672,
+            33.889
+          ],
+          "box": [
+            60,
+            106,
+            1544,
+            45
+          ],
+          "font_pt": 20,
+          "id": "subtitle",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            151.0,
+            1031.0,
+            35.583
+          ],
+          "box": [
+            60,
+            151,
+            1544,
+            99
+          ],
+          "font_pt": 21,
+          "id": "message",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            273.0,
+            97.625,
+            35.583
+          ],
+          "box": [
+            82.0,
+            273,
+            447.3333333333333,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            338.0,
+            187.0,
+            35.583
+          ],
+          "box": [
+            82.0,
+            338,
+            447.3333333333333,
+            480
+          ],
+          "font_pt": 21,
+          "id": "group0-item0-term",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            382.583,
+            372.0,
+            67.778
+          ],
+          "box": [
+            82.0,
+            382.58333333333337,
+            447.3333333333333,
+            435.41666666666663
+          ],
+          "font_pt": 20,
+          "id": "group0-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            473.361,
+            192.0,
+            35.583
+          ],
+          "box": [
+            82.0,
+            473.36111111111114,
+            447.3333333333333,
+            344.63888888888886
+          ],
+          "font_pt": 21,
+          "id": "group0-item1-term",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            517.944,
+            433.898,
+            67.778
+          ],
+          "box": [
+            82.0,
+            517.9444444444445,
+            447.3333333333333,
+            300.05555555555554
+          ],
+          "font_pt": 20,
+          "id": "group0-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            608.722,
+            241.0,
+            35.583
+          ],
+          "box": [
+            82.0,
+            608.7222222222222,
+            447.3333333333333,
+            209.27777777777783
+          ],
+          "font_pt": 21,
+          "id": "group0-item2-term",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            653.306,
+            406.398,
+            67.778
+          ],
+          "box": [
+            82.0,
+            653.3055555555554,
+            447.3333333333333,
+            164.69444444444457
+          ],
+          "font_pt": 20,
+          "id": "group0-item2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            608.333,
+            273.0,
+            187.5,
+            35.583
+          ],
+          "box": [
+            608.3333333333333,
+            273,
+            447.3333333333333,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            608.333,
+            338.0,
+            368.5,
+            67.778
+          ],
+          "box": [
+            608.3333333333333,
+            338,
+            447.3333333333333,
+            480
+          ],
+          "font_pt": 20,
+          "id": "group1-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            608.333,
+            428.778,
+            369.195,
+            67.778
+          ],
+          "box": [
+            608.3333333333333,
+            428.7777777777778,
+            447.3333333333333,
+            389.2222222222222
+          ],
+          "font_pt": 20,
+          "id": "group1-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1134.667,
+            273.0,
+            253.5,
+            35.583
+          ],
+          "box": [
+            1134.6666666666665,
+            273,
+            447.3333333333333,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1134.667,
+            338.0,
+            355.0,
+            101.667
+          ],
+          "box": [
+            1134.6666666666665,
+            338,
+            447.3333333333333,
+            480
+          ],
+          "font_pt": 20,
+          "id": "group2-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1134.667,
+            462.667,
+            439.391,
+            67.778
+          ],
+          "box": [
+            1134.6666666666665,
+            462.66666666666663,
+            447.3333333333333,
+            355.33333333333337
+          ],
+          "font_pt": 20,
+          "id": "group2-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            904.0,
+            288.953,
+            30.5
+          ],
+          "box": [
+            60,
+            904,
+            1120,
+            32
+          ],
+          "font_pt": 18,
+          "id": "citations",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1190.0,
+            904.0,
+            298.5,
+            30.5
+          ],
+          "box": [
+            1190,
+            904,
+            414,
+            32
+          ],
+          "font_pt": 18,
+          "id": "identity",
+          "kind": "text"
+        }
+      ],
+      "number": 5,
+      "pixel_sha256": "97bf285babbc6e385d16c294b9f6c6e54f778d66615897e984262517a64a5c51",
+      "sha256": "5b063ac63d84a936f2997f52f5b23d81ea2340e1a6b682cd917afb11d069fcf0"
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/06_S06.png",
+      "id": "S06",
+      "kind": "figure",
+      "layout_bounds": [
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            13.0,
+            1061.0,
+            47.444
+          ],
+          "box": [
+            60,
+            13,
+            1544,
+            51
+          ],
+          "font_pt": 28,
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            64.0,
+            751.406,
+            30.5
+          ],
+          "box": [
+            60,
+            64,
+            1544,
+            34
+          ],
+          "font_pt": 18,
+          "id": "subtitle",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            98.0,
+            1050.094,
+            30.5
+          ],
+          "box": [
+            60,
+            98,
+            1544,
+            59
+          ],
+          "font_pt": 18,
+          "id": "message",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            0.0,
+            157.0,
+            1664.0,
+            680.0
+          ],
+          "box": [
+            0,
+            157,
+            1664,
+            680
+          ],
+          "id": "fig07",
+          "kind": "image"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            842.0,
+            1501.664,
+            30.5
+          ],
+          "box": [
+            60,
+            842,
+            1544,
+            62
+          ],
+          "font_pt": 18,
+          "id": "caption",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            904.0,
+            162.453,
+            30.5
+          ],
+          "box": [
+            60,
+            904,
+            1120,
+            32
+          ],
+          "font_pt": 18,
+          "id": "citations",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1190.0,
+            904.0,
+            298.5,
+            30.5
+          ],
+          "box": [
+            1190,
+            904,
+            414,
+            32
+          ],
+          "font_pt": 18,
+          "id": "identity",
+          "kind": "text"
+        }
+      ],
+      "number": 6,
+      "pixel_sha256": "7e9455ec74064446339598e640095e739c8836a78a4925c122a388fce0f16a5c",
+      "sha256": "b88eae24b93ba514879b2f679dfc3fe95f5adabf9acfdde5d0c42a5cd79b99e5"
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/07_S07.png",
+      "id": "S07",
+      "kind": "results",
+      "layout_bounds": [
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            30.0,
+            1207.5,
+            54.222
+          ],
+          "box": [
+            60,
+            30,
+            1544,
+            76
+          ],
+          "font_pt": 32,
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            106.0,
+            840.75,
+            33.889
+          ],
+          "box": [
+            60,
+            106,
+            1544,
+            45
+          ],
+          "font_pt": 20,
+          "id": "subtitle",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            151.0,
+            1108.0,
+            35.583
+          ],
+          "box": [
+            60,
+            151,
+            1544,
+            99
+          ],
+          "font_pt": 21,
+          "id": "message",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            273.0,
+            173.484,
+            35.583
+          ],
+          "box": [
+            82.0,
+            273,
+            1500.0,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            338.0,
+            756.969,
+            42.361
+          ],
+          "box": [
+            82.0,
+            338,
+            1500.0,
+            480
+          ],
+          "font_pt": 25,
+          "id": "group0-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            403.361,
+            898.0,
+            42.361
+          ],
+          "box": [
+            82.0,
+            403.3611111111111,
+            1500.0,
+            414.6388888888889
+          ],
+          "font_pt": 25,
+          "id": "group0-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            468.722,
+            875.734,
+            42.361
+          ],
+          "box": [
+            82.0,
+            468.7222222222222,
+            1500.0,
+            349.2777777777778
+          ],
+          "font_pt": 25,
+          "id": "group0-item2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            904.0,
+            281.078,
+            30.5
+          ],
+          "box": [
+            60,
+            904,
+            1120,
+            32
+          ],
+          "font_pt": 18,
+          "id": "citations",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1190.0,
+            904.0,
+            298.5,
+            30.5
+          ],
+          "box": [
+            1190,
+            904,
+            414,
+            32
+          ],
+          "font_pt": 18,
+          "id": "identity",
+          "kind": "text"
+        }
+      ],
+      "number": 7,
+      "pixel_sha256": "540798b4b18fbfcbad925a84c4b1118f511ee8601ef17b58cf2539926fe73deb",
+      "sha256": "d677f8792a682dfa28dc5d06a8d00250733307b14f75d5cbb72b8c8f658c2e07"
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/08_S08.png",
+      "id": "S08",
+      "kind": "intro",
+      "layout_bounds": [
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            30.0,
+            1132.5,
+            54.222
+          ],
+          "box": [
+            60,
+            30,
+            1544,
+            76
+          ],
+          "font_pt": 32,
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            106.0,
+            591.688,
+            33.889
+          ],
+          "box": [
+            60,
+            106,
+            1544,
+            45
+          ],
+          "font_pt": 20,
+          "id": "subtitle",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            151.0,
+            1269.0,
+            35.583
+          ],
+          "box": [
+            60,
+            151,
+            1544,
+            99
+          ],
+          "font_pt": 21,
+          "id": "message",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            273.0,
+            97.625,
+            35.583
+          ],
+          "box": [
+            82.0,
+            273,
+            447.3333333333333,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            338.0,
+            96.0,
+            35.583
+          ],
+          "box": [
+            82.0,
+            338,
+            447.3333333333333,
+            480
+          ],
+          "font_pt": 21,
+          "id": "group0-item0-term",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            382.583,
+            366.891,
+            67.778
+          ],
+          "box": [
+            82.0,
+            382.58333333333337,
+            447.3333333333333,
+            435.41666666666663
+          ],
+          "font_pt": 20,
+          "id": "group0-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            473.361,
+            196.5,
+            35.583
+          ],
+          "box": [
+            82.0,
+            473.36111111111114,
+            447.3333333333333,
+            344.63888888888886
+          ],
+          "font_pt": 21,
+          "id": "group0-item1-term",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            517.944,
+            431.891,
+            67.778
+          ],
+          "box": [
+            82.0,
+            517.9444444444445,
+            447.3333333333333,
+            300.05555555555554
+          ],
+          "font_pt": 20,
+          "id": "group0-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            608.722,
+            223.5,
+            35.583
+          ],
+          "box": [
+            82.0,
+            608.7222222222222,
+            447.3333333333333,
+            209.27777777777783
+          ],
+          "font_pt": 21,
+          "id": "group0-item2-term",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            653.306,
+            411.5,
+            67.778
+          ],
+          "box": [
+            82.0,
+            653.3055555555554,
+            447.3333333333333,
+            164.69444444444457
+          ],
+          "font_pt": 20,
+          "id": "group0-item2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            608.333,
+            273.0,
+            187.5,
+            35.583
+          ],
+          "box": [
+            608.3333333333333,
+            273,
+            447.3333333333333,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            608.333,
+            338.0,
+            350.891,
+            67.778
+          ],
+          "box": [
+            608.3333333333333,
+            338,
+            447.3333333333333,
+            480
+          ],
+          "font_pt": 20,
+          "id": "group1-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            608.333,
+            428.778,
+            411.391,
+            67.778
+          ],
+          "box": [
+            608.3333333333333,
+            428.7777777777778,
+            447.3333333333333,
+            389.2222222222222
+          ],
+          "font_pt": 20,
+          "id": "group1-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1134.667,
+            273.0,
+            253.5,
+            35.583
+          ],
+          "box": [
+            1134.6666666666665,
+            273,
+            447.3333333333333,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1134.667,
+            338.0,
+            389.891,
+            67.778
+          ],
+          "box": [
+            1134.6666666666665,
+            338,
+            447.3333333333333,
+            480
+          ],
+          "font_pt": 20,
+          "id": "group2-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1134.667,
+            428.778,
+            392.891,
+            67.778
+          ],
+          "box": [
+            1134.6666666666665,
+            428.7777777777778,
+            447.3333333333333,
+            389.2222222222222
+          ],
+          "font_pt": 20,
+          "id": "group2-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            904.0,
+            293.133,
+            30.5
+          ],
+          "box": [
+            60,
+            904,
+            1120,
+            32
+          ],
+          "font_pt": 18,
+          "id": "citations",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1190.0,
+            904.0,
+            298.5,
+            30.5
+          ],
+          "box": [
+            1190,
+            904,
+            414,
+            32
+          ],
+          "font_pt": 18,
+          "id": "identity",
+          "kind": "text"
+        }
+      ],
+      "number": 8,
+      "pixel_sha256": "38fd66dec410b67663bb32e13f9206bdccaa481c1d3354190ab1592513785b4f",
+      "sha256": "ecb096772c7493ef6f84aac3375cd7ce086249d3e335574dcd15fed41836d5b6"
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/09_S09.png",
+      "id": "S09",
+      "kind": "figure",
+      "layout_bounds": [
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            13.0,
+            1094.0,
+            47.444
+          ],
+          "box": [
+            60,
+            13,
+            1544,
+            51
+          ],
+          "font_pt": 28,
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            64.0,
+            742.359,
+            30.5
+          ],
+          "box": [
+            60,
+            64,
+            1544,
+            34
+          ],
+          "font_pt": 18,
+          "id": "subtitle",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            98.0,
+            497.0,
+            30.5
+          ],
+          "box": [
+            60,
+            98,
+            1544,
+            59
+          ],
+          "font_pt": 18,
+          "id": "message",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            0.0,
+            157.0,
+            1664.0,
+            680.0
+          ],
+          "box": [
+            0,
+            157,
+            1664,
+            680
+          ],
+          "id": "fig01",
+          "kind": "image"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            842.0,
+            1354.516,
+            30.5
+          ],
+          "box": [
+            60,
+            842,
+            1544,
+            62
+          ],
+          "font_pt": 18,
+          "id": "caption",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            904.0,
+            440.133,
+            30.5
+          ],
+          "box": [
+            60,
+            904,
+            1120,
+            32
+          ],
+          "font_pt": 18,
+          "id": "citations",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1190.0,
+            904.0,
+            298.5,
+            30.5
+          ],
+          "box": [
+            1190,
+            904,
+            414,
+            32
+          ],
+          "font_pt": 18,
+          "id": "identity",
+          "kind": "text"
+        }
+      ],
+      "number": 9,
+      "pixel_sha256": "feb638f56680c91b3d768f151e9970f33fffb644164d9fe16f48aa5d44c7e135",
+      "sha256": "191b47eae2180c22c369eae38ae4833d4a1d6bd0190aa05bd856e8c7954fbf3d"
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/10_S10.png",
+      "id": "S10",
+      "kind": "results",
+      "layout_bounds": [
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            30.0,
+            1061.5,
+            54.222
+          ],
+          "box": [
+            60,
+            30,
+            1544,
+            76
+          ],
+          "font_pt": 32,
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            106.0,
+            817.062,
+            33.889
+          ],
+          "box": [
+            60,
+            106,
+            1544,
+            45
+          ],
+          "font_pt": 20,
+          "id": "subtitle",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            151.0,
+            862.5,
+            35.583
+          ],
+          "box": [
+            60,
+            151,
+            1544,
+            99
+          ],
+          "font_pt": 21,
+          "id": "message",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            273.0,
+            173.484,
+            35.583
+          ],
+          "box": [
+            82.0,
+            273,
+            1500.0,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            338.0,
+            545.734,
+            42.361
+          ],
+          "box": [
+            82.0,
+            338,
+            1500.0,
+            480
+          ],
+          "font_pt": 25,
+          "id": "group0-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            403.361,
+            712.125,
+            42.361
+          ],
+          "box": [
+            82.0,
+            403.3611111111111,
+            1500.0,
+            414.6388888888889
+          ],
+          "font_pt": 25,
+          "id": "group0-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            468.722,
+            821.281,
+            42.361
+          ],
+          "box": [
+            82.0,
+            468.7222222222222,
+            1500.0,
+            349.2777777777778
+          ],
+          "font_pt": 25,
+          "id": "group0-item2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            904.0,
+            290.453,
+            30.5
+          ],
+          "box": [
+            60,
+            904,
+            1120,
+            32
+          ],
+          "font_pt": 18,
+          "id": "citations",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1190.0,
+            904.0,
+            314.5,
+            30.5
+          ],
+          "box": [
+            1190,
+            904,
+            414,
+            32
+          ],
+          "font_pt": 18,
+          "id": "identity",
+          "kind": "text"
+        }
+      ],
+      "number": 10,
+      "pixel_sha256": "e40ee2f52ee66bdcaa7a7b448835050cc74e969e6bd7745e7fba6c92032e8f98",
+      "sha256": "a2f12f79e52c5c0f503b8b654c01275c0b3cebf8045655573781df7d99f10d95"
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/11_S11.png",
+      "id": "S11",
+      "kind": "intro",
+      "layout_bounds": [
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            30.0,
+            1239.5,
+            54.222
+          ],
+          "box": [
+            60,
+            30,
+            1544,
+            76
+          ],
+          "font_pt": 32,
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            106.0,
+            514.406,
+            33.889
+          ],
+          "box": [
+            60,
+            106,
+            1544,
+            45
+          ],
+          "font_pt": 20,
+          "id": "subtitle",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            151.0,
+            1298.0,
+            35.583
+          ],
+          "box": [
+            60,
+            151,
+            1544,
+            99
+          ],
+          "font_pt": 21,
+          "id": "message",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            273.0,
+            97.625,
+            35.583
+          ],
+          "box": [
+            82.0,
+            273,
+            447.3333333333333,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            338.0,
+            254.5,
+            35.583
+          ],
+          "box": [
+            82.0,
+            338,
+            447.3333333333333,
+            480
+          ],
+          "font_pt": 21,
+          "id": "group0-item0-term",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            382.583,
+            397.641,
+            67.778
+          ],
+          "box": [
+            82.0,
+            382.58333333333337,
+            447.3333333333333,
+            435.41666666666663
+          ],
+          "font_pt": 20,
+          "id": "group0-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            473.361,
+            123.0,
+            35.583
+          ],
+          "box": [
+            82.0,
+            473.36111111111114,
+            447.3333333333333,
+            344.63888888888886
+          ],
+          "font_pt": 21,
+          "id": "group0-item1-term",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            517.944,
+            428.508,
+            67.778
+          ],
+          "box": [
+            82.0,
+            517.9444444444445,
+            447.3333333333333,
+            300.05555555555554
+          ],
+          "font_pt": 20,
+          "id": "group0-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            608.722,
+            79.0,
+            35.583
+          ],
+          "box": [
+            82.0,
+            608.7222222222222,
+            447.3333333333333,
+            209.27777777777783
+          ],
+          "font_pt": 21,
+          "id": "group0-item2-term",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            653.306,
+            410.508,
+            101.667
+          ],
+          "box": [
+            82.0,
+            653.3055555555554,
+            447.3333333333333,
+            164.69444444444457
+          ],
+          "font_pt": 20,
+          "id": "group0-item2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            608.333,
+            273.0,
+            187.5,
+            35.583
+          ],
+          "box": [
+            608.3333333333333,
+            273,
+            447.3333333333333,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            608.333,
+            338.0,
+            434.641,
+            67.778
+          ],
+          "box": [
+            608.3333333333333,
+            338,
+            447.3333333333333,
+            480
+          ],
+          "font_pt": 20,
+          "id": "group1-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            608.333,
+            428.778,
+            349.125,
+            67.778
+          ],
+          "box": [
+            608.3333333333333,
+            428.7777777777778,
+            447.3333333333333,
+            389.2222222222222
+          ],
+          "font_pt": 20,
+          "id": "group1-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1134.667,
+            273.0,
+            253.5,
+            35.583
+          ],
+          "box": [
+            1134.6666666666665,
+            273,
+            447.3333333333333,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1134.667,
+            338.0,
+            439.516,
+            67.778
+          ],
+          "box": [
+            1134.6666666666665,
+            338,
+            447.3333333333333,
+            480
+          ],
+          "font_pt": 20,
+          "id": "group2-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1134.667,
+            428.778,
+            412.891,
+            67.778
+          ],
+          "box": [
+            1134.6666666666665,
+            428.7777777777778,
+            447.3333333333333,
+            389.2222222222222
+          ],
+          "font_pt": 20,
+          "id": "group2-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            904.0,
+            219.953,
+            30.5
+          ],
+          "box": [
+            60,
+            904,
+            1120,
+            32
+          ],
+          "font_pt": 18,
+          "id": "citations",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1190.0,
+            904.0,
+            314.5,
+            30.5
+          ],
+          "box": [
+            1190,
+            904,
+            414,
+            32
+          ],
+          "font_pt": 18,
+          "id": "identity",
+          "kind": "text"
+        }
+      ],
+      "number": 11,
+      "pixel_sha256": "9ba0ba826bbe89e769697cae6e193534583f19710dda1ddaf59570b923940345",
+      "sha256": "54c31001d75bc76115da3f615e5d4a96bc6feab323043bf7207375c5f2a9777c"
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/12_S12.png",
+      "id": "S12",
+      "kind": "figure",
+      "layout_bounds": [
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            13.0,
+            977.5,
+            47.444
+          ],
+          "box": [
+            60,
+            13,
+            1544,
+            51
+          ],
+          "font_pt": 28,
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            64.0,
+            662.375,
+            30.5
+          ],
+          "box": [
+            60,
+            64,
+            1544,
+            34
+          ],
+          "font_pt": 18,
+          "id": "subtitle",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            98.0,
+            831.438,
+            30.5
+          ],
+          "box": [
+            60,
+            98,
+            1544,
+            59
+          ],
+          "font_pt": 18,
+          "id": "message",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            0.0,
+            157.0,
+            1664.0,
+            680.0
+          ],
+          "box": [
+            0,
+            157,
+            1664,
+            680
+          ],
+          "id": "fig02",
+          "kind": "image"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            842.0,
+            1157.758,
+            30.5
+          ],
+          "box": [
+            60,
+            842,
+            1544,
+            62
+          ],
+          "font_pt": 18,
+          "id": "caption",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            904.0,
+            162.453,
+            30.5
+          ],
+          "box": [
+            60,
+            904,
+            1120,
+            32
+          ],
+          "font_pt": 18,
+          "id": "citations",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1190.0,
+            904.0,
+            314.5,
+            30.5
+          ],
+          "box": [
+            1190,
+            904,
+            414,
+            32
+          ],
+          "font_pt": 18,
+          "id": "identity",
+          "kind": "text"
+        }
+      ],
+      "number": 12,
+      "pixel_sha256": "6cd4da661158c070e2100be563966c43d308b0bbef940d7d1765628c2d6fc024",
+      "sha256": "abc02187ab5daefbcd83d7e4628085f8e7b52b0b2fc840788065b4206347d946"
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/13_S13.png",
+      "id": "S13",
+      "kind": "results",
+      "layout_bounds": [
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            30.0,
+            1057.219,
+            54.222
+          ],
+          "box": [
+            60,
+            30,
+            1544,
+            76
+          ],
+          "font_pt": 32,
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            106.0,
+            840.25,
+            33.889
+          ],
+          "box": [
+            60,
+            106,
+            1544,
+            45
+          ],
+          "font_pt": 20,
+          "id": "subtitle",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            151.0,
+            969.0,
+            35.583
+          ],
+          "box": [
+            60,
+            151,
+            1544,
+            99
+          ],
+          "font_pt": 21,
+          "id": "message",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            273.0,
+            173.484,
+            35.583
+          ],
+          "box": [
+            82.0,
+            273,
+            1500.0,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            338.0,
+            675.891,
+            42.361
+          ],
+          "box": [
+            82.0,
+            338,
+            1500.0,
+            480
+          ],
+          "font_pt": 25,
+          "id": "group0-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            403.361,
+            829.625,
+            42.361
+          ],
+          "box": [
+            82.0,
+            403.3611111111111,
+            1500.0,
+            414.6388888888889
+          ],
+          "font_pt": 25,
+          "id": "group0-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            468.722,
+            982.57,
+            42.361
+          ],
+          "box": [
+            82.0,
+            468.7222222222222,
+            1500.0,
+            349.2777777777778
+          ],
+          "font_pt": 25,
+          "id": "group0-item2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            904.0,
+            267.453,
+            30.5
+          ],
+          "box": [
+            60,
+            904,
+            1120,
+            32
+          ],
+          "font_pt": 18,
+          "id": "citations",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1190.0,
+            904.0,
+            314.5,
+            30.5
+          ],
+          "box": [
+            1190,
+            904,
+            414,
+            32
+          ],
+          "font_pt": 18,
+          "id": "identity",
+          "kind": "text"
+        }
+      ],
+      "number": 13,
+      "pixel_sha256": "51fb110d0861a7d2fbaf2ca6d9693dd4c680430d513425fb18523cf2a602a08c",
+      "sha256": "6799c48f136382f6eeef70c467e19c6e98a98a9c25c1612adecc0ed9329fde7e"
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/14_S14.png",
+      "id": "S14",
+      "kind": "intro",
+      "layout_bounds": [
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            30.0,
+            1407.0,
+            54.222
+          ],
+          "box": [
+            60,
+            30,
+            1544,
+            76
+          ],
+          "font_pt": 32,
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            106.0,
+            628.898,
+            33.889
+          ],
+          "box": [
+            60,
+            106,
+            1544,
+            45
+          ],
+          "font_pt": 20,
+          "id": "subtitle",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            151.0,
+            1472.0,
+            35.583
+          ],
+          "box": [
+            60,
+            151,
+            1544,
+            99
+          ],
+          "font_pt": 21,
+          "id": "message",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            273.0,
+            97.625,
+            35.583
+          ],
+          "box": [
+            82.0,
+            273,
+            447.3333333333333,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            338.0,
+            68.0,
+            35.583
+          ],
+          "box": [
+            82.0,
+            338,
+            447.3333333333333,
+            480
+          ],
+          "font_pt": 21,
+          "id": "group0-item0-term",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            382.583,
+            303.0,
+            101.667
+          ],
+          "box": [
+            82.0,
+            382.58333333333337,
+            447.3333333333333,
+            435.41666666666663
+          ],
+          "font_pt": 20,
+          "id": "group0-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            507.25,
+            76.5,
+            35.583
+          ],
+          "box": [
+            82.0,
+            507.25,
+            447.3333333333333,
+            310.75
+          ],
+          "font_pt": 21,
+          "id": "group0-item1-term",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            551.833,
+            347.0,
+            101.667
+          ],
+          "box": [
+            82.0,
+            551.8333333333333,
+            447.3333333333333,
+            266.16666666666674
+          ],
+          "font_pt": 20,
+          "id": "group0-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            676.5,
+            175.219,
+            35.583
+          ],
+          "box": [
+            82.0,
+            676.4999999999999,
+            447.3333333333333,
+            141.5000000000001
+          ],
+          "font_pt": 21,
+          "id": "group0-item2-term",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            721.083,
+            411.891,
+            67.778
+          ],
+          "box": [
+            82.0,
+            721.0833333333333,
+            447.3333333333333,
+            96.91666666666674
+          ],
+          "font_pt": 20,
+          "id": "group0-item2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            608.333,
+            273.0,
+            187.5,
+            35.583
+          ],
+          "box": [
+            608.3333333333333,
+            273,
+            447.3333333333333,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            608.333,
+            338.0,
+            447.258,
+            67.778
+          ],
+          "box": [
+            608.3333333333333,
+            338,
+            447.3333333333333,
+            480
+          ],
+          "font_pt": 20,
+          "id": "group1-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            608.333,
+            428.778,
+            364.391,
+            67.778
+          ],
+          "box": [
+            608.3333333333333,
+            428.7777777777778,
+            447.3333333333333,
+            389.2222222222222
+          ],
+          "font_pt": 20,
+          "id": "group1-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1134.667,
+            273.0,
+            253.5,
+            35.583
+          ],
+          "box": [
+            1134.6666666666665,
+            273,
+            447.3333333333333,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1134.667,
+            338.0,
+            408.398,
+            67.778
+          ],
+          "box": [
+            1134.6666666666665,
+            338,
+            447.3333333333333,
+            480
+          ],
+          "font_pt": 20,
+          "id": "group2-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1134.667,
+            428.778,
+            384.398,
+            67.778
+          ],
+          "box": [
+            1134.6666666666665,
+            428.7777777777778,
+            447.3333333333333,
+            389.2222222222222
+          ],
+          "font_pt": 20,
+          "id": "group2-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            904.0,
+            219.953,
+            30.5
+          ],
+          "box": [
+            60,
+            904,
+            1120,
+            32
+          ],
+          "font_pt": 18,
+          "id": "citations",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1190.0,
+            904.0,
+            314.5,
+            30.5
+          ],
+          "box": [
+            1190,
+            904,
+            414,
+            32
+          ],
+          "font_pt": 18,
+          "id": "identity",
+          "kind": "text"
+        }
+      ],
+      "number": 14,
+      "pixel_sha256": "69463cc4f092ffaa48123df7a9158f69ac660599339c411b8837f34fe8e7d7dd",
+      "sha256": "060699fb393925334836228b2f289d50c500d043b511ce471a75b8e06f168b79"
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/15_S15.png",
+      "id": "S15",
+      "kind": "figure",
+      "layout_bounds": [
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            13.0,
+            1197.0,
+            47.444
+          ],
+          "box": [
+            60,
+            13,
+            1544,
+            51
+          ],
+          "font_pt": 28,
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            64.0,
+            541.703,
+            30.5
+          ],
+          "box": [
+            60,
+            64,
+            1544,
+            34
+          ],
+          "font_pt": 18,
+          "id": "subtitle",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            98.0,
+            887.5,
+            30.5
+          ],
+          "box": [
+            60,
+            98,
+            1544,
+            59
+          ],
+          "font_pt": 18,
+          "id": "message",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            0.0,
+            157.0,
+            1664.0,
+            680.0
+          ],
+          "box": [
+            0,
+            157,
+            1664,
+            680
+          ],
+          "id": "fig03",
+          "kind": "image"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            842.0,
+            1442.312,
+            30.5
+          ],
+          "box": [
+            60,
+            842,
+            1544,
+            62
+          ],
+          "font_pt": 18,
+          "id": "caption",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            904.0,
+            162.453,
+            30.5
+          ],
+          "box": [
+            60,
+            904,
+            1120,
+            32
+          ],
+          "font_pt": 18,
+          "id": "citations",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1190.0,
+            904.0,
+            314.5,
+            30.5
+          ],
+          "box": [
+            1190,
+            904,
+            414,
+            32
+          ],
+          "font_pt": 18,
+          "id": "identity",
+          "kind": "text"
+        }
+      ],
+      "number": 15,
+      "pixel_sha256": "32a38e8be3959df6023d87ab12c6e954c97a3b0ead5118b3fa56934a4d8b6a79",
+      "sha256": "f4e1c6ad18cc0b620e0b1b7403a792525795685d8aedb95f7025a3d97a82f032"
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/16_S16.png",
+      "id": "S16",
+      "kind": "results",
+      "layout_bounds": [
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            30.0,
+            1273.0,
+            54.222
+          ],
+          "box": [
+            60,
+            30,
+            1544,
+            76
+          ],
+          "font_pt": 32,
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            106.0,
+            779.406,
+            33.889
+          ],
+          "box": [
+            60,
+            106,
+            1544,
+            45
+          ],
+          "font_pt": 20,
+          "id": "subtitle",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            151.0,
+            625.0,
+            35.583
+          ],
+          "box": [
+            60,
+            151,
+            1544,
+            99
+          ],
+          "font_pt": 21,
+          "id": "message",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            273.0,
+            173.484,
+            35.583
+          ],
+          "box": [
+            82.0,
+            273,
+            1500.0,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            338.0,
+            1001.328,
+            42.361
+          ],
+          "box": [
+            82.0,
+            338,
+            1500.0,
+            480
+          ],
+          "font_pt": 25,
+          "id": "group0-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            403.361,
+            721.578,
+            42.361
+          ],
+          "box": [
+            82.0,
+            403.3611111111111,
+            1500.0,
+            414.6388888888889
+          ],
+          "font_pt": 25,
+          "id": "group0-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            468.722,
+            995.984,
+            42.361
+          ],
+          "box": [
+            82.0,
+            468.7222222222222,
+            1500.0,
+            349.2777777777778
+          ],
+          "font_pt": 25,
+          "id": "group0-item2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            904.0,
+            245.453,
+            30.5
+          ],
+          "box": [
+            60,
+            904,
+            1120,
+            32
+          ],
+          "font_pt": 18,
+          "id": "citations",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1190.0,
+            904.0,
+            314.5,
+            30.5
+          ],
+          "box": [
+            1190,
+            904,
+            414,
+            32
+          ],
+          "font_pt": 18,
+          "id": "identity",
+          "kind": "text"
+        }
+      ],
+      "number": 16,
+      "pixel_sha256": "dbad3a7eeb2280ca918b982bcf1412d9cb7260f4dfae9bc5683de95de7ca79f6",
+      "sha256": "6c12bd9cb4bb9db0b773980efcfb10f96dee966f0c80e3fe3cfd1f6b4c004c0d"
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/17_S17.png",
+      "id": "S17",
+      "kind": "intro",
+      "layout_bounds": [
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            30.0,
+            1175.5,
+            54.222
+          ],
+          "box": [
+            60,
+            30,
+            1544,
+            76
+          ],
+          "font_pt": 32,
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            106.0,
+            601.016,
+            33.889
+          ],
+          "box": [
+            60,
+            106,
+            1544,
+            45
+          ],
+          "font_pt": 20,
+          "id": "subtitle",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            151.0,
+            986.0,
+            35.583
+          ],
+          "box": [
+            60,
+            151,
+            1544,
+            99
+          ],
+          "font_pt": 21,
+          "id": "message",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            273.0,
+            97.625,
+            35.583
+          ],
+          "box": [
+            82.0,
+            273,
+            447.3333333333333,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            338.0,
+            102.5,
+            35.583
+          ],
+          "box": [
+            82.0,
+            338,
+            447.3333333333333,
+            480
+          ],
+          "font_pt": 21,
+          "id": "group0-item0-term",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            382.583,
+            351.789,
+            101.667
+          ],
+          "box": [
+            82.0,
+            382.58333333333337,
+            447.3333333333333,
+            435.41666666666663
+          ],
+          "font_pt": 20,
+          "id": "group0-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            507.25,
+            284.0,
+            35.583
+          ],
+          "box": [
+            82.0,
+            507.25,
+            447.3333333333333,
+            310.75
+          ],
+          "font_pt": 21,
+          "id": "group0-item1-term",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            551.833,
+            395.391,
+            67.778
+          ],
+          "box": [
+            82.0,
+            551.8333333333333,
+            447.3333333333333,
+            266.16666666666674
+          ],
+          "font_pt": 20,
+          "id": "group0-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            642.611,
+            256.797,
+            35.583
+          ],
+          "box": [
+            82.0,
+            642.6111111111111,
+            447.3333333333333,
+            175.3888888888889
+          ],
+          "font_pt": 21,
+          "id": "group0-item2-term",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            687.194,
+            414.508,
+            67.778
+          ],
+          "box": [
+            82.0,
+            687.1944444444443,
+            447.3333333333333,
+            130.80555555555566
+          ],
+          "font_pt": 20,
+          "id": "group0-item2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            608.333,
+            273.0,
+            187.5,
+            35.583
+          ],
+          "box": [
+            608.3333333333333,
+            273,
+            447.3333333333333,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            608.333,
+            338.0,
+            351.172,
+            101.667
+          ],
+          "box": [
+            608.3333333333333,
+            338,
+            447.3333333333333,
+            480
+          ],
+          "font_pt": 20,
+          "id": "group1-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            608.333,
+            462.667,
+            326.391,
+            67.778
+          ],
+          "box": [
+            608.3333333333333,
+            462.66666666666663,
+            447.3333333333333,
+            355.33333333333337
+          ],
+          "font_pt": 20,
+          "id": "group1-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1134.667,
+            273.0,
+            253.5,
+            35.583
+          ],
+          "box": [
+            1134.6666666666665,
+            273,
+            447.3333333333333,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1134.667,
+            338.0,
+            435.398,
+            67.778
+          ],
+          "box": [
+            1134.6666666666665,
+            338,
+            447.3333333333333,
+            480
+          ],
+          "font_pt": 20,
+          "id": "group2-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1134.667,
+            428.778,
+            394.367,
+            67.778
+          ],
+          "box": [
+            1134.6666666666665,
+            428.7777777777778,
+            447.3333333333333,
+            389.2222222222222
+          ],
+          "font_pt": 20,
+          "id": "group2-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            904.0,
+            235.953,
+            30.5
+          ],
+          "box": [
+            60,
+            904,
+            1120,
+            32
+          ],
+          "font_pt": 18,
+          "id": "citations",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1190.0,
+            904.0,
+            314.5,
+            30.5
+          ],
+          "box": [
+            1190,
+            904,
+            414,
+            32
+          ],
+          "font_pt": 18,
+          "id": "identity",
+          "kind": "text"
+        }
+      ],
+      "number": 17,
+      "pixel_sha256": "a8306e687f4cdbd994603bd8055cc7610d3ddff0c9e6d0fc9eaeecb8b3f23950",
+      "sha256": "8d36d0d5ceacf3038c9441e9450e3b6663932de8e4b44109c41d96ec5a93be30"
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/18_S18.png",
+      "id": "S18",
+      "kind": "figure",
+      "layout_bounds": [
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            13.0,
+            1121.0,
+            47.444
+          ],
+          "box": [
+            60,
+            13,
+            1544,
+            51
+          ],
+          "font_pt": 28,
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            64.0,
+            506.812,
+            30.5
+          ],
+          "box": [
+            60,
+            64,
+            1544,
+            34
+          ],
+          "font_pt": 18,
+          "id": "subtitle",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            98.0,
+            963.0,
+            30.5
+          ],
+          "box": [
+            60,
+            98,
+            1544,
+            59
+          ],
+          "font_pt": 18,
+          "id": "message",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            0.0,
+            157.0,
+            1664.0,
+            680.0
+          ],
+          "box": [
+            0,
+            157,
+            1664,
+            680
+          ],
+          "id": "fig04",
+          "kind": "image"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            842.0,
+            1165.047,
+            30.5
+          ],
+          "box": [
+            60,
+            842,
+            1544,
+            62
+          ],
+          "font_pt": 18,
+          "id": "caption",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            904.0,
+            162.453,
+            30.5
+          ],
+          "box": [
+            60,
+            904,
+            1120,
+            32
+          ],
+          "font_pt": 18,
+          "id": "citations",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1190.0,
+            904.0,
+            314.5,
+            30.5
+          ],
+          "box": [
+            1190,
+            904,
+            414,
+            32
+          ],
+          "font_pt": 18,
+          "id": "identity",
+          "kind": "text"
+        }
+      ],
+      "number": 18,
+      "pixel_sha256": "785b3fba0dc2ed57bc769770a0584a4d0b26391a809b4d9cadef4738f31762ab",
+      "sha256": "4e984f8852c275bce67b5ea458d96b82b62717c4f5fc394e899790780fbeae49"
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/19_S19.png",
+      "id": "S19",
+      "kind": "results",
+      "layout_bounds": [
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            30.0,
+            1321.5,
+            54.222
+          ],
+          "box": [
+            60,
+            30,
+            1544,
+            76
+          ],
+          "font_pt": 32,
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            106.0,
+            886.75,
+            33.889
+          ],
+          "box": [
+            60,
+            106,
+            1544,
+            45
+          ],
+          "font_pt": 20,
+          "id": "subtitle",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            151.0,
+            741.0,
+            35.583
+          ],
+          "box": [
+            60,
+            151,
+            1544,
+            99
+          ],
+          "font_pt": 21,
+          "id": "message",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            273.0,
+            173.484,
+            35.583
+          ],
+          "box": [
+            82.0,
+            273,
+            1500.0,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            338.0,
+            735.938,
+            42.361
+          ],
+          "box": [
+            82.0,
+            338,
+            1500.0,
+            480
+          ],
+          "font_pt": 25,
+          "id": "group0-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            403.361,
+            1034.172,
+            42.361
+          ],
+          "box": [
+            82.0,
+            403.3611111111111,
+            1500.0,
+            414.6388888888889
+          ],
+          "font_pt": 25,
+          "id": "group0-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            468.722,
+            1027.328,
+            42.361
+          ],
+          "box": [
+            82.0,
+            468.7222222222222,
+            1500.0,
+            349.2777777777778
+          ],
+          "font_pt": 25,
+          "id": "group0-item2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            904.0,
+            238.953,
+            30.5
+          ],
+          "box": [
+            60,
+            904,
+            1120,
+            32
+          ],
+          "font_pt": 18,
+          "id": "citations",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1190.0,
+            904.0,
+            314.5,
+            30.5
+          ],
+          "box": [
+            1190,
+            904,
+            414,
+            32
+          ],
+          "font_pt": 18,
+          "id": "identity",
+          "kind": "text"
+        }
+      ],
+      "number": 19,
+      "pixel_sha256": "fa9f82a86d8736fc6e1bfa54325e183dee15074f3baa6b0fc16dd70eb09e6522",
+      "sha256": "2d7f4d5d5879eda690547dbb89b7da19d3a7420b3b60fc7f06c90071fe2fc10a"
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/20_S20.png",
+      "id": "S20",
+      "kind": "intro",
+      "layout_bounds": [
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            30.0,
+            1224.5,
+            54.222
+          ],
+          "box": [
+            60,
+            30,
+            1544,
+            76
+          ],
+          "font_pt": 32,
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            106.0,
+            740.781,
+            33.889
+          ],
+          "box": [
+            60,
+            106,
+            1544,
+            45
+          ],
+          "font_pt": 20,
+          "id": "subtitle",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            151.0,
+            1258.0,
+            35.583
+          ],
+          "box": [
+            60,
+            151,
+            1544,
+            99
+          ],
+          "font_pt": 21,
+          "id": "message",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            273.0,
+            97.625,
+            35.583
+          ],
+          "box": [
+            82.0,
+            273,
+            447.3333333333333,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            338.0,
+            190.0,
+            35.583
+          ],
+          "box": [
+            82.0,
+            338,
+            447.3333333333333,
+            480
+          ],
+          "font_pt": 21,
+          "id": "group0-item0-term",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            382.583,
+            381.0,
+            67.778
+          ],
+          "box": [
+            82.0,
+            382.58333333333337,
+            447.3333333333333,
+            435.41666666666663
+          ],
+          "font_pt": 20,
+          "id": "group0-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            473.361,
+            64.0,
+            35.583
+          ],
+          "box": [
+            82.0,
+            473.36111111111114,
+            447.3333333333333,
+            344.63888888888886
+          ],
+          "font_pt": 21,
+          "id": "group0-item1-term",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            517.944,
+            353.008,
+            67.778
+          ],
+          "box": [
+            82.0,
+            517.9444444444445,
+            447.3333333333333,
+            300.05555555555554
+          ],
+          "font_pt": 20,
+          "id": "group0-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            608.722,
+            70.0,
+            35.583
+          ],
+          "box": [
+            82.0,
+            608.7222222222222,
+            447.3333333333333,
+            209.27777777777783
+          ],
+          "font_pt": 21,
+          "id": "group0-item2-term",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            653.306,
+            416.398,
+            33.889
+          ],
+          "box": [
+            82.0,
+            653.3055555555554,
+            447.3333333333333,
+            164.69444444444457
+          ],
+          "font_pt": 20,
+          "id": "group0-item2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            608.333,
+            273.0,
+            187.5,
+            35.583
+          ],
+          "box": [
+            608.3333333333333,
+            273,
+            447.3333333333333,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            608.333,
+            338.0,
+            421.0,
+            67.778
+          ],
+          "box": [
+            608.3333333333333,
+            338,
+            447.3333333333333,
+            480
+          ],
+          "font_pt": 20,
+          "id": "group1-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            608.333,
+            428.778,
+            390.5,
+            67.778
+          ],
+          "box": [
+            608.3333333333333,
+            428.7777777777778,
+            447.3333333333333,
+            389.2222222222222
+          ],
+          "font_pt": 20,
+          "id": "group1-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1134.667,
+            273.0,
+            253.5,
+            35.583
+          ],
+          "box": [
+            1134.6666666666665,
+            273,
+            447.3333333333333,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1134.667,
+            338.0,
+            358.898,
+            67.778
+          ],
+          "box": [
+            1134.6666666666665,
+            338,
+            447.3333333333333,
+            480
+          ],
+          "font_pt": 20,
+          "id": "group2-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1134.667,
+            428.778,
+            416.5,
+            67.778
+          ],
+          "box": [
+            1134.6666666666665,
+            428.7777777777778,
+            447.3333333333333,
+            389.2222222222222
+          ],
+          "font_pt": 20,
+          "id": "group2-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            904.0,
+            262.953,
+            30.5
+          ],
+          "box": [
+            60,
+            904,
+            1120,
+            32
+          ],
+          "font_pt": 18,
+          "id": "citations",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1190.0,
+            904.0,
+            314.5,
+            30.5
+          ],
+          "box": [
+            1190,
+            904,
+            414,
+            32
+          ],
+          "font_pt": 18,
+          "id": "identity",
+          "kind": "text"
+        }
+      ],
+      "number": 20,
+      "pixel_sha256": "b29153f5b2c84ea9f5861af72061603ead5c3fa6c5ba39e45155a2e45a2cbe6c",
+      "sha256": "086a369f5adc900e726c4f8143849aa9e9f0532cd60b079ff63e3ae5f9a16370"
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/21_S21.png",
+      "id": "S21",
+      "kind": "figure",
+      "layout_bounds": [
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            13.0,
+            1129.0,
+            47.444
+          ],
+          "box": [
+            60,
+            13,
+            1544,
+            51
+          ],
+          "font_pt": 28,
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            64.0,
+            828.0,
+            30.5
+          ],
+          "box": [
+            60,
+            64,
+            1544,
+            34
+          ],
+          "font_pt": 18,
+          "id": "subtitle",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            98.0,
+            1465.0,
+            30.5
+          ],
+          "box": [
+            60,
+            98,
+            1544,
+            59
+          ],
+          "font_pt": 18,
+          "id": "message",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            0.0,
+            157.0,
+            1664.0,
+            680.0
+          ],
+          "box": [
+            0,
+            157,
+            1664,
+            680
+          ],
+          "id": "fig05",
+          "kind": "image"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            842.0,
+            1210.688,
+            30.5
+          ],
+          "box": [
+            60,
+            842,
+            1544,
+            62
+          ],
+          "font_pt": 18,
+          "id": "caption",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            904.0,
+            162.453,
+            30.5
+          ],
+          "box": [
+            60,
+            904,
+            1120,
+            32
+          ],
+          "font_pt": 18,
+          "id": "citations",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1190.0,
+            904.0,
+            314.5,
+            30.5
+          ],
+          "box": [
+            1190,
+            904,
+            414,
+            32
+          ],
+          "font_pt": 18,
+          "id": "identity",
+          "kind": "text"
+        }
+      ],
+      "number": 21,
+      "pixel_sha256": "553be3608e9cc4820e1aff7adae89cc3d0951585347b6b8bc10782d3b265839e",
+      "sha256": "91c0e4a91f2d9a7aee5710dee8f696d42064eaca6fb4b6c44079769df0a8036f"
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/22_S22.png",
+      "id": "S22",
+      "kind": "results",
+      "layout_bounds": [
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            30.0,
+            1449.305,
+            54.222
+          ],
+          "box": [
+            60,
+            30,
+            1544,
+            76
+          ],
+          "font_pt": 32,
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            106.0,
+            811.391,
+            33.889
+          ],
+          "box": [
+            60,
+            106,
+            1544,
+            45
+          ],
+          "font_pt": 20,
+          "id": "subtitle",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            151.0,
+            1223.344,
+            35.583
+          ],
+          "box": [
+            60,
+            151,
+            1544,
+            99
+          ],
+          "font_pt": 21,
+          "id": "message",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            273.0,
+            173.484,
+            35.583
+          ],
+          "box": [
+            82.0,
+            273,
+            1500.0,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            338.0,
+            810.0,
+            42.361
+          ],
+          "box": [
+            82.0,
+            338,
+            1500.0,
+            480
+          ],
+          "font_pt": 25,
+          "id": "group0-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            403.361,
+            729.234,
+            42.361
+          ],
+          "box": [
+            82.0,
+            403.3611111111111,
+            1500.0,
+            414.6388888888889
+          ],
+          "font_pt": 25,
+          "id": "group0-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            468.722,
+            1024.203,
+            42.361
+          ],
+          "box": [
+            82.0,
+            468.7222222222222,
+            1500.0,
+            349.2777777777778
+          ],
+          "font_pt": 25,
+          "id": "group0-item2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            904.0,
+            262.953,
+            30.5
+          ],
+          "box": [
+            60,
+            904,
+            1120,
+            32
+          ],
+          "font_pt": 18,
+          "id": "citations",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1190.0,
+            904.0,
+            314.5,
+            30.5
+          ],
+          "box": [
+            1190,
+            904,
+            414,
+            32
+          ],
+          "font_pt": 18,
+          "id": "identity",
+          "kind": "text"
+        }
+      ],
+      "number": 22,
+      "pixel_sha256": "dc49d81017aa3063fee3a74044481a19be591c4331b9859882b637a6cab370e8",
+      "sha256": "13308eac4f3e3b892db49086a4f7f4c6fb884ef1a0378ccab4378640c1d2582b"
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/23_S23.png",
+      "id": "S23",
+      "kind": "intro",
+      "layout_bounds": [
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            30.0,
+            1165.5,
+            54.222
+          ],
+          "box": [
+            60,
+            30,
+            1544,
+            76
+          ],
+          "font_pt": 32,
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            106.0,
+            955.82,
+            33.889
+          ],
+          "box": [
+            60,
+            106,
+            1544,
+            45
+          ],
+          "font_pt": 20,
+          "id": "subtitle",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            151.0,
+            1412.5,
+            35.583
+          ],
+          "box": [
+            60,
+            151,
+            1544,
+            99
+          ],
+          "font_pt": 21,
+          "id": "message",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            273.0,
+            97.625,
+            35.583
+          ],
+          "box": [
+            82.0,
+            273,
+            447.3333333333333,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            338.0,
+            140.0,
+            35.583
+          ],
+          "box": [
+            82.0,
+            338,
+            447.3333333333333,
+            480
+          ],
+          "font_pt": 21,
+          "id": "group0-item0-term",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            382.583,
+            446.32,
+            67.778
+          ],
+          "box": [
+            82.0,
+            382.58333333333337,
+            447.3333333333333,
+            435.41666666666663
+          ],
+          "font_pt": 20,
+          "id": "group0-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            473.361,
+            282.0,
+            35.583
+          ],
+          "box": [
+            82.0,
+            473.36111111111114,
+            447.3333333333333,
+            344.63888888888886
+          ],
+          "font_pt": 21,
+          "id": "group0-item1-term",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            517.944,
+            446.391,
+            67.778
+          ],
+          "box": [
+            82.0,
+            517.9444444444445,
+            447.3333333333333,
+            300.05555555555554
+          ],
+          "font_pt": 20,
+          "id": "group0-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            608.722,
+            183.219,
+            35.583
+          ],
+          "box": [
+            82.0,
+            608.7222222222222,
+            447.3333333333333,
+            209.27777777777783
+          ],
+          "font_pt": 21,
+          "id": "group0-item2-term",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            653.306,
+            419.5,
+            67.778
+          ],
+          "box": [
+            82.0,
+            653.3055555555554,
+            447.3333333333333,
+            164.69444444444457
+          ],
+          "font_pt": 20,
+          "id": "group0-item2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            608.333,
+            273.0,
+            187.5,
+            35.583
+          ],
+          "box": [
+            608.3333333333333,
+            273,
+            447.3333333333333,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            608.333,
+            338.0,
+            402.281,
+            101.667
+          ],
+          "box": [
+            608.3333333333333,
+            338,
+            447.3333333333333,
+            480
+          ],
+          "font_pt": 20,
+          "id": "group1-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            608.333,
+            462.667,
+            424.289,
+            67.778
+          ],
+          "box": [
+            608.3333333333333,
+            462.66666666666663,
+            447.3333333333333,
+            355.33333333333337
+          ],
+          "font_pt": 20,
+          "id": "group1-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1134.667,
+            273.0,
+            253.5,
+            35.583
+          ],
+          "box": [
+            1134.6666666666665,
+            273,
+            447.3333333333333,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1134.667,
+            338.0,
+            423.297,
+            67.778
+          ],
+          "box": [
+            1134.6666666666665,
+            338,
+            447.3333333333333,
+            480
+          ],
+          "font_pt": 20,
+          "id": "group2-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1134.667,
+            428.778,
+            443.789,
+            67.778
+          ],
+          "box": [
+            1134.6666666666665,
+            428.7777777777778,
+            447.3333333333333,
+            389.2222222222222
+          ],
+          "font_pt": 20,
+          "id": "group2-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            904.0,
+            254.016,
+            30.5
+          ],
+          "box": [
+            60,
+            904,
+            1120,
+            32
+          ],
+          "font_pt": 18,
+          "id": "citations",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1190.0,
+            904.0,
+            314.5,
+            30.5
+          ],
+          "box": [
+            1190,
+            904,
+            414,
+            32
+          ],
+          "font_pt": 18,
+          "id": "identity",
+          "kind": "text"
+        }
+      ],
+      "number": 23,
+      "pixel_sha256": "2ab3bcf703e27570f03209409bf4725b7bf0092f38a72b567f5f2b1df66d6e60",
+      "sha256": "acad35a07010ebd14651566055ae1f8a0b611bf8f88135dcc327700d7f54e626"
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/24_S24.png",
+      "id": "S24",
+      "kind": "figure",
+      "layout_bounds": [
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            13.0,
+            1321.5,
+            47.444
+          ],
+          "box": [
+            60,
+            13,
+            1544,
+            51
+          ],
+          "font_pt": 28,
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            64.0,
+            967.406,
+            30.5
+          ],
+          "box": [
+            60,
+            64,
+            1544,
+            34
+          ],
+          "font_pt": 18,
+          "id": "subtitle",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            98.0,
+            857.828,
+            30.5
+          ],
+          "box": [
+            60,
+            98,
+            1544,
+            59
+          ],
+          "font_pt": 18,
+          "id": "message",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            0.0,
+            157.0,
+            1664.0,
+            680.0
+          ],
+          "box": [
+            0,
+            157,
+            1664,
+            680
+          ],
+          "id": "fig06",
+          "kind": "image"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            842.0,
+            1416.93,
+            61.0
+          ],
+          "box": [
+            60,
+            842,
+            1544,
+            62
+          ],
+          "font_pt": 18,
+          "id": "caption",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            904.0,
+            162.453,
+            30.5
+          ],
+          "box": [
+            60,
+            904,
+            1120,
+            32
+          ],
+          "font_pt": 18,
+          "id": "citations",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1190.0,
+            904.0,
+            314.5,
+            30.5
+          ],
+          "box": [
+            1190,
+            904,
+            414,
+            32
+          ],
+          "font_pt": 18,
+          "id": "identity",
+          "kind": "text"
+        }
+      ],
+      "number": 24,
+      "pixel_sha256": "131168b5ceb704e5e1d4aa845e46507bd2c950309d5d94e5f2bec440505ccc13",
+      "sha256": "44e17f188846c6ec2e8798648b24a5f84dd3005c3549d5b43c094b769e1cb5bf"
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/25_S25.png",
+      "id": "S25",
+      "kind": "results",
+      "layout_bounds": [
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            30.0,
+            1200.164,
+            54.222
+          ],
+          "box": [
+            60,
+            30,
+            1544,
+            76
+          ],
+          "font_pt": 32,
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            106.0,
+            885.062,
+            33.889
+          ],
+          "box": [
+            60,
+            106,
+            1544,
+            45
+          ],
+          "font_pt": 20,
+          "id": "subtitle",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            151.0,
+            625.0,
+            35.583
+          ],
+          "box": [
+            60,
+            151,
+            1544,
+            99
+          ],
+          "font_pt": 21,
+          "id": "message",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            273.0,
+            173.484,
+            35.583
+          ],
+          "box": [
+            82.0,
+            273,
+            1500.0,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            338.0,
+            987.172,
+            42.361
+          ],
+          "box": [
+            82.0,
+            338,
+            1500.0,
+            480
+          ],
+          "font_pt": 25,
+          "id": "group0-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            403.361,
+            845.234,
+            42.361
+          ],
+          "box": [
+            82.0,
+            403.3611111111111,
+            1500.0,
+            414.6388888888889
+          ],
+          "font_pt": 25,
+          "id": "group0-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            468.722,
+            1068.484,
+            42.361
+          ],
+          "box": [
+            82.0,
+            468.7222222222222,
+            1500.0,
+            349.2777777777778
+          ],
+          "font_pt": 25,
+          "id": "group0-item2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            904.0,
+            288.516,
+            30.5
+          ],
+          "box": [
+            60,
+            904,
+            1120,
+            32
+          ],
+          "font_pt": 18,
+          "id": "citations",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1190.0,
+            904.0,
+            314.5,
+            30.5
+          ],
+          "box": [
+            1190,
+            904,
+            414,
+            32
+          ],
+          "font_pt": 18,
+          "id": "identity",
+          "kind": "text"
+        }
+      ],
+      "number": 25,
+      "pixel_sha256": "cf160b6807d3cb8f47c6601a406cfeccd6df04071898f5c2949e83c66597fdf6",
+      "sha256": "68b87a6a49bc48e3662ae748f3a24550bcbcbcbcca16df3f64c71d14b18551ea"
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/26_S26.png",
+      "id": "S26",
+      "kind": "concept",
+      "layout_bounds": [
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            30.0,
+            995.164,
+            54.222
+          ],
+          "box": [
+            60,
+            30,
+            1544,
+            76
+          ],
+          "font_pt": 32,
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            106.0,
+            818.352,
+            33.889
+          ],
+          "box": [
+            60,
+            106,
+            1544,
+            45
+          ],
+          "font_pt": 20,
+          "id": "subtitle",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            151.0,
+            822.484,
+            35.583
+          ],
+          "box": [
+            60,
+            151,
+            1544,
+            99
+          ],
+          "font_pt": 21,
+          "id": "message",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            273.0,
+            173.484,
+            35.583
+          ],
+          "box": [
+            82.0,
+            273,
+            1500.0,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            338.0,
+            1146.0,
+            42.361
+          ],
+          "box": [
+            82.0,
+            338,
+            1500.0,
+            480
+          ],
+          "font_pt": 25,
+          "id": "group0-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            403.361,
+            945.328,
+            42.361
+          ],
+          "box": [
+            82.0,
+            403.3611111111111,
+            1500.0,
+            414.6388888888889
+          ],
+          "font_pt": 25,
+          "id": "group0-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            468.722,
+            904.203,
+            42.361
+          ],
+          "box": [
+            82.0,
+            468.7222222222222,
+            1500.0,
+            349.2777777777778
+          ],
+          "font_pt": 25,
+          "id": "group0-item2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            904.0,
+            326.414,
+            30.5
+          ],
+          "box": [
+            60,
+            904,
+            1120,
+            32
+          ],
+          "font_pt": 18,
+          "id": "citations",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1190.0,
+            904.0,
+            314.5,
+            30.5
+          ],
+          "box": [
+            1190,
+            904,
+            414,
+            32
+          ],
+          "font_pt": 18,
+          "id": "identity",
+          "kind": "text"
+        }
+      ],
+      "number": 26,
+      "pixel_sha256": "bb934fe45679d5051ae303d31892ca1b019d61769d73be8ed7e2016c3f167fd2",
+      "sha256": "05fed0a56811916939af552f968ab101945a534c81e0233f032607aa364e74ba"
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/27_S27.png",
+      "id": "S27",
+      "kind": "intro",
+      "layout_bounds": [
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            30.0,
+            1205.5,
+            54.222
+          ],
+          "box": [
+            60,
+            30,
+            1544,
+            76
+          ],
+          "font_pt": 32,
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            106.0,
+            695.289,
+            33.889
+          ],
+          "box": [
+            60,
+            106,
+            1544,
+            45
+          ],
+          "font_pt": 20,
+          "id": "subtitle",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            151.0,
+            1168.344,
+            35.583
+          ],
+          "box": [
+            60,
+            151,
+            1544,
+            99
+          ],
+          "font_pt": 21,
+          "id": "message",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            273.0,
+            97.625,
+            35.583
+          ],
+          "box": [
+            82.0,
+            273,
+            447.3333333333333,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            338.0,
+            337.5,
+            35.583
+          ],
+          "box": [
+            82.0,
+            338,
+            447.3333333333333,
+            480
+          ],
+          "font_pt": 21,
+          "id": "group0-item0-term",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            382.583,
+            361.516,
+            67.778
+          ],
+          "box": [
+            82.0,
+            382.58333333333337,
+            447.3333333333333,
+            435.41666666666663
+          ],
+          "font_pt": 20,
+          "id": "group0-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            473.361,
+            328.0,
+            35.583
+          ],
+          "box": [
+            82.0,
+            473.36111111111114,
+            447.3333333333333,
+            344.63888888888886
+          ],
+          "font_pt": 21,
+          "id": "group0-item1-term",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            517.944,
+            393.695,
+            67.778
+          ],
+          "box": [
+            82.0,
+            517.9444444444445,
+            447.3333333333333,
+            300.05555555555554
+          ],
+          "font_pt": 20,
+          "id": "group0-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            608.722,
+            177.5,
+            35.583
+          ],
+          "box": [
+            82.0,
+            608.7222222222222,
+            447.3333333333333,
+            209.27777777777783
+          ],
+          "font_pt": 21,
+          "id": "group0-item2-term",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            653.306,
+            389.5,
+            67.778
+          ],
+          "box": [
+            82.0,
+            653.3055555555554,
+            447.3333333333333,
+            164.69444444444457
+          ],
+          "font_pt": 20,
+          "id": "group0-item2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            608.333,
+            273.0,
+            187.5,
+            35.583
+          ],
+          "box": [
+            608.3333333333333,
+            273,
+            447.3333333333333,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            608.333,
+            338.0,
+            410.32,
+            101.667
+          ],
+          "box": [
+            608.3333333333333,
+            338,
+            447.3333333333333,
+            480
+          ],
+          "font_pt": 20,
+          "id": "group1-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            608.333,
+            462.667,
+            436.0,
+            67.778
+          ],
+          "box": [
+            608.3333333333333,
+            462.66666666666663,
+            447.3333333333333,
+            355.33333333333337
+          ],
+          "font_pt": 20,
+          "id": "group1-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1134.667,
+            273.0,
+            253.5,
+            35.583
+          ],
+          "box": [
+            1134.6666666666665,
+            273,
+            447.3333333333333,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1134.667,
+            338.0,
+            434.391,
+            67.778
+          ],
+          "box": [
+            1134.6666666666665,
+            338,
+            447.3333333333333,
+            480
+          ],
+          "font_pt": 20,
+          "id": "group2-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1134.667,
+            428.778,
+            390.75,
+            67.778
+          ],
+          "box": [
+            1134.6666666666665,
+            428.7777777777778,
+            447.3333333333333,
+            389.2222222222222
+          ],
+          "font_pt": 20,
+          "id": "group2-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            904.0,
+            165.453,
+            30.5
+          ],
+          "box": [
+            60,
+            904,
+            1120,
+            32
+          ],
+          "font_pt": 18,
+          "id": "citations",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1190.0,
+            904.0,
+            314.5,
+            30.5
+          ],
+          "box": [
+            1190,
+            904,
+            414,
+            32
+          ],
+          "font_pt": 18,
+          "id": "identity",
+          "kind": "text"
+        }
+      ],
+      "number": 27,
+      "pixel_sha256": "0104e90ef9ec96e8614f2ef12b42ccce9ad2de6d5e9e46dedad520ffdd4b3f08",
+      "sha256": "9df2a8f1a336b88996f78392318be2d19676afdb420875563800842473af1d06"
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/28_S28.png",
+      "id": "S28",
+      "kind": "figure",
+      "layout_bounds": [
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            13.0,
+            1098.0,
+            47.444
+          ],
+          "box": [
+            60,
+            13,
+            1544,
+            51
+          ],
+          "font_pt": 28,
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            64.0,
+            868.844,
+            30.5
+          ],
+          "box": [
+            60,
+            64,
+            1544,
+            34
+          ],
+          "font_pt": 18,
+          "id": "subtitle",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            98.0,
+            1332.0,
+            30.5
+          ],
+          "box": [
+            60,
+            98,
+            1544,
+            59
+          ],
+          "font_pt": 18,
+          "id": "message",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            0.0,
+            157.0,
+            1664.0,
+            680.0
+          ],
+          "box": [
+            0,
+            157,
+            1664,
+            680
+          ],
+          "id": "fig08",
+          "kind": "image"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            842.0,
+            1490.375,
+            61.0
+          ],
+          "box": [
+            60,
+            842,
+            1544,
+            62
+          ],
+          "font_pt": 18,
+          "id": "caption",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            904.0,
+            349.57,
+            30.5
+          ],
+          "box": [
+            60,
+            904,
+            1120,
+            32
+          ],
+          "font_pt": 18,
+          "id": "citations",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1190.0,
+            904.0,
+            314.5,
+            30.5
+          ],
+          "box": [
+            1190,
+            904,
+            414,
+            32
+          ],
+          "font_pt": 18,
+          "id": "identity",
+          "kind": "text"
+        }
+      ],
+      "number": 28,
+      "pixel_sha256": "15e7bb6f31ea24b0c6cfe458e5023e04c46b62facdbf9334eb34515c2f457c5e",
+      "sha256": "b2d8c545810e42ea4f8e32f02ba2ffc81834d85e3aa5bd07f19c5135aa4384dc"
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/29_S29.png",
+      "id": "S29",
+      "kind": "results",
+      "layout_bounds": [
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            30.0,
+            1219.5,
+            54.222
+          ],
+          "box": [
+            60,
+            30,
+            1544,
+            76
+          ],
+          "font_pt": 32,
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            106.0,
+            1011.609,
+            33.889
+          ],
+          "box": [
+            60,
+            106,
+            1544,
+            45
+          ],
+          "font_pt": 20,
+          "id": "subtitle",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            151.0,
+            1444.102,
+            35.583
+          ],
+          "box": [
+            60,
+            151,
+            1544,
+            99
+          ],
+          "font_pt": 21,
+          "id": "message",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            273.0,
+            173.484,
+            35.583
+          ],
+          "box": [
+            82.0,
+            273,
+            1500.0,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            338.0,
+            910.234,
+            42.361
+          ],
+          "box": [
+            82.0,
+            338,
+            1500.0,
+            480
+          ],
+          "font_pt": 25,
+          "id": "group0-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            403.361,
+            1091.062,
+            42.361
+          ],
+          "box": [
+            82.0,
+            403.3611111111111,
+            1500.0,
+            414.6388888888889
+          ],
+          "font_pt": 25,
+          "id": "group0-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            468.722,
+            834.859,
+            42.361
+          ],
+          "box": [
+            82.0,
+            468.7222222222222,
+            1500.0,
+            349.2777777777778
+          ],
+          "font_pt": 25,
+          "id": "group0-item2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            534.083,
+            965.0,
+            42.361
+          ],
+          "box": [
+            82.0,
+            534.0833333333333,
+            1500.0,
+            283.91666666666674
+          ],
+          "font_pt": 25,
+          "id": "group0-item3",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            904.0,
+            292.953,
+            30.5
+          ],
+          "box": [
+            60,
+            904,
+            1120,
+            32
+          ],
+          "font_pt": 18,
+          "id": "citations",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1190.0,
+            904.0,
+            314.5,
+            30.5
+          ],
+          "box": [
+            1190,
+            904,
+            414,
+            32
+          ],
+          "font_pt": 18,
+          "id": "identity",
+          "kind": "text"
+        }
+      ],
+      "number": 29,
+      "pixel_sha256": "c743dd16a121421c5caeff5c620257a49d046ae39529c61c6c3b39401dc5cf4a",
+      "sha256": "ad1eb5d0ebde3fdcf65c89e374d26fea5efde99d482fe137779606b0420a62c5"
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/30_S30.png",
+      "id": "S30",
+      "kind": "intro",
+      "layout_bounds": [
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            30.0,
+            1170.0,
+            54.222
+          ],
+          "box": [
+            60,
+            30,
+            1544,
+            76
+          ],
+          "font_pt": 32,
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            106.0,
+            714.781,
+            33.889
+          ],
+          "box": [
+            60,
+            106,
+            1544,
+            45
+          ],
+          "font_pt": 20,
+          "id": "subtitle",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            151.0,
+            1400.0,
+            35.583
+          ],
+          "box": [
+            60,
+            151,
+            1544,
+            99
+          ],
+          "font_pt": 21,
+          "id": "message",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            273.0,
+            97.625,
+            35.583
+          ],
+          "box": [
+            82.0,
+            273,
+            447.3333333333333,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            338.0,
+            271.0,
+            35.583
+          ],
+          "box": [
+            82.0,
+            338,
+            447.3333333333333,
+            480
+          ],
+          "font_pt": 21,
+          "id": "group0-item0-term",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            382.583,
+            402.891,
+            67.778
+          ],
+          "box": [
+            82.0,
+            382.58333333333337,
+            447.3333333333333,
+            435.41666666666663
+          ],
+          "font_pt": 20,
+          "id": "group0-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            473.361,
+            237.0,
+            35.583
+          ],
+          "box": [
+            82.0,
+            473.36111111111114,
+            447.3333333333333,
+            344.63888888888886
+          ],
+          "font_pt": 21,
+          "id": "group0-item1-term",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            517.944,
+            401.5,
+            67.778
+          ],
+          "box": [
+            82.0,
+            517.9444444444445,
+            447.3333333333333,
+            300.05555555555554
+          ],
+          "font_pt": 20,
+          "id": "group0-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            608.722,
+            262.0,
+            35.583
+          ],
+          "box": [
+            82.0,
+            608.7222222222222,
+            447.3333333333333,
+            209.27777777777783
+          ],
+          "font_pt": 21,
+          "id": "group0-item2-term",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            653.306,
+            391.5,
+            101.667
+          ],
+          "box": [
+            82.0,
+            653.3055555555554,
+            447.3333333333333,
+            164.69444444444457
+          ],
+          "font_pt": 20,
+          "id": "group0-item2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            608.333,
+            273.0,
+            187.5,
+            35.583
+          ],
+          "box": [
+            608.3333333333333,
+            273,
+            447.3333333333333,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            608.333,
+            338.0,
+            391.016,
+            101.667
+          ],
+          "box": [
+            608.3333333333333,
+            338,
+            447.3333333333333,
+            480
+          ],
+          "font_pt": 20,
+          "id": "group1-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            608.333,
+            462.667,
+            417.008,
+            67.778
+          ],
+          "box": [
+            608.3333333333333,
+            462.66666666666663,
+            447.3333333333333,
+            355.33333333333337
+          ],
+          "font_pt": 20,
+          "id": "group1-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1134.667,
+            273.0,
+            253.5,
+            35.583
+          ],
+          "box": [
+            1134.6666666666665,
+            273,
+            447.3333333333333,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1134.667,
+            338.0,
+            388.891,
+            67.778
+          ],
+          "box": [
+            1134.6666666666665,
+            338,
+            447.3333333333333,
+            480
+          ],
+          "font_pt": 20,
+          "id": "group2-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1134.667,
+            428.778,
+            440.703,
+            67.778
+          ],
+          "box": [
+            1134.6666666666665,
+            428.7777777777778,
+            447.3333333333333,
+            389.2222222222222
+          ],
+          "font_pt": 20,
+          "id": "group2-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            904.0,
+            279.953,
+            30.5
+          ],
+          "box": [
+            60,
+            904,
+            1120,
+            32
+          ],
+          "font_pt": 18,
+          "id": "citations",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1190.0,
+            904.0,
+            314.5,
+            30.5
+          ],
+          "box": [
+            1190,
+            904,
+            414,
+            32
+          ],
+          "font_pt": 18,
+          "id": "identity",
+          "kind": "text"
+        }
+      ],
+      "number": 30,
+      "pixel_sha256": "1a02681e96891235ac411fdff623802dc51527944b42c07af827189535bb7ad6",
+      "sha256": "12994d0c2a778798b4b036f163ab26b313865efcd896f211603c081031753346"
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/31_S31.png",
+      "id": "S31",
+      "kind": "figure",
+      "layout_bounds": [
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            13.0,
+            1321.0,
+            47.444
+          ],
+          "box": [
+            60,
+            13,
+            1544,
+            51
+          ],
+          "font_pt": 28,
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            64.0,
+            637.086,
+            30.5
+          ],
+          "box": [
+            60,
+            64,
+            1544,
+            34
+          ],
+          "font_pt": 18,
+          "id": "subtitle",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            98.0,
+            1187.133,
+            30.5
+          ],
+          "box": [
+            60,
+            98,
+            1544,
+            59
+          ],
+          "font_pt": 18,
+          "id": "message",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            0.0,
+            157.0,
+            1664.0,
+            680.0
+          ],
+          "box": [
+            0,
+            157,
+            1664,
+            680
+          ],
+          "id": "fig09",
+          "kind": "image"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            842.0,
+            1473.297,
+            30.5
+          ],
+          "box": [
+            60,
+            842,
+            1544,
+            62
+          ],
+          "font_pt": 18,
+          "id": "caption",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            904.0,
+            188.453,
+            30.5
+          ],
+          "box": [
+            60,
+            904,
+            1120,
+            32
+          ],
+          "font_pt": 18,
+          "id": "citations",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1190.0,
+            904.0,
+            314.5,
+            30.5
+          ],
+          "box": [
+            1190,
+            904,
+            414,
+            32
+          ],
+          "font_pt": 18,
+          "id": "identity",
+          "kind": "text"
+        }
+      ],
+      "number": 31,
+      "pixel_sha256": "d1d43b5dd846d69d3562e8f95bf4120e7d1c24495604486e09a58c6e6dfcd502",
+      "sha256": "1e6fafda6be5595d55e93f7f840910ee350f90cf7e0e5b26c0495008e1192ad0"
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/32_S32.png",
+      "id": "S32",
+      "kind": "results",
+      "layout_bounds": [
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            30.0,
+            1092.5,
+            54.222
+          ],
+          "box": [
+            60,
+            30,
+            1544,
+            76
+          ],
+          "font_pt": 32,
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            106.0,
+            755.648,
+            33.889
+          ],
+          "box": [
+            60,
+            106,
+            1544,
+            45
+          ],
+          "font_pt": 20,
+          "id": "subtitle",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            151.0,
+            1247.984,
+            35.583
+          ],
+          "box": [
+            60,
+            151,
+            1544,
+            99
+          ],
+          "font_pt": 21,
+          "id": "message",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            273.0,
+            173.484,
+            35.583
+          ],
+          "box": [
+            82.0,
+            273,
+            1500.0,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            338.0,
+            696.773,
+            42.361
+          ],
+          "box": [
+            82.0,
+            338,
+            1500.0,
+            480
+          ],
+          "font_pt": 25,
+          "id": "group0-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            403.361,
+            881.0,
+            42.361
+          ],
+          "box": [
+            82.0,
+            403.3611111111111,
+            1500.0,
+            414.6388888888889
+          ],
+          "font_pt": 25,
+          "id": "group0-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            468.722,
+            975.594,
+            42.361
+          ],
+          "box": [
+            82.0,
+            468.7222222222222,
+            1500.0,
+            349.2777777777778
+          ],
+          "font_pt": 25,
+          "id": "group0-item2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            534.083,
+            895.734,
+            42.361
+          ],
+          "box": [
+            82.0,
+            534.0833333333333,
+            1500.0,
+            283.91666666666674
+          ],
+          "font_pt": 25,
+          "id": "group0-item3",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            904.0,
+            279.953,
+            30.5
+          ],
+          "box": [
+            60,
+            904,
+            1120,
+            32
+          ],
+          "font_pt": 18,
+          "id": "citations",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1190.0,
+            904.0,
+            314.5,
+            30.5
+          ],
+          "box": [
+            1190,
+            904,
+            414,
+            32
+          ],
+          "font_pt": 18,
+          "id": "identity",
+          "kind": "text"
+        }
+      ],
+      "number": 32,
+      "pixel_sha256": "b4768c5ef9a2db300d6e6f9b333c5827d3e1b30269531e5db4b7d4005daf13cb",
+      "sha256": "2297253b6019c408e8b7cbf0e1ec0e8d7fe833d33917b3e9fa7a22f5d7d06101"
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/33_S33.png",
+      "id": "S33",
+      "kind": "concept",
+      "layout_bounds": [
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            30.0,
+            1171.633,
+            54.222
+          ],
+          "box": [
+            60,
+            30,
+            1544,
+            76
+          ],
+          "font_pt": 32,
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            106.0,
+            1015.398,
+            33.889
+          ],
+          "box": [
+            60,
+            106,
+            1544,
+            45
+          ],
+          "font_pt": 20,
+          "id": "subtitle",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            151.0,
+            1303.0,
+            35.583
+          ],
+          "box": [
+            60,
+            151,
+            1544,
+            99
+          ],
+          "font_pt": 21,
+          "id": "message",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            273.0,
+            173.484,
+            35.583
+          ],
+          "box": [
+            82.0,
+            273,
+            1500.0,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            338.0,
+            1083.375,
+            42.361
+          ],
+          "box": [
+            82.0,
+            338,
+            1500.0,
+            480
+          ],
+          "font_pt": 25,
+          "id": "group0-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            403.361,
+            970.828,
+            42.361
+          ],
+          "box": [
+            82.0,
+            403.3611111111111,
+            1500.0,
+            414.6388888888889
+          ],
+          "font_pt": 25,
+          "id": "group0-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            468.722,
+            1034.125,
+            42.361
+          ],
+          "box": [
+            82.0,
+            468.7222222222222,
+            1500.0,
+            349.2777777777778
+          ],
+          "font_pt": 25,
+          "id": "group0-item2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            534.083,
+            792.125,
+            42.361
+          ],
+          "box": [
+            82.0,
+            534.0833333333333,
+            1500.0,
+            283.91666666666674
+          ],
+          "font_pt": 25,
+          "id": "group0-item3",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            904.0,
+            352.453,
+            30.5
+          ],
+          "box": [
+            60,
+            904,
+            1120,
+            32
+          ],
+          "font_pt": 18,
+          "id": "citations",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1190.0,
+            904.0,
+            314.5,
+            30.5
+          ],
+          "box": [
+            1190,
+            904,
+            414,
+            32
+          ],
+          "font_pt": 18,
+          "id": "identity",
+          "kind": "text"
+        }
+      ],
+      "number": 33,
+      "pixel_sha256": "0fc93879ca463ac5e3ab4d29e556dded5b9d61ec96b4263341e90b9b80c2c74d",
+      "sha256": "d14272f44281e4b9c969558ef6ac0095d553681d0aee45f96ff1eabb5d49dd50"
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/34_S34.png",
+      "id": "S34",
+      "kind": "concept",
+      "layout_bounds": [
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            30.0,
+            1263.422,
+            54.222
+          ],
+          "box": [
+            60,
+            30,
+            1544,
+            76
+          ],
+          "font_pt": 32,
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            106.0,
+            967.391,
+            33.889
+          ],
+          "box": [
+            60,
+            106,
+            1544,
+            45
+          ],
+          "font_pt": 20,
+          "id": "subtitle",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            151.0,
+            1496.5,
+            35.583
+          ],
+          "box": [
+            60,
+            151,
+            1544,
+            99
+          ],
+          "font_pt": 21,
+          "id": "message",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            273.0,
+            173.484,
+            35.583
+          ],
+          "box": [
+            82.0,
+            273,
+            710.5,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            338.0,
+            657.555,
+            67.778
+          ],
+          "box": [
+            82.0,
+            338,
+            710.5,
+            480
+          ],
+          "font_pt": 20,
+          "id": "group0-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            428.778,
+            705.391,
+            67.778
+          ],
+          "box": [
+            82.0,
+            428.7777777777778,
+            710.5,
+            389.2222222222222
+          ],
+          "font_pt": 20,
+          "id": "group0-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            519.556,
+            577.188,
+            67.778
+          ],
+          "box": [
+            82.0,
+            519.5555555555557,
+            710.5,
+            298.44444444444434
+          ],
+          "font_pt": 20,
+          "id": "group0-item2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            871.5,
+            273.0,
+            97.625,
+            35.583
+          ],
+          "box": [
+            871.5,
+            273,
+            710.5,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            871.5,
+            338.0,
+            274.0,
+            35.583
+          ],
+          "box": [
+            871.5,
+            338,
+            710.5,
+            480
+          ],
+          "font_pt": 21,
+          "id": "group1-item0-term",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            871.5,
+            382.583,
+            640.508,
+            67.778
+          ],
+          "box": [
+            871.5,
+            382.58333333333337,
+            710.5,
+            435.41666666666663
+          ],
+          "font_pt": 20,
+          "id": "group1-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            871.5,
+            473.361,
+            294.5,
+            35.583
+          ],
+          "box": [
+            871.5,
+            473.36111111111114,
+            710.5,
+            344.63888888888886
+          ],
+          "font_pt": 21,
+          "id": "group1-item1-term",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            871.5,
+            517.944,
+            695.281,
+            67.778
+          ],
+          "box": [
+            871.5,
+            517.9444444444445,
+            710.5,
+            300.05555555555554
+          ],
+          "font_pt": 20,
+          "id": "group1-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            904.0,
+            213.578,
+            30.5
+          ],
+          "box": [
+            60,
+            904,
+            1120,
+            32
+          ],
+          "font_pt": 18,
+          "id": "citations",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1190.0,
+            904.0,
+            314.5,
+            30.5
+          ],
+          "box": [
+            1190,
+            904,
+            414,
+            32
+          ],
+          "font_pt": 18,
+          "id": "identity",
+          "kind": "text"
+        }
+      ],
+      "number": 34,
+      "pixel_sha256": "235b9d547c3e56688fd337ac5a45568cd67333efbe0bc7943f9290180a372c49",
+      "sha256": "d75ca77fd2df36e245fffa4b106cdebcf48ef9149d7da0ac69a0e399e6794d6d"
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/35_S35.png",
+      "id": "S35",
+      "kind": "concept",
+      "layout_bounds": [
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            30.0,
+            1102.5,
+            54.222
+          ],
+          "box": [
+            60,
+            30,
+            1544,
+            76
+          ],
+          "font_pt": 32,
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            106.0,
+            1119.242,
+            33.889
+          ],
+          "box": [
+            60,
+            106,
+            1544,
+            45
+          ],
+          "font_pt": 20,
+          "id": "subtitle",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            151.0,
+            1172.844,
+            35.583
+          ],
+          "box": [
+            60,
+            151,
+            1544,
+            99
+          ],
+          "font_pt": 21,
+          "id": "message",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            273.0,
+            173.484,
+            35.583
+          ],
+          "box": [
+            82.0,
+            273,
+            710.5,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            338.0,
+            619.789,
+            67.778
+          ],
+          "box": [
+            82.0,
+            338,
+            710.5,
+            480
+          ],
+          "font_pt": 20,
+          "id": "group0-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            428.778,
+            643.461,
+            67.778
+          ],
+          "box": [
+            82.0,
+            428.7777777777778,
+            710.5,
+            389.2222222222222
+          ],
+          "font_pt": 20,
+          "id": "group0-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            519.556,
+            635.141,
+            67.778
+          ],
+          "box": [
+            82.0,
+            519.5555555555557,
+            710.5,
+            298.44444444444434
+          ],
+          "font_pt": 20,
+          "id": "group0-item2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            871.5,
+            273.0,
+            97.625,
+            35.583
+          ],
+          "box": [
+            871.5,
+            273,
+            710.5,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            871.5,
+            338.0,
+            81.523,
+            35.583
+          ],
+          "box": [
+            871.5,
+            338,
+            710.5,
+            480
+          ],
+          "font_pt": 21,
+          "id": "group1-item0-term",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            871.5,
+            382.583,
+            673.672,
+            67.778
+          ],
+          "box": [
+            871.5,
+            382.58333333333337,
+            710.5,
+            435.41666666666663
+          ],
+          "font_pt": 20,
+          "id": "group1-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            871.5,
+            473.361,
+            69.5,
+            35.583
+          ],
+          "box": [
+            871.5,
+            473.36111111111114,
+            710.5,
+            344.63888888888886
+          ],
+          "font_pt": 21,
+          "id": "group1-item1-term",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            871.5,
+            517.944,
+            645.281,
+            67.778
+          ],
+          "box": [
+            871.5,
+            517.9444444444445,
+            710.5,
+            300.05555555555554
+          ],
+          "font_pt": 20,
+          "id": "group1-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            904.0,
+            365.453,
+            30.5
+          ],
+          "box": [
+            60,
+            904,
+            1120,
+            32
+          ],
+          "font_pt": 18,
+          "id": "citations",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1190.0,
+            904.0,
+            314.5,
+            30.5
+          ],
+          "box": [
+            1190,
+            904,
+            414,
+            32
+          ],
+          "font_pt": 18,
+          "id": "identity",
+          "kind": "text"
+        }
+      ],
+      "number": 35,
+      "pixel_sha256": "e9491e28b3506d35dba3232f8ea0936e858c6efa42b282874d01c03baaea4f34",
+      "sha256": "272fbb1b79526225dae3c579b532f1359062fe1aca6a15172bf5ffd67fe0c48a"
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/36_S36.png",
+      "id": "S36",
+      "kind": "concept",
+      "layout_bounds": [
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            30.0,
+            994.0,
+            54.222
+          ],
+          "box": [
+            60,
+            30,
+            1544,
+            76
+          ],
+          "font_pt": 32,
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            106.0,
+            944.961,
+            33.889
+          ],
+          "box": [
+            60,
+            106,
+            1544,
+            45
+          ],
+          "font_pt": 20,
+          "id": "subtitle",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            151.0,
+            1419.219,
+            35.583
+          ],
+          "box": [
+            60,
+            151,
+            1544,
+            99
+          ],
+          "font_pt": 21,
+          "id": "message",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            273.0,
+            173.484,
+            35.583
+          ],
+          "box": [
+            82.0,
+            273,
+            1500.0,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            338.0,
+            822.641,
+            42.361
+          ],
+          "box": [
+            82.0,
+            338,
+            1500.0,
+            480
+          ],
+          "font_pt": 25,
+          "id": "group0-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            403.361,
+            1080.25,
+            42.361
+          ],
+          "box": [
+            82.0,
+            403.3611111111111,
+            1500.0,
+            414.6388888888889
+          ],
+          "font_pt": 25,
+          "id": "group0-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            468.722,
+            1078.82,
+            42.361
+          ],
+          "box": [
+            82.0,
+            468.7222222222222,
+            1500.0,
+            349.2777777777778
+          ],
+          "font_pt": 25,
+          "id": "group0-item2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            534.083,
+            877.406,
+            42.361
+          ],
+          "box": [
+            82.0,
+            534.0833333333333,
+            1500.0,
+            283.91666666666674
+          ],
+          "font_pt": 25,
+          "id": "group0-item3",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            904.0,
+            371.453,
+            30.5
+          ],
+          "box": [
+            60,
+            904,
+            1120,
+            32
+          ],
+          "font_pt": 18,
+          "id": "citations",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1190.0,
+            904.0,
+            314.5,
+            30.5
+          ],
+          "box": [
+            1190,
+            904,
+            414,
+            32
+          ],
+          "font_pt": 18,
+          "id": "identity",
+          "kind": "text"
+        }
+      ],
+      "number": 36,
+      "pixel_sha256": "507be1781e64e70dbed58e4e01f3f715aad1f8a2bb43d364423c1b086aee75a0",
+      "sha256": "e5848053dd3597730ac4f098227d8f97dbac5a973f0025df27c2ad2f942a184d"
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/37_S37.png",
+      "id": "S37",
+      "kind": "concept",
+      "layout_bounds": [
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            30.0,
+            1117.0,
+            54.222
+          ],
+          "box": [
+            60,
+            30,
+            1544,
+            76
+          ],
+          "font_pt": 32,
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            106.0,
+            1043.648,
+            33.889
+          ],
+          "box": [
+            60,
+            106,
+            1544,
+            45
+          ],
+          "font_pt": 20,
+          "id": "subtitle",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            151.0,
+            920.0,
+            35.583
+          ],
+          "box": [
+            60,
+            151,
+            1544,
+            99
+          ],
+          "font_pt": 21,
+          "id": "message",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            273.0,
+            173.484,
+            35.583
+          ],
+          "box": [
+            82.0,
+            273,
+            1500.0,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            338.0,
+            1293.844,
+            42.361
+          ],
+          "box": [
+            82.0,
+            338,
+            1500.0,
+            480
+          ],
+          "font_pt": 25,
+          "id": "group0-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            403.361,
+            1020.977,
+            42.361
+          ],
+          "box": [
+            82.0,
+            403.3611111111111,
+            1500.0,
+            414.6388888888889
+          ],
+          "font_pt": 25,
+          "id": "group0-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            468.722,
+            1149.18,
+            42.361
+          ],
+          "box": [
+            82.0,
+            468.7222222222222,
+            1500.0,
+            349.2777777777778
+          ],
+          "font_pt": 25,
+          "id": "group0-item2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            534.083,
+            1151.125,
+            42.361
+          ],
+          "box": [
+            82.0,
+            534.0833333333333,
+            1500.0,
+            283.91666666666674
+          ],
+          "font_pt": 25,
+          "id": "group0-item3",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            904.0,
+            446.141,
+            30.5
+          ],
+          "box": [
+            60,
+            904,
+            1120,
+            32
+          ],
+          "font_pt": 18,
+          "id": "citations",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1190.0,
+            904.0,
+            314.5,
+            30.5
+          ],
+          "box": [
+            1190,
+            904,
+            414,
+            32
+          ],
+          "font_pt": 18,
+          "id": "identity",
+          "kind": "text"
+        }
+      ],
+      "number": 37,
+      "pixel_sha256": "4108a4c72546727b6aab9318e822094d8edfc21a0c7daf46efc458568616dfd2",
+      "sha256": "dcedf20f8de5303b2120f6eb40a67ac96d909788aa69f2dd665865a404fd7b14"
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/38_S38.png",
+      "id": "S38",
+      "kind": "contributions",
+      "layout_bounds": [
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            30.0,
+            359.5,
+            54.222
+          ],
+          "box": [
+            60,
+            30,
+            1544,
+            76
+          ],
+          "font_pt": 32,
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            106.0,
+            1099.797,
+            33.889
+          ],
+          "box": [
+            60,
+            106,
+            1544,
+            45
+          ],
+          "font_pt": 20,
+          "id": "subtitle",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            151.0,
+            625.0,
+            35.583
+          ],
+          "box": [
+            60,
+            151,
+            1544,
+            99
+          ],
+          "font_pt": 21,
+          "id": "message",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            273.0,
+            173.484,
+            35.583
+          ],
+          "box": [
+            82.0,
+            273,
+            1500.0,
+            65
+          ],
+          "font_pt": 21,
+          "id": "group0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            338.0,
+            938.469,
+            42.361
+          ],
+          "box": [
+            82.0,
+            338,
+            1500.0,
+            480
+          ],
+          "font_pt": 25,
+          "id": "group0-item0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            403.361,
+            1140.125,
+            42.361
+          ],
+          "box": [
+            82.0,
+            403.3611111111111,
+            1500.0,
+            414.6388888888889
+          ],
+          "font_pt": 25,
+          "id": "group0-item1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            468.722,
+            1197.906,
+            42.361
+          ],
+          "box": [
+            82.0,
+            468.7222222222222,
+            1500.0,
+            349.2777777777778
+          ],
+          "font_pt": 25,
+          "id": "group0-item2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            82.0,
+            534.083,
+            1195.594,
+            42.361
+          ],
+          "box": [
+            82.0,
+            534.0833333333333,
+            1500.0,
+            283.91666666666674
+          ],
+          "font_pt": 25,
+          "id": "group0-item3",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            60.0,
+            904.0,
+            366.953,
+            30.5
+          ],
+          "box": [
+            60,
+            904,
+            1120,
+            32
+          ],
+          "font_pt": 18,
+          "id": "citations",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1190.0,
+            904.0,
+            314.5,
+            30.5
+          ],
+          "box": [
+            1190,
+            904,
+            414,
+            32
+          ],
+          "font_pt": 18,
+          "id": "identity",
+          "kind": "text"
+        }
+      ],
+      "number": 38,
+      "pixel_sha256": "28072cd338d842199d72265d27ead75912dbf8aef02c235d0d00fc2f0208e844",
+      "sha256": "2c62db503abfc12d9eb8389b6a50ffc6a60971f5e856ce7af4938c1b54625782"
+    }
+  ],
+  "source_commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"
+}

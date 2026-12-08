@@ -1,0 +1,411 @@
+{
+  "schema": "protstruct_presentation_v1",
+  "source_commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178",
+  "title": "Assessing protein refinement",
+  "date": "2026-12-08",
+  "audience": "Structural-biology and agent-workflow researchers; research methods review",
+  "duration_minutes": [30, 40],
+  "slides": [
+    {
+      "id": "S01", "section": "1. What an assessment can establish", "kind": "opening",
+      "title_general": "Assessing protein refinement.",
+      "subtitle_technical": "Retained 1SAR evidence, control distributions, and reusable reporting",
+      "message": "You will be able to tell which refinement claims the retained evidence supports, and what each stronger claim needs.",
+      "bullets": ["A score needs its comparison context.", "Follow the subject, the population, and the measurement."],
+      "terms": [], "experiment": [], "reading": [], "caption": "",
+      "sources": [{"id": "GUIDE", "path": "ref/quality_reporting.md", "locator": "State the question and identify the evidence; sections 2–3", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}],
+      "notes": "Opening promise: by the end, listeners can distinguish implementation agreement, support for a model's intended use, and improvement over its actual input. This is a methods and retained-evidence review. The scientific examples concern 1SAR; the owner's separate 1NAR identifier question remains recorded in questions.md. The 30–40 minute duration and research audience are editorial defaults under the approved roadmap. Do not open with a joke. Keep room lights up and use the figures' labels rather than a laser pointer."
+    },
+    {
+      "id": "S02", "section": "1. What an assessment can establish", "kind": "concept",
+      "title_general": "Ask three separate questions.",
+      "subtitle_technical": "Measurement agreement · model suitability · change from the actual input",
+      "message": "Agreement, suitability, and improvement need different evidence.",
+      "bullets": ["Do implementations measure the same thing?", "What supports this model's intended use?", "What improved or regressed from its actual input?"],
+      "terms": [], "experiment": [], "reading": [], "caption": "",
+      "sources": [{"id": "GUIDE", "path": "ref/quality_reporting.md", "locator": "State the question and identify the evidence; sections 2–3", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}],
+      "notes": "First part: decide what question is being answered. Agreement on the same observable does not establish accuracy or benefit. A suitable final model may still have improved little; a large movement may be damaging. The relevant before/after baseline is the model supplied to refinement. A deposited structure is a reference and is the baseline only when it actually served as the input."
+    },
+    {
+      "id": "S03", "section": "1. What an assessment can establish", "kind": "concept",
+      "title_general": "Keep the evidence attached to the number.",
+      "subtitle_technical": "Subject identity, selections, provenance, and independent coverage",
+      "message": "A score needs its comparison context.",
+      "bullets": ["Exact model and experimental inputs", "Producer, settings, and eligible population", "Raw output, failures, and unavailable evidence", "Independent checks of the same claim"],
+      "terms": [], "experiment": [], "reading": [], "caption": "",
+      "sources": [{"id": "GUIDE", "path": "ref/quality_reporting.md", "locator": "State the question and identify the evidence; sections 2–3", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}, {"id": "RULES", "path": "CODING_STANDARDS.md", "locator": "Trust model; rules 13b–13i", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}],
+      "notes": "The repository binds observations to exact subjects and retains limitations in the report. Shared code or reference data can limit independence even when executable names differ. A cctbx-only observation needs its explicit coverage qualification; it cannot grade PHENIX by itself. The deposited entry or publication provides a tiebreaker only for the corresponding reference claim."
+    },
+    {
+      "id": "S04", "section": "1. What an assessment can establish", "kind": "concept",
+      "title_general": "Different checks see different features.",
+      "subtitle_technical": "Experimental fit, stereochemistry, displacement, and local sites",
+      "message": "Choose a measurement for the question and retain its assumptions.",
+      "bullets": ["Fit: model versus reflections or maps", "Geometry: contacts, conformations, restraints", "Change: matched coordinates and local sites"],
+      "terms": [{"term": "R-free", "definition": "Reflection residual on a held-out test set."}, {"term": "RMSD", "definition": "Root-mean-square deviation in the stated units."}, {"term": "RMSZ", "definition": "Deviation scaled by restraint uncertainties; dimensionless."}],
+      "experiment": [], "reading": [], "caption": "",
+      "sources": [{"id": "TOOLS", "path": "ref/tools_and_measurements_guide.md", "locator": "sections 1–9", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}, {"id": "GEOM", "path": "ref/research/tolerance_benchmark_restraint_library.md", "locator": "A/B/C comparison; current interpretation and matched-library limitation", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}],
+      "notes": "Keep the decided Q3 taxonomy: A/B/C later in the talk are three benchmarked bond-geometry configurations, not all geometry validation. Contact analysis, backbone/side-chain classification, and restraint deviations answer different questions. Reduce and Probe do not themselves produce Ramachandran or rotamer classifications. ProSMART provides structural comparison/external restraints; it is not the Ramachandran Z-score producer. No current installation inventory is implied by this taxonomy."
+    },
+    {
+      "id": "S05", "section": "2. Reading retained distributions", "kind": "intro",
+      "title_general": "A rule and its evidence have separate histories.",
+      "subtitle_technical": "Historical threshold ledger and registered null-fit bands",
+      "message": "Read policy state and evidence state as separate descriptions.",
+      "bullets": [],
+      "terms": [{"term": "Component", "definition": "One scoped claim within a registry row."}, {"term": "Policy state", "definition": "How a rule is currently allowed to be used."}, {"term": "Evidence state", "definition": "What retained support exists for that component."}],
+      "experiment": ["Count the pinned ledger components.", "Trace registered fit-band changes across rounds."],
+      "reading": ["Left and middle: documentary component counts.", "Right: registration history; no protein outcomes."], "caption": "",
+      "sources": [{"id": "F07", "path": "data/coscientists/openscientist/slides_2026-11-06/figures.json", "locator": "figures[id=fig07_threshold_evidence_history]", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}, {"id": "LEDGER", "path": "ref/threshold_evidence_status.yaml", "locator": "sections 3 and 4 component evidence/policy states", "commit": "f3cfad326f28ddbf652dcdb0c5858443bee6e413"}],
+      "notes": "Second part: distributions make heterogeneity visible. Begin with a documentary figure so the audience does not mistake a threshold register for empirical samples. Figure 7 is reused unchanged from November, with scientific input pin f3cfad326f28ddbf652dcdb0c5858443bee6e413. Counts of components and rows are different units. A retained record does not guarantee independent calibration or complete execution provenance."
+    },
+    {
+      "id": "S06", "section": "2. Reading retained distributions", "kind": "figure",
+      "title_general": "The ledger preserves different kinds of support.",
+      "subtitle_technical": "Historical §3/§4 inventory and §6 FIT threshold registrations",
+      "message": "The three panels summarize evidence, policy, and FIT-registration history.",
+      "bullets": [], "terms": [], "experiment": [], "reading": [], "figure_id": "fig07",
+      "caption": "Historical source pin f3cfad3: 41 components in 21 rows; registration history is separate from per-protein distributions.",
+      "sources": [{"id": "F07", "path": "data/coscientists/openscientist/slides_2026-11-06/figures.json", "locator": "figures[id=fig07_threshold_evidence_history]", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}],
+      "notes": "Reused Figure 7. Panel A shows evidence state, B policy state, and C FIT-registration history. The historical figure's 23/41 retained_record and 29/41 active_conditional counts classify the same 41 components along different axes; they are not additive. Its FIT history shows retired Round-4, historical Round-7 ISOT and Round-9 ANIS registrations. These are scoped historical registrations, not newly admitted universal pass/fail criteria. The figure manifest carries the source files, source digests, historical thresholds, and units."
+    },
+    {
+      "id": "S07", "section": "2. Reading retained distributions", "kind": "results",
+      "title_general": "Preserving a result does not validate every use.",
+      "subtitle_technical": "Retained evidence, conditional policy, and calibration limits",
+      "message": "A report must retain both the observation and its applicable scope.",
+      "bullets": ["41 components describe 21 registry rows.", "Evidence and policy categories overlap by design.", "T15 calibration and T14 flip grading retain limits."],
+      "terms": [], "experiment": [], "reading": [], "caption": "",
+      "sources": [{"id": "F07", "path": "data/coscientists/openscientist/slides_2026-11-06/figures.json", "locator": "figures[id=fig07_threshold_evidence_history]", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}, {"id": "STATUS", "path": "ref/threshold_evidence_status.yaml", "locator": "secondary_structure and h_placement rows", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}],
+      "notes": "The current descriptive ledger still distinguishes T15's unproven historical denominator and the suspended flip-grading policy. Reproducibility, independent corroboration, and permission to grade are separate. The count here describes the existing scoped inventory; it is not a count of validated benchmarks or a readiness percentage."
+    },
+    {
+      "id": "S08", "section": "2. Reading retained distributions", "kind": "intro",
+      "title_general": "Start with the population actually measured.",
+      "subtitle_technical": "Enrolled extreme-resolution X-ray controls",
+      "message": "Actual resolution and inherited enrollment labels answer different questions.",
+      "bullets": [],
+      "terms": [{"term": "d_min", "definition": "High-resolution diffraction limit, in ångströms (Å)."}, {"term": "Enrolled set", "definition": "The retained structures admitted to this control series."}, {"term": "Stratum label", "definition": "The inherited sampling label, not a recomputed cutoff."}],
+      "experiment": ["Inspect the 22 enrolled control structures.", "Compare actual d_min with stored stratum labels."],
+      "reading": ["Each point is one enrolled structure.", "Compare the actual cutoff split with stored labels."], "caption": "",
+      "sources": [{"id": "F01", "path": "data/coscientists/openscientist/slides_2026-11-06/figures.json", "locator": "figures[id=fig01_cohort_resolution]", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}, {"id": "COHORT", "path": "ref/research/data/negative_control_round2_enrolled.json", "locator": "/entries", "commit": "f3cfad326f28ddbf652dcdb0c5858443bee6e413"}],
+      "notes": "The negative-control series uses a narrow extreme-resolution population. Its enrollment metadata and actual resolutions must remain distinguishable. The later dated source correction explains why replacement structures can inherit a stratum label that differs from the actual 0.90 Å cutoff. This example does not establish development coverage across all prospective resolution tiers."
+    },
+    {
+      "id": "S09", "section": "2. Reading retained distributions", "kind": "figure",
+      "title_general": "These controls occupy a narrow resolution range.",
+      "subtitle_technical": "22 enrolled structures; actual d_min versus stored stratum",
+      "message": "The observed range is 0.79–1.00 Å.",
+      "bullets": [], "terms": [], "experiment": [], "reading": [], "figure_id": "fig01",
+      "caption": "2026-12-08 label-layout derivative. Actual d_min: 15 ≤0.90 Å / 7 >0.90 Å; stored stratum: 20 true / 2 false.",
+      "sources": [{"id": "F01", "path": "data/coscientists/openscientist/slides_2026-11-06/figures.json", "locator": "figures[id=fig01_cohort_resolution]", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}, {"id": "COHORT", "path": "ref/research/data/negative_control_round2_enrolled.json", "locator": "/entries", "commit": "f3cfad326f28ddbf652dcdb0c5858443bee6e413"}, {"id": "F01BUILD", "path": "data/coscientists/openscientist/slides_2026-11-06/build_figures.py", "locator": "build_fig01_cohort_resolution", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}],
+      "notes": "Figure 1 label-layout derivative dated 2026-12-08. The November builder is pinned at 638682d7; its scientific inputs remain at f3cfad3. Only the two Panel A stratum labels are wrapped onto separate stratum, T/F, and count lines. The original PNG and manifest stay unchanged; this derivative has its own output digest. Every scientific manifest field is checked against the historical record. The source manifest gives median d_min 0.895 Å and all 22 accession identities. Point positions express actual resolution. The stored Boolean stratum is inherited enrollment metadata. Do not describe the 20/2 label split as the actual resolution split."
+    },
+    {
+      "id": "S10", "section": "2. Reading retained distributions", "kind": "results",
+      "title_general": "Coverage belongs in every generalization.",
+      "subtitle_technical": "Extreme-resolution controls and prospective tier coverage",
+      "message": "The control set is useful within its observed domain.",
+      "bullets": ["22 controls span 0.79–1.00 Å.", "Actual resolution splits 15 / 7 at 0.90 Å.", "This set does not establish four-tier coverage."],
+      "terms": [], "experiment": [], "reading": [], "caption": "",
+      "sources": [{"id": "F01", "path": "data/coscientists/openscientist/slides_2026-11-06/figures.json", "locator": "figures[id=fig01_cohort_resolution]", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}, {"id": "PROFILE", "path": "ref/research/phenix_stage2_profiles_guards_2026-11-16.md", "locator": "development coverage and qualification boundaries", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}],
+      "notes": "Ask the room: if every point lies near atomic resolution, what claim can this support about a lower-resolution refinement? Wait briefly for responses. The answer is a scope limit, not a reason to discard the controls. The prospective profile-development coverage remains a separate requirement under issue 1047."
+    },
+    {
+      "id": "S11", "section": "2. Reading retained distributions", "kind": "intro",
+      "title_general": "Measure what happens to a good starting model.",
+      "subtitle_technical": "Round-9 null refinement and ΔR-free",
+      "message": "A null control measures protocol-induced change against its declared baseline.",
+      "bullets": [],
+      "terms": [{"term": "Null refinement", "definition": "Refinement starting from an already refined reference."}, {"term": "ΔR-free", "definition": "Post minus deposited-baseline R-free; a fraction."}, {"term": "ANIS", "definition": "REFMAC convention applying anisotropic displacement parameters."}],
+      "experiment": ["Re-evaluate regenerated null changes through three paths.", "Keep the REFMAC ANIS convention explicit."],
+      "reading": ["Positive values mean a larger residual than baseline.", "Each point is one structure; compare full distributions."], "caption": "",
+      "sources": [{"id": "F02", "path": "data/coscientists/openscientist/slides_2026-11-06/figures.json", "locator": "figures[id=fig02_r9_null_delta_rfree]", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}, {"id": "R9", "path": "ref/research/data/negative_control_round9_anis.json", "locator": "regenerated null rows and j2_anis", "commit": "f3cfad326f28ddbf652dcdb0c5858443bee6e413"}],
+      "notes": "R-free is a fractional residual, not a percentage point unless explicitly converted. These distributions compare post-refinement values against the deposited baselines used by the historical control protocol. The tools' sample counts differ: PHENIX and Gemmi have 22, REFMAC ANIS has 21 because 9YGW is unevaluable on that path."
+    },
+    {
+      "id": "S12", "section": "2. Reading retained distributions", "kind": "figure",
+      "title_general": "Small median shifts still have a distribution.",
+      "subtitle_technical": "Round-9 null ΔR-free; PHENIX, Gemmi, REFMAC ANIS",
+      "message": "Read the tails and named exceptions alongside the center.",
+      "bullets": [], "terms": [], "experiment": [], "reading": [], "figure_id": "fig02",
+      "caption": "Median ΔR-free: +0.00330 / +0.00365 / +0.00370; n=22 / 22 / 21. REFMAC excludes 9YGW.",
+      "sources": [{"id": "F02", "path": "data/coscientists/openscientist/slides_2026-11-06/figures.json", "locator": "figures[id=fig02_r9_null_delta_rfree]", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}],
+      "notes": "Reused Figure 2, pinned to the historical scientific sources. The three medians are PHENIX, Gemmi and REFMAC ANIS in that order. Each path retains its own model/data calculation conventions. The distribution is a control result in this domain; it does not supply an unconditional cross-tool offset band or prove the quality of a new target."
+    },
+    {
+      "id": "S13", "section": "2. Reading retained distributions", "kind": "results",
+      "title_general": "Keep unavailable cases in the accounting.",
+      "subtitle_technical": "Round-9 sample sizes and instrument-specific null behavior",
+      "message": "A missing tool result changes coverage, not the target list.",
+      "bullets": ["PHENIX and Gemmi: 22 targets each.", "REFMAC ANIS: 21; 9YGW remains unavailable.", "Tool agreement does not replace a quality assessment."],
+      "terms": [], "experiment": [], "reading": [], "caption": "",
+      "sources": [{"id": "F02", "path": "data/coscientists/openscientist/slides_2026-11-06/figures.json", "locator": "figures[id=fig02_r9_null_delta_rfree]", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}, {"id": "GUIDE", "path": "ref/quality_reporting.md", "locator": "State the question and identify the evidence; sections 2–3", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}],
+      "notes": "The plot does not hide 9YGW by pretending every path has n=22. Coverage is metric- and context-specific. These control measurements motivate checking conventions; they are not independent evidence for every prospective score or a universal comparison threshold."
+    },
+    {
+      "id": "S14", "section": "2. Reading retained distributions", "kind": "intro",
+      "title_general": "A model convention can reverse the apparent direction.",
+      "subtitle_technical": "2VXN null control: REFMAC ISOT versus ANIS",
+      "message": "Compare the same subjects under explicitly named displacement-parameter conventions.",
+      "bullets": [],
+      "terms": [{"term": "ADP", "definition": "Atomic displacement parameter describing positional spread."}, {"term": "ISOT", "definition": "Isotropic displacement-parameter convention."}, {"term": "Paired line", "definition": "The same structure observed under both conventions."}],
+      "experiment": ["Pair the 21 evaluable REFMAC null-control subjects.", "Compare ISOT and ANIS ΔR-free."],
+      "reading": ["Follow each structure's line between conventions.", "Locate 2VXN crossing the zero-change line."], "caption": "",
+      "sources": [{"id": "F03", "path": "data/coscientists/openscientist/slides_2026-11-06/figures.json", "locator": "figures[id=fig03_r9_isot_vs_anis_paired]", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}, {"id": "R9", "path": "ref/research/data/negative_control_round9_anis.json", "locator": "regenerated null rows and j2_anis", "commit": "f3cfad326f28ddbf652dcdb0c5858443bee6e413"}],
+      "notes": "2VXN is a named example with an actual convention contrast. ISOT and ANIS must not be pooled as one REFMAC instrument. This retained control example differs from the unresolved causal decomposition of the later 1SAR START clashscore difference. A mechanism established in one experiment does not transfer to another observable."
+    },
+    {
+      "id": "S15", "section": "2. Reading retained distributions", "kind": "figure",
+      "title_general": "2VXN changes sign when its ADP convention changes.",
+      "subtitle_technical": "Paired Round-9 REFMAC null ΔR-free, n=21",
+      "message": "2VXN moves from −0.0122 under ISOT to +0.0130 under ANIS.",
+      "bullets": [], "terms": [], "experiment": [], "reading": [], "figure_id": "fig03",
+      "caption": "The same 21 subjects are paired; 9YGW is absent. Sign agreement with PHENIX/Gemmi rises from 17/21 to 20/21.",
+      "sources": [{"id": "F03", "path": "data/coscientists/openscientist/slides_2026-11-06/figures.json", "locator": "figures[id=fig03_r9_isot_vs_anis_paired]", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}],
+      "notes": "Reused Figure 3. The figure's sign-agreement fractions concern the paired null-control comparison, not agent win rates. Keep the ordinate as fractional ΔR-free and the two REFMAC conventions separate."
+    },
+    {
+      "id": "S16", "section": "2. Reading retained distributions", "kind": "results",
+      "title_general": "The comparison must name the model convention.",
+      "subtitle_technical": "2VXN null endpoints and the dated narrative correction",
+      "message": "A score needs its comparison context.",
+      "bullets": ["2VXN PHENIX / Gemmi null ΔR-free: +0.0214 / +0.0220.", "REFMAC ISOT: −0.0122; ANIS: +0.0130.", "Use the corrected values and preserve the older record."],
+      "terms": [], "experiment": [], "reading": [], "caption": "",
+      "sources": [{"id": "CORR", "path": "ref/research/refinement_assessment_source_corrections_2026-11-09.md", "locator": "section 1.2: 2VXN unchanged_null narrative", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}, {"id": "R9", "path": "ref/research/data/negative_control_round9_anis.json", "locator": "regenerated null rows and j2_anis", "commit": "f3cfad326f28ddbf652dcdb0c5858443bee6e413"}],
+      "notes": "The dated correction distinguishes a transcription error from a real convention effect. The old assessment summary's +0.0053/+0.0067 strings were incorrect for this null row. The retained endpoints give PHENIX 0.1043→0.1257 and Gemmi 0.1059→0.1279. REFMAC ISOT is 0.1712→0.1590, whereas ANIS is 0.1371→0.1501. The convention change explains the historical sign disagreement; it does not explain the transcription error."
+    },
+    {
+      "id": "S17", "section": "2. Reading retained distributions", "kind": "intro",
+      "title_general": "Recovery needs its own reference comparison.",
+      "subtitle_technical": "Round-10 ordered-solvent recovery: osol_h",
+      "message": "Recovery deltas here are relative to the deposited baseline.",
+      "bullets": [],
+      "terms": [{"term": "osol_h", "definition": "The retained protonated ordered-solvent recovery protocol."}, {"term": "Recovery ΔR-free", "definition": "Recovered minus deposited-baseline residual."}, {"term": "Two-path result", "definition": "A target with one unavailable evaluation path."}],
+      "experiment": ["Evaluate the retained recovery results by three paths.", "Retain protocol and availability differences."],
+      "reading": ["Positive values remain above the deposited baseline.", "Find 2VXN's disagreement across evaluation paths."], "caption": "",
+      "sources": [{"id": "F04", "path": "data/coscientists/openscientist/slides_2026-11-06/figures.json", "locator": "figures[id=fig04_r10_recovery_delta_rfree]", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}, {"id": "R10", "path": "ref/research/data/negative_control_round10_recover.json", "locator": "osol_h per-target recovery rows", "commit": "f3cfad326f28ddbf652dcdb0c5858443bee6e413"}],
+      "notes": "Round 10 changed multiple protocol factors. This comparison therefore does not isolate a hydrogen effect. The retained JSON contains deltas, not matching absolute pre/post R-work and R-free endpoints. A plot can honestly show those deltas without inventing missing endpoint values."
+    },
+    {
+      "id": "S18", "section": "2. Reading retained distributions", "kind": "figure",
+      "title_general": "Recovery leaves different residuals across targets.",
+      "subtitle_technical": "Round-10 osol_h ΔR-free, n=22 / 22 / 21",
+      "message": "2VXN remains a named disagreement rather than a pooled success.",
+      "bullets": [], "terms": [], "experiment": [], "reading": [], "figure_id": "fig04",
+      "caption": "Median ΔR-free: +0.00630 / +0.00800 / +0.00730. For 2VXN: +0.0221 / +0.0211 / −0.0095.",
+      "sources": [{"id": "F04", "path": "data/coscientists/openscientist/slides_2026-11-06/figures.json", "locator": "figures[id=fig04_r10_recovery_delta_rfree]", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}],
+      "notes": "Reused Figure 4. All triples are PHENIX, Gemmi, then REFMAC ANIS. REFMAC has 21 targets, with 9YGW unavailable. These are recovery versus deposition deltas; they are not new agent-refinement trajectories. Round-11 follow-up later retained a candidate-leg stand-down for 2VXN rather than forcing a third-opinion verdict."
+    },
+    {
+      "id": "S19", "section": "2. Reading retained distributions", "kind": "results",
+      "title_general": "An unresolved discrepancy remains useful evidence.",
+      "subtitle_technical": "Recovery conventions and the 2VXN candidate-leg stand-down",
+      "message": "Preserve the discrepancy and its disposition.",
+      "bullets": ["Retained deltas support this distribution.", "Absolute endpoints are unavailable in the Round-10 JSON.", "Round 11 stood down 2VXN's candidate-leg third opinion."],
+      "terms": [], "experiment": [], "reading": [], "caption": "",
+      "sources": [{"id": "R10", "path": "ref/research/data/negative_control_round10_recover.json", "locator": "osol_h per-target recovery rows", "commit": "f3cfad326f28ddbf652dcdb0c5858443bee6e413"}, {"id": "R11", "path": "ref/research/negative_control_round11.md", "locator": "Z3 and candidate-leg third-opinion stand-down", "commit": "f3cfad326f28ddbf652dcdb0c5858443bee6e413"}],
+      "notes": "The null-control ADP lesson and the recovery-leg disagreement are separate findings. The Round-11 registered safety sweep rejected the proposed post-agreement amendment and retained the explicit 2VXN candidate-leg third-opinion stand-down. The talk uses this as an example of preserving a boundary after falsification, not as evidence that all REFMAC measurements are invalid."
+    },
+    {
+      "id": "S20", "section": "3. Geometry depends on the comparison", "kind": "intro",
+      "title_general": "The reference library changes a geometry score.",
+      "subtitle_technical": "Bond-length RMSD across three A/B/C configurations",
+      "message": "A geometry deviation is defined relative to particular targets and restraints.",
+      "bullets": [],
+      "terms": [{"term": "Bond RMSD", "definition": "RMS bond-length deviation from targets, in Å."}, {"term": "CDL", "definition": "Conformation-dependent restraint library."}, {"term": "E&H", "definition": "Engh–Huber restraint targets."}],
+      "experiment": ["Compare A: PHENIX CDL, B: PHENIX E&H, C: Gemmi 0.7.4.", "Separate equal-count and unequal-count models."],
+      "reading": ["Points are models; lines connect configurations.", "The count split changes the comparison population."], "caption": "",
+      "sources": [{"id": "F05", "path": "data/coscientists/openscientist/slides_2026-11-06/figures.json", "locator": "figures[id=fig05_bond_rmsd_abc]", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}, {"id": "GEOM", "path": "ref/research/tolerance_benchmark_restraint_library.md", "locator": "A/B/C comparison; current interpretation and matched-library limitation", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}],
+      "notes": "Third part: geometry measurements. A/B/C are the three configurations actually benchmarked in the retained 17-model table. Broader contact, conformation, and energy models remain a taxonomy rather than extra arms in that comparison. The figure keeps its historical f3cfad3 scientific inputs and published table precision, without a new raw rerun. GEOM cites the current 638682d7 interpretation and matched-library limitation separately. RMSD here is in Å, not RMSZ."
+    },
+    {
+      "id": "S21", "section": "3. Geometry depends on the comparison", "kind": "figure",
+      "title_general": "Library and population both affect the comparison.",
+      "subtitle_technical": "17-model bond RMSD; 6 equal-count and 11 unequal-count cases",
+      "message": "A–B changes the library; B–C also changes the implementation and potentially the restraint population.",
+      "bullets": [], "terms": [], "experiment": [], "reading": [], "figure_id": "fig05",
+      "caption": "Reconstructed from the published table at its retained precision. All values are bond RMSD in Å.",
+      "sources": [{"id": "F05", "path": "data/coscientists/openscientist/slides_2026-11-06/figures.json", "locator": "figures[id=fig05_bond_rmsd_abc]", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}],
+      "notes": "Reused Figure 5. A is PHENIX CDL, B is PHENIX E&H, and C is Gemmi 0.7.4 with the retained configuration. Six models have equal restraint counts and eleven have unequal counts. Equal counts do not prove identical restraint identities; the unequal-count lists were not diffed in the retained record. No single universal agreement threshold is drawn across these contrasts."
+    },
+    {
+      "id": "S22", "section": "3. Geometry depends on the comparison", "kind": "results",
+      "title_general": "A shared unit does not make two scores interchangeable.",
+      "subtitle_technical": "Bond-library, engine, and restraint-population boundaries",
+      "message": "Match definitions before interpreting an offset as an implementation floor.",
+      "bullets": ["17 models: 6 equal-count, 11 unequal-count.", "A–B and B–C answer different questions.", "A matched-library cross-engine floor is unmeasured here."],
+      "terms": [], "experiment": [], "reading": [], "caption": "",
+      "sources": [{"id": "F05", "path": "data/coscientists/openscientist/slides_2026-11-06/figures.json", "locator": "figures[id=fig05_bond_rmsd_abc]", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}, {"id": "GEOM", "path": "ref/research/tolerance_benchmark_restraint_library.md", "locator": "A/B/C comparison; current interpretation and matched-library limitation", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}],
+      "notes": "The retained comparison supports sensitivity to library and population choices. It does not directly measure a matched-library cross-engine floor. GEOM is pinned to current 638682d7 for that corrected interpretation; F05 retains the unchanged figure and historical f3cfad3 scientific inputs. The registry's conditional policy band is a separate policy statement; the figure cannot establish its calibration by treating B–C as a matched-library experiment."
+    },
+    {
+      "id": "S23", "section": "3. Geometry depends on the comparison", "kind": "intro",
+      "title_general": "Compare classifications on the same residues.",
+      "subtitle_technical": "Round-46 rotamer percentages and shared-key OUTLIER agreement",
+      "message": "Different denominators can change aggregate percentages while shared labels agree.",
+      "bullets": [],
+      "terms": [{"term": "Rotamer", "definition": "A side-chain conformation classified by a reference library."}, {"term": "Percentage point", "definition": "An absolute difference between percentages."}, {"term": "Shared key", "definition": "A residue identity present in both comparison populations."}],
+      "experiment": ["Compare reported percentages for the retained models.", "Compare binary OUTLIER labels on shared residue keys."],
+      "reading": ["Left: aggregate percentages and offsets.", "Right: shared-key agreement, with its denominator."], "caption": "",
+      "sources": [{"id": "F06", "path": "data/coscientists/openscientist/slides_2026-11-06/figures.json", "locator": "figures[id=fig06_round46_rotamer_outlier_pct]", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}, {"id": "ROTA", "path": "ref/research/t05_classification_floor_adoption_2026-09-27.md", "locator": "producer lineage and summarized-output limitations", "commit": "f3cfad326f28ddbf652dcdb0c5858443bee6e413"}],
+      "notes": "This is a separate geometry cohort, not the 22 control structures. The plotted population contains 41 models after 12CI's zero shared rotamer denominator is excluded. Allowed is not OUTLIER. PHENIX and wwPDB share MolProbity lineage, so shared-label agreement is not independent classifier validation."
+    },
+    {
+      "id": "S24", "section": "3. Geometry depends on the comparison", "kind": "figure",
+      "title_general": "Aggregate offsets can coexist with shared-label agreement.",
+      "subtitle_technical": "41-model Round-46 comparison; 12CI excluded for zero shared denominator",
+      "message": "The shared-key binary verdict agreement is 38,744 / 38,744.",
+      "bullets": [], "terms": [], "experiment": [], "reading": [], "figure_id": "fig06",
+      "caption": "Reported percentage offsets include −1.52 pp for 14ZZ and +0.57 pp for 2YOL. Shared MolProbity lineage limits independence.",
+      "sources": [{"id": "F06", "path": "data/coscientists/openscientist/slides_2026-11-06/figures.json", "locator": "figures[id=fig06_round46_rotamer_outlier_pct]", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}],
+      "notes": "Reused Figure 6. The complete retained table contains 42 rows, with 41 positive shared rotamer denominators. The shared-key agreement is reconstructed from summarized producer outputs, not a fresh XML/log audit. The percentage-point offsets use the historical figure's signed comparison. This should not be described as two independent methods agreeing perfectly."
+    },
+    {
+      "id": "S25", "section": "3. Geometry depends on the comparison", "kind": "results",
+      "title_general": "Both the denominator and the producer matter.",
+      "subtitle_technical": "Shared-residue agreement and shared implementation lineage",
+      "message": "A score needs its comparison context.",
+      "bullets": ["Report numerator, denominator, and residue identities.", "Separate Allowed from OUTLIER classifications.", "Shared MolProbity lineage limits independent corroboration."],
+      "terms": [], "experiment": [], "reading": [], "caption": "",
+      "sources": [{"id": "ROTA", "path": "ref/research/t05_classification_floor_adoption_2026-09-27.md", "locator": "producer lineage and summarized-output limitations", "commit": "f3cfad326f28ddbf652dcdb0c5858443bee6e413"}, {"id": "GUIDE", "path": "ref/quality_reporting.md", "locator": "State the question and identify the evidence; sections 2–3", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}],
+      "notes": "This closes the distribution section: cohort, convention, restraint population, residue denominator, and producer lineage each change the interpretation. The next example follows those same questions into the actual 1SAR retained artifacts."
+    },
+    {
+      "id": "S26", "section": "4. What is retained for 1SAR", "kind": "concept",
+      "title_general": "The packaged final model is round four.",
+      "subtitle_technical": "1SAR ribonuclease Sa: START, R4, R5, R6, and log-only R7",
+      "message": "Keep every round's actual subject identity visible.",
+      "bullets": ["Retained coordinates: START, packaged R4, separate R5 and R6.", "R7 coordinates are absent from the retained archive.", "Archive data: 2.50 Å; deposition reference: 1.80 Å."],
+      "terms": [], "experiment": [], "reading": [], "caption": "",
+      "sources": [{"id": "CASE", "path": "ref/research/refinement_assessment_case_study_2026-10-18.md", "locator": "section 2.1 provenance inventory; sections 2.2–2.4", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}, {"id": "OLD1SAR", "path": "data/coscientists/openscientist/slides_2026-11-06/slides.md", "locator": "S19–S20: archive and deposition identities", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}],
+      "notes": "Fourth part: the retained 1SAR example. START is archive member data/1sar.pdb; packaged R4 is data/1sar_final.pdb; R5 and R6 are data/1sar_round5.pdb and data/1sar_round6.pdb. Do not join R7's logged scores to a measured trajectory. The bounded absence claim concerns the retained archive, not every upstream store. The separate user-requested identifier 1NAR remains unresolved and is not silently substituted or relabeled. This deck explicitly presents the available 1SAR case."
+    },
+    {
+      "id": "S27", "section": "4. What is retained for 1SAR", "kind": "intro",
+      "title_general": "Inspect the atoms that actually enter the score.",
+      "subtitle_technical": "New START-only native T05 population diagnostic",
+      "message": "Prepared atoms, selected atoms, and the score denominator can differ.",
+      "bullets": [],
+      "terms": [{"term": "Prepared population", "definition": "Atoms after the pipeline's hydrogen preparation."}, {"term": "Selected population", "definition": "Prepared source/target keys admitted by native masks."}, {"term": "Clashscore", "definition": "Serious label-pair count per 1,000 denominator atoms."}],
+      "experiment": ["Capture standalone and PHENIX CLI-equivalent START calls.", "Retain native populations, counts, flags, and raw outputs."],
+      "reading": ["Compare selected counts separately from denominators.", "Read 93 / 94 serious label pairs with the count rules."], "caption": "",
+      "sources": [{"id": "POP", "path": "ref/research/1sar_t05_native_population_results_2026-12-06.md", "locator": "Observed START populations; Provenance and limits", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}],
+      "notes": "This is new actual START evidence from PR 1923, not a START→R4→R5→R6 series. Both prepared models contain 2,884 atoms and 1,386 H/D keys. The observer is a separately built repository-owned instrumented Probe source snapshot, checked for stock/observer output equality for the same inputs and flags. It does not attest installed-binary internals or create an independent scientific oracle."
+    },
+    {
+      "id": "S28", "section": "4. What is retained for 1SAR", "kind": "figure",
+      "title_general": "Equal denominators can hide different selections.",
+      "subtitle_technical": "1SAR START: standalone Reduce/Probe versus PHENIX CLI-equivalent",
+      "message": "Selected atoms: 2,882 / 2,884. Score denominators: 2,884 / 2,884. Serious label pairs: 93 / 94.",
+      "bullets": [], "terms": [], "experiment": [], "reading": [], "figure_id": "fig08",
+      "caption": "START-only diagnostic. Clashscores 32.246879 / 32.593620; differing inputs, masks, and H coordinates prevent causal attribution.",
+      "sources": [{"id": "POPRAW", "path": "data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt04/populations.json", "locator": "/standalone and /phenix: populations, denominator_count, clash_pair_count, clashscore", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}, {"id": "POPCMP", "path": "data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt04/comparison.json", "locator": "/equal_dimensions; hydrogen_coordinates_equal; causal_decomposition_established; scientific_comparison_admitted", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}],
+      "notes": "The pair order is standalone then PHENIX. Standalone native count 2,882 is a supplemental membership check; the legacy occupancy-unfiltered scoring denominator remains 2,884. PHENIX native count 2,884 is its score denominator. Source and target selections each have these counts. The excluded standalone keys are CYS B72 SG and its preparation-added HG, both occupancy 0.30; the retained masks are ogt33 and ogt1. They are prepared-input nodes, not generated phantom nodes. These facts establish a selection difference, not the cause of the full score difference."
+    },
+    {
+      "id": "S29", "section": "4. What is retained for 1SAR", "kind": "results",
+      "title_general": "This diagnostic exposes the comparison's limits.",
+      "subtitle_technical": "START population identity, shared Probe lineage, and causal boundaries",
+      "message": "The population evidence is replayable; the score difference is not causally decomposed.",
+      "bullets": ["Equal totals do not prove equal denominator rules.", "Prepared inputs, contact definitions, and H coordinates differ.", "Both records retain independent_oracle=false.", "No R4/R5/R6 trajectory or scientific admission follows."],
+      "terms": [], "experiment": [], "reading": [], "caption": "",
+      "sources": [{"id": "POP", "path": "ref/research/1sar_t05_native_population_results_2026-12-06.md", "locator": "Observed START populations; Provenance and limits", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}, {"id": "POPCMP", "path": "data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt04/comparison.json", "locator": "/equal_dimensions; hydrogen_coordinates_equal; causal_decomposition_established; scientific_comparison_admitted", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}],
+      "notes": "The distinct executables share Probe source lineage. Equal H/D keys do not imply equal H coordinates. causal_decomposition_established and scientific_comparison_admitted remain false. The owned three-oxygen control checks generated-node retention and ambiguous label grouping; it is an implementation control, not another protein result. Failed START Attempts 01–03 remain failed and preserved."
+    },
+    {
+      "id": "S30", "section": "4. What is retained for 1SAR", "kind": "intro",
+      "title_general": "A written model is one view of the calculation.",
+      "subtitle_technical": "R4 hydrogen disclosure: MAKE HYDR All / HOUT No",
+      "message": "A hydrogen-free PDB does not establish a hydrogen-free structure-factor calculation.",
+      "bullets": [],
+      "terms": [{"term": "Riding hydrogen", "definition": "A hydrogen positioned by its parent-atom geometry."}, {"term": "Output census", "definition": "Counts of atoms written to a particular file."}, {"term": "Active scatterer", "definition": "An atom contributing to the internal structure-factor calculation."}],
+      "experiment": ["Inspect retained R4 Attempt-03 and Attempt-04 outputs.", "Keep their distinct producer identities visible."],
+      "reading": ["Compare PDB and mmCIF heavy/H atom counts.", "Treat internal active-scatterer population as unproven."], "caption": "",
+      "sources": [{"id": "HOUT", "path": "data/coscientists/openscientist/slides_2026-12-05_1sar_hydrogen_disclosure/evidence.json", "locator": "/policy; /attempts; /internal_active_scatterer_population_proven", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}, {"id": "HPOL", "path": "data/coscientists/openscientist/slides_2026-12-05_1sar_hydrogen_disclosure/slides.md", "locator": "S20h hydrogen disclosure and producer distinction", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}],
+      "notes": "The selected policy is Keep defaults, disclose. Under MAKE HYDR All / HOUT No, riding hydrogens contribute to structure factors while the written PDB is H-free. HOUT No is an output policy, not proof of an H-free internal calculation. Attempt 03 used installed CCP4 REFMAC5 5.8.0431; Attempt 04 used the separately identified instrumented producer. Neither diagnostic is scientifically admitted."
+    },
+    {
+      "id": "S31", "section": "4. What is retained for 1SAR", "kind": "figure",
+      "title_general": "The two output formats contain different atom populations.",
+      "subtitle_technical": "1SAR R4 Attempt-03 and Attempt-04 file censuses",
+      "message": "Each PDB: 1,641 heavy atoms, 0 H/D. Each mmCIF: 1,641 heavy atoms plus 1,394 H.",
+      "bullets": [], "terms": [], "experiment": [], "reading": [], "figure_id": "fig09",
+      "caption": "Each mmCIF has 3,035 atom-site rows and 0 D. Written counts do not prove the internal active-scatterer population.",
+      "sources": [{"id": "HOUT", "path": "data/coscientists/openscientist/slides_2026-12-05_1sar_hydrogen_disclosure/evidence.json", "locator": "/policy; /attempts; /internal_active_scatterer_population_proven", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}],
+      "notes": "The disclosure census is identical in count across the two retained attempts, but the producer identities remain different. Each mmCIF contains 1,394 H rows: 1,326 occupancy tokens are 1.000 and 68 are 0.000. Those tokens alone do not establish the internal active-scatterer census. Both scientific_admission fields are false and internal_active_scatterer_population_proven is false. This figure is arithmetic on the retained disclosure evidence, not a new native run."
+    },
+    {
+      "id": "S32", "section": "4. What is retained for 1SAR", "kind": "results",
+      "title_general": "Output disclosure leaves an open question.",
+      "subtitle_technical": "Written hydrogen counts and held REFMAC admission",
+      "message": "Keep file population, internal calculation, and scientific admission separate.",
+      "bullets": ["Policy remains Keep defaults, disclose.", "PDB and mmCIF counts describe written outputs.", "Internal active-scatterer population remains unproven.", "Both diagnostics remain scientifically unadmitted."],
+      "terms": [], "experiment": [], "reading": [], "caption": "",
+      "sources": [{"id": "HOUT", "path": "data/coscientists/openscientist/slides_2026-12-05_1sar_hydrogen_disclosure/evidence.json", "locator": "/policy; /attempts; /internal_active_scatterer_population_proven", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}, {"id": "HPOL", "path": "data/coscientists/openscientist/slides_2026-12-05_1sar_hydrogen_disclosure/slides.md", "locator": "S20h hydrogen disclosure and producer distinction", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}],
+      "notes": "The December disclosure obligation has shipped in repository source. That delivery is narrower than independent REFMAC admission or a complete refinement trajectory. The new START T05 diagnostic concerns a different subject and measurement; it cannot close the held R4 REFMAC gates."
+    },
+    {
+      "id": "S33", "section": "5. Reuse and next evidence", "kind": "concept",
+      "title_general": "The 1SAR evidence has several distinct layers.",
+      "subtitle_technical": "Historical summaries, current diagnostics, and unavailable observations",
+      "message": "A new diagnostic does not supply missing provenance for an old measurement.",
+      "bullets": ["Historical summaries: retained values with raw-output limits.", "Current START: native population and replay evidence.", "R4 REFMAC: diagnostic output disclosure; admission held.", "R7: log claims without retained coordinates."],
+      "terms": [], "experiment": [], "reading": [], "caption": "",
+      "sources": [{"id": "CASE", "path": "ref/research/refinement_assessment_case_study_2026-10-18.md", "locator": "section 2.1 provenance inventory; sections 2.2–2.4", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}, {"id": "POP", "path": "ref/research/1sar_t05_native_population_results_2026-12-06.md", "locator": "Observed START populations; Provenance and limits", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}, {"id": "HOUT", "path": "data/coscientists/openscientist/slides_2026-12-05_1sar_hydrogen_disclosure/evidence.json", "locator": "/policy; /attempts; /internal_active_scatterer_population_proven", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}],
+      "notes": "The fifth part turns these distinctions into reusable reporting. Keep observation dates and correction dates separate. The historical summary metrics remain usable within their documented limits, but the new START capture does not retroactively recover their effective selections or raw outputs. A complete independently checked trajectory is a further scientific deliverable."
+    },
+    {
+      "id": "S34", "section": "5. Reuse and next evidence", "kind": "concept",
+      "title_general": "Synthetic examples exercise the study machinery.",
+      "subtitle_technical": "Stage 3/4 contracts, custody, failure accounting, statistics, and plots",
+      "message": "Synthetic fixtures demonstrate reporting behavior; real-study readiness remains separate.",
+      "bullets": ["Synthetic targets and schedules exercise the contracts.", "Seven plot families retain their input and output lineage.", "Real freeze, enrollment, execution, and outcomes remain absent."],
+      "terms": [{"term": "Synthetic fixture", "definition": "Constructed implementation example, not an enrolled protein result."}, {"term": "Result-free freeze", "definition": "A prospectively bound study configuration before outcomes."}],
+      "experiment": [], "reading": [], "caption": "",
+      "sources": [{"id": "STAGE4", "path": "ref/research/phenix_stage4_contracts_readiness_2026-11-28.md", "locator": "Status and scope; Figure families and retained lineage; Freeze refusal and execution boundary", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}],
+      "notes": "This slide labels Stage 3/4 as synthetic. The retained Stage 4 fixture has 48 constructed targets and schedules, but those counts are implementation accounting rather than enrolled experimental subjects. Technical freezes remain false, provider selection null, actual outcomes empty. Green software checks establish contract behavior, not refinement benefit or agent superiority. The real qualification path is still governed by 1047/1048."
+    },
+    {
+      "id": "S35", "section": "5. Reuse and next evidence", "kind": "concept",
+      "title_general": "Retained examples support offline first use.",
+      "subtitle_technical": "Fixed assessment report, START/control replay, and current EVAL→QDS contract",
+      "message": "Reuse starts with explicit inputs, output meaning, and failure behavior.",
+      "bullets": ["Regenerate the fixed retained assessment report.", "Replay START and its owned control without native tools.", "Represent observations with subject-bound EVAL and QDS records."],
+      "terms": [{"term": "EVAL", "definition": "Structured source evaluation and measurement record."}, {"term": "QDS", "definition": "QualityDataSheet derived from pinned source evaluations."}],
+      "experiment": [], "reading": [], "caption": "",
+      "sources": [{"id": "ASSESS", "path": "scripts/assess_refinement.py", "locator": "main: --output-json retained assessment interface", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}, {"id": "POP", "path": "ref/research/1sar_t05_native_population_results_2026-12-06.md", "locator": "Observed START populations; Provenance and limits", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}, {"id": "QDS", "path": "ref/quality_reporting.md", "locator": "section 5: current QDS implementation", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}],
+      "notes": "At the pinned source revision, assess_refinement.py is a fixed retained-example report, not an arbitrary-input scorer. The existing diagnostic replay consumes the full phantom_control01 bundle, including its START parent. Dependency installation is separate from offline replay. The current EVAL→QDS machinery requires explicit subjects and source pins; assessment JSON is not automatically a canonical EvaluationRun. The approved resource work will document and bound these interfaces."
+    },
+    {
+      "id": "S36", "section": "5. Reuse and next evidence", "kind": "concept",
+      "title_general": "The approved roadmap supports reuse.",
+      "subtitle_technical": "Presentation → first-use resource → retained-job reporting interface",
+      "message": "Deliver the reporting path while preparing the separate scientific qualification packet.",
+      "bullets": ["Current source package and local slide export", "Offline first use, current records, bounded own-input support", "Retained-PHENIX-job reports and a read-only agent interface", "Parallel result-free qualification under 1047/1048"],
+      "terms": [], "experiment": [], "reading": [], "caption": "",
+      "sources": [],
+      "notes": "This is the active owner-approved engineering roadmap recorded on 2026-12-08, not a claim that these deliveries were already on scientific source commit 638682d7. The presentation and first-use branches proceed first; the job/report adapter follows the frozen resource API. A separate result-free qualification packet distinguishes implementable bindings, live choices and prerequisites. Per-PR review, green reviewed-head Linux/macOS CI, and explicit merge approval still apply. No native campaign, paid provider call, held-out enrollment, external publication, or scientific hold release is implied. See this package's questions.md and the current NEXT_TASKS.md."
+    },
+    {
+      "id": "S37", "section": "5. Reuse and next evidence", "kind": "concept",
+      "title_general": "Stronger claims need specific new evidence.",
+      "subtitle_technical": "Complete trajectories and prospective agent-versus-baseline comparisons",
+      "message": "Name the missing evidence before expanding the claim.",
+      "bullets": ["Trajectory: matched retained endpoints and independent measurements.", "Causality: a design that separates the competing factors.", "Benefit study: qualified inputs, real freeze, and paired outcomes.", "REFMAC admission: the held producer and population witnesses."],
+      "terms": [], "experiment": [], "reading": [], "caption": "",
+      "sources": [{"id": "GUIDE", "path": "ref/quality_reporting.md", "locator": "State the question and identify the evidence; sections 2–3", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}, {"id": "STAGE4", "path": "ref/research/phenix_stage4_contracts_readiness_2026-11-28.md", "locator": "Status and scope; Figure families and retained lineage; Freeze refusal and execution boundary", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}, {"id": "REFMAC", "path": "ref/research/1sar_rerun_2026_11_09_contract_assessment.md", "locator": "admission gates and section 6.3 witness requirements", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}],
+      "notes": "These are claim-specific prerequisites. Optional causal decomposition need not block the methods presentation or offline reporting. The current REFMAC F3/Attempt-05 hold remains. A complete 1SAR trajectory can explicitly target START/R4/R5/R6; inclusion of R7 additionally needs the absent coordinates. The prospective comparison requires its real input and configuration qualification, and no superiority outcome is available from synthetic Stage 3/4 fixtures."
+    },
+    {
+      "id": "S38", "section": "5. Reuse and next evidence", "kind": "contributions",
+      "title_general": "Contributions.",
+      "subtitle_technical": "A traceable assessment, explanatory examples, and a bounded route to reuse",
+      "message": "A score needs its comparison context.",
+      "bullets": ["Separated agreement, suitability, and improvement.", "Made populations and conventions visible in retained examples.", "Added START diagnostics and R4 output disclosure with their limits.", "Defined the next reporting deliverables and scientific prerequisites."],
+      "terms": [], "experiment": [], "reading": [], "caption": "",
+      "sources": [{"id": "GUIDE", "path": "ref/quality_reporting.md", "locator": "State the question and identify the evidence; sections 2–3", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}, {"id": "POP", "path": "ref/research/1sar_t05_native_population_results_2026-12-06.md", "locator": "Observed START populations; Provenance and limits", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}, {"id": "HOUT", "path": "data/coscientists/openscientist/slides_2026-12-05_1sar_hydrogen_disclosure/evidence.json", "locator": "/policy; /attempts; /internal_active_scatterer_population_proven", "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178"}],
+      "notes": "Leave this Contributions slide visible during discussion. Return to the opening promise: the audience can now distinguish what a retained score establishes and identify the evidence needed for a stronger claim. The source package and local export are presentation deliverables; neither promotes scientific readiness. Suggested final words: This community can make automated refinement easier to trust by making every comparison inspectable."
+    }
+  ]
+}

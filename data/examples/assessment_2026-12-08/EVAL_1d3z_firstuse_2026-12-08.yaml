@@ -1,0 +1,120 @@
+structures:
+- id: 1d3z
+  method: nmr
+  description: Deposited 1D3Z ubiquitin NMR ensemble; exact retained PDB bytes.
+tools:
+- id: biotite ensemble
+  family: non_cctbx
+  catalog_tasks_served:
+  - T17
+- id: wwPDB NMR validation
+  family: non_cctbx
+  catalog_tasks_served:
+  - T17
+tool_recommendations:
+- id: REC_T17_nmr_ensemble_precision_rmsd_top_considered
+  metric_definition_ref: T17_nmr_ensemble_precision_rmsd
+  tool_ref: wwPDB NMR validation
+  role: top_considered
+  rank: 1
+  justification: The wwPDB NMR validation report is the deposition-grade source for
+    ensemble precision and restraint-violation statistics, and is the gold standard
+    named in the T17 catalog entry.
+  as_of_date: '2026-07-20'
+  effective_at: '2026-07-20T00:00:00+00:00'
+- id: REC_T17_nmr_ensemble_precision_rmsd_top_performing
+  metric_definition_ref: T17_nmr_ensemble_precision_rmsd
+  tool_ref: biotite ensemble
+  role: top_performing
+  rank: 1
+  justification: 'Installed and runnable now (scripts/t17_nmr_ensemble.py): mean per-residue
+    Cα RMSF about the ensemble mean, computed from the multi-model PDB alone via biotite
+    — no restraints or wwPDB report needed. Reports the ordered-core mean (tool-comparable)
+    alongside the whole-chain mean — 1d3z (ubiquitin, 10 models): core 0.316 Å, whole-chain
+    0.428 Å.'
+  as_of_date: '2026-07-22'
+  effective_at: '2026-07-22T00:00:00+00:00'
+assumptions: []
+evaluation_runs:
+- id: EVAL_1d3z_firstuse_2026-12-08
+  eval_filename_stem: EVAL_1d3z_firstuse_2026-12-08
+  structure_ref: 1d3z
+  run_date: '2026-12-08'
+  catalog_tasks_applied:
+  - T17
+  measurements:
+  - id: EVAL_1d3z_firstuse_2026-12-08_M_T17_precision
+    catalog_task_ref: T17
+    stage: final
+    scope: ensemble
+    scope_selector: EVAL_1d3z_firstuse_2026-12-08_ordered_core_ca
+    metric_definition_ref: T17_nmr_ensemble_precision_rmsd
+    oracle_tool_ref: biotite ensemble
+    oracle_family: non_cctbx
+    oracle_measure:
+      value_numeric: 0.316
+      unit: Å
+    pass_status: informational
+    notes: ordered-core mean Cα RMSF (74 of 76 residues with RMSF ≤ 2.0 Å) about the
+      ensemble mean over 10 models — the tool-comparable figure. Whole-chain mean
+      0.428 Å (range 0.139–5.927 Å; flexible termini/loops raise it). This is ensemble
+      dispersion, not structural accuracy or refinement improvement. Input SHA-256=21099cb88231455fdfab4095dddfadcc85cc4213e105cf5f9cfff2ca21993378;
+      method SHA-256=daffb3ef22472c9c25a9111a73f903508139dd8d32a0b2f8ec6b3d778630a785;
+      Biotite=1.7.1; measurement timestamp=2026-12-08T08:13:22.582032+00:00.
+    subject_ref: pdb:sha256:21099cb88231455fdfab4095dddfadcc85cc4213e105cf5f9cfff2ca21993378
+    evidence_refs:
+    - data/examples/assessment_2026-12-08/nmr-precision.json
+    - data/pdb_mtz/1d3z.pdb
+    - scripts/t17_nmr_ensemble.py
+  nmr_ensemble_qualities:
+  - id: EVAL_1d3z_firstuse_2026-12-08_ordered_core_ca
+    structure_ref: 1d3z
+    subject_ref: pdb:sha256:21099cb88231455fdfab4095dddfadcc85cc4213e105cf5f9cfff2ca21993378
+    ensemble_label: Retained deposited models; ordered-core Cα selection
+    model_count: 10
+    tool_ref: biotite ensemble
+    ensemble_precision_rmsd:
+      value_numeric: 0.316
+      unit: Å
+    notes: Source measurement EVAL_1d3z_firstuse_2026-12-08_M_T17_precision. ordered-core
+      mean Cα RMSF (74 of 76 residues with RMSF ≤ 2.0 Å) about the ensemble mean over
+      10 models — the tool-comparable figure. Whole-chain mean 0.428 Å (range 0.139–5.927
+      Å; flexible termini/loops raise it). This is ensemble dispersion, not structural
+      accuracy or refinement improvement. Input SHA-256=21099cb88231455fdfab4095dddfadcc85cc4213e105cf5f9cfff2ca21993378;
+      method SHA-256=daffb3ef22472c9c25a9111a73f903508139dd8d32a0b2f8ec6b3d778630a785;
+      Biotite=1.7.1; measurement timestamp=2026-12-08T08:13:22.582032+00:00.
+  headline_verdict: Informational 1D3Z ensemble precision from retained deposited
+    coordinates. No restraint validation, experimental-fit measurement, cross-tool
+    agreement, accuracy estimate, or refinement-improvement verdict is supplied.
+qds_emission_contexts:
+- id: QDS_1d3z_firstuse_2026-12-08_context
+  qds_ref: QDS_1d3z_firstuse_2026-12-08
+  owner_evaluation_run_ref: EVAL_1d3z_firstuse_2026-12-08
+  snapshot_owner_evaluation_run_ref: EVAL_1d3z_firstuse_2026-12-08
+  structure_ref: 1d3z
+  subject_ref: pdb:sha256:21099cb88231455fdfab4095dddfadcc85cc4213e105cf5f9cfff2ca21993378
+  source_evaluation_run_refs:
+  - EVAL_1d3z_firstuse_2026-12-08
+  issued_at: '2026-12-08T08:13:22.582032+00:00'
+  coverage_scope: partial
+  scope_notes: One informational T17 ordered-core mean Cα RMSF measurement only.
+  identity_description: Deposited 1D3Z ubiquitin NMR ensemble; exact retained PDB
+    bytes.
+  headline_verdict: Informational 1D3Z ensemble precision from retained deposited
+    coordinates. No restraint validation, experimental-fit measurement, cross-tool
+    agreement, accuracy estimate, or refinement-improvement verdict is supplied.
+qds_replay_pins:
+- id: QDS_1d3z_firstuse_2026-12-08_pin
+  qds_ref: QDS_1d3z_firstuse_2026-12-08
+  source_evaluation_run_refs:
+  - EVAL_1d3z_firstuse_2026-12-08
+  qds_emission_context_ref: QDS_1d3z_firstuse_2026-12-08_context
+  emitter_contract_version: '4'
+  canonical_qds_sha256: 9397b719895833c046d6797020245ebe96d6c2575820fd1f982728d71db5b851
+  emitter_source_sha256: 5bcf2cb60f61a7b3fb920381d596e97bc475a6bce990f3cad8c5fe47cab59e1b
+  source_tools_sha256: 44c2844725900cfc5f49c92101f15b00cf978d89f3aadbb72bca3e0f25b6ccf8
+  source_structures_sha256: e772ee5a0bf6c1148291ed7d117b1bb4997ba1f665bdb2b99c30cd97af8e90d7
+  source_tool_recommendations_sha256: 7457b8e7374f4f2f9673a2d322e8a73bd497051aa474db43e83b9232899e7cf1
+  source_tool_assumptions_sha256: 51eb6f9a72913166aa3e724e15e41d1223020d771c26949e1b5af38b2db0279f
+  source_qds_emission_context_sha256: 46504f3b53c531a81538626517f197f14de0e5634117c059a237a9216f125ece
+  source_evaluation_runs_sha256: 6433bd20c011f142730c832dc73e80ca7c5ab38c67ec5bca822c9106d227c022

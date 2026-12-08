@@ -1,0 +1,368 @@
+{
+  "schema_version": "1",
+  "assessment_id": "synthetic-first-use-pair",
+  "generated_at": "2026-12-08T08:13:22.373552+00:00",
+  "assessment_verdict_status": "informational",
+  "pass_criterion_bindings": [],
+  "manifest": {
+    "schema_version": "1",
+    "assessment_id": "synthetic-first-use-pair",
+    "selection": "all_supported_heavy_atoms",
+    "start": {
+      "path": "start.pdb",
+      "sha256": "0ace58c50b26abbfc0525ec6ebea71e4b7bd688591a8f4e6638fc4facbeaa331",
+      "subject_ref": "pdb:sha256:0ace58c50b26abbfc0525ec6ebea71e4b7bd688591a8f4e6638fc4facbeaa331"
+    },
+    "final": {
+      "path": "final.pdb",
+      "sha256": "85788446a408155ef58d354029311f1a1b34725bdab54b19ec2a70b1bec374b1",
+      "subject_ref": "pdb:sha256:85788446a408155ef58d354029311f1a1b34725bdab54b19ec2a70b1bec374b1"
+    },
+    "datasets": [],
+    "supplied_evidence": [],
+    "reported_claims": []
+  },
+  "inputs": {
+    "start": {
+      "path": "start.pdb",
+      "sha256": "0ace58c50b26abbfc0525ec6ebea71e4b7bd688591a8f4e6638fc4facbeaa331",
+      "subject_ref": "pdb:sha256:0ace58c50b26abbfc0525ec6ebea71e4b7bd688591a8f4e6638fc4facbeaa331",
+      "size_bytes": 485
+    },
+    "final": {
+      "path": "final.pdb",
+      "sha256": "85788446a408155ef58d354029311f1a1b34725bdab54b19ec2a70b1bec374b1",
+      "subject_ref": "pdb:sha256:85788446a408155ef58d354029311f1a1b34725bdab54b19ec2a70b1bec374b1",
+      "size_bytes": 566
+    }
+  },
+  "datasets": [],
+  "method": {
+    "implementation": "scripts/assess_refinement.py::compare_pdb_pair",
+    "numpy_version": "1.26.4",
+    "source_sha256": {
+      "assess_pair.py": "2fdf2fff34a3dfae730c17b17c4290ced7b6c72bcb242ea6e7ed6a27f1b608ba",
+      "assess_refinement.py": "ecfc6f16f9e5b1c845427934036e8f0efd8274c15d8145467444cbca9fb0628d",
+      "audit_1sar_retained_evidence.py": "8ed22c08212174057c3dea1d1ece57fb525c211fc9c4507add055f39f10fb7b5"
+    },
+    "selection": "all_supported_heavy_atoms",
+    "atom_key_fields": [
+      "chain_id",
+      "integer_residue_number",
+      "insertion_code",
+      "residue_name",
+      "atom_name"
+    ],
+    "coordinate_frame": "Unsuperposed distances use the supplied Cartesian frames; no symmetry or periodic imaging.",
+    "alignment": "Right-handed least-squares Kabsch fit over every matched standard-amino-acid CA, globally and per chain; no sequence mapping or outlier rejection.",
+    "limitations": "Heavy atoms exclude explicit H/D. No occupancy weighting, bond/angle validation, biological assembly inference, experimental fit, or accuracy/improvement criterion."
+  },
+  "selection_identity": {
+    "start_keys": [
+      [
+        "A",
+        1,
+        "",
+        "ALA",
+        "CA"
+      ],
+      [
+        "A",
+        2,
+        "",
+        "GLY",
+        "CA"
+      ],
+      [
+        "A",
+        3,
+        "",
+        "SER",
+        "CA"
+      ],
+      [
+        "A",
+        4,
+        "",
+        "VAL",
+        "CA"
+      ],
+      [
+        "A",
+        10,
+        "",
+        "HOH",
+        "O"
+      ]
+    ],
+    "final_keys": [
+      [
+        "A",
+        1,
+        "",
+        "ALA",
+        "CA"
+      ],
+      [
+        "A",
+        2,
+        "",
+        "GLY",
+        "CA"
+      ],
+      [
+        "A",
+        3,
+        "",
+        "SER",
+        "CA"
+      ],
+      [
+        "A",
+        4,
+        "",
+        "VAL",
+        "CA"
+      ],
+      [
+        "A",
+        10,
+        "",
+        "HOH",
+        "O"
+      ],
+      [
+        "A",
+        11,
+        "",
+        "HOH",
+        "O"
+      ]
+    ],
+    "matched_keys": [
+      [
+        "A",
+        1,
+        "",
+        "ALA",
+        "CA"
+      ],
+      [
+        "A",
+        2,
+        "",
+        "GLY",
+        "CA"
+      ],
+      [
+        "A",
+        3,
+        "",
+        "SER",
+        "CA"
+      ],
+      [
+        "A",
+        4,
+        "",
+        "VAL",
+        "CA"
+      ],
+      [
+        "A",
+        10,
+        "",
+        "HOH",
+        "O"
+      ]
+    ],
+    "removed_keys": [],
+    "added_keys": [
+      [
+        "A",
+        11,
+        "",
+        "HOH",
+        "O"
+      ]
+    ],
+    "matched_ca_keys": [
+      [
+        "A",
+        1,
+        "",
+        "ALA",
+        "CA"
+      ],
+      [
+        "A",
+        2,
+        "",
+        "GLY",
+        "CA"
+      ],
+      [
+        "A",
+        3,
+        "",
+        "SER",
+        "CA"
+      ],
+      [
+        "A",
+        4,
+        "",
+        "VAL",
+        "CA"
+      ]
+    ]
+  },
+  "observations": {
+    "start_inventory": {
+      "total_non_hydrogen_atoms": 5,
+      "protein_atom_count": 4,
+      "protein_residue_count": 4,
+      "protein_residues_by_chain": {
+        "A": 4
+      },
+      "water_atom_count": 1,
+      "non_water_hetero_atom_count": 0,
+      "non_water_hetero_groups": [],
+      "b_factor_summary": {
+        "all_atoms": {
+          "mean": 20.0,
+          "median": 20.0,
+          "min": 20.0,
+          "max": 20.0
+        },
+        "protein_atoms": {
+          "mean": 20.0,
+          "median": 20.0,
+          "min": 20.0,
+          "max": 20.0
+        },
+        "water_atoms": {
+          "mean": 20.0,
+          "median": 20.0,
+          "min": 20.0,
+          "max": 20.0
+        },
+        "non_water_hetero_atoms": {
+          "mean": null,
+          "median": null,
+          "min": null,
+          "max": null
+        }
+      }
+    },
+    "final_inventory": {
+      "total_non_hydrogen_atoms": 6,
+      "protein_atom_count": 4,
+      "protein_residue_count": 4,
+      "protein_residues_by_chain": {
+        "A": 4
+      },
+      "water_atom_count": 2,
+      "non_water_hetero_atom_count": 0,
+      "non_water_hetero_groups": [],
+      "b_factor_summary": {
+        "all_atoms": {
+          "mean": 20.0,
+          "median": 20.0,
+          "min": 20.0,
+          "max": 20.0
+        },
+        "protein_atoms": {
+          "mean": 20.0,
+          "median": 20.0,
+          "min": 20.0,
+          "max": 20.0
+        },
+        "water_atoms": {
+          "mean": 20.0,
+          "median": 20.0,
+          "min": 20.0,
+          "max": 20.0
+        },
+        "non_water_hetero_atoms": {
+          "mean": null,
+          "median": null,
+          "min": null,
+          "max": null
+        }
+      }
+    },
+    "change_relative_to_input": {
+      "shared_all_heavy_atoms": {
+        "atom_count": 5,
+        "unsuperposed_rmsd_angstrom": 0.2236,
+        "mean_shift_angstrom": 0.1,
+        "median_shift_angstrom": 0.0,
+        "p95_shift_angstrom": 0.4,
+        "max_shift_angstrom": 0.5,
+        "max_shift_atom": "A:4:VAL:CA",
+        "mean_delta_b_iso": 0.0,
+        "median_delta_b_iso": 0.0
+      },
+      "shared_protein_heavy_atoms": {
+        "atom_count": 4,
+        "unsuperposed_rmsd_angstrom": 0.25,
+        "mean_shift_angstrom": 0.125,
+        "median_shift_angstrom": 0.0,
+        "p95_shift_angstrom": 0.425,
+        "max_shift_angstrom": 0.5,
+        "max_shift_atom": "A:4:VAL:CA",
+        "mean_delta_b_iso": 0.0,
+        "median_delta_b_iso": 0.0
+      },
+      "shared_ca_atoms": {
+        "atom_count": 4,
+        "unsuperposed_rmsd_angstrom": 0.25,
+        "mean_shift_angstrom": 0.125,
+        "median_shift_angstrom": 0.0,
+        "p95_shift_angstrom": 0.425,
+        "max_shift_angstrom": 0.5,
+        "max_shift_atom": "A:4:VAL:CA",
+        "mean_delta_b_iso": 0.0,
+        "median_delta_b_iso": 0.0,
+        "kabsch_superposed_ca_rmsd_angstrom": 0.203,
+        "by_chain": {
+          "A": {
+            "ca_count": 4,
+            "kabsch_superposed_ca_rmsd_angstrom": 0.203,
+            "unsuperposed_ca_rmsd_angstrom": 0.25,
+            "mean_ca_shift_angstrom": 0.125,
+            "max_ca_shift_angstrom": 0.5,
+            "max_ca_shift_atom": "A:4:VAL:CA",
+            "alignment_status": "available"
+          }
+        },
+        "alignment_status": "available"
+      },
+      "inventory_deltas": {
+        "added_total_atoms": 1,
+        "removed_total_atoms": 0,
+        "added_water_atoms": 1,
+        "removed_water_atoms": 0,
+        "added_non_water_atoms": [],
+        "removed_non_water_atoms": []
+      }
+    }
+  },
+  "coverage": {
+    "coordinate_displacement": "available",
+    "ca_superposition": "available",
+    "inventory": "available",
+    "experimental_fit": "unavailable_no_experimental_data",
+    "geometry_validation": "unavailable_not_measured",
+    "independent_cross_tool_agreement": "unavailable_no_second_implementation",
+    "quality_or_improvement_verdict": "unavailable_no_criterion_evaluated"
+  },
+  "supplied_context": {
+    "status": "unaudited_context_only",
+    "evidence": [],
+    "reported_claims": [],
+    "interpretation": "File hashes verify bytes only. Evidence contents and reported claims are not validated or promoted to observations."
+  },
+  "manifest_sha256": "ab50fd2103c7928d2d0297844bf026c208312603e516b71834bf8289e078dc65"
+}

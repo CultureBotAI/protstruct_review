@@ -1,0 +1,268 @@
+#!/usr/bin/env python3
+"""Offline first-use and own-input assessment contract checks."""
+from __future__ import annotations
+
+import contextlib
+import copy
+import hashlib
+import importlib.metadata
+import io
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import yaml
+
+import assess_pair as pair
+from adhoc import assessment_first_use_2026_12_08 as example
+import check_referential_integrity as integrity
+import qds_emit
+
+
+def exact_biotite_canary(output: Path, expected_version: str) -> dict:
+    """Skip absent/mismatched optional versions; execution/import defects fail."""
+    try:
+        installed_version = importlib.metadata.version("biotite")
+    except importlib.metadata.PackageNotFoundError:
+        installed_version = None
+    if installed_version != expected_version:
+        raise unittest.SkipTest(
+            f"exact first-use NMR replay requires optional biotite {expected_version} "
+            f"(installed: {installed_version or 'absent'}); pair and source-owned QDS checks remain active"
+        )
+    return example.canary(output)
+
+
+class PairAssessmentTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        for role in ("start", "final"):
+            (self.root / f"{role}.pdb").write_text(example.synthetic_pdb(changed=role == "final"), encoding="ascii")
+        self.manifest = example.fixture_manifest(self.root)
+
+    def repin(self, role: str, text: str) -> None:
+        path = self.root / f"{role}.pdb"
+        path.write_text(text, encoding="ascii")
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        self.manifest[role].update(sha256=digest, subject_ref=f"pdb:sha256:{digest}")
+
+    def write_manifest(self) -> Path:
+        path = self.root / "pair.json"
+        path.write_text(json.dumps(self.manifest), encoding="utf-8")
+        return path
+
+    def test_changed_pair_has_exact_populations_and_informational_coverage(self) -> None:
+        with patch("subprocess.run", side_effect=AssertionError("native transport forbidden")):
+            report = pair.assess_manifest(self.write_manifest())
+        self.assertEqual(report["assessment_verdict_status"], "informational")
+        self.assertEqual(report["pass_criterion_bindings"], [])
+        self.assertEqual(report["observations"]["start_inventory"]["total_non_hydrogen_atoms"], 5)
+        self.assertEqual(report["observations"]["final_inventory"]["total_non_hydrogen_atoms"], 6)
+        keys = report["selection_identity"]
+        self.assertEqual(len(keys["matched_keys"]), 5)
+        self.assertEqual(len(keys["matched_ca_keys"]), 4)
+        self.assertEqual(keys["added_keys"], [["A", 11, "", "HOH", "O"]])
+        self.assertEqual(keys["removed_keys"], [])
+        changes = report["observations"]["change_relative_to_input"]
+        self.assertEqual(changes["shared_all_heavy_atoms"]["unsuperposed_rmsd_angstrom"], 0.2236)
+        self.assertEqual(changes["shared_ca_atoms"]["unsuperposed_rmsd_angstrom"], 0.25)
+        self.assertGreater(changes["shared_ca_atoms"]["kabsch_superposed_ca_rmsd_angstrom"], 0)
+        self.assertEqual(report["coverage"]["experimental_fit"], "unavailable_no_experimental_data")
+        self.assertEqual(report["coverage"]["independent_cross_tool_agreement"], "unavailable_no_second_implementation")
+        self.assertEqual(report["manifest_sha256"], hashlib.sha256(self.write_manifest().read_bytes()).hexdigest())
+
+    def test_unchanged_pair(self) -> None:
+        self.repin("final", (self.root / "start.pdb").read_text())
+        report = pair.assess_pair(self.manifest, base_dir=self.root)
+        changes = report["observations"]["change_relative_to_input"]
+        self.assertEqual(changes["shared_all_heavy_atoms"]["max_shift_angstrom"], 0)
+        self.assertEqual(changes["shared_ca_atoms"]["kabsch_superposed_ca_rmsd_angstrom"], 0)
+        self.assertEqual(changes["inventory_deltas"]["added_total_atoms"], 0)
+        self.assertEqual(changes["inventory_deltas"]["removed_total_atoms"], 0)
+
+    def test_bytes_and_subject_are_separately_bound(self) -> None:
+        with (self.root / "final.pdb").open("a") as handle:
+            handle.write("REMARK changed bytes\n")
+        with self.assertRaisesRegex(ValueError, "bytes differ"):
+            pair.assess_pair(self.manifest, base_dir=self.root)
+        self.manifest["start"]["subject_ref"] = self.manifest["final"]["subject_ref"]
+        with self.assertRaisesRegex(ValueError, "subject_ref"):
+            pair.assess_pair(self.manifest, base_dir=self.root)
+
+    def test_malformed_and_unsupported_inputs_refuse_after_correct_repin(self) -> None:
+        text = (self.root / "start.pdb").read_text()
+        atom = next(line for line in text.splitlines() if line.startswith("ATOM"))
+        cases = {
+            "mmcif": "data_example\n_atom_site.Cartn_x 0\n",
+            "model": "MODEL        1\n" + text + "ENDMDL\n",
+            "altloc": text.replace(atom, atom[:16] + "A" + atom[17:]),
+            "short": "ATOM      1  CA  ALA A   1\n",
+            "nonfinite": text.replace(atom, atom[:30] + "     nan" + atom[38:]),
+            "missing_element": text.replace(atom, atom[:76] + "  " + atom[78:]),
+            "duplicate": text + atom + "\n",
+        }
+        for label, candidate in cases.items():
+            with self.subTest(label=label):
+                self.repin("final", candidate)
+                with self.assertRaises(ValueError):
+                    pair.assess_pair(self.manifest, base_dir=self.root)
+
+    def test_element_identity_change_refuses(self) -> None:
+        text = (self.root / "final.pdb").read_text()
+        atom = next(line for line in text.splitlines() if line.startswith("ATOM"))
+        self.repin("final", text.replace(atom, atom[:76] + " N" + atom[78:]))
+        with self.assertRaisesRegex(ValueError, "changes element"):
+            pair.assess_pair(self.manifest, base_dir=self.root)
+
+    def test_insufficient_alignment_and_disjoint_populations_are_explicit(self) -> None:
+        text = (self.root / "start.pdb").read_text()
+        atom = next(line for line in text.splitlines() if line.startswith("ATOM"))
+        self.repin("final", atom + "\nEND\n")
+        report = pair.assess_pair(self.manifest, base_dir=self.root)
+        self.assertEqual(report["coverage"]["ca_superposition"], "unavailable_insufficient_noncollinear_ca")
+        self.assertIsNone(report["observations"]["change_relative_to_input"]["shared_ca_atoms"]["kabsch_superposed_ca_rmsd_angstrom"])
+        self.repin("final", atom[:21] + "B" + atom[22:] + "\nEND\n")
+        report = pair.assess_pair(self.manifest, base_dir=self.root)
+        self.assertEqual(report["selection_identity"]["matched_keys"], [])
+        self.assertEqual(report["coverage"]["coordinate_displacement"], "unavailable_no_matching_atom_keys")
+
+    def test_supplied_data_and_claims_never_become_measured_fit(self) -> None:
+        path = self.root / "reported.txt"
+        path.write_text("Claim only: R-free 0.2; no measurement is performed.\n")
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        subject = self.manifest["final"]["subject_ref"]
+        self.manifest["supplied_evidence"] = [{"path": path.name, "sha256": digest,
+                                               "subject_ref": subject, "description": "Unaudited report text"}]
+        self.manifest["reported_claims"] = [{"subject_ref": subject, "text": "R-free 0.2",
+                                             "evidence_refs": [path.name]}]
+        self.manifest["datasets"] = [{"path": path.name, "sha256": digest,
+                                       "subject_ref": "data:sha256:" + digest,
+                                       "description": "Deliberately not validated as an experimental data format"}]
+        report = pair.assess_pair(self.manifest, base_dir=self.root)
+        self.assertEqual(report["coverage"]["experimental_fit"], "unavailable_not_measured")
+        self.assertEqual(report["supplied_context"]["status"], "unaudited_context_only")
+        self.assertEqual(report["supplied_context"]["reported_claims"], self.manifest["reported_claims"])
+        self.manifest["reported_claims"][0]["subject_ref"] = self.manifest["start"]["subject_ref"]
+        with self.assertRaisesRegex(ValueError, "conflicting subject"):
+            pair.assess_pair(self.manifest, base_dir=self.root)
+        self.manifest["supplied_evidence"][0]["subject_ref"] = "unrelated"
+        with self.assertRaisesRegex(ValueError, "supplied_evidence subject_ref"):
+            pair.assess_pair(self.manifest, base_dir=self.root)
+
+    def test_manifest_shape_and_strict_json(self) -> None:
+        for raw in (b'{"schema_version":"1","schema_version":"1"}', b'{"x":NaN}', b'[]'):
+            with self.subTest(raw=raw), self.assertRaises(ValueError):
+                pair.load_manifest_bytes(raw)
+        self.manifest["pass_status"] = "pass"
+        with self.assertRaisesRegex(ValueError, "expected fields"):
+            pair.assess_pair(self.manifest, base_dir=self.root)
+
+    def test_cli_preserves_sources_existing_outputs_and_failure_receipts(self) -> None:
+        manifest = self.write_manifest()
+        before = {p.name: p.read_bytes() for p in self.root.iterdir() if p.is_file()}
+        output = self.root / "report"
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(pair.main([str(manifest), "--output-dir", str(output)]), 0)
+            saved = (output / "assessment.json").read_bytes()
+            self.assertEqual(pair.main([str(manifest), "--output-dir", str(output)]), 2)
+            self.assertEqual((output / "assessment.json").read_bytes(), saved)
+            self.assertEqual(pair.main([str(self.root / "missing.json"), "--output-dir", str(self.root / "failed")]), 2)
+        self.assertEqual(json.loads((self.root / "failed/failure.json").read_text())["status"], "refused")
+        self.assertEqual(before, {p.name: p.read_bytes() for p in self.root.iterdir() if p.is_file()})
+
+
+class FirstUseContractTests(unittest.TestCase):
+    def test_optional_canary_version_boundary_preserves_failures(self) -> None:
+        for installed in (None, "1.6.0"):
+            with self.subTest(installed=installed), patch.object(
+                importlib.metadata, "version", return_value=installed,
+                side_effect=importlib.metadata.PackageNotFoundError("biotite") if installed is None else None,
+            ), patch.object(example, "canary") as run:
+                with self.assertRaisesRegex(unittest.SkipTest, f"installed: {installed or 'absent'}"):
+                    exact_biotite_canary(Path("unused"), "1.7.1")
+                run.assert_not_called()
+        with patch.object(importlib.metadata, "version", return_value="1.7.1"), patch.object(
+            example, "canary", return_value={"status": "verified"},
+        ) as run:
+            self.assertEqual(exact_biotite_canary(Path("unused"), "1.7.1"), {"status": "verified"})
+            run.assert_called_once_with(Path("unused"))
+        with patch.object(importlib.metadata, "version", return_value="1.7.1"), patch.object(
+            example, "canary", side_effect=ImportError("broken installed Biotite"),
+        ):
+            with self.assertRaisesRegex(ImportError, "broken installed"):
+                exact_biotite_canary(Path("unused"), "1.7.1")
+
+    def test_documented_cli_canary_with_native_tools_unavailable(self) -> None:
+        observation = json.loads((example.EXAMPLE / "nmr-precision.json").read_text())
+        evidence_root = example.REPO_ROOT / ".temp"
+        evidence_root.mkdir(exist_ok=True)
+        # Retain command output on success and failure for normal CI/local review.
+        directory = Path(tempfile.mkdtemp(prefix="first-use-canary-", dir=evidence_root))
+        receipt = exact_biotite_canary(directory / "outputs", observation["biotite_version"])
+        self.assertEqual(receipt["status"], "verified")
+        self.assertEqual(receipt["t05_artifacts_verified"], 147)
+        self.assertEqual(receipt["parent_start_artifacts_verified"], 106)
+        self.assertEqual(receipt["wrong_context_status"], "refused")
+        output = directory / "outputs"
+        self.assertEqual(receipt["canonical_carrier_check"], {"status": "passed", "scope": ".", "violations": []})
+        # Check the actual persisted CLI artifacts through the repository guard.
+        self.assertEqual(integrity.check_repository_record_carriers(output), [])
+        archived = sorted(path.relative_to(output).as_posix() for path in output.rglob("*.yaml.source"))
+        self.assertEqual(archived, [f"contract4/{example.QDS_ID}.yaml.source",
+                                    f"contract4/wrong-context/{example.EVAL_ID}.yaml.source"])
+        replay = json.loads((output / "contract4/receipt.json").read_text())
+        qds_archive = output / "contract4" / replay["replay_qds_archive"]
+        self.assertEqual(qds_archive.read_bytes(), (example.EXAMPLE / f"{example.QDS_ID}.yaml").read_bytes())
+        self.assertEqual(example.sha(qds_archive), replay["canonical_qds_sha256"])
+        wrong_archive = output / "contract4" / replay["wrong_context_archive"]
+        self.assertEqual(example.sha(wrong_archive), replay["wrong_context_archive_sha256"])
+
+    def test_retained_current_contract_numeric_summary_and_wrong_context(self) -> None:
+        source = example.EXAMPLE / f"{example.EVAL_ID}.yaml"
+        document = yaml.safe_load(source.read_text(encoding="utf-8"))
+        with patch("subprocess.run", side_effect=AssertionError("native transport forbidden")), patch.object(
+            example, "nmr_observation", side_effect=AssertionError("source replay must not require optional Biotite"),
+        ):
+            sheet = qds_emit.emit_qds([source], qds_id=example.QDS_ID, structure_id="1d3z")
+        saved = yaml.safe_load((example.EXAMPLE / f"{example.QDS_ID}.yaml").read_text())["quality_data_sheets"][0]
+        self.assertEqual(sheet, saved)
+        self.assertEqual(sheet["emitter_contract_version"], "4")
+        scalar = sheet["nmr_validation_summary"]["nmr_ensemble_precision_rmsd"]
+        self.assertEqual(scalar["pass_status"], "informational")
+        self.assertEqual(scalar["source_measurement_ref"], document["evaluation_runs"][0]["measurements"][0]["id"])
+        self.assertGreater(scalar["value_numeric"], 0)
+        run = document["evaluation_runs"][0]
+        measurement = run["measurements"][0]
+        owner = run["nmr_ensemble_qualities"][0]
+        observation = json.loads((example.EXAMPLE / "nmr-precision.json").read_text())
+        self.assertEqual(measurement["scope_selector"], owner["id"])
+        self.assertEqual(owner["subject_ref"], measurement["subject_ref"])
+        self.assertEqual(owner["structure_ref"], "1d3z")
+        self.assertEqual(owner["model_count"], observation["result"]["n_models"])
+        self.assertEqual(owner["tool_ref"], measurement["oracle_tool_ref"])
+        self.assertEqual(owner["ensemble_precision_rmsd"], measurement["oracle_measure"])
+        emitted_owner = sheet["nmr_validation_summary"]["nmr_ensemble_qualities"][0]
+        self.assertEqual(emitted_owner["source_row_ref"], owner["id"])
+        self.assertEqual(emitted_owner["source_evaluation_run_ref"], run["id"])
+        self.assertEqual(document["qds_replay_pins"], [example.replay_pin(document, sheet)])
+        wrong = copy.deepcopy(document)
+        wrong["qds_emission_contexts"][0]["subject_ref"] = "pdb:sha256:" + "0" * 64
+        wrong.pop("qds_replay_pins")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / f"{source.name}.source"
+            example.write_yaml(path, wrong)
+            with self.assertRaisesRegex(qds_emit.QdsCompletenessError, "no active evidence remains for the requested subject"):
+                qds_emit.emit_qds([path], qds_id=example.QDS_ID, structure_id="1d3z")
+            missing_owner = copy.deepcopy(document)
+            missing_owner["evaluation_runs"][0].pop("nmr_ensemble_qualities")
+            example.write_yaml(path, missing_owner)
+            with self.assertRaises(qds_emit.QdsCompletenessError):
+                qds_emit.emit_qds([path], qds_id=example.QDS_ID, structure_id="1d3z")
+
+
+if __name__ == "__main__":
+    unittest.main()

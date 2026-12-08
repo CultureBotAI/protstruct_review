@@ -1,0 +1,7 @@
+REMARK Synthetic first-use coordinate arithmetic fixture; not a deposition.
+ATOM      1  CA  ALA A   1       0.000   0.000   0.000  1.00 20.00           C  
+ATOM      2  CA  GLY A   2       3.000   0.000   0.000  1.00 20.00           C  
+ATOM      3  CA  SER A   3       0.000   3.000   0.000  1.00 20.00           C  
+ATOM      4  CA  VAL A   4       0.000   0.000   3.000  1.00 20.00           C  
+HETATM    5  O   HOH A  10       8.000   0.000   0.000  1.00 20.00           O  
+END

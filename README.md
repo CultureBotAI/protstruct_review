@@ -4,6 +4,11 @@ Quality-assessment harness for agent-refined or generated protein structures. It
 cross-tool measurements, applies independent-oracle checks, and emits LinkML-validated evaluation
 and Quality Data Sheet records.
 
+Start with [the first-use guide](ref/first_use.md) to reproduce the retained 1SAR assessment,
+replay the START T05 diagnostic offline, follow a complete current EVAL → QDS example, or
+compare your own supported PDB pair. These routes produce informational evidence without
+requiring PHENIX or CCP4; each report states its measurement coverage and unavailable evidence.
+
 ## Setup
 
 Install [uv](https://docs.astral.sh/uv/), then bootstrap a clean checkout with the same locked

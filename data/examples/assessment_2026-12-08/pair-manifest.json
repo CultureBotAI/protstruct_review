@@ -1,0 +1,18 @@
+{
+  "schema_version": "1",
+  "assessment_id": "synthetic-first-use-pair",
+  "selection": "all_supported_heavy_atoms",
+  "start": {
+    "path": "start.pdb",
+    "sha256": "0ace58c50b26abbfc0525ec6ebea71e4b7bd688591a8f4e6638fc4facbeaa331",
+    "subject_ref": "pdb:sha256:0ace58c50b26abbfc0525ec6ebea71e4b7bd688591a8f4e6638fc4facbeaa331"
+  },
+  "final": {
+    "path": "final.pdb",
+    "sha256": "85788446a408155ef58d354029311f1a1b34725bdab54b19ec2a70b1bec374b1",
+    "subject_ref": "pdb:sha256:85788446a408155ef58d354029311f1a1b34725bdab54b19ec2a70b1bec374b1"
+  },
+  "datasets": [],
+  "supplied_evidence": [],
+  "reported_claims": []
+}

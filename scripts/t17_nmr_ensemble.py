@@ -8,9 +8,10 @@ locally from the ensemble alone — no restraints or wwPDB report needed — via
 biotite (non-cctbx, non-PHENIX). T17 is oracle-only; there is no PHENIX NMR
 validator, so this is a genuine independent measurement.
 
-The second T17 metric, T17_nmr_restraint_violation_summary (informational),
-needs the deposited restraints + the wwPDB NMR validation report and is NOT
-produced here — it remains future work (issue #3).
+The second T17 metric, T17_nmr_restraint_violation_summary (informational), is
+produced separately by scripts/t17_restraint_summary.py from a supplied wwPDB
+NMR validation report. That parser summarizes deposited validation; it does
+not recalculate violations from the original restraints.
 
 Emits one pasteable EvaluationMeasurement row:
   - T17_nmr_ensemble_precision_rmsd (value_numeric, Å)

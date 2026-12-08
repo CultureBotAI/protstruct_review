@@ -29,9 +29,13 @@ form. Their absence does not invalidate a canonical YAML evaluation record.
 bash scripts/validate.sh
 
 # Validate one record by hand.
-linkml-validate --schema schemas/protstruct_review.yaml \
-    data/examples/eval/EVAL_1sar_cdba2c07_2026-04-24.yaml
+uv run --locked --extra benchmark -- linkml-validate --schema schemas/protstruct_review.yaml \
+    data/examples/assessment_2026-12-08/EVAL_1d3z_firstuse_2026-12-08.yaml
 ```
+
+The [first-use guide](../ref/first_use.md) supplies a complete informational contract-4
+authoring/replay example, including source-owned context and snapshots, exact input and
+implementation identities, a canonical QDS replay pin, and a wrong-context refusal.
 
 `linkml-validate` (LinkML 1.9.6) infers the target class from the YAML structure when the schema declares a `tree_root`. The `Container` class in this schema is the tree root and accepts any subset of `catalog_tasks`, `tools`, `metric_definitions`, `structures`, `experimental_data`, `agent_artifacts`, `evaluation_runs`, `quality_data_sheets`, `qds_emission_contexts`, `qds_replay_pins`, `tool_recommendations`, and `assumptions`.
 

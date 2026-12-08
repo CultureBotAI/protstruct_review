@@ -20,12 +20,14 @@ list on the eval implies a PerResidueQuality block, etc.
 
 Usage:
     python scripts/qds_emit.py \\
-        data/examples/eval/EVAL_1sar_cdba2c07_2026-04-24.yaml \\
-        --qds-id QDS_1sar_cdba2c07_2026-04-26 \\
-        --structure-id 1sar \\
-        --coverage-scope cumulative \\
-        --issued-at 2026-04-26T00:00:00Z \\
-        -o data/examples/qds/QDS_1sar_cdba2c07_2026-04-26.yaml
+        data/examples/assessment_2026-12-08/EVAL_1d3z_firstuse_2026-12-08.yaml \\
+        --qds-id QDS_1d3z_firstuse_2026-12-08 \\
+        --structure-id 1d3z \\
+        --coverage-scope partial \\
+        --scope-notes 'One informational T17 ordered-core mean Cα RMSF measurement only.'
+
+This writes to stdout using the source-owned issue time and context. See
+ref/first_use.md for the complete source-snapshot and canonical replay example.
 """
 from __future__ import annotations
 

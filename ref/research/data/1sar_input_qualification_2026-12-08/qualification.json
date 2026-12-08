@@ -1,0 +1,443 @@
+{
+  "archive_member": {
+    "both_original_copies_equal": true,
+    "bytes": 469312,
+    "name": "data/1sar.mtz",
+    "sha256": "f36d5fe685a3e524e8809d17d19ce12073acdf339eba2cfd3b0347a818850ab2"
+  },
+  "artifact_identities": {
+    "admission": {
+      "bytes": 5799,
+      "path": "data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt04/inputs/input_admission.json",
+      "sha256": "ae4e00feac09a2f2aece9c9789f78cca1ce508e7bffd2f255c7bf4efb9bb06a6"
+    },
+    "archive": {
+      "bytes": 5491709,
+      "path": "data/coscientists/openscientist/cdba2c07-daff-4f60-ae96-12452b3a5fbb_artifacts.zip",
+      "sha256": "9fc5352284b7ffa7763c633a3eb4d3d0db96b8c25a1be9bcea361722d2c53054"
+    },
+    "original": {
+      "bytes": 469312,
+      "path": "data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt04/inputs/original_data.mtz",
+      "sha256": "f36d5fe685a3e524e8809d17d19ce12073acdf339eba2cfd3b0347a818850ab2"
+    },
+    "projected_ledger": {
+      "bytes": 6107091,
+      "path": "data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt04/inputs/input_hkl_ledger.json",
+      "sha256": "35543c5821665de8f65b5fbd153669556dfef766ac8b156dc001a0c5b667a51e"
+    },
+    "projection": {
+      "bytes": 176592,
+      "path": "data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt04/inputs/projected_observations.mtz",
+      "sha256": "6edbe54b2ec7b815f30b6bd20a7264a7c978721189670e39e20d876d9b4fece7"
+    },
+    "retained_original_copy": {
+      "bytes": 469312,
+      "path": "data/coscientists/openscientist/retained_evidence_2026-09-23/data/1sar.mtz",
+      "sha256": "f36d5fe685a3e524e8809d17d19ce12073acdf339eba2cfd3b0347a818850ab2"
+    }
+  },
+  "before_after_file_hashes_equal": true,
+  "complete_raw_maps_equal": true,
+  "declared_encoding": {
+    "flag_values": [
+      0,
+      1
+    ],
+    "free_value": 1,
+    "labels": [
+      "F-obs",
+      "SIGF-obs",
+      "R-free-flags"
+    ],
+    "work_value": 0
+  },
+  "historical_admission_sha256": "ae4e00feac09a2f2aece9c9789f78cca1ce508e7bffd2f255c7bf4efb9bb06a6",
+  "historical_admission_subject": {
+    "member": "data/1sar_final.pdb",
+    "sha256": "8cbc1650f8be5a3833f98833fa514ec7d490c2c3bb9aa930413abac05e2a510b",
+    "stage": "final",
+    "subject_id": "R4",
+    "subject_ref": "artifact:cdba2c07-daff-4f60-ae96-12452b3a5fbb#data/1sar_final.pdb"
+  },
+  "historical_projected_ledger": {
+    "complete_fresh_projected_ledger_equal": true,
+    "mtz_sha256": "6edbe54b2ec7b815f30b6bd20a7264a7c978721189670e39e20d876d9b4fece7",
+    "sha256": "35543c5821665de8f65b5fbd153669556dfef766ac8b156dc001a0c5b667a51e"
+  },
+  "original_observation": {
+    "canonical_raw_map_sha256": "b6042ad236ce5062399a45d57946764707ff08c11b079a21046d027405d70c85",
+    "counts": {
+      "eligible_free": 723,
+      "eligible_negative_f": 0,
+      "eligible_total": 7228,
+      "eligible_work": 6505,
+      "eligible_zero_f": 11,
+      "ineligible_nonfinite_f": 20,
+      "ineligible_nonpositive_or_nonfinite_sigf": 0,
+      "ineligible_total": 20,
+      "ineligible_unassigned_flag": 20,
+      "raw_free": 723,
+      "raw_total": 7248,
+      "raw_unassigned": 20,
+      "raw_work": 6505
+    },
+    "crystallographic_context": {
+      "cell_a_b_c_alpha_beta_gamma": [
+        "64.897",
+        "78.323",
+        "38.792",
+        "9E+1",
+        "9E+1",
+        "9E+1"
+      ],
+      "resolution_limits_inverse_a2": [
+        "0.0004004509537481",
+        "0.1599971801042557"
+      ],
+      "symmetry": {
+        "lattice": "P",
+        "operator_count": 4,
+        "operators_xyz": [
+          "-X+1/2,-Y,Z+1/2",
+          "-X,Y+1/2,-Z+1/2",
+          "X+1/2,-Y+1/2,-Z",
+          "X,Y,Z"
+        ],
+        "point_group": "222",
+        "primitive_operator_count": 4,
+        "space_group_number": 19,
+        "space_group_symbol": "P212121"
+      }
+    },
+    "layout": {
+      "batches": 0,
+      "byte_order": "little-endian IEEE",
+      "columns": [
+        "H",
+        "K",
+        "L",
+        "F-obs",
+        "SIGF-obs",
+        "R-free-flags",
+        "F-obs-filtered",
+        "SIGF-obs-filtered",
+        "F-model",
+        "PHIF-model",
+        "2FOFCWT",
+        "PH2FOFCWT",
+        "2FOFCWT_no_fill",
+        "PH2FOFCWT_no_fill",
+        "FOFCWT",
+        "PHFOFCWT"
+      ],
+      "header_byte_offset": 463952,
+      "missing_value": "VALM NAN",
+      "ncols": 16,
+      "nrows": 7248,
+      "selected_bindings": [
+        {
+          "dataset_id": 1,
+          "label": "F-obs",
+          "type": "F"
+        },
+        {
+          "dataset_id": 1,
+          "label": "SIGF-obs",
+          "type": "Q"
+        },
+        {
+          "dataset_id": 1,
+          "label": "R-free-flags",
+          "type": "I"
+        }
+      ]
+    },
+    "mtz_sha256": "f36d5fe685a3e524e8809d17d19ce12073acdf339eba2cfd3b0347a818850ab2",
+    "observed_finite_flag_values": [
+      0,
+      1
+    ],
+    "partitions": {
+      "eligible_free": {
+        "count": 723,
+        "hkl_sha256": "02b77609958a986198b366bfafc28576f0cb8d90999c843a21d1c8602b23e36e"
+      },
+      "eligible_negative_f": {
+        "count": 0,
+        "hkl_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "eligible_work": {
+        "count": 6505,
+        "hkl_sha256": "4ff77c602838e7a818c5dee7efbab8c2431b7b043258ae16534db6ccace2072b"
+      },
+      "eligible_zero_f": {
+        "count": 11,
+        "hkl_sha256": "507b41f415178ab65cbcdabc640f185fca9ab9019d8463b6e696038accf31f8c"
+      },
+      "excluded_nonfinite_f": {
+        "count": 20,
+        "hkl_sha256": "23d4ccc46adf0ad0956e663169aa633f8bab376d2ce03deb1a5d3c2029bebaf9"
+      },
+      "excluded_nonpositive_or_nonfinite_sigf": {
+        "count": 0,
+        "hkl_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "raw_free": {
+        "count": 723,
+        "hkl_sha256": "02b77609958a986198b366bfafc28576f0cb8d90999c843a21d1c8602b23e36e"
+      },
+      "raw_unassigned": {
+        "count": 20,
+        "hkl_sha256": "23d4ccc46adf0ad0956e663169aa633f8bab376d2ce03deb1a5d3c2029bebaf9"
+      },
+      "raw_work": {
+        "count": 6505,
+        "hkl_sha256": "4ff77c602838e7a818c5dee7efbab8c2431b7b043258ae16534db6ccace2072b"
+      }
+    },
+    "source_order_raw_rows_sha256": "59e4103f985a6c3d226fc4e38eda74d5cedd976c5e7f0bdc5bfb4818bc69818d"
+  },
+  "projection_observation": {
+    "canonical_raw_map_sha256": "b6042ad236ce5062399a45d57946764707ff08c11b079a21046d027405d70c85",
+    "counts": {
+      "eligible_free": 723,
+      "eligible_negative_f": 0,
+      "eligible_total": 7228,
+      "eligible_work": 6505,
+      "eligible_zero_f": 11,
+      "ineligible_nonfinite_f": 20,
+      "ineligible_nonpositive_or_nonfinite_sigf": 0,
+      "ineligible_total": 20,
+      "ineligible_unassigned_flag": 20,
+      "raw_free": 723,
+      "raw_total": 7248,
+      "raw_unassigned": 20,
+      "raw_work": 6505
+    },
+    "crystallographic_context": {
+      "cell_a_b_c_alpha_beta_gamma": [
+        "64.897",
+        "78.323",
+        "38.792",
+        "9E+1",
+        "9E+1",
+        "9E+1"
+      ],
+      "resolution_limits_inverse_a2": [
+        "0.0004004509537481",
+        "0.1599971801042557"
+      ],
+      "symmetry": {
+        "lattice": "P",
+        "operator_count": 4,
+        "operators_xyz": [
+          "-X+1/2,-Y,Z+1/2",
+          "-X,Y+1/2,-Z+1/2",
+          "X+1/2,-Y+1/2,-Z",
+          "X,Y,Z"
+        ],
+        "point_group": "222",
+        "primitive_operator_count": 4,
+        "space_group_number": 19,
+        "space_group_symbol": "P212121"
+      }
+    },
+    "layout": {
+      "batches": 0,
+      "byte_order": "little-endian IEEE",
+      "columns": [
+        "H",
+        "K",
+        "L",
+        "F-obs",
+        "SIGF-obs",
+        "R-free-flags"
+      ],
+      "header_byte_offset": 174032,
+      "missing_value": "VALM NAN",
+      "ncols": 6,
+      "nrows": 7248,
+      "selected_bindings": [
+        {
+          "dataset_id": 1,
+          "label": "F-obs",
+          "type": "F"
+        },
+        {
+          "dataset_id": 1,
+          "label": "SIGF-obs",
+          "type": "Q"
+        },
+        {
+          "dataset_id": 1,
+          "label": "R-free-flags",
+          "type": "I"
+        }
+      ]
+    },
+    "mtz_sha256": "6edbe54b2ec7b815f30b6bd20a7264a7c978721189670e39e20d876d9b4fece7",
+    "observed_finite_flag_values": [
+      0,
+      1
+    ],
+    "partitions": {
+      "eligible_free": {
+        "count": 723,
+        "hkl_sha256": "02b77609958a986198b366bfafc28576f0cb8d90999c843a21d1c8602b23e36e"
+      },
+      "eligible_negative_f": {
+        "count": 0,
+        "hkl_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "eligible_work": {
+        "count": 6505,
+        "hkl_sha256": "4ff77c602838e7a818c5dee7efbab8c2431b7b043258ae16534db6ccace2072b"
+      },
+      "eligible_zero_f": {
+        "count": 11,
+        "hkl_sha256": "507b41f415178ab65cbcdabc640f185fca9ab9019d8463b6e696038accf31f8c"
+      },
+      "excluded_nonfinite_f": {
+        "count": 20,
+        "hkl_sha256": "23d4ccc46adf0ad0956e663169aa633f8bab376d2ce03deb1a5d3c2029bebaf9"
+      },
+      "excluded_nonpositive_or_nonfinite_sigf": {
+        "count": 0,
+        "hkl_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "raw_free": {
+        "count": 723,
+        "hkl_sha256": "02b77609958a986198b366bfafc28576f0cb8d90999c843a21d1c8602b23e36e"
+      },
+      "raw_unassigned": {
+        "count": 20,
+        "hkl_sha256": "23d4ccc46adf0ad0956e663169aa633f8bab376d2ce03deb1a5d3c2029bebaf9"
+      },
+      "raw_work": {
+        "count": 6505,
+        "hkl_sha256": "4ff77c602838e7a818c5dee7efbab8c2431b7b043258ae16534db6ccace2072b"
+      }
+    },
+    "source_order_raw_rows_sha256": "59e4103f985a6c3d226fc4e38eda74d5cedd976c5e7f0bdc5bfb4818bc69818d"
+  },
+  "reader_baseline_commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178",
+  "retention_audit": {
+    "added_all_nan_rows": 0,
+    "added_raw_rows": 0,
+    "audit_status": "preserved",
+    "changed_flags": [],
+    "changed_observations": [],
+    "flag_values": [
+      0,
+      1
+    ],
+    "free_value": 1,
+    "input": {
+      "eligible_rows": 7228,
+      "excluded_nonfinite_f": 20,
+      "excluded_nonpositive_or_nonfinite_sigf": 0,
+      "free_rows": 723,
+      "negative_f": 0,
+      "observed_rows_with_invalid_flags": 0,
+      "raw_rows": 7248,
+      "work_rows": 6505,
+      "zero_f": 11
+    },
+    "input_column_bindings": [
+      {
+        "dataset_id": 1,
+        "label": "F-obs",
+        "type": "F"
+      },
+      {
+        "dataset_id": 1,
+        "label": "SIGF-obs",
+        "type": "Q"
+      },
+      {
+        "dataset_id": 1,
+        "label": "R-free-flags",
+        "type": "I"
+      }
+    ],
+    "input_labels": [
+      "F-obs",
+      "SIGF-obs",
+      "R-free-flags"
+    ],
+    "input_sha256": "f36d5fe685a3e524e8809d17d19ce12073acdf339eba2cfd3b0347a818850ab2",
+    "invalid_output_flags": [],
+    "invalidated_input_hkls": [],
+    "missing_input_hkls": [],
+    "new_usable_output_hkls": [],
+    "output": {
+      "eligible_rows": 7228,
+      "excluded_nonfinite_f": 20,
+      "excluded_nonpositive_or_nonfinite_sigf": 0,
+      "free_rows": 723,
+      "negative_f": 0,
+      "observed_rows_with_invalid_flags": 0,
+      "raw_rows": 7248,
+      "work_rows": 6505,
+      "zero_f": 11
+    },
+    "output_column_bindings": [
+      {
+        "dataset_id": 1,
+        "label": "F-obs",
+        "type": "F"
+      },
+      {
+        "dataset_id": 1,
+        "label": "SIGF-obs",
+        "type": "Q"
+      },
+      {
+        "dataset_id": 1,
+        "label": "R-free-flags",
+        "type": "I"
+      }
+    ],
+    "output_labels": [
+      "F-obs",
+      "SIGF-obs",
+      "R-free-flags"
+    ],
+    "output_sha256": "6edbe54b2ec7b815f30b6bd20a7264a7c978721189670e39e20d876d9b4fece7",
+    "scope": "retained selected input observations; not a new refinement or a QDS verdict"
+  },
+  "schema_version": 1,
+  "scope": "Retained original-input binding only; no refinement, grading, or study readiness",
+  "serialization": {
+    "canonical_raw_map": "Complete ledger raw_rows sorted numerically by (h,k,l); remove row_index only; retain every other field",
+    "digest": "SHA-256, lowercase hexadecimal",
+    "json": "Python json.dumps(sort_keys=True, separators=(',', ':'), ensure_ascii=True, allow_nan=False), ASCII bytes, no trailing newline",
+    "partition_hkls": "Complete list of [h,k,l] triples sorted numerically by (h,k,l)",
+    "source_order_raw_rows": "Complete ledger raw_rows in source order, including row_index",
+    "word_hex": "Eight lowercase hexadecimal digits of the little-endian uint32 interpretation of each selected binary32 word; NaN payloads retained"
+  },
+  "source_identity_limit": "Named on-disk snapshots only; no loaded-code, dependency, process, or runtime attestation",
+  "source_snapshots": {
+    "ref/research/1sar_rerun_2026_11_06_preregistration.md": {
+      "bytes": 36190,
+      "sha256": "b1e6a85c97153748cd78c087e4a1faa7156dd3af13563cca0af33ecc9aa03bc7"
+    },
+    "scripts/adhoc/onesar_input_qualification_2026_12_08.py": {
+      "bytes": 12516,
+      "sha256": "a87dc2ef57959db6b7273c003f3505930309296f7a5a22fef62cbdb734cc84c5"
+    },
+    "scripts/audit_1sar_retained_evidence.py": {
+      "bytes": 18087,
+      "sha256": "8ed22c08212174057c3dea1d1ece57fb525c211fc9c4507add055f39f10fb7b5"
+    },
+    "scripts/onesar_rerun.py": {
+      "bytes": 246812,
+      "sha256": "d2361e6a4f8a6ab94eb6d73e82c41a9ff9be3cb185fcaadd119578aef3b5a03a"
+    },
+    "scripts/t03_reflection_retention.py": {
+      "bytes": 10218,
+      "sha256": "fdf2b3650f844d6dd602b0b695586bff2b25a5b9202748b1f1c07b79ff353d4a"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "schema_version": "1",
+  "generated_at": "2026-12-08T09:15:56.445734+00:00",
+  "generator": "scripts/adhoc/retained_phenix_job_example_2026_12_08.py",
+  "generator_sha256": "ee00f8234351ec816d7385366f9a1c81df384fd794283123cbaec356d8f8ac3a",
+  "examples": {
+    "owned_success": {
+      "descriptor": "owned-success/descriptor.json",
+      "report": "owned-success/report.json"
+    },
+    "owned_failed": {
+      "descriptor": "owned-failed/descriptor.json",
+      "report": "owned-failed/report.json"
+    },
+    "native_start": {
+      "descriptor": "native-start/descriptor.json",
+      "report": "native-start/report.json"
+    },
+    "native_not_started": {
+      "descriptor": "native-not-started/descriptor.json",
+      "report": "native-not-started/report.json"
+    }
+  },
+  "status": "informational_evidence_exchange_examples",
+  "native_execution": false,
+  "pass_criterion_bindings": []
+}

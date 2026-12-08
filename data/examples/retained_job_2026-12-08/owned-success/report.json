@@ -1,0 +1,552 @@
+{
+  "schema_version": "1",
+  "import_id": "owned-success",
+  "generated_at": "2026-12-08T09:15:52.748981+00:00",
+  "descriptor_sha256": "71357c20ea35460cb89da7de484821ab5cb0e4c22a856368c016d64b8ca3c910",
+  "descriptor_bytes": 598,
+  "source_manifest": {
+    "path": "source.json",
+    "sha256": "c485d81c2b1e14f51e55b72085fbb3399f04baa7db11b2fc0b64273c96e8de1b",
+    "bytes": 1756
+  },
+  "pair_manifest": {
+    "path": "pair.json",
+    "sha256": "40eb0c89155c6d0254fca5afb405ca8dd9bfa5d400fe70bb4ebe057635364902",
+    "bytes": 1504
+  },
+  "job": {
+    "job_ref": "fixture:owned-success",
+    "source_kind": "owned_synthetic_v1",
+    "synthetic": true,
+    "upstream_job_id": null,
+    "upstream_job_id_status": "not_applicable_owned_fixture",
+    "program": "owned.synthetic_job",
+    "kind": "refinement",
+    "state": "complete",
+    "failure": null,
+    "source": {
+      "artifact": {
+        "path": "source.json",
+        "sha256": "c485d81c2b1e14f51e55b72085fbb3399f04baa7db11b2fc0b64273c96e8de1b",
+        "bytes": 1756
+      },
+      "field": "/"
+    }
+  },
+  "models": [
+    {
+      "path": "start.pdb",
+      "sha256": "ef000bd9ecd45f8a0bbbf120c39cfc48a5ae045318c7542a12d2ad172a29d1e8",
+      "bytes": 490,
+      "subject_ref": "pdb:sha256:ef000bd9ecd45f8a0bbbf120c39cfc48a5ae045318c7542a12d2ad172a29d1e8",
+      "role": "input"
+    },
+    {
+      "path": "final.pdb",
+      "sha256": "7e4fba077cc471c6887af4563f66421a168e9aba4b5d8c9ae2142a00fdf99bce",
+      "bytes": 571,
+      "subject_ref": "pdb:sha256:7e4fba077cc471c6887af4563f66421a168e9aba4b5d8c9ae2142a00fdf99bce",
+      "role": "final"
+    }
+  ],
+  "datasets": [
+    {
+      "path": "synthetic-data.txt",
+      "sha256": "d1dd0645d927f15122a2b269c22d1709b9260f2d40f48f1faebfe94f406a2743",
+      "bytes": 61,
+      "subject_ref": "data:sha256:d1dd0645d927f15122a2b269c22d1709b9260f2d40f48f1faebfe94f406a2743",
+      "role": "input_data"
+    }
+  ],
+  "command": {
+    "recorded_argv": [
+      "owned_fixture_not_executed",
+      "start.pdb",
+      "final.pdb",
+      "synthetic-data.txt"
+    ],
+    "executed": false,
+    "native_calls": [],
+    "primary_proposal": null,
+    "backup_proposal": null,
+    "effective_phil": null,
+    "unavailable_reason": null,
+    "proposal_and_effective_phil_status": "not_retained",
+    "source": {
+      "artifact": {
+        "path": "source.json",
+        "sha256": "c485d81c2b1e14f51e55b72085fbb3399f04baa7db11b2fc0b64273c96e8de1b",
+        "bytes": 1756
+      },
+      "field": "/command"
+    }
+  },
+  "tool": {
+    "reported_version": "owned_fixture_v1",
+    "identity_scope": "owned_synthetic_no_execution",
+    "source": {
+      "artifact": {
+        "path": "source.json",
+        "sha256": "c485d81c2b1e14f51e55b72085fbb3399f04baa7db11b2fc0b64273c96e8de1b",
+        "bytes": 1756
+      },
+      "field": "/tool"
+    }
+  },
+  "job_reported_results": [
+    {
+      "name": "fabricated_score",
+      "value": 999,
+      "unit": "arbitrary_fixture_units",
+      "subject_ref": "pdb:sha256:7e4fba077cc471c6887af4563f66421a168e9aba4b5d8c9ae2142a00fdf99bce",
+      "evidence": {
+        "path": "reported.json",
+        "sha256": "fd8cf7e29f269c461c3c9f049b0a89ab935c04b2b8adeaafd7eadbd75a6ffbd3",
+        "bytes": 294
+      },
+      "status": "fabricated_owned_fixture_claim",
+      "producer": "owned.synthetic_job",
+      "source": {
+        "artifact": {
+          "path": "source.json",
+          "sha256": "c485d81c2b1e14f51e55b72085fbb3399f04baa7db11b2fc0b64273c96e8de1b",
+          "bytes": 1756
+        },
+        "field": "/reported_results/0"
+      }
+    }
+  ],
+  "retained_evidence_verification": {
+    "status": "owned_fixture_bytes_verified_not_executed",
+    "independent_scientific_validation": false
+  },
+  "scientific_holds": null,
+  "pair_assessment": {
+    "schema_version": "1",
+    "assessment_id": "owned-retained-job-pair",
+    "generated_at": "2026-12-08T09:15:52.747633+00:00",
+    "assessment_verdict_status": "informational",
+    "pass_criterion_bindings": [],
+    "manifest": {
+      "schema_version": "1",
+      "assessment_id": "owned-retained-job-pair",
+      "selection": "all_supported_heavy_atoms",
+      "start": {
+        "path": "start.pdb",
+        "sha256": "ef000bd9ecd45f8a0bbbf120c39cfc48a5ae045318c7542a12d2ad172a29d1e8",
+        "subject_ref": "pdb:sha256:ef000bd9ecd45f8a0bbbf120c39cfc48a5ae045318c7542a12d2ad172a29d1e8"
+      },
+      "final": {
+        "path": "final.pdb",
+        "sha256": "7e4fba077cc471c6887af4563f66421a168e9aba4b5d8c9ae2142a00fdf99bce",
+        "subject_ref": "pdb:sha256:7e4fba077cc471c6887af4563f66421a168e9aba4b5d8c9ae2142a00fdf99bce"
+      },
+      "datasets": [
+        {
+          "path": "synthetic-data.txt",
+          "sha256": "d1dd0645d927f15122a2b269c22d1709b9260f2d40f48f1faebfe94f406a2743",
+          "subject_ref": "data:sha256:d1dd0645d927f15122a2b269c22d1709b9260f2d40f48f1faebfe94f406a2743",
+          "description": "Owned opaque context, not an experimental measurement."
+        }
+      ],
+      "supplied_evidence": [
+        {
+          "path": "reported.json",
+          "sha256": "fd8cf7e29f269c461c3c9f049b0a89ab935c04b2b8adeaafd7eadbd75a6ffbd3",
+          "subject_ref": "pdb:sha256:7e4fba077cc471c6887af4563f66421a168e9aba4b5d8c9ae2142a00fdf99bce",
+          "description": "Fabricated context unrelated to coordinate change; PHENIX did not execute."
+        }
+      ],
+      "reported_claims": [
+        {
+          "subject_ref": "pdb:sha256:7e4fba077cc471c6887af4563f66421a168e9aba4b5d8c9ae2142a00fdf99bce",
+          "text": "Fabricated score 999; not a measurement.",
+          "evidence_refs": [
+            "reported.json"
+          ]
+        }
+      ]
+    },
+    "inputs": {
+      "start": {
+        "path": "start.pdb",
+        "sha256": "ef000bd9ecd45f8a0bbbf120c39cfc48a5ae045318c7542a12d2ad172a29d1e8",
+        "subject_ref": "pdb:sha256:ef000bd9ecd45f8a0bbbf120c39cfc48a5ae045318c7542a12d2ad172a29d1e8",
+        "size_bytes": 490
+      },
+      "final": {
+        "path": "final.pdb",
+        "sha256": "7e4fba077cc471c6887af4563f66421a168e9aba4b5d8c9ae2142a00fdf99bce",
+        "subject_ref": "pdb:sha256:7e4fba077cc471c6887af4563f66421a168e9aba4b5d8c9ae2142a00fdf99bce",
+        "size_bytes": 571
+      }
+    },
+    "datasets": [
+      {
+        "path": "synthetic-data.txt",
+        "sha256": "d1dd0645d927f15122a2b269c22d1709b9260f2d40f48f1faebfe94f406a2743",
+        "subject_ref": "data:sha256:d1dd0645d927f15122a2b269c22d1709b9260f2d40f48f1faebfe94f406a2743",
+        "description": "Owned opaque context, not an experimental measurement.",
+        "size_bytes": 61
+      }
+    ],
+    "method": {
+      "implementation": "scripts/assess_refinement.py::compare_pdb_pair",
+      "numpy_version": "1.26.4",
+      "source_sha256": {
+        "assess_pair.py": "2fdf2fff34a3dfae730c17b17c4290ced7b6c72bcb242ea6e7ed6a27f1b608ba",
+        "assess_refinement.py": "ecfc6f16f9e5b1c845427934036e8f0efd8274c15d8145467444cbca9fb0628d",
+        "audit_1sar_retained_evidence.py": "8ed22c08212174057c3dea1d1ece57fb525c211fc9c4507add055f39f10fb7b5"
+      },
+      "selection": "all_supported_heavy_atoms",
+      "atom_key_fields": [
+        "chain_id",
+        "integer_residue_number",
+        "insertion_code",
+        "residue_name",
+        "atom_name"
+      ],
+      "coordinate_frame": "Unsuperposed distances use the supplied Cartesian frames; no symmetry or periodic imaging.",
+      "alignment": "Right-handed least-squares Kabsch fit over every matched standard-amino-acid CA, globally and per chain; no sequence mapping or outlier rejection.",
+      "limitations": "Heavy atoms exclude explicit H/D. No occupancy weighting, bond/angle validation, biological assembly inference, experimental fit, or accuracy/improvement criterion."
+    },
+    "selection_identity": {
+      "start_keys": [
+        [
+          "A",
+          1,
+          "",
+          "ALA",
+          "CA"
+        ],
+        [
+          "A",
+          2,
+          "",
+          "GLY",
+          "CA"
+        ],
+        [
+          "A",
+          3,
+          "",
+          "SER",
+          "CA"
+        ],
+        [
+          "A",
+          4,
+          "",
+          "VAL",
+          "CA"
+        ],
+        [
+          "A",
+          10,
+          "",
+          "HOH",
+          "O"
+        ]
+      ],
+      "final_keys": [
+        [
+          "A",
+          1,
+          "",
+          "ALA",
+          "CA"
+        ],
+        [
+          "A",
+          2,
+          "",
+          "GLY",
+          "CA"
+        ],
+        [
+          "A",
+          3,
+          "",
+          "SER",
+          "CA"
+        ],
+        [
+          "A",
+          4,
+          "",
+          "VAL",
+          "CA"
+        ],
+        [
+          "A",
+          10,
+          "",
+          "HOH",
+          "O"
+        ],
+        [
+          "A",
+          11,
+          "",
+          "HOH",
+          "O"
+        ]
+      ],
+      "matched_keys": [
+        [
+          "A",
+          1,
+          "",
+          "ALA",
+          "CA"
+        ],
+        [
+          "A",
+          2,
+          "",
+          "GLY",
+          "CA"
+        ],
+        [
+          "A",
+          3,
+          "",
+          "SER",
+          "CA"
+        ],
+        [
+          "A",
+          4,
+          "",
+          "VAL",
+          "CA"
+        ],
+        [
+          "A",
+          10,
+          "",
+          "HOH",
+          "O"
+        ]
+      ],
+      "removed_keys": [],
+      "added_keys": [
+        [
+          "A",
+          11,
+          "",
+          "HOH",
+          "O"
+        ]
+      ],
+      "matched_ca_keys": [
+        [
+          "A",
+          1,
+          "",
+          "ALA",
+          "CA"
+        ],
+        [
+          "A",
+          2,
+          "",
+          "GLY",
+          "CA"
+        ],
+        [
+          "A",
+          3,
+          "",
+          "SER",
+          "CA"
+        ],
+        [
+          "A",
+          4,
+          "",
+          "VAL",
+          "CA"
+        ]
+      ]
+    },
+    "observations": {
+      "start_inventory": {
+        "total_non_hydrogen_atoms": 5,
+        "protein_atom_count": 4,
+        "protein_residue_count": 4,
+        "protein_residues_by_chain": {
+          "A": 4
+        },
+        "water_atom_count": 1,
+        "non_water_hetero_atom_count": 0,
+        "non_water_hetero_groups": [],
+        "b_factor_summary": {
+          "all_atoms": {
+            "mean": 20.0,
+            "median": 20.0,
+            "min": 20.0,
+            "max": 20.0
+          },
+          "protein_atoms": {
+            "mean": 20.0,
+            "median": 20.0,
+            "min": 20.0,
+            "max": 20.0
+          },
+          "water_atoms": {
+            "mean": 20.0,
+            "median": 20.0,
+            "min": 20.0,
+            "max": 20.0
+          },
+          "non_water_hetero_atoms": {
+            "mean": null,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        }
+      },
+      "final_inventory": {
+        "total_non_hydrogen_atoms": 6,
+        "protein_atom_count": 4,
+        "protein_residue_count": 4,
+        "protein_residues_by_chain": {
+          "A": 4
+        },
+        "water_atom_count": 2,
+        "non_water_hetero_atom_count": 0,
+        "non_water_hetero_groups": [],
+        "b_factor_summary": {
+          "all_atoms": {
+            "mean": 20.0,
+            "median": 20.0,
+            "min": 20.0,
+            "max": 20.0
+          },
+          "protein_atoms": {
+            "mean": 20.0,
+            "median": 20.0,
+            "min": 20.0,
+            "max": 20.0
+          },
+          "water_atoms": {
+            "mean": 20.0,
+            "median": 20.0,
+            "min": 20.0,
+            "max": 20.0
+          },
+          "non_water_hetero_atoms": {
+            "mean": null,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        }
+      },
+      "change_relative_to_input": {
+        "shared_all_heavy_atoms": {
+          "atom_count": 5,
+          "unsuperposed_rmsd_angstrom": 0.2236,
+          "mean_shift_angstrom": 0.1,
+          "median_shift_angstrom": 0.0,
+          "p95_shift_angstrom": 0.4,
+          "max_shift_angstrom": 0.5,
+          "max_shift_atom": "A:4:VAL:CA",
+          "mean_delta_b_iso": 0.0,
+          "median_delta_b_iso": 0.0
+        },
+        "shared_protein_heavy_atoms": {
+          "atom_count": 4,
+          "unsuperposed_rmsd_angstrom": 0.25,
+          "mean_shift_angstrom": 0.125,
+          "median_shift_angstrom": 0.0,
+          "p95_shift_angstrom": 0.425,
+          "max_shift_angstrom": 0.5,
+          "max_shift_atom": "A:4:VAL:CA",
+          "mean_delta_b_iso": 0.0,
+          "median_delta_b_iso": 0.0
+        },
+        "shared_ca_atoms": {
+          "atom_count": 4,
+          "unsuperposed_rmsd_angstrom": 0.25,
+          "mean_shift_angstrom": 0.125,
+          "median_shift_angstrom": 0.0,
+          "p95_shift_angstrom": 0.425,
+          "max_shift_angstrom": 0.5,
+          "max_shift_atom": "A:4:VAL:CA",
+          "mean_delta_b_iso": 0.0,
+          "median_delta_b_iso": 0.0,
+          "kabsch_superposed_ca_rmsd_angstrom": 0.203,
+          "by_chain": {
+            "A": {
+              "ca_count": 4,
+              "kabsch_superposed_ca_rmsd_angstrom": 0.203,
+              "unsuperposed_ca_rmsd_angstrom": 0.25,
+              "mean_ca_shift_angstrom": 0.125,
+              "max_ca_shift_angstrom": 0.5,
+              "max_ca_shift_atom": "A:4:VAL:CA",
+              "alignment_status": "available"
+            }
+          },
+          "alignment_status": "available"
+        },
+        "inventory_deltas": {
+          "added_total_atoms": 1,
+          "removed_total_atoms": 0,
+          "added_water_atoms": 1,
+          "removed_water_atoms": 0,
+          "added_non_water_atoms": [],
+          "removed_non_water_atoms": []
+        }
+      }
+    },
+    "coverage": {
+      "coordinate_displacement": "available",
+      "ca_superposition": "available",
+      "inventory": "available",
+      "experimental_fit": "unavailable_not_measured",
+      "geometry_validation": "unavailable_not_measured",
+      "independent_cross_tool_agreement": "unavailable_no_second_implementation",
+      "quality_or_improvement_verdict": "unavailable_no_criterion_evaluated"
+    },
+    "supplied_context": {
+      "status": "unaudited_context_only",
+      "evidence": [
+        {
+          "path": "reported.json",
+          "sha256": "fd8cf7e29f269c461c3c9f049b0a89ab935c04b2b8adeaafd7eadbd75a6ffbd3",
+          "subject_ref": "pdb:sha256:7e4fba077cc471c6887af4563f66421a168e9aba4b5d8c9ae2142a00fdf99bce",
+          "description": "Fabricated context unrelated to coordinate change; PHENIX did not execute.",
+          "size_bytes": 294
+        }
+      ],
+      "reported_claims": [
+        {
+          "subject_ref": "pdb:sha256:7e4fba077cc471c6887af4563f66421a168e9aba4b5d8c9ae2142a00fdf99bce",
+          "text": "Fabricated score 999; not a measurement.",
+          "evidence_refs": [
+            "reported.json"
+          ]
+        }
+      ],
+      "interpretation": "File hashes verify bytes only. Evidence contents and reported claims are not validated or promoted to observations."
+    },
+    "manifest_sha256": "40eb0c89155c6d0254fca5afb405ca8dd9bfa5d400fe70bb4ebe057635364902"
+  },
+  "dates": {
+    "recorded_execution_at": null,
+    "status": "not_recorded_no_directory_date_inference"
+  },
+  "coverage": {
+    "pair": "available",
+    "pair_unavailable_reason": null,
+    "datasets": "declared_context_only",
+    "experimental_fit": "unavailable_not_measured",
+    "independent_cross_tool_agreement": "unavailable_no_second_implementation",
+    "quality_or_improvement_verdict": "unavailable_no_criterion_evaluated"
+  },
+  "assessment_verdict_status": "informational",
+  "pass_criterion_bindings": []
+}

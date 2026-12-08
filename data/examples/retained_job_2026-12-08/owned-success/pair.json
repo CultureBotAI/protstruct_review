@@ -1,0 +1,40 @@
+{
+  "schema_version": "1",
+  "assessment_id": "owned-retained-job-pair",
+  "selection": "all_supported_heavy_atoms",
+  "start": {
+    "path": "start.pdb",
+    "sha256": "ef000bd9ecd45f8a0bbbf120c39cfc48a5ae045318c7542a12d2ad172a29d1e8",
+    "subject_ref": "pdb:sha256:ef000bd9ecd45f8a0bbbf120c39cfc48a5ae045318c7542a12d2ad172a29d1e8"
+  },
+  "final": {
+    "path": "final.pdb",
+    "sha256": "7e4fba077cc471c6887af4563f66421a168e9aba4b5d8c9ae2142a00fdf99bce",
+    "subject_ref": "pdb:sha256:7e4fba077cc471c6887af4563f66421a168e9aba4b5d8c9ae2142a00fdf99bce"
+  },
+  "datasets": [
+    {
+      "path": "synthetic-data.txt",
+      "sha256": "d1dd0645d927f15122a2b269c22d1709b9260f2d40f48f1faebfe94f406a2743",
+      "subject_ref": "data:sha256:d1dd0645d927f15122a2b269c22d1709b9260f2d40f48f1faebfe94f406a2743",
+      "description": "Owned opaque context, not an experimental measurement."
+    }
+  ],
+  "supplied_evidence": [
+    {
+      "path": "reported.json",
+      "sha256": "fd8cf7e29f269c461c3c9f049b0a89ab935c04b2b8adeaafd7eadbd75a6ffbd3",
+      "subject_ref": "pdb:sha256:7e4fba077cc471c6887af4563f66421a168e9aba4b5d8c9ae2142a00fdf99bce",
+      "description": "Fabricated context unrelated to coordinate change; PHENIX did not execute."
+    }
+  ],
+  "reported_claims": [
+    {
+      "subject_ref": "pdb:sha256:7e4fba077cc471c6887af4563f66421a168e9aba4b5d8c9ae2142a00fdf99bce",
+      "text": "Fabricated score 999; not a measurement.",
+      "evidence_refs": [
+        "reported.json"
+      ]
+    }
+  ]
+}

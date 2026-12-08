@@ -4,6 +4,8 @@
 # scripts/adhoc/source_history/2026_12_07_t05_pr1923_candidate.sh.source
 # Source SHA-256: 3c493e23d7f76c8d4a5e78e2def11db7cc4b29743cdf30c03fdb5aa37fbdad9f
 # Invoke from an allowlisted reviewed worktree root with a fresh, empty evidence directory.
+# Task 8321: integration uses an exact reviewed W2 precommit dependency overlay.
+# The overlay does not establish a committed or merged resource delivery.
 set -euo pipefail
 REPO_ROOT=$(CDPATH= cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)
 if test "$(pwd -P)" != "$REPO_ROOT"; then
@@ -19,10 +21,10 @@ if test -n "$evidence_entry_marker"; then
     exit 2
 fi
 case "$(git branch --show-current)" in
-    docs/current-presentation-2026-12-08|feat/assessment-first-use-2026-12-08|docs/development-qualification-2026-12-08)
+    docs/current-presentation-2026-12-08|feat/assessment-first-use-2026-12-08|docs/development-qualification-2026-12-08|feat/retained-job-agent-interface-2026-12-08)
         ;;
     *)
-        printf '%s\n' 'Refusing snapshot outside the three approved roadmap branches.' >&2
+        printf '%s\n' 'Refusing snapshot outside the four approved roadmap branches.' >&2
         exit 2
         ;;
 esac

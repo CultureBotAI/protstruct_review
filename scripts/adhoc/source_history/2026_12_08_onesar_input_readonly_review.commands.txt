@@ -1,0 +1,81 @@
+Task 8340 read-only command-source record
+
+Recorded after inspection from the executed tool-call command text. This is a
+grouping by purpose, not an execution-order or pre-execution authorship claim.
+These commands were reads and hash derivations only. No repository Python code
+was imported, no qualification output was regenerated, and no test or recipe was
+executed. The inline awk selects fields from od output; it is not an MTZ helper.
+No command in this record is being executed by writing this file.
+
+CWD for all commands in the following section:
+/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/onesar-inputs-wt-8334
+
+Archive member identity:
+unzip -p data/coscientists/openscientist/cdba2c07-daff-4f60-ae96-12452b3a5fbb_artifacts.zip data/1sar.mtz | shasum -a 256
+
+All six selected original words, complete source order (H,K,L,F,SIGF,flag):
+od -An -v -tx4 -j 80 -N 463872 data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt04/inputs/original_data.mtz | awk '{for(i=1;i<=NF;i++){if(n%16<6)printf "%s",$i;n++}} END{printf "\n"}' | shasum -a 256
+
+All six projected words, complete source order:
+od -An -v -tx4 -j 80 -N 173952 data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt04/inputs/projected_observations.mtz | awk '{for(i=1;i<=NF;i++)printf "%s",$i} END{printf "\n"}' | shasum -a 256
+
+Projected F/SIGF/flag word sequence and retained-ledger word sequence:
+od -An -v -tx4 -j 80 -N 173952 data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt04/inputs/projected_observations.mtz | awk '{for(i=1;i<=NF;i++){if(n%6>=3){printf "%s",$i;if(n%6==5)printf "\n"}n++}}' | shasum -a 256
+jq -r '.raw_rows[]|.f_obs_word_hex + .sigf_obs_word_hex + .r_free_flag_word_hex' data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt04/inputs/input_hkl_ledger.json | shasum -a 256
+
+Projected HKL integer display and retained-ledger source-order HKLs:
+od -An -v -tf4 -j 80 -N 173952 data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt04/inputs/projected_observations.mtz | awk '{for(i=1;i<=NF;i++){if(n%6<3){printf "%.0f",$i;if(n%6==2)printf "\n";else printf ","}n++}}' | shasum -a 256
+jq -r '.raw_rows[]|.hkl|join(",")' data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt04/inputs/input_hkl_ledger.json | shasum -a 256
+
+Full canonical map and source-order ledger digests:
+jq -Sacj '.raw_rows|sort_by(.hkl)|map(del(.row_index))' data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt04/inputs/input_hkl_ledger.json | shasum -a 256
+jq -Sacj '.raw_rows' data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt04/inputs/input_hkl_ledger.json | shasum -a 256
+
+All nine partition digests:
+jq -Sacj '.raw_rows|map(select(.partition=="work")|.hkl)|sort' data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt04/inputs/input_hkl_ledger.json | shasum -a 256
+jq -Sacj '.raw_rows|map(select(.partition=="free")|.hkl)|sort' data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt04/inputs/input_hkl_ledger.json | shasum -a 256
+jq -Sacj '.raw_rows|map(select(.partition=="unassigned")|.hkl)|sort' data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt04/inputs/input_hkl_ledger.json | shasum -a 256
+jq -Sacj '.raw_rows|map(select(.eligible and .partition=="work")|.hkl)|sort' data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt04/inputs/input_hkl_ledger.json | shasum -a 256
+jq -Sacj '.raw_rows|map(select(.eligible and .partition=="free")|.hkl)|sort' data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt04/inputs/input_hkl_ledger.json | shasum -a 256
+jq -Sacj '.raw_rows|map(select(.eligibility_status=="excluded_nonfinite_f")|.hkl)|sort' data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt04/inputs/input_hkl_ledger.json | shasum -a 256
+jq -Sacj '.raw_rows|map(select(.eligibility_status=="excluded_nonpositive_or_nonfinite_sigf")|.hkl)|sort' data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt04/inputs/input_hkl_ledger.json | shasum -a 256
+jq -Sacj '.raw_rows|map(select(.eligible and .f_obs==0)|.hkl)|sort' data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt04/inputs/input_hkl_ledger.json | shasum -a 256
+jq -Sacj '.raw_rows|map(select(.eligible and .f_obs<0)|.hkl)|sort' data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt04/inputs/input_hkl_ledger.json | shasum -a 256
+
+Ledger structure and complete population checks:
+jq 'keys' data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt04/inputs/input_hkl_ledger.json
+jq '{counts,raw_rows_count:(.raw_rows|length),eligible_by_hkl_count:(.eligible_by_hkl|length),ineligible_rows_count:(.ineligible_rows|length),unique_hkls:(.raw_rows|map(.hkl)|unique|length),unique_row_indices:(.raw_rows|map(.row_index)|unique|length),raw_population_counts:(.raw_rows|group_by(.partition)|map({partition:.[0].partition,count:length})),eligibility_counts:(.raw_rows|group_by(.eligibility_status)|map({status:.[0].eligibility_status,count:length})),eligible_zero_f_count:([.raw_rows[]|select(.eligible and .f_obs==0)]|length),eligible_negative_f_count:([.raw_rows[]|select(.eligible and .f_obs<0)]|length),finite_flags:(.raw_rows|map(.r_free_flag)|map(select(.!=null))|unique)}' data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt04/inputs/input_hkl_ledger.json
+jq '{eligible_collection_equals_raw: ((.raw_rows|map(select(.eligible)|del(.eligible,.eligibility_status)|. + {is_zero_f:(.f_obs==0),is_negative_f:(.f_obs<0)})|sort_by(.row_index)) == (.eligible_by_hkl|to_entries|map(.value)|sort_by(.row_index))), ineligible_collection_equals_raw: ((.raw_rows|map(select(.eligible|not)|. + {reason:.eligibility_status}|del(.eligible,.eligibility_status))) == .ineligible_rows), eligible_keys_equal_hkls: (.eligible_by_hkl|to_entries|all(.key == (.value.hkl|join(",")))), raw_indices_equal_source_order: (.raw_rows|to_entries|all(.key==.value.row_index)),raw_integral_hkls: (.raw_rows|all(.hkl|all(.==floor)))}' data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt04/inputs/input_hkl_ledger.json
+
+Receipt/admission/ledger field joins:
+jq -n --slurpfile receipt ref/research/data/1sar_input_qualification_2026-12-08/qualification.json --slurpfile admission data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt04/inputs/input_admission.json --slurpfile ledger data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt04/inputs/input_hkl_ledger.json '{original_counts_equal_ledger:($receipt[0].original_observation.counts == $ledger[0].counts),projection_counts_equal_ledger:($receipt[0].projection_observation.counts == $ledger[0].counts),ledger_context_equal_both:($ledger[0].crystallographic_context == $receipt[0].original_observation.crystallographic_context and $ledger[0].crystallographic_context == $receipt[0].projection_observation.crystallographic_context),historical_audit_equal_receipt:($admission[0].projection.retention_audit == $receipt[0].retention_audit),subject_equal:($admission[0].subject == $receipt[0].historical_admission_subject),both_population_objects_equal:($receipt[0].original_observation.partitions == $receipt[0].projection_observation.partitions),projected_ledger_is_projection:($ledger[0].mtz_sha256 == $receipt[0].projection_observation.mtz_sha256),encoding_equal:([$ledger[0].declared_flag_values,$ledger[0].work_flag_value,$ledger[0].free_flag_value] == [$receipt[0].declared_encoding.flag_values,$receipt[0].declared_encoding.work_value,$receipt[0].declared_encoding.free_value])}'
+
+Header byte reads:
+dd if=data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt04/inputs/original_data.mtz bs=1 skip=463952 count=5360 2>/dev/null | fold -w 80
+dd if=data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt04/inputs/projected_observations.mtz bs=1 skip=174032 count=2560 2>/dev/null | fold -w 80
+
+Source/input file identity and byte counts:
+shasum -a 256 uv.lock scripts/onesar_rerun.py scripts/audit_1sar_retained_evidence.py scripts/t03_reflection_retention.py ref/research/1sar_rerun_2026_11_06_preregistration.md data/coscientists/openscientist/cdba2c07-daff-4f60-ae96-12452b3a5fbb_artifacts.zip data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt04/inputs/original_data.mtz data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt04/inputs/projected_observations.mtz data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt04/inputs/input_admission.json data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt04/inputs/input_hkl_ledger.json data/coscientists/openscientist/retained_evidence_2026-09-23/data/1sar.mtz
+wc -c scripts/adhoc/onesar_input_qualification_2026_12_08.py scripts/onesar_rerun.py scripts/audit_1sar_retained_evidence.py scripts/t03_reflection_retention.py ref/research/1sar_rerun_2026_11_06_preregistration.md data/coscientists/openscientist/cdba2c07-daff-4f60-ae96-12452b3a5fbb_artifacts.zip data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt04/inputs/original_data.mtz data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt04/inputs/projected_observations.mtz data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt04/inputs/input_admission.json data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt04/inputs/input_hkl_ledger.json data/coscientists/openscientist/retained_evidence_2026-09-23/data/1sar.mtz ref/research/data/1sar_input_qualification_2026-12-08/qualification.json
+
+CWD for the next commands:
+/Users/marcin/Documents/VIMSS/ontology/protstruct_review
+
+Published recipe-source identities and bounded diffs:
+git show 51dd7a1e17deb8f6603b5148adf3d8da1ac64636:scripts/adhoc/snapshot_approved_roadmap_2026_12_08.sh | shasum -a 256
+git show 51dd7a1e17deb8f6603b5148adf3d8da1ac64636:scripts/adhoc/validate_approved_roadmap_2026_12_08.sh | shasum -a 256
+git show 51dd7a1e17deb8f6603b5148adf3d8da1ac64636:scripts/adhoc/snapshot_approved_roadmap_2026_12_08.sh | diff -u - .temp/onesar-inputs-wt-8334/scripts/adhoc/snapshot_onesar_input_qualification_2026_12_08.sh
+git show 51dd7a1e17deb8f6603b5148adf3d8da1ac64636:scripts/adhoc/validate_approved_roadmap_2026_12_08.sh | diff -u - .temp/onesar-inputs-wt-8334/scripts/adhoc/validate_onesar_input_qualification_2026_12_08.sh
+
+Live candidate stability (same command used at review start and end):
+shasum -a 256 -c .orchestration/evidence/8270-approved-roadmap-2026-12-08/dq01-8334/final-review-8340/live-candidate.sha256
+
+CWD for the next command:
+/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8270-approved-roadmap-2026-12-08/dq01-8334/final-review-8340
+
+Frozen seven-path snapshot identities:
+shasum -a 256 scripts/adhoc/onesar_input_qualification_2026_12_08.py scripts/test_onesar_input_qualification.py ref/research/1sar_input_qualification_2026-12-08.md ref/research/data/1sar_input_qualification_2026-12-08/README.md ref/research/data/1sar_input_qualification_2026-12-08/qualification.json scripts/adhoc/snapshot_onesar_input_qualification_2026_12_08.sh scripts/adhoc/validate_onesar_input_qualification_2026_12_08.sh
+
+Other existing utilities used for static inspection were cat, nl, sed, rg, ls,
+and wc. File discovery for absence/completeness used rg --files --no-ignore
+--hidden. git show was read-only; no Git/GitHub mutation or network call occurred.

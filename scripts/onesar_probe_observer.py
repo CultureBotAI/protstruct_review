@@ -20,7 +20,10 @@ import stat
 from pathlib import Path
 from typing import Any
 
-import toolchain
+if __package__:
+    from . import toolchain
+else:
+    import toolchain
 
 
 TRACE_HEADER = "PROTSTRUCT_PROBE_OBSERVER\t1"

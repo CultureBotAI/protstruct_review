@@ -16,7 +16,10 @@ import tempfile
 from pathlib import Path
 from typing import Callable, Mapping, NamedTuple, Sequence
 
-import toolchain
+if __package__:
+    from . import toolchain
+else:
+    import toolchain
 
 
 class CacheEvidenceError(RuntimeError):

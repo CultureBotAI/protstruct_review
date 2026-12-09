@@ -1,0 +1,35 @@
+{
+  "schema_version": "1",
+  "synthetic": true,
+  "job_id": "owned-failed",
+  "job_kind": "refinement",
+  "program": "owned.synthetic_job",
+  "state": "failed",
+  "input_models": [
+    {
+      "path": "start.pdb",
+      "sha256": "ef000bd9ecd45f8a0bbbf120c39cfc48a5ae045318c7542a12d2ad172a29d1e8",
+      "bytes": 490,
+      "subject_ref": "pdb:sha256:ef000bd9ecd45f8a0bbbf120c39cfc48a5ae045318c7542a12d2ad172a29d1e8",
+      "role": "input"
+    }
+  ],
+  "output_models": [],
+  "datasets": [],
+  "command": {
+    "recorded_argv": [
+      "owned_fixture_not_executed",
+      "start.pdb"
+    ],
+    "executed": false
+  },
+  "tool": {
+    "reported_version": "owned_fixture_v1",
+    "identity_scope": "owned_synthetic_no_execution"
+  },
+  "reported_results": [],
+  "failure": {
+    "type": "OwnedFixtureFailure",
+    "message": "Fabricated failed job; no final model admitted."
+  }
+}

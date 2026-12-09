@@ -244,7 +244,10 @@ def _read_owned_fixture(root, reference, source, snapshots):
 
 def _read_t05_capture(root, reference, source, snapshots):
     """The exact retained START success and pre-PHENIX failure; no generic log reader."""
-    from onesar_t05_diagnostic import replay
+    if __package__:
+        from .onesar_t05_diagnostic import replay
+    else:
+        from onesar_t05_diagnostic import replay
 
     _require(reference["path"] == "manifest.json" and reference["sha256"] in
              {COMPLETE_T05_MANIFEST, PRE_PHENIX_FAILURE_MANIFEST},
@@ -274,7 +277,7 @@ def _read_t05_capture(root, reference, source, snapshots):
     version = _json(_artifact(root, version_ref, snapshots))["phenix"]
     _require(version["parsed_build"] == "2.0-5936" and
              version["reported_version_source"] == "vendor_setup_environment", "unsupported version evidence")
-    implementation = REPO_ROOT / "scripts/onesar_t05_diagnostic.py"
+    implementation = Path(__file__).with_name("onesar_t05_diagnostic.py")
     verification = {key: copy.deepcopy(replayed[key]) for key in
                     ("status", "complete", "artifacts_verified", "scientific_holds")}
     verification.update(subject=source["subject"], source_manifest=copy.deepcopy(reference),
@@ -391,7 +394,10 @@ def _check_pair_bindings(root, reference, manifest, source, snapshots):
 
 
 def _assess_pair(root, reference, source, snapshots):
-    from assess_pair import assess_manifest
+    if __package__:
+        from .assess_pair import assess_manifest
+    else:
+        from assess_pair import assess_manifest
 
     raw = _artifact(root, reference, snapshots)
     manifest = _json(raw)

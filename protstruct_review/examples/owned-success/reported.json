@@ -1,0 +1,8 @@
+{
+  "synthetic": true,
+  "name": "fabricated_score",
+  "value": 999,
+  "unit": "arbitrary_fixture_units",
+  "subject_ref": "pdb:sha256:7e4fba077cc471c6887af4563f66421a168e9aba4b5d8c9ae2142a00fdf99bce",
+  "meaning": "Fabricated context unrelated to coordinate change; PHENIX did not execute."
+}

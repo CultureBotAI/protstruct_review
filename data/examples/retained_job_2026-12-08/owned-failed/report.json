@@ -1,0 +1,99 @@
+{
+  "schema_version": "1",
+  "import_id": "owned-failed",
+  "generated_at": "2026-12-08T09:15:52.750261+00:00",
+  "descriptor_sha256": "aa0a1e7b5075f32073db14364d5967077cb0e7e8dc11e06d567c3169169c4b16",
+  "descriptor_bytes": 495,
+  "source_manifest": {
+    "path": "source.json",
+    "sha256": "52efd3e6456b64c21acbb4deed9f3c444ebe0a089de38bc41de37747a515ba44",
+    "bytes": 879
+  },
+  "pair_manifest": null,
+  "job": {
+    "job_ref": "fixture:owned-failed",
+    "source_kind": "owned_synthetic_v1",
+    "synthetic": true,
+    "upstream_job_id": null,
+    "upstream_job_id_status": "not_applicable_owned_fixture",
+    "program": "owned.synthetic_job",
+    "kind": "refinement",
+    "state": "failed",
+    "failure": {
+      "type": "OwnedFixtureFailure",
+      "message": "Fabricated failed job; no final model admitted."
+    },
+    "source": {
+      "artifact": {
+        "path": "source.json",
+        "sha256": "52efd3e6456b64c21acbb4deed9f3c444ebe0a089de38bc41de37747a515ba44",
+        "bytes": 879
+      },
+      "field": "/"
+    }
+  },
+  "models": [
+    {
+      "path": "start.pdb",
+      "sha256": "ef000bd9ecd45f8a0bbbf120c39cfc48a5ae045318c7542a12d2ad172a29d1e8",
+      "bytes": 490,
+      "subject_ref": "pdb:sha256:ef000bd9ecd45f8a0bbbf120c39cfc48a5ae045318c7542a12d2ad172a29d1e8",
+      "role": "input"
+    }
+  ],
+  "datasets": [],
+  "command": {
+    "recorded_argv": [
+      "owned_fixture_not_executed",
+      "start.pdb"
+    ],
+    "executed": false,
+    "native_calls": [],
+    "primary_proposal": null,
+    "backup_proposal": null,
+    "effective_phil": null,
+    "unavailable_reason": null,
+    "proposal_and_effective_phil_status": "not_retained",
+    "source": {
+      "artifact": {
+        "path": "source.json",
+        "sha256": "52efd3e6456b64c21acbb4deed9f3c444ebe0a089de38bc41de37747a515ba44",
+        "bytes": 879
+      },
+      "field": "/command"
+    }
+  },
+  "tool": {
+    "reported_version": "owned_fixture_v1",
+    "identity_scope": "owned_synthetic_no_execution",
+    "source": {
+      "artifact": {
+        "path": "source.json",
+        "sha256": "52efd3e6456b64c21acbb4deed9f3c444ebe0a089de38bc41de37747a515ba44",
+        "bytes": 879
+      },
+      "field": "/tool"
+    }
+  },
+  "job_reported_results": [],
+  "retained_evidence_verification": {
+    "status": "owned_fixture_bytes_verified_not_executed",
+    "independent_scientific_validation": false
+  },
+  "scientific_holds": null,
+  "pair_assessment": null,
+  "dates": {
+    "recorded_execution_at": null,
+    "status": "not_recorded_no_directory_date_inference"
+  },
+  "coverage": {
+    "pair": "unavailable",
+    "pair_unavailable_reason": "failed_job_no_admitted_final",
+    "datasets": "unavailable_no_experimental_data",
+    "experimental_fit": "unavailable_not_measured",
+    "independent_cross_tool_agreement": "unavailable_no_second_implementation",
+    "quality_or_improvement_verdict": "unavailable_no_criterion_evaluated"
+  },
+  "assessment_verdict_status": "informational",
+  "pass_criterion_bindings": []
+}

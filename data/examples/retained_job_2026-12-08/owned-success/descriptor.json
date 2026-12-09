@@ -1,0 +1,19 @@
+{
+  "schema_version": "1",
+  "import_id": "owned-success",
+  "source_kind": "owned_synthetic_v1",
+  "evidence_root": ".",
+  "source_manifest": {
+    "path": "source.json",
+    "sha256": "c485d81c2b1e14f51e55b72085fbb3399f04baa7db11b2fc0b64273c96e8de1b",
+    "bytes": 1756
+  },
+  "job_ref": "fixture:owned-success",
+  "subject_ref": "pdb:sha256:ef000bd9ecd45f8a0bbbf120c39cfc48a5ae045318c7542a12d2ad172a29d1e8",
+  "pair_manifest": {
+    "path": "pair.json",
+    "sha256": "40eb0c89155c6d0254fca5afb405ca8dd9bfa5d400fe70bb4ebe057635364902",
+    "bytes": 1504
+  },
+  "pair_unavailable_reason": null
+}

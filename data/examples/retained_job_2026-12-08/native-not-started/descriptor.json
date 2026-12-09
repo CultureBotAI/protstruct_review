@@ -1,0 +1,15 @@
+{
+  "schema_version": "1",
+  "import_id": "retained-start-attempt01",
+  "source_kind": "onesar_t05_capture_v1",
+  "evidence_root": "../../../coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt01",
+  "source_manifest": {
+    "path": "manifest.json",
+    "sha256": "221c3e0249b8b2fa14c04f7a83eccea69a1916006e699b54d2f6b06d95f3afd2",
+    "bytes": 13136
+  },
+  "job_ref": "retained:sha256:221c3e0249b8b2fa14c04f7a83eccea69a1916006e699b54d2f6b06d95f3afd2#phenix-stock",
+  "subject_ref": "pdb:sha256:6b34c5d0dec6647df20eae9021ff7d511d6dedc03b4349c0b634d8e5b1f869e4",
+  "pair_manifest": null,
+  "pair_unavailable_reason": "failed_job_no_admitted_final"
+}

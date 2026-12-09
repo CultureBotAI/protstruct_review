@@ -5,6 +5,8 @@
 # Source SHA-256: 2e3a0b0ba567c4b5569d8cc5cc64e19a37c609f790745c0b6a9b94f20155cf55
 # Invoke from an allowlisted reviewed worktree root with a fresh canonical evidence directory.
 # Existing locked dependencies only; no native structural tool or scientific run.
+# Task 8321: integration uses an exact reviewed W2 precommit dependency overlay.
+# The overlay does not establish a committed or merged resource delivery.
 set -euo pipefail
 REPO_ROOT=$(CDPATH= cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)
 if test "$(pwd -P)" != "$REPO_ROOT"; then
@@ -17,10 +19,10 @@ test ! -e "$evidence/full-validation.log"
 test ! -e "$evidence/timings"
 test ! -e .orchestration
 case "$(git branch --show-current)" in
-    docs/current-presentation-2026-12-08|feat/assessment-first-use-2026-12-08|docs/development-qualification-2026-12-08)
+    docs/current-presentation-2026-12-08|feat/assessment-first-use-2026-12-08|docs/development-qualification-2026-12-08|feat/retained-job-agent-interface-2026-12-08)
         ;;
     *)
-        printf '%s\n' 'Refusing validation outside the three approved roadmap branches.' >&2
+        printf '%s\n' 'Refusing validation outside the four approved roadmap branches.' >&2
         exit 2
         ;;
 esac

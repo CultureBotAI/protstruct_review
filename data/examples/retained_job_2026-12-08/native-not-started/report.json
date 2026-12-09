@@ -1,0 +1,246 @@
+{
+  "schema_version": "1",
+  "import_id": "retained-start-attempt01",
+  "generated_at": "2026-12-08T09:15:56.445331+00:00",
+  "descriptor_sha256": "63e8d02a717c2fa29722dae80bff6791b71d3a85be42e8a0ffb0eb4e1adb9137",
+  "descriptor_bytes": 671,
+  "source_manifest": {
+    "path": "manifest.json",
+    "sha256": "221c3e0249b8b2fa14c04f7a83eccea69a1916006e699b54d2f6b06d95f3afd2",
+    "bytes": 13136
+  },
+  "pair_manifest": null,
+  "job": {
+    "job_ref": "retained:sha256:221c3e0249b8b2fa14c04f7a83eccea69a1916006e699b54d2f6b06d95f3afd2#phenix-stock",
+    "source_kind": "onesar_t05_capture_v1",
+    "synthetic": false,
+    "upstream_job_id": null,
+    "upstream_job_id_status": "not_recorded",
+    "program": "mmtbx.validation.clashscore.clashscore",
+    "cli_equivalent": "phenix.clashscore",
+    "kind": "validation_preparation",
+    "state": "not_started",
+    "parent_diagnostic_state": "failed",
+    "failure": {
+      "message": "owning process group did not complete with verified absence",
+      "type": "DiagnosticError"
+    },
+    "failure_scope": "parent_diagnostic_before_phenix_launch",
+    "source": {
+      "artifact": {
+        "path": "manifest.json",
+        "sha256": "221c3e0249b8b2fa14c04f7a83eccea69a1916006e699b54d2f6b06d95f3afd2",
+        "bytes": 13136
+      },
+      "field": "/"
+    }
+  },
+  "models": [
+    {
+      "bytes": 118588,
+      "path": "original.pdb",
+      "sha256": "6b34c5d0dec6647df20eae9021ff7d511d6dedc03b4349c0b634d8e5b1f869e4",
+      "role": "input",
+      "subject_ref": "pdb:sha256:6b34c5d0dec6647df20eae9021ff7d511d6dedc03b4349c0b634d8e5b1f869e4",
+      "source_subject_ref": "artifact:cdba2c07-daff-4f60-ae96-12452b3a5fbb#data/1sar.pdb",
+      "source": {
+        "artifact": {
+          "path": "manifest.json",
+          "sha256": "221c3e0249b8b2fa14c04f7a83eccea69a1916006e699b54d2f6b06d95f3afd2",
+          "bytes": 13136
+        },
+        "field": "/input_origin"
+      }
+    }
+  ],
+  "datasets": [],
+  "command": {
+    "recorded_argv": null,
+    "native_calls": [],
+    "primary_proposal": null,
+    "backup_proposal": null,
+    "effective_phil": null,
+    "cli_options": null,
+    "unavailable_reason": "phenix_not_started",
+    "proposal_and_effective_phil_status": "not_retained",
+    "source": {
+      "artifact": {
+        "path": "manifest.json",
+        "sha256": "221c3e0249b8b2fa14c04f7a83eccea69a1916006e699b54d2f6b06d95f3afd2",
+        "bytes": 13136
+      },
+      "field": "/artifacts"
+    }
+  },
+  "tool": {
+    "reported_version": "2.0-5936",
+    "reported_version_source": "vendor_setup_environment",
+    "version_evidence": {
+      "argv": [
+        "/Users/marcin/phenix-2.0-5936/bin/phenix.version"
+      ],
+      "configured_path": "/Users/marcin/phenix-2.0-5936/phenix_bin/phenix.version",
+      "configured_prefix": "/Users/marcin/phenix-2.0-5936",
+      "ignored_inherited_shell_hooks": [],
+      "ignored_inherited_version_variables": [],
+      "parsed_build": "2.0-5936",
+      "probe_mode": "vendor_setup_environment",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/bin/phenix.version",
+      "resolved_prefix": "/Users/marcin/phenix-2.0-5936",
+      "returncode": 0,
+      "setup_argv": [
+        "/bin/bash",
+        "--noprofile",
+        "--norc",
+        "-c",
+        "builtin unset -f export unset printf . exit 2>/dev/null || true; builtin unset PHENIX_VERSION PHENIX_RELEASE_TAG BASH_ENV ENV; builtin . \"$1\"; status=$?; if [ \"$status\" -ne 0 ]; then builtin exit \"$status\"; fi; builtin printf \"\\0PHENIX_VERSION=%s\\0PHENIX_RELEASE_TAG=%s\\0\" \"${PHENIX_VERSION+set}:${PHENIX_VERSION-}\" \"${PHENIX_RELEASE_TAG+set}:${PHENIX_RELEASE_TAG-}\"",
+        "protstruct-phenix-setup",
+        "/Users/marcin/phenix-2.0-5936/phenix_env.sh"
+      ],
+      "setup_configured_path": "/Users/marcin/phenix-2.0-5936/phenix_env.sh",
+      "setup_parsed_build": "2.0-5936",
+      "setup_resolved_path": "/Users/marcin/phenix-2.0-5936/phenix_env.sh",
+      "setup_returncode": 0,
+      "setup_sha256": "1e0d9ef0f77d31c216e5a297ef8695a0d1a8097e41b55aff2edc8bd6f5a3872c",
+      "setup_stderr": "",
+      "setup_stdout": "",
+      "setup_version_fields": {
+        "PHENIX_RELEASE_TAG": null,
+        "PHENIX_VERSION": "2.0-5936"
+      },
+      "sha256": "7892ca35343f3aafa50d548506c484561128a1e6c56e8fafd0fee9ccd866abd7",
+      "stderr": "",
+      "stdout": "-------------------------------------------------------------------------------\n  Phenix: Python-based Hierarchical ENvironment for Integrated Xtallography\n  Version: 2.0\n  Release tag: 5936\n  User: marcin\n-------------------------------------------------------------------------------\n\n"
+    },
+    "source": {
+      "artifact": {
+        "bytes": 3728,
+        "path": "versions/versions.json",
+        "sha256": "582aac712310b1f3f5a52afc3c4eaafbf8e668061ca811a819b201391403e683"
+      },
+      "field": "/phenix"
+    },
+    "native_identities": null,
+    "source_identities": null,
+    "identity_scope": "source_and_file_receipts_not_runtime_attestation"
+  },
+  "job_reported_results": [],
+  "retained_evidence_verification": {
+    "status": "retained_failed_diagnostic",
+    "complete": false,
+    "artifacts_verified": 32,
+    "scientific_holds": {
+      "development_frozen": false,
+      "held_out_enrolled": false,
+      "frozen_result_free": false,
+      "execution_authorized": false,
+      "outcomes_included": false,
+      "selected_identifier": null,
+      "actual_outcomes": [],
+      "pass_criterion_bindings": [],
+      "refmac_followup": "held"
+    },
+    "subject": "archived_1sar_START",
+    "source_manifest": {
+      "path": "manifest.json",
+      "sha256": "221c3e0249b8b2fa14c04f7a83eccea69a1916006e699b54d2f6b06d95f3afd2",
+      "bytes": 13136
+    },
+    "replay_implementation_sha256": "21b1c1e5cb860adc138be37fb2cd0b89050c101a0a410b7b3ddcf91ec58d02cc",
+    "execution_helper_receipts": {
+      "ref/research/1sar_t05_native_capture_plan_2026-12-06.md": {
+        "bytes": 10439,
+        "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/1sar_t05_native_capture_plan_2026-12-06.md",
+        "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/ref/research/1sar_t05_native_capture_plan_2026-12-06.md",
+        "sha256": "d825108c4f5817409d5420a0813e0dded94a36fdcd950fb69b4358b6e87a2403"
+      },
+      "scripts/adhoc/onesar_probe_observer_v1.c": {
+        "bytes": 7116,
+        "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/adhoc/onesar_probe_observer_v1.c",
+        "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/adhoc/onesar_probe_observer_v1.c",
+        "sha256": "857a8e2435a5551b02b032b9c6c7c84c52157a0238a0709db8a11310c80ed732"
+      },
+      "scripts/bench_t05_clashscore_h.py": {
+        "bytes": 13071,
+        "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/bench_t05_clashscore_h.py",
+        "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/bench_t05_clashscore_h.py",
+        "sha256": "5be2a4ee11910b6e4bc6bdd69a10ac0beb36fe98607e665ebc8526bf4346b6c6"
+      },
+      "scripts/entry_sandbox.py": {
+        "bytes": 13183,
+        "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/entry_sandbox.py",
+        "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/entry_sandbox.py",
+        "sha256": "abeeb0f2307b1ea13e4aa45057137f799a80428b0b3c5036c7b8f931bb9c50cd"
+      },
+      "scripts/onesar_probe_observer.py": {
+        "bytes": 19992,
+        "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/onesar_probe_observer.py",
+        "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/onesar_probe_observer.py",
+        "sha256": "070003e008a24d825326006ff6adaec14116bbeb9f336a4949612fd6bfb0c4a6"
+      },
+      "scripts/onesar_t05_diagnostic.py": {
+        "bytes": 71783,
+        "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/onesar_t05_diagnostic.py",
+        "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/onesar_t05_diagnostic.py",
+        "sha256": "61b15f80d0ba61edb6b58ba5afdd88943cf3b812cf1626b1842370755aaf1c4e"
+      },
+      "scripts/onesar_t05_native_population.py": {
+        "bytes": 26185,
+        "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/onesar_t05_native_population.py",
+        "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/onesar_t05_native_population.py",
+        "sha256": "5605a1294a769114cb87b0c4abf7ce62bce5849cd0ea0a0b3d3c128570313d54"
+      },
+      "scripts/onesar_t05_phenix_capture.py": {
+        "bytes": 23666,
+        "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/onesar_t05_phenix_capture.py",
+        "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/onesar_t05_phenix_capture.py",
+        "sha256": "0e89b24e901e1e2749e1e7d17e0f27bdbd7cda9a6b2c3cbe0c93bcc704667a4e"
+      },
+      "scripts/onesar_t05_population.py": {
+        "bytes": 22471,
+        "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/onesar_t05_population.py",
+        "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/onesar_t05_population.py",
+        "sha256": "65540f78f9e6ed9ce8848835b81a42a49e9bbf994d2444646767418fec9e730f"
+      },
+      "scripts/standalone_reduce.py": {
+        "bytes": 4407,
+        "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/standalone_reduce.py",
+        "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/standalone_reduce.py",
+        "sha256": "f47a37c89eb967487f196a18927a5fcbfd7c0ef03b70e1b848dd61dee3aa46dc"
+      },
+      "scripts/toolchain.py": {
+        "bytes": 44613,
+        "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/toolchain.py",
+        "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/1006-native-populations-wt-8167/scripts/toolchain.py",
+        "sha256": "10a5199b0b41e81ed4a97432ab6a70dd947a040dfd7f2853587cd0f974691ad2"
+      }
+    },
+    "independent_scientific_validation": false
+  },
+  "scientific_holds": {
+    "actual_outcomes": [],
+    "development_frozen": false,
+    "execution_authorized": false,
+    "frozen_result_free": false,
+    "held_out_enrolled": false,
+    "outcomes_included": false,
+    "pass_criterion_bindings": [],
+    "refmac_followup": "held",
+    "selected_identifier": null
+  },
+  "pair_assessment": null,
+  "dates": {
+    "recorded_execution_at": null,
+    "status": "not_recorded_no_directory_date_inference"
+  },
+  "coverage": {
+    "pair": "unavailable",
+    "pair_unavailable_reason": "failed_job_no_admitted_final",
+    "datasets": "not_required_for_declared_job",
+    "experimental_fit": "unavailable_not_measured",
+    "independent_cross_tool_agreement": "unavailable_no_second_implementation",
+    "quality_or_improvement_verdict": "unavailable_no_criterion_evaluated"
+  },
+  "assessment_verdict_status": "informational",
+  "pass_criterion_bindings": []
+}

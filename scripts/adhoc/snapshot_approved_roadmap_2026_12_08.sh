@@ -4,6 +4,10 @@
 # scripts/adhoc/source_history/2026_12_07_t05_pr1923_candidate.sh.source
 # Source SHA-256: 3c493e23d7f76c8d4a5e78e2def11db7cc4b29743cdf30c03fdb5aa37fbdad9f
 # Invoke from an allowlisted reviewed worktree root with a fresh, empty evidence directory.
+# Task 8321: the integration snapshot at 638682d7 used the reviewed W2 precommit overlay.
+# That overlay did not establish a committed or merged resource delivery.
+# Task 8353: the #1945 correction also accepts the exact published integration head 11296ca3.
+# Its resource dependency is committed; this does not imply a resource or integration merge.
 set -euo pipefail
 REPO_ROOT=$(CDPATH= cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)
 if test "$(pwd -P)" != "$REPO_ROOT"; then
@@ -18,15 +22,20 @@ if test -n "$evidence_entry_marker"; then
     printf '%s\n' 'Refusing snapshot output into a nonempty evidence directory.' >&2
     exit 2
 fi
-case "$(git branch --show-current)" in
-    docs/current-presentation-2026-12-08|feat/assessment-first-use-2026-12-08|docs/development-qualification-2026-12-08)
+snapshot_branch=$(git branch --show-current)
+case "$snapshot_branch" in
+    docs/current-presentation-2026-12-08|feat/assessment-first-use-2026-12-08|docs/development-qualification-2026-12-08|feat/retained-job-agent-interface-2026-12-08)
         ;;
     *)
-        printf '%s\n' 'Refusing snapshot outside the three approved roadmap branches.' >&2
+        printf '%s\n' 'Refusing snapshot outside the four approved roadmap branches.' >&2
         exit 2
         ;;
 esac
-test "$(git rev-parse HEAD)" = 638682d7ce0ffba622a2ebf2bf8f7639fa9d2178
+snapshot_head=$(git rev-parse HEAD)
+if test "$snapshot_head" != 638682d7ce0ffba622a2ebf2bf8f7639fa9d2178; then
+    test "$snapshot_branch" = feat/retained-job-agent-interface-2026-12-08
+    test "$snapshot_head" = 11296ca3bf542cc651b374e9e26be2e5aee3ab20
+fi
 date -u > "$evidence/start.txt"
 git status --short --untracked-files=all > "$evidence/status.txt"
 git diff --binary > "$evidence/tracked.diff"

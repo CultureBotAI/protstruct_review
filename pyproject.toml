@@ -11,6 +11,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+agent = [
+  "mcp==2.3.0",
+]
 benchmark = [
   "biotite>=1.5,<2",
   "DockQ>=2.1,<3",
@@ -28,6 +31,7 @@ dev = [
   "gemmi>=0.7.5,<0.8",
   "linkml>=1.9.6,<1.10",
   "linkml-runtime>=1.9.5,<1.10",
+  "mcp==2.3.0",
   "numpy>=1.26.4,<2",
   "ruff>=0.12,<1",
   "scipy>=1.14,<2",

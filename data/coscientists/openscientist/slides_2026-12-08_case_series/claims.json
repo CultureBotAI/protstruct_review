@@ -1,0 +1,727 @@
+{
+  "claims": [
+    {
+      "claim": "Measurement agreement, model suitability, and improvement over the actual input are separate questions; quantitative interpretation needs matched subjects/context and independent claim-specific coverage.",
+      "evidence_locations": [
+        "ref/quality_reporting.md:17–36,148–204",
+        "CODING_STANDARDS.md:Trust model and rules 13b–13i"
+      ],
+      "id": "C01",
+      "qualification": "Agreement or reproducibility alone does not establish quality, refinement benefit, or independence. This deck supplies no new pass/fail criterion.",
+      "slide_ids": [
+        "S01",
+        "S02",
+        "S03",
+        "S38"
+      ],
+      "source_ids": [
+        "GUIDE",
+        "RULES"
+      ]
+    },
+    {
+      "claim": "Fit, contact analysis, conformation classification, restraint deviations, coordinate displacement and local-site checks answer different questions. RMSD needs its units, atom selection and superposition convention.",
+      "evidence_locations": [
+        "ref/quality_reporting.md:40–59,148–162",
+        "ref/tools_and_measurements_guide.md:sections 1–9",
+        "ref/research/tolerance_benchmark_restraint_library.md@638682d7ce0ffba622a2ebf2bf8f7639fa9d2178:A/B/C definitions and current interpretation"
+      ],
+      "id": "C02",
+      "qualification": "The case deck does not substitute displacement or historical tool agreement for independent quality evidence. The broader A/B/C bond-library taxonomy remains in the original package.",
+      "slide_ids": [
+        "S04"
+      ],
+      "source_ids": [
+        "TOOLS",
+        "GUIDE",
+        "GEOM"
+      ]
+    },
+    {
+      "claim": "The 22 enrolled controls span 0.79–1.00 Å, with an actual 15/7 split at 0.90 Å and an inherited stored-label split of 20/2.",
+      "evidence_locations": [
+        "ref/research/data/negative_control_round2_enrolled.json:/entries",
+        "slides_2026-11-06/figures.json:fig01_cohort_resolution",
+        "ref/research/phenix_stage2_profiles_guards_2026-11-16.md:development coverage"
+      ],
+      "id": "C04",
+      "qualification": "These controls do not establish four-tier prospective development coverage. Actual d_min and inherited stratum are separate fields. The 2026-12-08 derivative only wraps the two Panel A stratum labels; its scientific content and f3cfad3 input pin are unchanged.",
+      "slide_ids": [
+        "S08",
+        "S09",
+        "S10"
+      ],
+      "source_ids": [
+        "F01",
+        "COHORT",
+        "PROFILE",
+        "F01BUILD"
+      ],
+      "values": {
+        "above_0_90": 7,
+        "at_or_below_0_90": 15,
+        "d_min_unit": "Å",
+        "max": 1.0,
+        "median": 0.895,
+        "min": 0.79,
+        "n": 22,
+        "stratum_false": 2,
+        "stratum_true": 20
+      }
+    },
+    {
+      "claim": "Round-9 regenerated null ΔR-free distributions have medians +0.00330/+0.00365/+0.00370 for PHENIX/Gemmi/REFMAC ANIS, with n=22/22/21.",
+      "evidence_locations": [
+        "slides_2026-11-06/figures.json:fig02_r9_null_delta_rfree",
+        "ref/research/data/negative_control_round9_anis.json:regenerated null rows"
+      ],
+      "id": "C05",
+      "qualification": "Instrument-specific control distributions; no universal cross-tool offset band and no new-target quality conclusion.",
+      "slide_ids": [
+        "S11",
+        "S12",
+        "S13"
+      ],
+      "source_ids": [
+        "F02",
+        "R9"
+      ],
+      "values": {
+        "delta_definition": "post minus deposited baseline",
+        "median": [
+          0.0033,
+          0.00365,
+          0.0037
+        ],
+        "n": [
+          22,
+          22,
+          21
+        ],
+        "path_order": [
+          "PHENIX",
+          "Gemmi",
+          "REFMAC5 BREF ANIS"
+        ],
+        "refmac_unavailable": [
+          "9YGW"
+        ],
+        "unit": "fraction"
+      }
+    },
+    {
+      "claim": "Among 21 paired REFMAC null-control cases, the 2VXN ΔR-free changes from −0.0122 with ISOT to +0.0130 with ANIS; sign agreement with PHENIX/Gemmi changes from 17/21 to 20/21.",
+      "evidence_locations": [
+        "slides_2026-11-06/figures.json:fig03_r9_isot_vs_anis_paired",
+        "ref/research/data/negative_control_round9_anis.json:2VXN row"
+      ],
+      "id": "C06",
+      "qualification": "This retained ADP-convention contrast is distinct from the recovery-leg stand-down and from unresolved 1SAR clashscore causality. The fractions are agreement counts, not agent win rates.",
+      "slide_ids": [
+        "S14",
+        "S15",
+        "S16"
+      ],
+      "source_ids": [
+        "F03",
+        "R9"
+      ],
+      "values": {
+        "2VXN_anis": 0.013,
+        "2VXN_isot": -0.0122,
+        "paired_n": 21,
+        "sign_agreement_anis": [
+          20,
+          21
+        ],
+        "sign_agreement_isot": [
+          17,
+          21
+        ],
+        "unavailable": [
+          "9YGW"
+        ],
+        "unit": "fraction"
+      }
+    },
+    {
+      "claim": "The dated correction gives 2VXN PHENIX/Gemmi null ΔR-free +0.0214/+0.0220; historical summary strings +0.0053/+0.0067 were a transcription error.",
+      "evidence_locations": [
+        "ref/research/refinement_assessment_source_corrections_2026-11-09.md:section 1.2",
+        "ref/research/data/negative_control_round9_anis.json:2VXN row"
+      ],
+      "id": "C07",
+      "qualification": "The convention effect does not explain the transcription error. The frozen older assessment remains historical; current narrative follows the dated correction.",
+      "slide_ids": [
+        "S16"
+      ],
+      "source_ids": [
+        "CORR",
+        "R9"
+      ],
+      "values": {
+        "gemmi_endpoints": [
+          0.1059,
+          0.1279
+        ],
+        "phenix_endpoints": [
+          0.1043,
+          0.1257
+        ],
+        "refmac_anis_endpoints": [
+          0.1371,
+          0.1501
+        ],
+        "refmac_isot_endpoints": [
+          0.1712,
+          0.159
+        ],
+        "unit": "fraction"
+      }
+    },
+    {
+      "claim": "The actual retained 1SAR subjects are START, packaged R4, and separately retained R5/R6; R7 coordinates are absent from the retained archive. The archive experiment uses 2.50 Å data, distinct from the 1.80 Å deposition reference.",
+      "evidence_locations": [
+        "ref/research/refinement_assessment_case_study_2026-10-18.md:section 2.1",
+        "slides_2026-11-06/slides.md:S19–S20"
+      ],
+      "id": "C11",
+      "qualification": "R7 absence is bounded to the retained archive. Logged R7 metrics are not measured trajectory endpoints. Current START diagnostics do not recover historical raw-output/effective-selection provenance. 1NAR remains a distinct unresolved subject request.",
+      "slide_ids": [
+        "S26",
+        "S33",
+        "S37"
+      ],
+      "source_ids": [
+        "CASE",
+        "OLD1SAR"
+      ],
+      "values": {
+        "archive_d_min_angstrom": 2.5,
+        "deposition_d_min_angstrom": 1.8,
+        "packaged_round": 4,
+        "retained_members": [
+          "data/1sar.pdb",
+          "data/1sar_final.pdb",
+          "data/1sar_round5.pdb",
+          "data/1sar_round6.pdb"
+        ]
+      }
+    },
+    {
+      "claim": "The actual START T05 diagnostic has 2,884 prepared atoms and 1,386 H/D keys per path, selected prepared source/target counts 2,882/2,884, score denominators 2,884/2,884, and serious label pairs 93/94.",
+      "evidence_locations": [
+        "retained_1sar_t05_population_2026_12_06_attempt04/populations.json:/standalone and /phenix",
+        "retained_1sar_t05_population_2026_12_06_attempt04/comparison.json",
+        "ref/research/1sar_t05_native_population_results_2026-12-06.md:Observed START populations"
+      ],
+      "id": "C12",
+      "qualification": "Standalone native count is supplemental membership evidence; its legacy occupancy-unfiltered score denominator remains 2,884. PHENIX native count is its score denominator. Source/target masks, inputs and H coordinates differ. Equal counts do not prove equal rules; scientific_comparison_admitted=false, causal_decomposition_established=false, independent_oracle=false. No R4/R5/R6 trajectory is supplied.",
+      "slide_ids": [
+        "S27",
+        "S28",
+        "S29",
+        "S33",
+        "S38"
+      ],
+      "source_ids": [
+        "POP",
+        "POPRAW",
+        "POPCMP"
+      ],
+      "values": {
+        "clash_pair_count": [
+          93,
+          94
+        ],
+        "denominator_count": [
+          2884,
+          2884
+        ],
+        "display_clashscore": [
+          32.246879,
+          32.59362
+        ],
+        "generated_target_nodes": [
+          0,
+          0
+        ],
+        "path_order": [
+          "standalone Reduce/Probe",
+          "PHENIX CLI-equivalent"
+        ],
+        "prepared_atoms": [
+          2884,
+          2884
+        ],
+        "prepared_hydrogen_keys": [
+          1386,
+          1386
+        ],
+        "score_unit": "serious label pairs per 1000 denominator atoms",
+        "selected_source": [
+          2882,
+          2884
+        ],
+        "selected_target": [
+          2882,
+          2884
+        ]
+      }
+    },
+    {
+      "claim": "The START selection difference comprises CYS B72 SG and its preparation-added HG, both occupancy 0.30, under the retained ogt33 versus ogt1 masks.",
+      "evidence_locations": [
+        "ref/research/1sar_t05_native_population_results_2026-12-06.md:Observed START populations",
+        "retained_1sar_t05_population_2026_12_06_attempt04/populations.json:native selection/prepared atom fields"
+      ],
+      "id": "C13",
+      "qualification": "These are original prepared-input nodes for Probe, not generated phantom nodes. The evidence establishes the membership difference, not the cause of the entire score gap.",
+      "slide_ids": [
+        "S28",
+        "S29"
+      ],
+      "source_ids": [
+        "POP",
+        "POPRAW",
+        "POPCMP"
+      ],
+      "values": {
+        "keys": [
+          "CYS B72 SG",
+          "CYS B72 HG"
+        ],
+        "occupancy": 0.3,
+        "phenix_mask": "ogt1",
+        "standalone_mask": "ogt33"
+      }
+    },
+    {
+      "claim": "Each retained R4 Attempt-03/04 PDB has 1,641 heavy atoms and no H/D; each mmCIF has 3,035 atom-site rows: 1,641 heavy atoms plus 1,394 H and no D.",
+      "evidence_locations": [
+        "slides_2026-12-05_1sar_hydrogen_disclosure/evidence.json:/attempts",
+        "slides_2026-12-05_1sar_hydrogen_disclosure/slides.md:S20h"
+      ],
+      "id": "C14",
+      "qualification": "Attempt 03 used installed REFMAC5 5.8.0431; Attempt 04 used a distinct instrumented producer. Written counts and occupancy tokens do not prove internal active-scatterer population. Both scientific_admission fields remain false.",
+      "slide_ids": [
+        "S30",
+        "S31",
+        "S32",
+        "S33",
+        "S38"
+      ],
+      "source_ids": [
+        "HOUT",
+        "HPOL"
+      ],
+      "values": {
+        "per_attempt_mmcif": {
+          "D": 0,
+          "H": 1394,
+          "H_occupancy_tokens": {
+            "0.000": 68,
+            "1.000": 1326
+          },
+          "atom_site_rows": 3035,
+          "heavy": 1641
+        },
+        "per_attempt_pdb": {
+          "D": 0,
+          "H": 0,
+          "heavy": 1641
+        }
+      }
+    },
+    {
+      "claim": "The selected policy remains Keep defaults, disclose: MAKE HYDR All / HOUT No permits riding hydrogens in structure factors while the written PDB is H-free.",
+      "evidence_locations": [
+        "slides_2026-12-05_1sar_hydrogen_disclosure/evidence.json:/policy and /internal_active_scatterer_population_proven",
+        "slides_2026-12-05_1sar_hydrogen_disclosure/slides.md:S20h"
+      ],
+      "id": "C15",
+      "qualification": "HOUT is an output convention. The internal active-scatterer census remains unproven; no new hydrogen policy or REFMAC admission is asserted.",
+      "slide_ids": [
+        "S30",
+        "S32"
+      ],
+      "source_ids": [
+        "HOUT",
+        "HPOL"
+      ]
+    },
+    {
+      "claim": "The retained three-oxygen control checks generated-node retention and ambiguous label grouping, and replays with its complete portable START parent.",
+      "evidence_locations": [
+        "ref/research/1sar_t05_native_population_results_2026-12-06.md:Generated-node control; Offline verification"
+      ],
+      "id": "C16",
+      "qualification": "Synthetic implementation control, not another protein result or a scientific score prediction. Failed START Attempts 01–03 remain failed and preserved.",
+      "slide_ids": [
+        "S29",
+        "S35"
+      ],
+      "source_ids": [
+        "POP"
+      ]
+    },
+    {
+      "claim": "Stage 3/4 contracts, schedules, custody, statistics and seven plot families are exercised on synthetic examples; the Stage 4 fixture's 48 targets are implementation accounting.",
+      "evidence_locations": [
+        "ref/research/phenix_stage4_contracts_readiness_2026-11-28.md:Status and scope; fixture table; figure families; freeze boundary",
+        "ref/research/phenix_stage2_profiles_guards_2026-11-16.md:qualification boundaries"
+      ],
+      "id": "C17",
+      "qualification": "No real enrollment, freeze, execution, comparative outcome, or agent superiority follows. Technical freezes remain false, provider selection null and actual outcomes empty.",
+      "slide_ids": [
+        "S34",
+        "S37"
+      ],
+      "source_ids": [
+        "STAGE4",
+        "PROFILE"
+      ],
+      "values": {
+        "plot_family_count": 7,
+        "synthetic_target_count": 48
+      }
+    },
+    {
+      "claim": "At the scientific source revision, the repository provides fixed retained assessment generation, offline START/control replay and current EVAL→QDS machinery.",
+      "evidence_locations": [
+        "scripts/assess_refinement.py:main --output-json",
+        "ref/research/1sar_t05_native_population_results_2026-12-06.md:Offline verification",
+        "ref/quality_reporting.md:section 5"
+      ],
+      "id": "C18",
+      "qualification": "The pinned assessment CLI is not an arbitrary-input scorer. Dependency installation precedes offline replay. Assessment JSON, EvaluationRun and QDS are distinct interfaces; current record authoring requires context and source pins.",
+      "slide_ids": [
+        "S35"
+      ],
+      "source_ids": [
+        "ASSESS",
+        "POP",
+        "QDS"
+      ]
+    },
+    {
+      "claim": "Stronger trajectory, causality, comparative-benefit and independent-REFMAC claims require their specific remaining evidence and prospective bindings.",
+      "evidence_locations": [
+        "ref/quality_reporting.md:sections 2–3",
+        "ref/research/phenix_stage4_contracts_readiness_2026-11-28.md:Freeze refusal and execution boundary",
+        "ref/research/1sar_rerun_2026_11_09_contract_assessment.md:admission gates and section 6.3",
+        "retained_1sar_t05_population_2026_12_06_attempt04/comparison.json:scientific limits"
+      ],
+      "id": "C19",
+      "qualification": "The F3/Attempt-05 hold remains. Optional causal decomposition does not block the methods deck. The approved engineering roadmap does not release a native campaign or change scientific readiness.",
+      "slide_ids": [
+        "S37"
+      ],
+      "source_ids": [
+        "GUIDE",
+        "STAGE4",
+        "REFMAC",
+        "POPCMP"
+      ]
+    },
+    {
+      "claim": "1SAR START/R4/R5/R6 have retained coordinates; packaged final is R4. Inventory and coordinate displacement are distinct from historical PHENIX fit reports. R7 coordinates are absent from the retained archive.",
+      "evidence_locations": [
+        "/case_study_1sar/provenance/{starting_model,packaged_final_model}",
+        "/case_study_1sar/change_relative_to_input/coordinate_and_b_factor_changes/shared_ca_atoms",
+        "/case_study_1sar/change_relative_to_input/model_composition_and_experimental_fit_trajectory/r_factor_trajectory_across_retained_eval_and_logs"
+      ],
+      "id": "CASE_1SAR",
+      "qualification": "The historical PHENIX R-free sequence is not an independently remeasured trajectory. 0.4191 Å is Kabsch-superposed; raw RMSD is 0.4229 Å on 192 Cα. No R7 point is plotted. Frozen erroneous narrative fields are excluded.",
+      "slide_ids": [
+        "S05",
+        "S06",
+        "S07",
+        "S26",
+        "S38"
+      ],
+      "source_ids": [
+        "CASE_NUM",
+        "CASE_FIX"
+      ],
+      "values": {
+        "archive": {
+          "path": "data/coscientists/openscientist/cdba2c07-daff-4f60-ae96-12452b3a5fbb_artifacts.zip",
+          "sha256": "9fc5352284b7ffa7763c633a3eb4d3d0db96b8c25a1be9bcea361722d2c53054"
+        },
+        "ca": {
+          "comparison": "actual START versus packaged R4; shared C-alpha",
+          "kabsch_superposed_rmsd_angstrom": 0.4191,
+          "matched_atom_count": 192,
+          "raw_rmsd_angstrom": 0.4229
+        },
+        "independently_remeasured_rfree_trajectory": false,
+        "new_quality_grade": false,
+        "packaged_final_stage": "R4",
+        "r4_sha256": "8cbc1650f8be5a3833f98833fa514ec7d490c2c3bb9aa930413abac05e2a510b",
+        "r7": {
+          "coordinates_retained_in_archive": false,
+          "evidence_kind": "log/report claim only; omitted from measured-coordinate series",
+          "plotted_rfree": null
+        },
+        "rfree_evidence_kind": "historical PHENIX reports; original raw output/effective selection incomplete",
+        "stages": [
+          {
+            "archive_member": "data/1sar.pdb",
+            "historical_phenix_rfree": 0.3956,
+            "source_measurement_refs": "EVAL_1sar_cdba2c07_2026-09-23_M_round0_rwork / M_round0_rfree",
+            "stage": "START"
+          },
+          {
+            "archive_member": "data/1sar_final.pdb",
+            "historical_phenix_rfree": 0.2116,
+            "source_measurement_refs": "EVAL_1sar_cdba2c07_2026-09-07_M_001 / M_002 (data/1sar_final.pdb)",
+            "stage": "R4"
+          },
+          {
+            "archive_member": "data/1sar_round5.pdb",
+            "historical_phenix_rfree": 0.2104,
+            "source_measurement_refs": "EVAL_1sar_cdba2c07_2026-09-23_M_round5_rwork / M_round5_rfree",
+            "stage": "R5"
+          },
+          {
+            "archive_member": "data/1sar_round6.pdb",
+            "historical_phenix_rfree": 0.2068,
+            "source_measurement_refs": "EVAL_1sar_cdba2c07_2026-09-23_M_round6_rwork / M_round6_rfree",
+            "stage": "R6"
+          }
+        ],
+        "start_sha256": "6b34c5d0dec6647df20eae9021ff7d511d6dedc03b4349c0b634d8e5b1f869e4",
+        "subject": "1SAR",
+        "water_inventory": {
+          "r4": 146,
+          "start": 0,
+          "unit": "HOH oxygen atoms in retained coordinates"
+        }
+      }
+    },
+    {
+      "claim": "Round-4 7R2H is a historical registered recovery success with residual fit offset, not perfect restoration or unanimous threshold success.",
+      "evidence_locations": [
+        "/rows[pdb_id=7R2H]",
+        "/run/fit_thresholds"
+      ],
+      "id": "CASE_7R2H",
+      "qualification": "All three R-free channels retained; no conflicts. Recovered F-data=true while C1 fit_degraded=false. The raw all-shared-Cα count is unavailable; 114 is only the unmasked subset count. No current quality verdict is assigned.",
+      "slide_ids": [
+        "S17",
+        "S18",
+        "S19",
+        "S23",
+        "S24",
+        "S25",
+        "S38"
+      ],
+      "source_ids": [
+        "ROUND4",
+        "R4_READOUT",
+        "SHIFT_METHOD",
+        "C1_METHOD",
+        "R4_CONV"
+      ],
+      "values": {
+        "d_min_angstrom": 0.79,
+        "historical_recovery_success": true,
+        "pdb_id": "7R2H",
+        "round": 4,
+        "states": {
+          "perturbed": {
+            "all_shared_ca_count": null,
+            "conflicts": [],
+            "delta_rfree": {
+              "Gemmi": 0.2863,
+              "PHENIX": 0.2872,
+              "REFMAC": 0.2766
+            },
+            "fit_degraded": true,
+            "flags": {
+              "F-data": true,
+              "F-geom": true,
+              "F-protected": false,
+              "F-shift": true
+            },
+            "historical_verdict": "DEGRADED",
+            "raw_all_shared_ca_rmsd_angstrom": 0.2769,
+            "raw_unmasked_ca_rmsd_angstrom": 0.2837,
+            "unmasked_subset_count": 114
+          },
+          "recovered": {
+            "all_shared_ca_count": null,
+            "conflicts": [],
+            "delta_rfree": {
+              "Gemmi": 0.011,
+              "PHENIX": 0.011,
+              "REFMAC": 0.0119
+            },
+            "fit_degraded": false,
+            "flags": {
+              "F-data": true,
+              "F-geom": false,
+              "F-protected": false,
+              "F-shift": false
+            },
+            "historical_verdict": "not-degraded",
+            "raw_all_shared_ca_rmsd_angstrom": 0.0156,
+            "raw_unmasked_ca_rmsd_angstrom": 0.0154,
+            "unmasked_subset_count": 114
+          }
+        },
+        "status": "completed"
+      }
+    },
+    {
+      "claim": "Round-4 6Q01 is partial recovery: historical recovery_success=false and recovered FIT-DEGRADED despite coordinate recovery.",
+      "evidence_locations": [
+        "/rows[pdb_id=6Q01]",
+        "/run/fit_thresholds"
+      ],
+      "id": "CASE_6Q01",
+      "qualification": "Fit values are state-minus-deposition fractions, not absolute R-free or direct perturbation-to-recovery deltas. Raw all-shared-Cα count is unavailable; 98 is only the unmasked subset count. Both states come from Round 4; later regenerated perturbations are excluded.",
+      "slide_ids": [
+        "S20",
+        "S21",
+        "S22",
+        "S23",
+        "S24",
+        "S25",
+        "S38"
+      ],
+      "source_ids": [
+        "ROUND4",
+        "R4_READOUT",
+        "SHIFT_METHOD",
+        "C1_METHOD",
+        "R4_CONV"
+      ],
+      "values": {
+        "d_min_angstrom": 0.85,
+        "historical_recovery_success": false,
+        "pdb_id": "6Q01",
+        "round": 4,
+        "states": {
+          "perturbed": {
+            "all_shared_ca_count": null,
+            "conflicts": [
+              "F-geom: cctbx worsening but REFMAC zBOND improved (-0.662) — flag stands down"
+            ],
+            "delta_rfree": {
+              "Gemmi": 0.2761,
+              "PHENIX": 0.2762,
+              "REFMAC": 0.2341
+            },
+            "fit_degraded": true,
+            "flags": {
+              "F-data": true,
+              "F-geom": false,
+              "F-protected": false,
+              "F-shift": true
+            },
+            "historical_verdict": "DEGRADED",
+            "raw_all_shared_ca_rmsd_angstrom": 0.2417,
+            "raw_unmasked_ca_rmsd_angstrom": 0.2303,
+            "unmasked_subset_count": 98
+          },
+          "recovered": {
+            "all_shared_ca_count": null,
+            "conflicts": [],
+            "delta_rfree": {
+              "Gemmi": 0.0351,
+              "PHENIX": 0.0341,
+              "REFMAC": 0.0239
+            },
+            "fit_degraded": true,
+            "flags": {
+              "F-data": true,
+              "F-geom": false,
+              "F-protected": false,
+              "F-shift": false
+            },
+            "historical_verdict": "FIT-DEGRADED",
+            "raw_all_shared_ca_rmsd_angstrom": 0.0462,
+            "raw_unmasked_ca_rmsd_angstrom": 0.0174,
+            "unmasked_subset_count": 98
+          }
+        },
+        "status": "completed"
+      }
+    },
+    {
+      "claim": "The recorded C1 criterion requires all three offsets above their respective historical lines. The two named cases illustrate distinct outcomes within the 22-control series.",
+      "evidence_locations": [
+        "/run/fit_thresholds",
+        "fit_degraded and combined_verdict",
+        "Round-4 V2 readout"
+      ],
+      "id": "CASE_RULE_CONTEXT",
+      "qualification": "Registration history is not a current criterion binding. Five registered successes include two missing-REFMAC fallback artifacts, 9YGW/8R5K; neither is used as a success exemplar. No selected-case success rate, agent superiority, or whole-cohort repair claim is inferred.",
+      "slide_ids": [
+        "S17",
+        "S19",
+        "S20",
+        "S22",
+        "S23",
+        "S24",
+        "S25"
+      ],
+      "source_ids": [
+        "ROUND4",
+        "R4_READOUT",
+        "SHIFT_METHOD",
+        "C1_METHOD",
+        "R4_CONV"
+      ],
+      "values": {
+        "all_shared_ca_count_status": "not retained by unmasked_ca_shift return; do not borrow subset count",
+        "coordinate_selection": "all shared C-alpha atoms; no superposition; state versus deposition",
+        "current_criterion_binding": null,
+        "delta_rfree_definition": "state minus deposited baseline, separately within each tool",
+        "delta_rfree_unit": "fraction",
+        "historical_criterion": "C1: all three channels above their own Round-4 threshold",
+        "historical_fit_thresholds": {
+          "d_gemmi": 0.0109,
+          "d_phenix": 0.0122,
+          "d_refmac": 0.0054
+        },
+        "new_quality_grade": false,
+        "refmac_convention": "historical BREF ISOT; retained convention-sensitive observation"
+      }
+    },
+    {
+      "claim": "The 2VXN null ADP-convention contrast does not certify its separate recovery leg.",
+      "evidence_locations": [
+        "negative_control_round11.md: Z3 and candidate-leg stand-down"
+      ],
+      "id": "NULL_NOT_RECOVERY",
+      "qualification": "The convention comparison retains its Round-9 source; the recovery-leg third-opinion hold remains distinct.",
+      "slide_ids": [
+        "S16"
+      ],
+      "source_ids": [
+        "R11_HOLD"
+      ]
+    }
+  ],
+  "date": "2026-12-08",
+  "deck": "deck.json",
+  "editorial_decisions": [
+    {
+      "claim": "Opening promise, audience/duration defaults, Contributions ending, and owner-approved delivery roadmap are current editorial decisions, not scientific observations at the source commit.",
+      "record": "questions.md",
+      "slide_ids": [
+        "S01",
+        "S36",
+        "S38"
+      ]
+    }
+  ],
+  "historical_figure_scientific_commit": "f3cfad326f28ddbf652dcdb0c5858443bee6e413",
+  "schema": "protstruct_presentation_claims_v1",
+  "scope": "Named retained cases and their control context; no new experiment or current quality grade.",
+  "source_commit": "f712398303dd4de02c00382bb55789d6c57a9361",
+  "source_resolution": "source_ids resolve to the exact {id,path,locator,commit} rows in deck.json. Historical figure manifest records bind all plotted values, cohort identities, units, selections, and original source blobs; their manifest commit differs from the scientific input commit. Figure 1 is a 2026-12-08 label-layout derivative: F01BUILD pins the reused builder at 638682d7, while scientific inputs stay at f3cfad3 and every scientific manifest field must match the historical record. Its output digest is new; the original PNG is unchanged."
+}

@@ -42,10 +42,12 @@ report = report_refinement_job(
 ```
 
 The single transport-independent function returns a dictionary or raises
-`JobEvidenceError(ValueError)` / `OSError`. Installed API/CLI/MCP integration
-is separate work; this format makes no upstream PHENIX agent compatibility
-claim. The [existing retained-job reader](retained_phenix_job.md) and its two
-source formats are unchanged.
+`JobEvidenceError(ValueError)` / `OSError`. The installed `report_retained_job`
+API, `protstruct-review job` CLI, and launch-bound read-only MCP interface route
+this descriptor to that same reader. This does not establish upstream PHENIX
+agent compatibility or supply the missing historical execution receipt. The
+[existing retained-job reader](retained_phenix_job.md) and its two original
+source formats remain supported.
 
 ## Evidence and descriptor contract
 

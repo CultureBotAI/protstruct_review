@@ -13,10 +13,12 @@ import copy
 from decimal import Decimal
 import io
 import json
+import math
 import os
 from pathlib import Path
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -394,6 +396,108 @@ class CaptureContractTests(unittest.TestCase):
         self.assertEqual(report["reflection_retention"]["status"], "assessed")
         self.assertEqual(report["reflection_retention"]["audit"]["audit_status"], "preserved")
         self.assertEqual(capture._inventory(self.root), before)
+
+    def test_invalidated_reflection_replay_is_json_stable_and_tamper_evident(self) -> None:
+        input_path = self.root / "original.mtz"
+        output_path = self.root / "jobs/refine/work/reporting_pilot_001.mtz"
+        input_before = input_path.read_bytes()
+        output_before = output_path.read_bytes()
+        self.assertEqual(output_before, input_before)
+        _, headers = capture._mtz_headers(output_before)
+        ncol = next(header.split() for header in headers if header.startswith("NCOL "))
+        ncols, nrows = int(ncol[1]), int(ncol[2])
+        columns = [
+            header.split()[1] for header in headers if header.startswith("COLUMN ")
+        ]
+        self.assertEqual(len(columns), ncols)
+        indices = {
+            label: columns.index(label)
+            for label in ("H", "K", "L", "F-obs", "SIGF-obs", "R-free-flags")
+        }
+        candidates = []
+        for row_index in range(nrows):
+            row = struct.unpack_from(
+                "<" + "f" * ncols, output_before, 80 + row_index * ncols * 4
+            )
+            selected = [row[indices[label]] for label in indices]
+            if not all(math.isfinite(value) for value in selected):
+                continue
+            if row[indices["SIGF-obs"]] <= 0 or row[indices["R-free-flags"]] not in (0, 1):
+                continue
+            hkl = tuple(int(row[indices[label]]) for label in ("H", "K", "L"))
+            self.assertEqual(
+                tuple(float(value) for value in hkl),
+                tuple(row[indices[label]] for label in ("H", "K", "L")),
+            )
+            candidates.append((row[indices["F-obs"]] != 0, row_index, hkl))
+        self.assertTrue(candidates, "owned MTZ must contain an eligible finite F row")
+        _, row_index, hkl = min(candidates)
+        changed = bytearray(output_before)
+        struct.pack_into(
+            "<f",
+            changed,
+            80 + (row_index * ncols + indices["F-obs"]) * 4,
+            float("nan"),
+        )
+        output_path.write_bytes(changed)
+        self.assertEqual(input_path.read_bytes(), input_before)
+        _sync_native(self.root)
+        _reseal_inventory(self.root, derive=True)
+        inventory_before = {
+            path.relative_to(self.root).as_posix(): path.read_bytes()
+            for path in self.root.rglob("*")
+            if path.is_file()
+        }
+        with (
+            mock.patch.object(
+                toolchain, "run_to_file", side_effect=AssertionError("No native execution")
+            ),
+            mock.patch.object(
+                toolchain, "phenix_build_evidence", side_effect=AssertionError("No version probe")
+            ),
+        ):
+            try:
+                report = capture.replay_capture(self.root)
+            except capture.CaptureError as exc:
+                self.fail(f"owned invalidated-HKL replay unexpectedly refused: {exc}")
+            self.assertTrue(report["complete"])
+            self.assertEqual(report["holds"], capture.HOLDS)
+            self.assertEqual(report["reflection_retention"]["status"], "assessed")
+            audit = report["reflection_retention"]["audit"]
+            self.assertEqual(audit["audit_status"], "not_preserved")
+            self.assertEqual(audit["invalidated_input_hkls"], [list(hkl)])
+            self.assertTrue(all(type(item) is list for item in audit["invalidated_input_hkls"]))
+            relocated = self.root.parent / "invalidated-relocated"
+            shutil.copytree(self.root, relocated)
+            self.assertEqual(capture.replay_capture(relocated), report)
+            self.assertEqual((relocated / "original.mtz").read_bytes(), input_before)
+            positive_persisted = _read(relocated / "manifest.json")
+            other_hkl = [hkl[0] + 1, hkl[1], hkl[2]]
+            contradictions = [
+                ("changed_hkl", {"invalidated_input_hkls": [other_hkl]}),
+                ("removed_hkl", {"invalidated_input_hkls": []}),
+                ("added_hkl", {"invalidated_input_hkls": [list(hkl), other_hkl]}),
+                ("promoted_status", {"audit_status": "preserved"}),
+            ]
+            for name, changed_claim in contradictions:
+                with self.subTest(persisted_claim=name):
+                    persisted = copy.deepcopy(positive_persisted)
+                    persisted["report"]["reflection_retention"]["audit"].update(changed_claim)
+                    _write(relocated / "manifest.json", persisted)
+                    with self.assertRaisesRegex(
+                        capture.CaptureError,
+                        "Persisted report contradicts the replayed evidence",
+                    ):
+                        capture.replay_capture(relocated)
+        self.assertEqual(input_path.read_bytes(), input_before)
+        self.assertEqual(
+            {
+                path.relative_to(self.root).as_posix(): path.read_bytes()
+                for path in self.root.rglob("*")
+                if path.is_file()
+            },
+            inventory_before,
+        )
 
     def test_native_failure_and_missing_output_are_explicit(self) -> None:
         native_path = self.root / "jobs/refine/native-result.json"

@@ -1,0 +1,49 @@
+#!/bin/bash
+# Task 8433. Saved before execution; archive unchanged under scripts/adhoc/source_history
+# with the final evidence delta. Run from the clean registered integration worktree.
+set -euo pipefail
+test "$#" -eq 2
+evidence=$1
+phenix_prefix=$2
+registration=1ce28c6275379f7ac9f8ac9eeec8166a73887364
+preflight="$evidence/pilot8433-preexecution01"
+attempt="$evidence/pilot8433-attempt01"
+test "$(git branch --show-current)" = feat/refinement-job-pilot-2026-12-08
+test "$(git rev-parse HEAD)" = "$registration"
+test -z "$(git status --porcelain --untracked-files=all)"
+test -f "$preflight/complete.txt"
+test ! -e "$attempt"
+test ! -L "$attempt"
+test ! -e "$preflight/native-launch-start.txt"
+cmp "$preflight/candidate.sha256" "$evidence/integration-installed01/candidate.sha256"
+cmp "$preflight/symlinks.tsv" "$evidence/integration-installed01/symlinks.tsv"
+shasum -a 256 -c "$preflight/candidate.sha256" > "$preflight/source-check-before.log"
+df -k . > "$preflight/disk-before.txt"
+available_kib=$(df -k . | awk 'NR==2 {print $4}')
+test "$available_kib" -ge 2097152
+UV_OFFLINE=1 PYTHONDONTWRITEBYTECODE=1 uv run --locked --extra benchmark -- \
+  python scripts/adhoc/qualify_phenix_reporting_pilot_2026_12_08.py \
+  --phenix-prefix "$phenix_prefix" --output "$preflight/static-qualification-fresh.json" \
+  > "$preflight/static-qualification.stdout" 2> "$preflight/static-qualification.stderr"
+cmp "$preflight/static-qualification-fresh.json" ref/research/data/phenix_reporting_pilot_2026_12_08/static_qualification.json
+test -z "$(git status --porcelain --untracked-files=all)"
+shasum -a 256 "$0" uv.lock ref/research/phenix_installed_reporting_pilot_2026_12_08.md \
+  scripts/phenix_refinement_capture.py scripts/toolchain.py scripts/entry_sandbox.py \
+  > "$preflight/launch-sources.sha256"
+date -u > "$preflight/native-launch-start.txt"
+if UV_OFFLINE=1 PYTHONDONTWRITEBYTECODE=1 uv run --locked --extra benchmark -- \
+  python scripts/phenix_refinement_capture.py execute \
+  --archive data/coscientists/openscientist/cdba2c07-daff-4f60-ae96-12452b3a5fbb_artifacts.zip \
+  --qualification ref/research/data/phenix_reporting_pilot_2026_12_08/static_qualification.json \
+  --phenix-prefix "$phenix_prefix" --output "$attempt" --registration-commit "$registration" \
+  > "$preflight/collector.stdout" 2> "$preflight/collector.stderr"; then
+  collector_status=0
+else
+  collector_status=$?
+fi
+printf '%s\n' "$collector_status" > "$preflight/collector.exit"
+date -u > "$preflight/native-launch-finished.txt"
+shasum -a 256 -c "$preflight/candidate.sha256" > "$preflight/source-check-after.log"
+git status --short --untracked-files=all > "$preflight/status-after.txt"
+df -k . > "$preflight/disk-after.txt"
+exit "$collector_status"

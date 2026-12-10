@@ -1,0 +1,102 @@
+python3 -I -B - <<'PY'
+import hashlib, json, os, stat, zipfile
+from pathlib import Path
+home=Path('/Users/marcin/agent-work/protstruct_review')
+canonical=Path('/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8385-three-milestone-execution/integration-installed01')
+cases=[('wheel-base','refinement-8425-installed01','base-results'),('wheel-agent','refinement-8425-installed01','agent-results'),('sdist-base','refinement-8425-sdist01','base-results'),('py311-base','refinement-8425-py31101','base-results')]
+issues=[]
+report_sets={}
+
+def obj(path): return json.loads(path.read_text())
+def digest(path): return hashlib.sha256(path.read_bytes()).hexdigest()
+def stable(value):
+    if isinstance(value,dict): return {k:stable(v) for k,v in value.items() if k!='generated_at'}
+    if isinstance(value,list): return [stable(v) for v in value]
+    return value
+
+def check_pin(pin, label):
+    p=Path(pin['path'])
+    if not p.is_file() or digest(p)!=pin['sha256'] or p.stat().st_size!=pin['bytes']:
+        issues.append(label+': pinned bytes differ')
+
+def current_snapshot(root, package=False):
+    found={}
+    for directory,names,files in os.walk(root,followlinks=False):
+        for name in list(names):
+            p=Path(directory)/name
+            if p.is_symlink():
+                found[p.relative_to(root).as_posix()]={'symlink':os.readlink(p)}
+                names.remove(name)
+            elif package and name=='__pycache__': names.remove(name)
+        for name in files:
+            p=Path(directory)/name
+            found[p.relative_to(root).as_posix()]={'symlink':os.readlink(p)} if p.is_symlink() else {'sha256':digest(p),'bytes':p.stat().st_size,'mode':stat.S_IMODE(p.stat().st_mode)}
+    return found
+
+for label,directory,sub in cases:
+    top=home/directory
+    root=top/sub
+    completion=obj(root/'complete.json')
+    before=obj(root/'inputs-before.json'); after=obj(root/'inputs-after.json')
+    installed_before=obj(root/'installed-before.json'); installed_after=obj(root/'installed-after.json')
+    copies=(canonical/(label+'-complete.json')).read_bytes()==(root/'complete.json').read_bytes()
+    if not copies: issues.append(label+': canonical completion differs')
+    if before!=after or (root/'inputs-before.json').read_bytes()!=(root/'inputs-after.json').read_bytes(): issues.append(label+': retained input snapshots differ')
+    if installed_before!=installed_after or (root/'installed-before.json').read_bytes()!=(root/'installed-after.json').read_bytes(): issues.append(label+': installed snapshots differ')
+    for name,entry in before.items():
+        check_pin(entry['descriptor'],label+':'+name+' descriptor')
+        if current_snapshot(Path(entry['evidence_root']))!=entry['files']: issues.append(label+':'+name+' current evidence differs')
+    package=Path(installed_before['package'])
+    if current_snapshot(package,package=True)!=installed_before['files']: issues.append(label+': current package snapshot differs')
+    for name,pin in [('helper',completion['helper']),('python',completion['python']),('cli',completion['cli']),('mcp_launcher',completion['mcp_launcher']),*completion['loaded_module_origins'].items()]:
+        check_pin(pin,label+':'+name)
+    reports={}
+    for case in ('historical','complete','incomplete'):
+        api=obj(root/(case+'-api/accepted-report.json'))
+        cli=obj(root/(case+'-cli-report.json'))
+        reports[case]=api
+        if stable(api)!=stable(cli): issues.append(label+':'+case+' API/CLI differs')
+        api_call=obj(root/(case+'-api/call.json'))
+        command=obj(root/(case+'-cli/command.json'))
+        if api_call['error'] is not None or command['returncode']!=0 or command['timed_out'] is not False: issues.append(label+':'+case+' call failed')
+        if api['assessment_verdict_status']!='informational' or api['pass_criterion_bindings']!=[]: issues.append(label+':'+case+' promoted verdict')
+        descriptor=Path(before[case]['descriptor']['path'])
+        if api['descriptor_sha256']!=digest(descriptor) or api['descriptor_bytes']!=descriptor.stat().st_size: issues.append(label+':'+case+' descriptor report mismatch')
+    report_sets[label]=reports
+    refusals={}
+    reasons={'capture_wrong_subject':'descriptor subject differs from captured starting model','historical_wrong_subject':'descriptor subject differs from requested input model','unsupported_source':'unsupported source_kind'}
+    for refused,expected in reasons.items():
+        call=obj(root/(refused+'-api/call.json'))
+        command=obj(root/(refused+'-cli/command.json'))
+        stdout=obj(root/(refused+'-cli/stdout.bin'))
+        absent=not (root/(refused+'-must-not-exist.json')).exists()
+        good=(call['error']=={'error_type':'JobEvidenceError','reason':expected,'status':'refused'} and command['returncode']==2 and command['timed_out'] is False and stdout.get('status')=='refused' and stdout.get('reason')==expected and absent)
+        refusals[refused]=good
+        if not good: issues.append(label+':'+refused+' refusal mismatch')
+    origins=[Path(pin['path']).is_relative_to(package) for pin in completion['loaded_module_origins'].values()]
+    if not all(origins) or completion['isolated']!=1 or '-I' not in completion['argv']: issues.append(label+': origin/isolation receipt mismatch')
+    if completion['accepted'] is not True or completion['protocol_checks_complete'] is not True: issues.append(label+': incomplete')
+    print(json.dumps({'case':label,'canonical_copy_exact':copies,'input_files':{key:len(value['files']) for key,value in before.items()},'installed_files':len(installed_before['files']),'loaded_origins':len(origins),'inputs_and_installed_snapshot_exact':before==after and installed_before==installed_after,'refusals':refusals,'python':completion['python_version'].split()[0],'agent':completion['agent_mode'],'sdk':completion['sdk'] if not completion['agent_mode'] else 'reviewed separately'}))
+    if not completion['agent_mode']:
+        command=obj(root/'sdk-missing/command.json')
+        missing={'returncode':command['returncode'],'empty_stdout':(root/'sdk-missing/stdout.bin').read_bytes()==b'','stderr':(root/'sdk-missing/stderr.bin').read_text().strip()}
+        print(json.dumps({'case':label,'sdk_missing':missing}))
+        if command['returncode']!=2 or not missing['empty_stdout'] or 'MCP SDK missing' not in missing['stderr']: issues.append(label+': missing SDK mismatch')
+
+reference=report_sets['wheel-base']
+print('cross_environment_stable_report_equality',json.dumps({label:{case:stable(report)==stable(reference[case]) for case,report in reports.items()} for label,reports in report_sets.items()}))
+exchange=obj(home/'refinement-8425-installed01/agent-results/sdk-exchange.json')
+agent_completion=obj(home/'refinement-8425-installed01/agent-results/complete.json')
+if exchange!=agent_completion['sdk']: issues.append('SDK exchange differs from completion embed')
+print('sdk_tools',json.dumps(exchange['events'][0]['response']['tools']))
+for event in exchange['events'][1:]:
+    case=event['arguments']['job_id']; response=event['response']
+    if case in reference:
+        equal=stable(response['structured_content'])==stable(report_sets['wheel-agent'][case])
+        print('sdk_positive',case,'is_error',response['is_error'],'stable_equals_api',equal)
+        if response['is_error'] or not equal: issues.append('SDK positive mismatch:'+case)
+    else:
+        print('sdk_refusal',case,json.dumps(response))
+        if response['is_error'] is not True: issues.append('SDK negative mismatch:'+case)
+print('issues',json.dumps(issues))
+PY

@@ -504,6 +504,9 @@ def _retention(input_bytes: bytes, output_bytes: bytes | None) -> dict[str, Any]
         )
     except ValueError as exc:
         return {"status": "unavailable", "reason": str(exc)}
+    # Auditor HKL tuples are retained as JSON arrays; compare that same strict
+    # representation before and after persistence without changing audit values.
+    audit = _json(_json_bytes(audit), "reflection-retention audit")
     return {"status": "assessed", "audit": audit}
 
 

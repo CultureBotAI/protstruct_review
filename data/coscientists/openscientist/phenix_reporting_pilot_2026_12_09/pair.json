@@ -1,0 +1,31 @@
+{
+  "schema_version": "1",
+  "assessment_id": "onesar-installed-reporting-pilot-2026-12-09-attempt01",
+  "selection": "all_supported_heavy_atoms",
+  "start": {
+    "path": "attempt01/original.pdb",
+    "sha256": "6b34c5d0dec6647df20eae9021ff7d511d6dedc03b4349c0b634d8e5b1f869e4",
+    "subject_ref": "pdb:sha256:6b34c5d0dec6647df20eae9021ff7d511d6dedc03b4349c0b634d8e5b1f869e4"
+  },
+  "final": {
+    "path": "attempt01/jobs/refine/work/reporting_pilot_001.pdb",
+    "sha256": "6f03ca29c94676419b1757c42efbd3df9bf76732f7d529005d4c214182ca550f",
+    "subject_ref": "pdb:sha256:6f03ca29c94676419b1757c42efbd3df9bf76732f7d529005d4c214182ca550f"
+  },
+  "datasets": [
+    {
+      "path": "attempt01/original.mtz",
+      "sha256": "f36d5fe685a3e524e8809d17d19ce12073acdf339eba2cfd3b0347a818850ab2",
+      "subject_ref": "data:sha256:f36d5fe685a3e524e8809d17d19ce12073acdf339eba2cfd3b0347a818850ab2",
+      "description": "Original retained reflection MTZ supplied to the one-cycle reporting pilot."
+    },
+    {
+      "path": "attempt01/jobs/refine/work/reporting_pilot_001.mtz",
+      "sha256": "cefd14d9b4521a97606872cb2e4dfad70420c35a28efc78dd4383531267c4dc2",
+      "subject_ref": "data:sha256:cefd14d9b4521a97606872cb2e4dfad70420c35a28efc78dd4383531267c4dc2",
+      "description": "Combined reflection MTZ exported by the refinement pilot; this descriptor does not assert preservation of the original reflection domain, membership, flags or columns."
+    }
+  ],
+  "supplied_evidence": [],
+  "reported_claims": []
+}

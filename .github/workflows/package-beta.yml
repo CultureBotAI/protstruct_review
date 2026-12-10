@@ -84,13 +84,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          extra=()
+          artifact_command=("${BETA_WORK}/base/bin/python" -I scripts/adhoc/package_artifacts_2026_12_08.py
+            --dist "${BETA_WORK}/dist" --output-dir "${BETA_WORK}/artifact-receipts")
           if [ -d "${BETA_WORK}/rebuilt" ]; then
             rebuilt=("${BETA_WORK}"/rebuilt/*.whl)
-            extra=(--rebuilt-wheel "${rebuilt[0]}")
+            artifact_command+=(--rebuilt-wheel "${rebuilt[0]}")
           fi
-          "${BETA_WORK}/base/bin/python" -I scripts/adhoc/package_artifacts_2026_12_08.py \
-            --dist "${BETA_WORK}/dist" --output-dir "${BETA_WORK}/artifact-receipts" "${extra[@]}"
+          "${artifact_command[@]}"
 
       - name: Retain packaging artifacts and acceptance receipts
         if: always()

@@ -1,0 +1,174 @@
+{
+  "accepted": true,
+  "agent_mode": false,
+  "argv": [
+    "/Users/marcin/agent-work/protstruct_review/refinement-8437-installed02/environment/bin/python",
+    "-I",
+    "/Users/marcin/agent-work/protstruct_review/refinement-8437-installed02/acceptance.py",
+    "--source-root",
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review",
+    "--source-root",
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/refinement-job-wt-8390",
+    "--historical-job",
+    "/Users/marcin/agent-work/protstruct_review/refinement-8409-fixtures01/historical/descriptor.json",
+    "--complete-job",
+    "/Users/marcin/agent-work/protstruct_review/refinement-8409-fixtures01/complete/descriptor.json",
+    "--incomplete-job",
+    "/Users/marcin/agent-work/protstruct_review/refinement-8409-fixtures01/incomplete/descriptor.json",
+    "--actual-job",
+    "/Users/marcin/agent-work/protstruct_review/refinement-8437-installed02/actual-input/descriptor.json",
+    "--output-dir",
+    "/Users/marcin/agent-work/protstruct_review/refinement-8437-installed02/base-results02"
+  ],
+  "case_scope": {
+    "actual": {
+      "complete": true,
+      "evidence_origin": "captured_native",
+      "kind": "retained_refinement_capture",
+      "runtime_attestation": false
+    },
+    "complete": {
+      "complete": true,
+      "evidence_origin": "owned_synthetic_fixture",
+      "kind": "retained_refinement_capture",
+      "runtime_attestation": false
+    },
+    "historical": {
+      "execution_attested": false,
+      "kind": "historical_requested_job",
+      "producer_header_fields": "four_expected_producer_reported_fields_bound_to_iter1_output",
+      "top_level_implementation_sources": "not_emitted_by_this_historical_contract"
+    },
+    "incomplete": {
+      "complete": false,
+      "evidence_origin": "owned_synthetic_fixture",
+      "kind": "retained_refinement_capture",
+      "runtime_attestation": false
+    }
+  },
+  "cli": {
+    "bytes": 380,
+    "path": "/Users/marcin/agent-work/protstruct_review/refinement-8437-installed02/environment/bin/protstruct-review",
+    "sha256": "92e2bb2484fd96c1548d181086b6e6bcdcaef0c76bc28ba6751e06e6c46b1a5c"
+  },
+  "completed_at": "2026-12-09T20:37:44.686027+00:00",
+  "helper": {
+    "bytes": 37686,
+    "path": "/Users/marcin/agent-work/protstruct_review/refinement-8437-installed02/acceptance.py",
+    "sha256": "af072e0c0493c8e3eaef8704ab7efc6bcdd01640f8031d9cc24de64c6a84084b"
+  },
+  "isolated": 1,
+  "loaded_module_origins": {
+    "protstruct_review": {
+      "bytes": 106,
+      "path": "/Users/marcin/agent-work/protstruct_review/refinement-8437-installed02/environment/lib/python3.12/site-packages/protstruct_review/__init__.py",
+      "sha256": "026b94d78ed9dc9861052dfa204c4f7b1ee1a0b378aa2e2ad66c2931dc79c10e"
+    },
+    "protstruct_review._internal": {
+      "bytes": 241,
+      "path": "/Users/marcin/agent-work/protstruct_review/refinement-8437-installed02/environment/lib/python3.12/site-packages/protstruct_review/_internal/__init__.py",
+      "sha256": "389ee8937644da523e977ff45fbf5ade0d4e18ecc3abcf6aece8e11fae88411d"
+    },
+    "protstruct_review._internal.assess_pair": {
+      "bytes": 14636,
+      "path": "/Users/marcin/agent-work/protstruct_review/refinement-8437-installed02/environment/lib/python3.12/site-packages/protstruct_review/_internal/assess_pair.py",
+      "sha256": "f5b9bb319ee0e7a82682c1bf4ae11258c5a1a44b9ab9a44d9d109ea40a04782a"
+    },
+    "protstruct_review._internal.assess_refinement": {
+      "bytes": 104554,
+      "path": "/Users/marcin/agent-work/protstruct_review/refinement-8437-installed02/environment/lib/python3.12/site-packages/protstruct_review/_internal/assess_refinement.py",
+      "sha256": "3836aa132fce4d710d3ba6180b0998822b77f1b6ac1e50b920af779ee9b96659"
+    },
+    "protstruct_review._internal.audit_1sar_retained_evidence": {
+      "bytes": 18088,
+      "path": "/Users/marcin/agent-work/protstruct_review/refinement-8437-installed02/environment/lib/python3.12/site-packages/protstruct_review/_internal/audit_1sar_retained_evidence.py",
+      "sha256": "14088e68663c075bd267394afdd424612e8b6f656a4c5006839f9cfc053c2e17"
+    },
+    "protstruct_review._internal.phenix_refinement_capture": {
+      "bytes": 58892,
+      "path": "/Users/marcin/agent-work/protstruct_review/refinement-8437-installed02/environment/lib/python3.12/site-packages/protstruct_review/_internal/phenix_refinement_capture.py",
+      "sha256": "abac3584f918af3cefd6e2674a44432f0e17cb938543464523a9b4018ee79bae"
+    },
+    "protstruct_review._internal.refinement_cache": {
+      "bytes": 19399,
+      "path": "/Users/marcin/agent-work/protstruct_review/refinement-8437-installed02/environment/lib/python3.12/site-packages/protstruct_review/_internal/refinement_cache.py",
+      "sha256": "aa85d79ebef2b478105863a0eb4ccc2adde1064b1b1e655cb58136df2c1dd7a0"
+    },
+    "protstruct_review._internal.retained_phenix_job": {
+      "bytes": 29679,
+      "path": "/Users/marcin/agent-work/protstruct_review/refinement-8437-installed02/environment/lib/python3.12/site-packages/protstruct_review/_internal/retained_phenix_job.py",
+      "sha256": "b91ebb7551644290d8ef4b8c5a24dfea079abe6acc39a7d1883dd3a26847185f"
+    },
+    "protstruct_review._internal.retained_refinement_capture_job": {
+      "bytes": 11544,
+      "path": "/Users/marcin/agent-work/protstruct_review/refinement-8437-installed02/environment/lib/python3.12/site-packages/protstruct_review/_internal/retained_refinement_capture_job.py",
+      "sha256": "3e2ee53eecf067959b94b2a48425577a78453eec31dd4027c81ee68332f888da"
+    },
+    "protstruct_review._internal.retained_refinement_job": {
+      "bytes": 18101,
+      "path": "/Users/marcin/agent-work/protstruct_review/refinement-8437-installed02/environment/lib/python3.12/site-packages/protstruct_review/_internal/retained_refinement_job.py",
+      "sha256": "95c21e0f48ba6f0081f20e8cd1f9b038983c38e3d8f9e72d1480858bf94a8fa6"
+    },
+    "protstruct_review._internal.t03_reflection_retention": {
+      "bytes": 10219,
+      "path": "/Users/marcin/agent-work/protstruct_review/refinement-8437-installed02/environment/lib/python3.12/site-packages/protstruct_review/_internal/t03_reflection_retention.py",
+      "sha256": "e93a325ed6368d7dfa586dd261bba55ee90a808a51a4a7309b18187f13b8b627"
+    },
+    "protstruct_review._internal.t13_data_quality": {
+      "bytes": 23084,
+      "path": "/Users/marcin/agent-work/protstruct_review/refinement-8437-installed02/environment/lib/python3.12/site-packages/protstruct_review/_internal/t13_data_quality.py",
+      "sha256": "6691a1c976c66326f40a24af8da86b867f2b892b1c78599aaa0579550d4d53bd"
+    },
+    "protstruct_review._internal.toolchain": {
+      "bytes": 44613,
+      "path": "/Users/marcin/agent-work/protstruct_review/refinement-8437-installed02/environment/lib/python3.12/site-packages/protstruct_review/_internal/toolchain.py",
+      "sha256": "10a5199b0b41e81ed4a97432ab6a70dd947a040dfd7f2853587cd0f974691ad2"
+    },
+    "protstruct_review.api": {
+      "bytes": 4774,
+      "path": "/Users/marcin/agent-work/protstruct_review/refinement-8437-installed02/environment/lib/python3.12/site-packages/protstruct_review/api.py",
+      "sha256": "dbe1e69ca9f5349021fdc61c19014c364875dfce7286b5afd45f4ce6b183274f"
+    }
+  },
+  "mcp_launcher": {
+    "bytes": 307,
+    "path": "/Users/marcin/agent-work/protstruct_review/refinement-8437-installed02/environment/bin/protstruct-review-mcp",
+    "sha256": "7d8daa8c80a35af48e2e5647ac528862c31f1a35b6cbe2283675b7b143b8e664"
+  },
+  "native_environment": {
+    "HOME": "/Users/marcin/agent-work/protstruct_review/refinement-8437-installed02/base-results02/empty-home",
+    "LANG": "C",
+    "LC_ALL": "C",
+    "PATH": "/Users/marcin/agent-work/protstruct_review/refinement-8437-installed02/base-results02/native-unavailable",
+    "PROTSTRUCT_CCP4_SETUP": "/Users/marcin/agent-work/protstruct_review/refinement-8437-installed02/base-results02/native-unavailable/ccp4.setup",
+    "PROTSTRUCT_PHENIX_BIN": "/Users/marcin/agent-work/protstruct_review/refinement-8437-installed02/base-results02/native-unavailable/phenix",
+    "PROTSTRUCT_PROBE": "/Users/marcin/agent-work/protstruct_review/refinement-8437-installed02/base-results02/native-unavailable/probe",
+    "PROTSTRUCT_REDUCE": "/Users/marcin/agent-work/protstruct_review/refinement-8437-installed02/base-results02/native-unavailable/reduce",
+    "PYTHONUTF8": "1"
+  },
+  "package_version": "0.1.0b1",
+  "preservation": {
+    "helper_equal": true,
+    "inputs_equal": true,
+    "installed_sources_resources_examples_docs_equal": true,
+    "normal_CLI_bytecode_cache_excluded_from_immutable_resource_comparison": true
+  },
+  "protocol_checks_complete": true,
+  "provider_calls_performed": false,
+  "python": {
+    "bytes": 33816,
+    "path": "/Users/marcin/agent-work/protstruct_review/refinement-8437-installed02/environment/bin/python",
+    "sha256": "fe1d249d8278c3ac1a8e7d0550394adfe0485a5f5802fe070c17bc1aa40b00f9"
+  },
+  "python_version": "3.12.11 (main, Oct 10 2026, 16:35:46) [Clang 21.0.0 (clang-2100.3.34.2)]",
+  "runtime_image_attestation": false,
+  "scientific_execution_performed": false,
+  "sdk": {
+    "SDK_imported": false,
+    "status": "missing_dependency_refusal_verified"
+  },
+  "source_roots": [
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review",
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/refinement-job-wt-8390"
+  ]
+}

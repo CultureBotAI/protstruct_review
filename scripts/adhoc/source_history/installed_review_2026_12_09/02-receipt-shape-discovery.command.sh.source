@@ -1,0 +1,22 @@
+python3 -I -B - <<'PY'
+import json
+from pathlib import Path
+root = Path('/Users/marcin/agent-work/protstruct_review/refinement-8425-installed01')
+for relative in ['base-results/historical-api/report.json','base-results/complete-api/report.json','base-results/incomplete-api/report.json','base-results/historical-cli/command.json','base-results/capture_wrong_subject-api/receipt.json','base-results/capture_wrong_subject-cli/command.json','base-results/sdk-missing/command.json','agent-results/sdk-exchange.json','base-results/installed-before.json']:
+    path=root/relative
+    print(relative)
+    if path.exists():
+        obj=json.loads(path.read_text())
+        print('keys:',list(obj))
+        if relative.endswith('sdk-exchange.json'):
+            print({k:v for k,v in obj.items() if k!='events'})
+            print('event_count',len(obj['events']))
+            for row in obj['events']:
+                print({k:v for k,v in row.items() if k!='response'},'response keys:',list(row['response']))
+        elif 'report.json' not in relative and 'installed-before' not in relative:
+            print(obj)
+        elif 'installed-before' in relative:
+            print('package:',obj['package'],'files:',len(obj['files']))
+    else:
+        print('available:',[p.name for p in path.parent.iterdir()])
+PY

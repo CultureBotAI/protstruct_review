@@ -1,0 +1,27 @@
+python3 -I -B - <<'PY'
+import hashlib,json,stat
+from pathlib import Path
+base=Path('/Users/marcin/agent-work/protstruct_review/refinement-8425-installed01/base-results')
+inputs=json.loads((base/'inputs-before.json').read_text())
+installed=json.loads((base/'installed-before.json').read_text())
+package=Path(installed['package'])
+for label in ['complete','incomplete']:
+    report=json.loads((base/(label+'-api/accepted-report.json')).read_text())
+    pin=report['source_manifest']; data=(Path(inputs[label]['evidence_root'])/pin['path']).read_bytes()
+    source_ok={name:(package/'_internal'/name).stat().st_size==entry['bytes'] and hashlib.sha256((package/'_internal'/name).read_bytes()).hexdigest()==entry['sha256'] for name,entry in report['implementation_sources'].items()}
+    print(label,'manifest_bytes_match',len(data)==pin['bytes'] and hashlib.sha256(data).hexdigest()==pin['sha256'],'implementation_sources_match',source_ok)
+for label in ['historical','complete']:
+    report=json.loads((base/(label+'-api/accepted-report.json')).read_text())
+    pair=report['pair_assessment']
+    print(label,'pair_verdict',pair['assessment_verdict_status'],'criteria',pair['pass_criterion_bindings'],'pair_inputs',pair['inputs'],'pair_datasets',[(item['sha256'],item['size_bytes']) for item in pair['datasets']])
+    print(label,'pair_source_bytes_match',all(hashlib.sha256((package/'_internal'/name).read_bytes()).hexdigest()==sha for name,sha in pair['method']['source_sha256'].items()))
+    for keys,pop in [('matched_keys','shared_all_heavy_atoms'),('matched_ca_keys','shared_ca_atoms')]:
+        print(label,keys,len(pair['selection_identity'][keys]),'reported_count',pair['observations']['change_relative_to_input'][pop]['atom_count'])
+for directory,version in [('refinement-8425-installed01','3.12'),('refinement-8425-sdist01','3.12'),('refinement-8425-py31101','3.11')]:
+    root=Path('/Users/marcin/agent-work/protstruct_review')/directory/'environment/lib'/('python'+version)/'site-packages/protstruct_review'
+    modes={}
+    for area in ['examples','resources']:
+        paths=[root/area,*(root/area).rglob('*')]
+        modes[area]={'entries':len(paths),'all_read_only':all(stat.S_IMODE(p.stat().st_mode)&0o222==0 for p in paths),'modes':sorted({oct(stat.S_IMODE(p.stat().st_mode)) for p in paths})}
+    print(directory,'readonly',modes)
+PY

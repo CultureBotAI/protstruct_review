@@ -1,0 +1,27 @@
+python3 -I -B - <<'PY'
+import hashlib, json, os, stat
+from pathlib import Path
+root = Path('/Users/marcin/agent-work/protstruct_review')
+paths = [Path('/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8385-three-milestone-execution/integration-installed01')]
+paths += [root / name for name in ('refinement-8425-installed01', 'refinement-8425-sdist01', 'refinement-8425-py31101')]
+summary = {}
+for top in paths:
+    items = {}
+    for directory, names, files in os.walk(top, followlinks=False):
+        if Path(directory) == top:
+            names[:] = [name for name in names if name != 'environment']
+        for name in sorted(names + files):
+            path = Path(directory) / name
+            relative = path.relative_to(top).as_posix()
+            mode = path.lstat().st_mode
+            if stat.S_ISLNK(mode):
+                items[relative] = {'symlink': os.readlink(path)}
+            elif stat.S_ISDIR(mode):
+                items[relative] = {'directory_mode': stat.S_IMODE(mode)}
+            else:
+                data = path.read_bytes()
+                items[relative] = {'sha256': hashlib.sha256(data).hexdigest(), 'bytes': len(data), 'mode': stat.S_IMODE(mode)}
+    encoded = json.dumps(items, sort_keys=True, separators=(',', ':')).encode()
+    summary[str(top)] = {'entries': len(items), 'file_bytes': sum(item.get('bytes', 0) for item in items.values()), 'manifest_sha256': hashlib.sha256(encoded).hexdigest()}
+print(json.dumps(summary, sort_keys=True))
+PY

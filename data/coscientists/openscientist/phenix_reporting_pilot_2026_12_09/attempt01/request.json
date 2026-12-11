@@ -1,0 +1,88 @@
+{
+  "argv": [
+    "/Users/marcin/phenix-2.0-5936/phenix_bin/phenix.refine",
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8385-three-milestone-execution/pilot8433-attempt01/original.pdb",
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8385-three-milestone-execution/pilot8433-attempt01/original.mtz",
+    "refinement.refine.strategy=individual_sites",
+    "refinement.main.number_of_macro_cycles=1",
+    "refinement.main.ordered_solvent=False",
+    "refinement.main.nqh_flips=False",
+    "refinement.target_weights.optimize_xyz_weight=False",
+    "refinement.target_weights.optimize_adp_weight=False",
+    "data_manager.fmodel.xray_data.r_free_flags.generate=False",
+    "data_manager.fmodel.xray_data.r_free_flags.test_flag_value=1",
+    "miller_array.labels.name=F-obs,SIGF-obs",
+    "miller_array.labels.name=R-free-flags",
+    "output.prefix=reporting_pilot"
+  ],
+  "build_evidence": {
+    "artifact": "build-evidence.json",
+    "bytes": 2405,
+    "sha256": "28495c06f458271f9af6c37313748d11d6a2479d0361544de3012e84e8cb0e7c"
+  },
+  "cwd": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8385-three-milestone-execution/pilot8433-attempt01/jobs/refine/work",
+  "environment": {
+    "HOME": "/Users/marcin",
+    "LANG": "C",
+    "LC_ALL": "C",
+    "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "evidence_origin": "captured_native",
+  "holds": {
+    "actual_outcomes": [],
+    "development_frozen": false,
+    "execution_authorized": false,
+    "frozen_result_free": false,
+    "held_out_enrolled": false,
+    "outcomes_included": false,
+    "pass_criterion_bindings": [],
+    "refmac_followup": "held",
+    "selected_identifier": null
+  },
+  "inputs": {
+    "original_data": {
+      "artifact": "original.mtz",
+      "bytes": 469312,
+      "sha256": "f36d5fe685a3e524e8809d17d19ce12073acdf339eba2cfd3b0347a818850ab2"
+    },
+    "starting_model": {
+      "artifact": "original.pdb",
+      "bytes": 118588,
+      "sha256": "6b34c5d0dec6647df20eae9021ff7d511d6dedc03b4349c0b634d8e5b1f869e4"
+    }
+  },
+  "original_input_qualification": {
+    "artifact": "original-input-qualification.json",
+    "bytes": 13717,
+    "sha256": "ad88fbae84d0a07288b64d98c8721a2d53ed7a3918adc290f1bd59127ee1dab2"
+  },
+  "qualification": {
+    "artifact": "qualification.json",
+    "bytes": 686720,
+    "sha256": "b1ebe9beed895d7785727f3fae9e61ca7b758f60db81b3ebc59bbfaac3cb4c57"
+  },
+  "recorded_root": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8385-three-milestone-execution/pilot8433-attempt01",
+  "registration_commit": "1ce28c6275379f7ac9f8ac9eeec8166a73887364",
+  "schema_version": 1,
+  "snapshot_before": {
+    "artifact": "identities-before.json",
+    "bytes": 13329,
+    "sha256": "e488f43ea46f6f683d602035ad4cd640bd1d2bd6cfbbe064ba4620f290f18a32"
+  },
+  "source_kind": "phenix_refine_capture_v1",
+  "subject": "1SAR",
+  "timeout_seconds": 1800,
+  "worker_argv": [
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/refinement-job-wt-8390/.venv/bin/python3",
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/refinement-job-wt-8390/scripts/phenix_refinement_capture.py",
+    "--worker",
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8385-three-milestone-execution/pilot8433-attempt01/request.json"
+  ],
+  "worker_python": {
+    "bytes": 33816,
+    "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/refinement-job-wt-8390/.venv/bin/python3",
+    "resolved_path": "/Users/marcin/.pyenv/versions/3.12.11/bin/python3.12",
+    "sha256": "fe1d249d8278c3ac1a8e7d0550394adfe0485a5f5802fe070c17bc1aa40b00f9"
+  }
+}

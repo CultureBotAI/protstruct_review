@@ -1,0 +1,20 @@
+{
+  "arguments": [
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/refinement-job-wt-8390/.venv/bin/python3",
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/refinement-job-wt-8390/scripts/phenix_refinement_capture.py",
+    "--worker",
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8385-three-milestone-execution/pilot8433-attempt01/request.json"
+  ],
+  "cleanup": {
+    "group_absent_verified": true,
+    "pgid": 50628,
+    "signal_attempts": [],
+    "status": "group_absent"
+  },
+  "pgid": 50628,
+  "pid": 50628,
+  "returncode": 0,
+  "start_new_session": true,
+  "termination_signal": null,
+  "timed_out": false
+}

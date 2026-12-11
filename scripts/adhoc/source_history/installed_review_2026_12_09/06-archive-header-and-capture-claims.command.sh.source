@@ -1,0 +1,23 @@
+python3 -I -B - <<'PY'
+import hashlib,json,zipfile
+from pathlib import Path
+root=Path('/Users/marcin/agent-work/protstruct_review/refinement-8425-installed01/base-results')
+history=json.loads((root/'historical-api/accepted-report.json').read_text())
+inputs=json.loads((root/'inputs-before.json').read_text())
+archive=Path(inputs['historical']['evidence_root'])/history['source_archive']['path']
+raw=archive.read_bytes()
+print('archive_current',len(raw),hashlib.sha256(raw).hexdigest(),'reported',history['source_archive'])
+with zipfile.ZipFile(archive) as z:
+    for artifact in history['artifacts']:
+        data=z.read(artifact['member'])
+        print('member',artifact['member'],'size_equal',len(data)==artifact['bytes'],'sha_equal',hashlib.sha256(data).hexdigest()==artifact['sha256'])
+    output=next(item for item in history['artifacts'] if item['role']=='output_model')
+    lines=z.read(output['member']).decode().splitlines()
+    for field in history['observed']['producer_header_fields']:
+        print('header',field['name'],'status',field['status'],'output_artifact_equal',field['source']['artifact']==output,'output_subject_equal',field['subject_ref']==output['subject_ref'],'exact_archived_line',lines[field['source']['line']-1]==field['source']['text'],'value',field['value'],'unit',field['unit'])
+for label in ['complete','incomplete']:
+    report=json.loads((root/(label+'-api/accepted-report.json')).read_text())
+    print(label,'source_manifest',report['source_manifest'])
+    print(label,'implementation_scope',report['implementation_source_scope'],'implementation_sources',report['implementation_sources'])
+    print(label,'capture_claims',report['capture_report']['claims'])
+PY

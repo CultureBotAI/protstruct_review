@@ -21,8 +21,11 @@ Copyright (c) 2026, Marcin P. Joachimiak.
 Anything not listed above and not third-party follows its file type: `.py`, `.sh`, `.toml`,
 `.lock`, workflow `.yml` are BSD-3-Clause; everything else is CC-BY-4.0.
 
-`CITATION.cff`'s `version` and `date-released` track `pyproject.toml` and are updated together at
-each tagged release; until the first tag they name the current development version.
+`CITATION.cff`'s `version` tracks `pyproject.toml`. For this prerelease, the
+optional `date-released` field is omitted; the actual GitHub release publication
+record and retained publication receipts supply the publication timestamp.
+When `date-released` is present, it must match the actual publication date,
+not a development date.
 
 Attribution for CC-BY-4.0 content: cite the repository as given in
 [`CITATION.cff`](CITATION.cff). Where a record derives figures from third-party

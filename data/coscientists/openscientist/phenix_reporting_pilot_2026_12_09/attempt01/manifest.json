@@ -1,0 +1,870 @@
+{
+  "artifacts": [
+    {
+      "artifact": "build-evidence.json",
+      "bytes": 2405,
+      "sha256": "28495c06f458271f9af6c37313748d11d6a2479d0361544de3012e84e8cb0e7c"
+    },
+    {
+      "artifact": "identities-after.json",
+      "bytes": 13329,
+      "sha256": "e488f43ea46f6f683d602035ad4cd640bd1d2bd6cfbbe064ba4620f290f18a32"
+    },
+    {
+      "artifact": "identities-before.json",
+      "bytes": 13329,
+      "sha256": "e488f43ea46f6f683d602035ad4cd640bd1d2bd6cfbbe064ba4620f290f18a32"
+    },
+    {
+      "artifact": "jobs/refine/native-result.json",
+      "bytes": 31143,
+      "sha256": "aa3b3d2e23543b0d1b7d9fdd67758caf423caa4e594b5a566d58d45bc222cb2b"
+    },
+    {
+      "artifact": "jobs/refine/native-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "artifact": "jobs/refine/native-stdout.txt",
+      "bytes": 33151,
+      "sha256": "db8df23bab1798c2dd9cd562ba5a11b56df188be147fb4832e2980acfdacab54"
+    },
+    {
+      "artifact": "jobs/refine/work/reporting_pilot_001.cif",
+      "bytes": 137650,
+      "sha256": "feec5faeb7cb8215429e27025638ead179f7ec4ef9b35220428a2d8794cee959"
+    },
+    {
+      "artifact": "jobs/refine/work/reporting_pilot_001.eff",
+      "bytes": 42868,
+      "sha256": "6940e955e66ff1feb8f373dbb9527a306d488c90c06c6504dc3e7cbe3652fc94"
+    },
+    {
+      "artifact": "jobs/refine/work/reporting_pilot_001.geo",
+      "bytes": 2762429,
+      "sha256": "3899110342cc3838128d194085e6c94fb95acd710e98555c8099ea3ae9a97c75"
+    },
+    {
+      "artifact": "jobs/refine/work/reporting_pilot_001.log",
+      "bytes": 33151,
+      "sha256": "db8df23bab1798c2dd9cd562ba5a11b56df188be147fb4832e2980acfdacab54"
+    },
+    {
+      "artifact": "jobs/refine/work/reporting_pilot_001.mtz",
+      "bytes": 470208,
+      "sha256": "cefd14d9b4521a97606872cb2e4dfad70420c35a28efc78dd4383531267c4dc2"
+    },
+    {
+      "artifact": "jobs/refine/work/reporting_pilot_001.pdb",
+      "bytes": 124136,
+      "sha256": "6f03ca29c94676419b1757c42efbd3df9bf76732f7d529005d4c214182ca550f"
+    },
+    {
+      "artifact": "jobs/refine/work/reporting_pilot_002.def",
+      "bytes": 42881,
+      "sha256": "38267b943ce1f16a389e18f9a1d50595ca9e541d20a3126d45de08fbe343b686"
+    },
+    {
+      "artifact": "jobs/refine/worker.log",
+      "bytes": 178,
+      "sha256": "202bd7ae8c3c5d911c29d5bb512cdab515691f11be57c01287adcc255c4cfe9c"
+    },
+    {
+      "artifact": "original-input-qualification.json",
+      "bytes": 13717,
+      "sha256": "ad88fbae84d0a07288b64d98c8721a2d53ed7a3918adc290f1bd59127ee1dab2"
+    },
+    {
+      "artifact": "original.mtz",
+      "bytes": 469312,
+      "sha256": "f36d5fe685a3e524e8809d17d19ce12073acdf339eba2cfd3b0347a818850ab2"
+    },
+    {
+      "artifact": "original.pdb",
+      "bytes": 118588,
+      "sha256": "6b34c5d0dec6647df20eae9021ff7d511d6dedc03b4349c0b634d8e5b1f869e4"
+    },
+    {
+      "artifact": "process.json",
+      "bytes": 696,
+      "sha256": "193168a03b96bf5192193bfd0fb2cae831655aa283d0a79ed0a0a91bfeacb2c6"
+    },
+    {
+      "artifact": "qualification.json",
+      "bytes": 686720,
+      "sha256": "b1ebe9beed895d7785727f3fae9e61ca7b758f60db81b3ebc59bbfaac3cb4c57"
+    },
+    {
+      "artifact": "request.json",
+      "bytes": 3777,
+      "sha256": "4d646941a0ca1421dfc53432d4ceacd184b631a965b95d024994d7414adb7ab8"
+    }
+  ],
+  "evidence_origin": "captured_native",
+  "holds": {
+    "actual_outcomes": [],
+    "development_frozen": false,
+    "execution_authorized": false,
+    "frozen_result_free": false,
+    "held_out_enrolled": false,
+    "outcomes_included": false,
+    "pass_criterion_bindings": [],
+    "refmac_followup": "held",
+    "selected_identifier": null
+  },
+  "recorded_root": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8385-three-milestone-execution/pilot8433-attempt01",
+  "registration_commit": "1ce28c6275379f7ac9f8ac9eeec8166a73887364",
+  "report": {
+    "claims": [
+      {
+        "artifact": {
+          "artifact": "jobs/refine/work/reporting_pilot_001.pdb",
+          "bytes": 124136,
+          "sha256": "6f03ca29c94676419b1757c42efbd3df9bf76732f7d529005d4c214182ca550f"
+        },
+        "interpretation": "producer_reported_not_independently_remeasured",
+        "kind": "unparsed_refinement_header",
+        "measured_build": "2.0-5936",
+        "producer": {
+          "bytes": 3046,
+          "path": "/Users/marcin/phenix-2.0-5936/phenix_bin/phenix.refine",
+          "resolved_path": "/Users/marcin/phenix-2.0-5936/bin/phenix.refine",
+          "sha256": "a93ae501848cd659100f143db2d9a061177be0630221360a3062de3172b9757c"
+        },
+        "raw_lines": [
+          "REMARK   3",
+          "REMARK   3 REFINEMENT.",
+          "REMARK   3   PROGRAM     : PHENIX (???)",
+          "REMARK   3   AUTHORS     : Adams,Afonine,Bunkoczi,Burnley,Chen,Dar,Davis,",
+          "REMARK   3               : Draizen,Echols,Gildea,Gros,Grosse-Kunstleve,Headd,",
+          "REMARK   3               : Hintze,Hung,Ioerger,Liebschner,McCoy,McKee,Moriarty,",
+          "REMARK   3               : Oeffner,Poon,Read,Richardson,Richardson,Sacchettini,",
+          "REMARK   3               : Sauter,Sobolev,Storoni,Terwilliger,Williams,Zwart",
+          "REMARK   3",
+          "REMARK   3  X-RAY DATA.",
+          "REMARK   3  ",
+          "REMARK   3  REFINEMENT TARGET : ML",
+          "REMARK   3  ",
+          "REMARK   3  DATA USED IN REFINEMENT.",
+          "REMARK   3   RESOLUTION RANGE HIGH (ANGSTROMS) : 2.50    ",
+          "REMARK   3   RESOLUTION RANGE LOW  (ANGSTROMS) : 49.97   ",
+          "REMARK   3   MIN(FOBS/SIGMA_FOBS)              : 0.20  ",
+          "REMARK   3   COMPLETENESS FOR RANGE        (%) : 99.38 ",
+          "REMARK   3   NUMBER OF REFLECTIONS             : 7217      ",
+          "REMARK   3   NUMBER OF REFLECTIONS (NON-ANOMALOUS) : 7217      ",
+          "REMARK   3  ",
+          "REMARK   3  FIT TO DATA USED IN REFINEMENT.",
+          "REMARK   3   R VALUE     (WORKING + TEST SET) : 0.2904",
+          "REMARK   3   R VALUE            (WORKING SET) : 0.2849",
+          "REMARK   3   FREE R VALUE                     : 0.3396",
+          "REMARK   3   FREE R VALUE TEST SET SIZE   (%) : 10.02 ",
+          "REMARK   3   FREE R VALUE TEST SET COUNT      : 723       ",
+          "REMARK   3  ",
+          "REMARK   3  FIT TO DATA USED IN REFINEMENT (IN BINS).",
+          "REMARK   3   BIN  RESOLUTION RANGE  COMPL.    NWORK NFREE   RWORK  RFREE  CCWORK CCFREE",
+          "REMARK   3     1   49.97 -    4.28    0.99     1377   153  0.1601 0.2423   0.945  0.898",
+          "REMARK   3     2    4.27 -    3.39    0.98     1284   143  0.2515 0.3165   0.820  0.725",
+          "REMARK   3     3    3.39 -    2.96    1.00     1289   144  0.3540 0.3890   0.680  0.591",
+          "REMARK   3     4    2.96 -    2.69    1.00     1272   142  0.4029 0.4186   0.584  0.564",
+          "REMARK   3     5    2.69 -    2.50    1.00     1272   141  0.3908 0.4267   0.596  0.506",
+          "REMARK   3  ",
+          "REMARK   3  BULK SOLVENT MODELLING.",
+          "REMARK   3   METHOD USED        : FLAT BULK SOLVENT MODEL",
+          "REMARK   3   SOLVENT RADIUS     : 1.10    ",
+          "REMARK   3   SHRINKAGE RADIUS   : 0.90    ",
+          "REMARK   3   GRID STEP          : 0.60    ",
+          "REMARK   3  ",
+          "REMARK   3  ERROR ESTIMATES.",
+          "REMARK   3   COORDINATE ERROR (MAXIMUM-LIKELIHOOD BASED)     : 0.45    ",
+          "REMARK   3   PHASE ERROR (DEGREES, MAXIMUM-LIKELIHOOD BASED) : 32.40   ",
+          "REMARK   3  ",
+          "REMARK   3  STRUCTURE FACTORS CALCULATION ALGORITHM : FFT",
+          "REMARK   3  ",
+          "REMARK   3  B VALUES.",
+          "REMARK   3   FROM WILSON PLOT           (A**2) : 18.92   ",
+          "REMARK   3   Individual atomic B",
+          "REMARK   3                  min    max   mean <Bi,j>   iso aniso",
+          "REMARK   3     Overall:   10.88  51.51  15.39   0.93  1498     0",
+          "REMARK   3     Protein:   10.88  31.75  15.30   0.80  1488     0",
+          "REMARK   3     Other:     14.83  51.51  29.58    N/A    10     0",
+          "REMARK   3     Chain  A:  10.88  23.69  14.54    N/A   749     0",
+          "REMARK   3     Chain  B:  11.48  51.51  16.24    N/A   749     0",
+          "REMARK   3     Histogram:",
+          "REMARK   3         Values      Number of atoms",
+          "REMARK   3      10.88 - 14.94       839",
+          "REMARK   3      14.94 - 19.01       525",
+          "REMARK   3      19.01 - 23.07       100",
+          "REMARK   3      23.07 - 27.13        17",
+          "REMARK   3      27.13 - 31.20        11",
+          "REMARK   3      31.20 - 35.26         2",
+          "REMARK   3      35.26 - 39.32         1",
+          "REMARK   3      39.32 - 43.38         0",
+          "REMARK   3      43.38 - 47.45         2",
+          "REMARK   3      47.45 - 51.51         1",
+          "REMARK   3  ",
+          "REMARK   3  GEOMETRY RESTRAINTS LIBRARY: GEOSTD + MONOMER LIBRARY + CDL V1.2",
+          "REMARK   3  DEVIATIONS FROM IDEAL VALUES - RMSD, RMSZ FOR BONDS AND ANGLES.",
+          "REMARK   3    BOND      :  0.011   0.073   1534  Z= 0.486",
+          "REMARK   3    ANGLE     :  1.307  19.474   2102  Z= 0.678",
+          "REMARK   3    CHIRALITY :  0.060   0.186    234",
+          "REMARK   3    PLANARITY :  0.011   0.085    276",
+          "REMARK   3    DIHEDRAL  : 19.628  82.173    540",
+          "REMARK   3    MIN NONBONDED DISTANCE : 2.488",
+          "REMARK   3  ",
+          "REMARK   3  MOLPROBITY STATISTICS.",
+          "REMARK   3    ALL-ATOM CLASHSCORE : 11.44",
+          "REMARK   3    RAMACHANDRAN PLOT:",
+          "REMARK   3      OUTLIERS :  1.06 %",
+          "REMARK   3      ALLOWED  :  6.38 %",
+          "REMARK   3      FAVORED  : 92.55 %",
+          "REMARK   3    ROTAMER:",
+          "REMARK   3      OUTLIERS : 21.34 %",
+          "REMARK   3      ALLOWED  : 13.41 %",
+          "REMARK   3      FAVORED  : 65.24 %",
+          "REMARK   3    CBETA DEVIATIONS :  0.00 %",
+          "REMARK   3    PEPTIDE PLANE:",
+          "REMARK   3      CIS-PROLINE     : 16.67 %",
+          "REMARK   3      CIS-GENERAL     : 0.00 %",
+          "REMARK   3      TWISTED PROLINE : 0.00 %",
+          "REMARK   3      TWISTED GENERAL : 0.00 %",
+          "REMARK   3  ",
+          "REMARK   3  RAMA-Z VALUES WITH (UNCERTAINTIES):",
+          "REMARK   3  INTERPRETATION: POOR |RAMA-Z| > 3; SUSPICIOUS 2 < |RAMA-Z| < 3; GOOD |RAMA-Z| < 2.",
+          "REMARK   3  SCORES BELOW ARE SCALED INDEPENDENTLY, SO THEY ARE NOT RELATED IN A SIMPLE WAY.",
+          "REMARK   3    WHOLE: -2.05 (0.56), RESIDUES: 188",
+          "REMARK   3    HELIX: -3.74 (0.66), RESIDUES: 26",
+          "REMARK   3    SHEET:  0.10 (0.71), RESIDUES: 46",
+          "REMARK   3    LOOP : -1.43 (0.55), RESIDUES: 116",
+          "REMARK   3  ",
+          "REMARK   3  MAX DEVIATION FROM PLANES:",
+          "REMARK   3     TYPE  MAXDEV  MEANDEV LINEINFILE",
+          "REMARK   3   ARG   0.007   0.001   ARG B  63 ",
+          "REMARK   3   TYR   0.030   0.003   TYR B  52 ",
+          "REMARK   3   PHE   0.020   0.004   PHE A  37 ",
+          "REMARK   3   HIS   0.005   0.002   HIS A  53 ",
+          "REMARK   3  ",
+          "REMARK   3  DETAILS OF BONDING TYPE RMSD",
+          "REMARK   3    COVALENT GEOMETRY    : BOND        0.01056 ( 1532)",
+          "REMARK   3    COVALENT GEOMETRY    : ANGLE       1.30548 ( 2098)",
+          "REMARK   3    SS BOND              : BOND        0.01474 (    2)",
+          "REMARK   3    SS BOND              : ANGLE       1.85555 (    4)",
+          "REMARK   3"
+        ]
+      }
+    ],
+    "complete": true,
+    "evidence_origin": "captured_native",
+    "execution_evidence": {
+      "environment": {
+        "HOME": "/Users/marcin",
+        "LANG": "C",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "native_error": null,
+      "native_returncode": 0,
+      "requested_argv": [
+        "/Users/marcin/phenix-2.0-5936/phenix_bin/phenix.refine",
+        "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8385-three-milestone-execution/pilot8433-attempt01/original.pdb",
+        "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8385-three-milestone-execution/pilot8433-attempt01/original.mtz",
+        "refinement.refine.strategy=individual_sites",
+        "refinement.main.number_of_macro_cycles=1",
+        "refinement.main.ordered_solvent=False",
+        "refinement.main.nqh_flips=False",
+        "refinement.target_weights.optimize_xyz_weight=False",
+        "refinement.target_weights.optimize_adp_weight=False",
+        "data_manager.fmodel.xray_data.r_free_flags.generate=False",
+        "data_manager.fmodel.xray_data.r_free_flags.test_flag_value=1",
+        "miller_array.labels.name=F-obs,SIGF-obs",
+        "miller_array.labels.name=R-free-flags",
+        "output.prefix=reporting_pilot"
+      ],
+      "requested_cwd": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8385-three-milestone-execution/pilot8433-attempt01/jobs/refine/work",
+      "requested_parameters": [
+        "refinement.refine.strategy=individual_sites",
+        "refinement.main.number_of_macro_cycles=1",
+        "refinement.main.ordered_solvent=False",
+        "refinement.main.nqh_flips=False",
+        "refinement.target_weights.optimize_xyz_weight=False",
+        "refinement.target_weights.optimize_adp_weight=False",
+        "data_manager.fmodel.xray_data.r_free_flags.generate=False",
+        "data_manager.fmodel.xray_data.r_free_flags.test_flag_value=1",
+        "miller_array.labels.name=F-obs,SIGF-obs",
+        "miller_array.labels.name=R-free-flags",
+        "output.prefix=reporting_pilot"
+      ],
+      "runtime_image_coverage": "not_assessed",
+      "worker": {
+        "arguments": [
+          "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/refinement-job-wt-8390/.venv/bin/python3",
+          "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/refinement-job-wt-8390/scripts/phenix_refinement_capture.py",
+          "--worker",
+          "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8385-three-milestone-execution/pilot8433-attempt01/request.json"
+        ],
+        "cleanup": {
+          "group_absent_verified": true,
+          "pgid": 50628,
+          "signal_attempts": [],
+          "status": "group_absent"
+        },
+        "pgid": 50628,
+        "pid": 50628,
+        "returncode": 0,
+        "start_new_session": true,
+        "termination_signal": null,
+        "timed_out": false
+      }
+    },
+    "holds": {
+      "actual_outcomes": [],
+      "development_frozen": false,
+      "execution_authorized": false,
+      "frozen_result_free": false,
+      "held_out_enrolled": false,
+      "outcomes_included": false,
+      "pass_criterion_bindings": [],
+      "refmac_followup": "held",
+      "selected_identifier": null
+    },
+    "inputs": {
+      "original_data": {
+        "artifact": "original.mtz",
+        "bytes": 469312,
+        "sha256": "f36d5fe685a3e524e8809d17d19ce12073acdf339eba2cfd3b0347a818850ab2"
+      },
+      "starting_model": {
+        "artifact": "original.pdb",
+        "bytes": 118588,
+        "sha256": "6b34c5d0dec6647df20eae9021ff7d511d6dedc03b4349c0b634d8e5b1f869e4"
+      }
+    },
+    "outputs": {
+      "continuation_role": "subsequent_run_defaults_not_initial_executed_parameters",
+      "initial_effective_contract": {
+        "expected_output_names": {
+          "combined_reflection_export": "reporting_pilot_001.mtz",
+          "continuation_parameters": "reporting_pilot_002.def",
+          "final_model": "reporting_pilot_001.pdb",
+          "initial_effective_parameters": "reporting_pilot_001.eff"
+        },
+        "fields": {
+          "data_manager.fmodel.xray_data.r_free_flags.generate": [
+            "False"
+          ],
+          "data_manager.fmodel.xray_data.r_free_flags.test_flag_value": [
+            "1"
+          ],
+          "data_manager.miller_array.file": [
+            "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8385-three-milestone-execution/pilot8433-attempt01/original.mtz"
+          ],
+          "data_manager.miller_array.user_selected_labels": [
+            "F-obs,SIGF-obs",
+            "R-free-flags"
+          ],
+          "data_manager.model.file": [
+            "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8385-three-milestone-execution/pilot8433-attempt01/original.pdb"
+          ],
+          "output.prefix": [
+            "reporting_pilot"
+          ],
+          "output.serial": [
+            "1"
+          ],
+          "output.serial_format": [
+            "%03d"
+          ],
+          "refinement.main.nqh_flips": [
+            "False"
+          ],
+          "refinement.main.number_of_macro_cycles": [
+            "1"
+          ],
+          "refinement.main.ordered_solvent": [
+            "False"
+          ],
+          "refinement.output.write_map_coefficients_only": [
+            "False"
+          ],
+          "refinement.refine.strategy": [
+            "*individual_sites individual_sites_real_space rigid_body individual_adp group_adp tls occupancies group_anomalous den"
+          ],
+          "refinement.target_weights.optimize_adp_weight": [
+            "False"
+          ],
+          "refinement.target_weights.optimize_xyz_weight": [
+            "False"
+          ]
+        },
+        "interpretation": "fixed_request_fields_only_not_full_runtime_attestation"
+      },
+      "invalid_roles": {},
+      "missing": [],
+      "reflection_export_role": "combined_original_data_and_calculated_map_columns",
+      "role_content": {
+        "combined_reflection_export": {
+          "columns": 16,
+          "format": "mtz",
+          "rows": 7262,
+          "scope": "header_and_table_extent_only_not_selected_column_or_retention_admission"
+        },
+        "continuation_parameters": {
+          "format": "phil",
+          "scope": "continuation_title_and_output_scope_only_not_initial_settings"
+        },
+        "final_model": {
+          "coordinate_records": 1498,
+          "format": "pdb",
+          "scope": "coordinate_record_form_only"
+        }
+      },
+      "roles": {
+        "combined_reflection_export": {
+          "artifact": "jobs/refine/work/reporting_pilot_001.mtz",
+          "bytes": 470208,
+          "sha256": "cefd14d9b4521a97606872cb2e4dfad70420c35a28efc78dd4383531267c4dc2"
+        },
+        "continuation_parameters": {
+          "artifact": "jobs/refine/work/reporting_pilot_002.def",
+          "bytes": 42881,
+          "sha256": "38267b943ce1f16a389e18f9a1d50595ca9e541d20a3126d45de08fbe343b686"
+        },
+        "final_model": {
+          "artifact": "jobs/refine/work/reporting_pilot_001.pdb",
+          "bytes": 124136,
+          "sha256": "6f03ca29c94676419b1757c42efbd3df9bf76732f7d529005d4c214182ca550f"
+        },
+        "initial_effective_parameters": {
+          "artifact": "jobs/refine/work/reporting_pilot_001.eff",
+          "bytes": 42868,
+          "sha256": "6940e955e66ff1feb8f373dbb9527a306d488c90c06c6504dc3e7cbe3652fc94"
+        }
+      },
+      "status": "complete"
+    },
+    "pair_assessment": null,
+    "producer": {
+      "build": {
+        "parsed_build": "2.0-5936",
+        "reported_version": "-------------------------------------------------------------------------------\n  Phenix: Python-based Hierarchical ENvironment for Integrated Xtallography\n  Version: 2.0\n  Release tag: 5936\n  User: marcin\n-------------------------------------------------------------------------------",
+        "reported_version_source": "vendor_setup_environment",
+        "version_probe": {
+          "argv": [
+            "/Users/marcin/phenix-2.0-5936/bin/phenix.version"
+          ],
+          "configured_path": "/Users/marcin/phenix-2.0-5936/phenix_bin/phenix.version",
+          "configured_prefix": "/Users/marcin/phenix-2.0-5936",
+          "ignored_inherited_shell_hooks": [],
+          "ignored_inherited_version_variables": [],
+          "parsed_build": "2.0-5936",
+          "probe_mode": "vendor_setup_environment",
+          "resolved_path": "/Users/marcin/phenix-2.0-5936/bin/phenix.version",
+          "resolved_prefix": "/Users/marcin/phenix-2.0-5936",
+          "returncode": 0,
+          "setup_argv": [
+            "/bin/bash",
+            "--noprofile",
+            "--norc",
+            "-c",
+            "builtin unset -f export unset printf . exit 2>/dev/null || true; builtin unset PHENIX_VERSION PHENIX_RELEASE_TAG BASH_ENV ENV; builtin . \"$1\"; status=$?; if [ \"$status\" -ne 0 ]; then builtin exit \"$status\"; fi; builtin printf \"\\0PHENIX_VERSION=%s\\0PHENIX_RELEASE_TAG=%s\\0\" \"${PHENIX_VERSION+set}:${PHENIX_VERSION-}\" \"${PHENIX_RELEASE_TAG+set}:${PHENIX_RELEASE_TAG-}\"",
+            "protstruct-phenix-setup",
+            "/Users/marcin/phenix-2.0-5936/phenix_env.sh"
+          ],
+          "setup_configured_path": "/Users/marcin/phenix-2.0-5936/phenix_env.sh",
+          "setup_parsed_build": "2.0-5936",
+          "setup_resolved_path": "/Users/marcin/phenix-2.0-5936/phenix_env.sh",
+          "setup_returncode": 0,
+          "setup_sha256": "1e0d9ef0f77d31c216e5a297ef8695a0d1a8097e41b55aff2edc8bd6f5a3872c",
+          "setup_stderr": "",
+          "setup_stdout": "",
+          "setup_version_fields": {
+            "PHENIX_RELEASE_TAG": null,
+            "PHENIX_VERSION": "2.0-5936"
+          },
+          "sha256": "7892ca35343f3aafa50d548506c484561128a1e6c56e8fafd0fee9ccd866abd7",
+          "stderr": "",
+          "stdout": "-------------------------------------------------------------------------------\n  Phenix: Python-based Hierarchical ENvironment for Integrated Xtallography\n  Version: 2.0\n  Release tag: 5936\n  User: marcin\n-------------------------------------------------------------------------------\n\n"
+        }
+      },
+      "identities": {
+        "capture_contract_sources": {
+          "iotbx/data_manager/model.py": {
+            "bytes": 13462,
+            "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/iotbx/data_manager/model.py",
+            "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/iotbx/data_manager/model.py",
+            "sha256": "3ac6ed1368b36ee604aa40c4df6560d477f3607a279c7236f1a64083f84a0353"
+          },
+          "libtbx/phil/__init__.py": {
+            "bytes": 79498,
+            "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/libtbx/phil/__init__.py",
+            "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/libtbx/phil/__init__.py",
+            "sha256": "0eb65cfba816370a91b98b54198fb83cad2f542916681457b33e9cef1cbbe491"
+          },
+          "libtbx/program_template.py": {
+            "bytes": 21737,
+            "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/libtbx/program_template.py",
+            "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/libtbx/program_template.py",
+            "sha256": "9c4795ca6be24c87acda96923ab3b5a68d4ec029762bcc995cd65032f8d6a734"
+          },
+          "phenix/refinement/fsr/io.py": {
+            "bytes": 10500,
+            "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/phenix/refinement/fsr/io.py",
+            "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/phenix/refinement/fsr/io.py",
+            "sha256": "64dd35ea2735749f7b03f488d17a64c0ddb4ca56e1bc52c75847d149f9d033a3"
+          }
+        },
+        "chemistry": {
+          "lib/python3.9/site-packages/chem_data/geostd/a/data_ALA.cif": {
+            "bytes": 3050,
+            "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/a/data_ALA.cif",
+            "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/a/data_ALA.cif",
+            "sha256": "ab9df11569800dc344171d5abc52d0f0bc4c362f8e2f3ea40a8c616dc9ede825"
+          },
+          "lib/python3.9/site-packages/chem_data/geostd/a/data_ARG.cif": {
+            "bytes": 12424,
+            "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/a/data_ARG.cif",
+            "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/a/data_ARG.cif",
+            "sha256": "ec3c29547bbf6dbb1cd180d5c136e65c98f1fc6b3fd0ea5afb888e0a20ae3061"
+          },
+          "lib/python3.9/site-packages/chem_data/geostd/a/data_ASN.cif": {
+            "bytes": 4820,
+            "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/a/data_ASN.cif",
+            "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/a/data_ASN.cif",
+            "sha256": "04ba6499c4fa124ec2fbbded1d81a441d686fe5a41b2cffeac3a843f23f9b708"
+          },
+          "lib/python3.9/site-packages/chem_data/geostd/a/data_ASP.cif": {
+            "bytes": 4138,
+            "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/a/data_ASP.cif",
+            "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/a/data_ASP.cif",
+            "sha256": "2657292d7d3442870c41446868500f1a3fce2b95f325d9bddfa9010105c4f523"
+          },
+          "lib/python3.9/site-packages/chem_data/geostd/c/data_CYS.cif": {
+            "bytes": 3549,
+            "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/c/data_CYS.cif",
+            "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/c/data_CYS.cif",
+            "sha256": "4eb107ec4dd22ce923832d2401e144125f92e444d25a9eb279123ed656d8e007"
+          },
+          "lib/python3.9/site-packages/chem_data/geostd/g/data_GLN.cif": {
+            "bytes": 6044,
+            "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/g/data_GLN.cif",
+            "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/g/data_GLN.cif",
+            "sha256": "285947cc0260fbef7e063a1f37d4b09dd806066ec8cabe9fde0c90629ddc9aed"
+          },
+          "lib/python3.9/site-packages/chem_data/geostd/g/data_GLU.cif": {
+            "bytes": 5062,
+            "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/g/data_GLU.cif",
+            "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/g/data_GLU.cif",
+            "sha256": "298f2e8d9f921748c2acc8dee999ba03709c790da92265262d2e7195f9310438"
+          },
+          "lib/python3.9/site-packages/chem_data/geostd/g/data_GLY.cif": {
+            "bytes": 2320,
+            "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/g/data_GLY.cif",
+            "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/g/data_GLY.cif",
+            "sha256": "6a694bc1883dcc0dd864931bcb3e2b360418c16144e6533010f1651e3257c114"
+          },
+          "lib/python3.9/site-packages/chem_data/geostd/h/data_HIS.cif": {
+            "bytes": 6131,
+            "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/h/data_HIS.cif",
+            "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/h/data_HIS.cif",
+            "sha256": "f9b7403c87f68555e31c2aead341ced77842ea3392824f0045a199b7674c4901"
+          },
+          "lib/python3.9/site-packages/chem_data/geostd/i/data_ILE.cif": {
+            "bytes": 5650,
+            "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/i/data_ILE.cif",
+            "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/i/data_ILE.cif",
+            "sha256": "c7ed87a543f3dbbae8b6db4592f495c861d9126cfb7b8a877465cec34097b0a3"
+          },
+          "lib/python3.9/site-packages/chem_data/geostd/l/data_LEU.cif": {
+            "bytes": 5815,
+            "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/l/data_LEU.cif",
+            "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/l/data_LEU.cif",
+            "sha256": "90d64a7299ec81b565539e4cd2288f1880ea8fbb2a8baadc60c2918b8224afeb"
+          },
+          "lib/python3.9/site-packages/chem_data/geostd/p/data_PHE.cif": {
+            "bytes": 6354,
+            "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/p/data_PHE.cif",
+            "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/p/data_PHE.cif",
+            "sha256": "95ab6340a2bbe5ab1d8ff10bf3c0ca24ff49e14bf9acca232942dc57ff8bb913"
+          },
+          "lib/python3.9/site-packages/chem_data/geostd/p/data_PRO.cif": {
+            "bytes": 4711,
+            "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/p/data_PRO.cif",
+            "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/p/data_PRO.cif",
+            "sha256": "94eafcb83704828fad07a89e40c692644e8a3c2331744c130ed33003dadcb537"
+          },
+          "lib/python3.9/site-packages/chem_data/geostd/s/data_SER.cif": {
+            "bytes": 3547,
+            "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/s/data_SER.cif",
+            "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/s/data_SER.cif",
+            "sha256": "bd2c436d124c8c111d90f4df3940c42f791a60e7ba1f1ee4a1517d967b2c0f76"
+          },
+          "lib/python3.9/site-packages/chem_data/geostd/s/data_SO4.cif": {
+            "bytes": 2000,
+            "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/s/data_SO4.cif",
+            "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/s/data_SO4.cif",
+            "sha256": "6e0fc42391fefeb6a15d201c13635f9876318d4939f83d5610ce583dc1423c2b"
+          },
+          "lib/python3.9/site-packages/chem_data/geostd/t/data_THR.cif": {
+            "bytes": 4298,
+            "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/t/data_THR.cif",
+            "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/t/data_THR.cif",
+            "sha256": "444c0a967214c2c57ae86b1d8e636c831f2542aa08bb03e9da47c27fed7b9efa"
+          },
+          "lib/python3.9/site-packages/chem_data/geostd/t/data_TYR.cif": {
+            "bytes": 6569,
+            "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/t/data_TYR.cif",
+            "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/t/data_TYR.cif",
+            "sha256": "997a4efd886bbe2785fd5bb3a1ae31e640fe7397822d36815e7f8bf85c9bc0a4"
+          },
+          "lib/python3.9/site-packages/chem_data/geostd/v/data_VAL.cif": {
+            "bytes": 4678,
+            "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/v/data_VAL.cif",
+            "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/v/data_VAL.cif",
+            "sha256": "2fd819b0e2355c03a85204c245730b7e46abbbbf0c4fe0a8e65e47ba77697d32"
+          }
+        },
+        "dispatcher": {
+          "bytes": 3046,
+          "path": "/Users/marcin/phenix-2.0-5936/phenix_bin/phenix.refine",
+          "resolved_path": "/Users/marcin/phenix-2.0-5936/bin/phenix.refine",
+          "sha256": "a93ae501848cd659100f143db2d9a061177be0630221360a3062de3172b9757c"
+        },
+        "helper": {
+          "bytes": 58664,
+          "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/refinement-job-wt-8390/scripts/phenix_refinement_capture.py",
+          "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/refinement-job-wt-8390/scripts/phenix_refinement_capture.py",
+          "sha256": "817448c6623438f9b42b3eae3bf455c9ccd871c1a7caf0389f328e6ca98c140a"
+        },
+        "prefix": "/Users/marcin/phenix-2.0-5936",
+        "python": {
+          "bytes": 3584928,
+          "path": "/Users/marcin/phenix-2.0-5936/python.app/Contents/MacOS/python",
+          "resolved_path": "/Users/marcin/phenix-2.0-5936/bin/python3.9",
+          "sha256": "822bf66988bb3db2694834cd3f1d80fab72c5dbb76c50c3548f670f28e68263c"
+        },
+        "runtime_image_coverage": "not_assessed",
+        "sources": {
+          "iotbx/data_manager/miller_array.py": {
+            "bytes": 40097,
+            "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/iotbx/data_manager/miller_array.py",
+            "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/iotbx/data_manager/miller_array.py",
+            "sha256": "7c240926ec5f504bcdf5de0dc4c0c9317ba67d954769359f1a73ef9b38dbde39"
+          },
+          "iotbx/extract_xtal_data.py": {
+            "bytes": 31188,
+            "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/iotbx/extract_xtal_data.py",
+            "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/iotbx/extract_xtal_data.py",
+            "sha256": "ae19ae6c380fcf4a080897a6820aac9e2b8a49eeabac973c5126b7d793980d5c"
+          },
+          "mmtbx/monomer_library/server.py": {
+            "bytes": 29116,
+            "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/mmtbx/monomer_library/server.py",
+            "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/mmtbx/monomer_library/server.py",
+            "sha256": "ee7c6d95d5d8ebf7fa055274935424914b53f18d92843045dd7a13ac0d029aaa"
+          },
+          "mmtbx/refinement/weights.py": {
+            "bytes": 19012,
+            "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/mmtbx/refinement/weights.py",
+            "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/mmtbx/refinement/weights.py",
+            "sha256": "76de3f19482b233ac58bec449959eb608c3954955eb271b5d143700e0d1a5089"
+          },
+          "phenix/command_line/phenix_refine.py": {
+            "bytes": 243,
+            "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/phenix/command_line/phenix_refine.py",
+            "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/phenix/command_line/phenix_refine.py",
+            "sha256": "b76e16af89dfa745c01f1b5000d7a7fc2b2369bbc3a26e2f0f706b3584c0120c"
+          },
+          "phenix/programs/phenix_refine.py": {
+            "bytes": 22374,
+            "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/phenix/programs/phenix_refine.py",
+            "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/phenix/programs/phenix_refine.py",
+            "sha256": "b2d0eccacdb393929fe5706225307e28c253f7bfe69e6adbc3861e77b91a69fa"
+          },
+          "phenix/refinement/__init__.params": {
+            "bytes": 40867,
+            "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/phenix/refinement/__init__.params",
+            "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/phenix/refinement/__init__.params",
+            "sha256": "d13f3e21da067657cdd5440926212729656afcda8abf70dce96cbe2e2a05a95b"
+          },
+          "phenix/refinement/driver.py": {
+            "bytes": 36350,
+            "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/phenix/refinement/driver.py",
+            "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/phenix/refinement/driver.py",
+            "sha256": "10782c18028f56bff8e1faee0085599ec7c5c7497953a2ca3e971453b72f4510"
+          }
+        },
+        "version_dispatcher": {
+          "bytes": 3029,
+          "path": "/Users/marcin/phenix-2.0-5936/phenix_bin/phenix.version",
+          "resolved_path": "/Users/marcin/phenix-2.0-5936/bin/phenix.version",
+          "sha256": "7892ca35343f3aafa50d548506c484561128a1e6c56e8fafd0fee9ccd866abd7"
+        },
+        "version_setup": {
+          "bytes": 206,
+          "path": "/Users/marcin/phenix-2.0-5936/phenix_env.sh",
+          "resolved_path": "/Users/marcin/phenix-2.0-5936/phenix_env.sh",
+          "sha256": "1e0d9ef0f77d31c216e5a297ef8695a0d1a8097e41b55aff2edc8bd6f5a3872c"
+        }
+      }
+    },
+    "reflection_retention": {
+      "audit": {
+        "added_all_nan_rows": 14,
+        "added_raw_rows": 14,
+        "audit_status": "not_preserved",
+        "changed_flags": [],
+        "changed_observations": [],
+        "flag_values": [
+          0,
+          1
+        ],
+        "free_value": 1,
+        "input": {
+          "eligible_rows": 7228,
+          "excluded_nonfinite_f": 20,
+          "excluded_nonpositive_or_nonfinite_sigf": 0,
+          "free_rows": 723,
+          "negative_f": 0,
+          "observed_rows_with_invalid_flags": 0,
+          "raw_rows": 7248,
+          "work_rows": 6505,
+          "zero_f": 11
+        },
+        "input_column_bindings": [
+          {
+            "dataset_id": 1,
+            "label": "F-obs",
+            "type": "F"
+          },
+          {
+            "dataset_id": 1,
+            "label": "SIGF-obs",
+            "type": "Q"
+          },
+          {
+            "dataset_id": 1,
+            "label": "R-free-flags",
+            "type": "I"
+          }
+        ],
+        "input_labels": [
+          "F-obs",
+          "SIGF-obs",
+          "R-free-flags"
+        ],
+        "input_sha256": "f36d5fe685a3e524e8809d17d19ce12073acdf339eba2cfd3b0347a818850ab2",
+        "invalid_output_flags": [],
+        "invalidated_input_hkls": [
+          [
+            0,
+            20,
+            10
+          ],
+          [
+            0,
+            22,
+            11
+          ],
+          [
+            0,
+            24,
+            2
+          ],
+          [
+            1,
+            31,
+            0
+          ],
+          [
+            7,
+            23,
+            5
+          ],
+          [
+            10,
+            27,
+            0
+          ],
+          [
+            12,
+            11,
+            0
+          ],
+          [
+            15,
+            3,
+            0
+          ],
+          [
+            15,
+            22,
+            0
+          ],
+          [
+            16,
+            10,
+            7
+          ],
+          [
+            21,
+            8,
+            7
+          ]
+        ],
+        "missing_input_hkls": [],
+        "new_usable_output_hkls": [],
+        "output": {
+          "eligible_rows": 7217,
+          "excluded_nonfinite_f": 45,
+          "excluded_nonpositive_or_nonfinite_sigf": 0,
+          "free_rows": 723,
+          "negative_f": 0,
+          "observed_rows_with_invalid_flags": 0,
+          "raw_rows": 7262,
+          "work_rows": 6494,
+          "zero_f": 0
+        },
+        "output_column_bindings": [
+          {
+            "dataset_id": 1,
+            "label": "F-obs",
+            "type": "F"
+          },
+          {
+            "dataset_id": 1,
+            "label": "SIGF-obs",
+            "type": "Q"
+          },
+          {
+            "dataset_id": 1,
+            "label": "R-free-flags",
+            "type": "I"
+          }
+        ],
+        "output_labels": [
+          "F-obs",
+          "SIGF-obs",
+          "R-free-flags"
+        ],
+        "output_sha256": "cefd14d9b4521a97606872cb2e4dfad70420c35a28efc78dd4383531267c4dc2",
+        "scope": "retained selected input observations; not a new refinement or a QDS verdict"
+      },
+      "status": "assessed"
+    },
+    "schema_version": 1,
+    "scientific_status": "informational_only",
+    "source_kind": "phenix_refine_capture_v1",
+    "status": "operational_capture_complete",
+    "subject": "1SAR",
+    "unavailable": {
+      "agent_host_interoperability": "No PHENIX agent controller or client was executed",
+      "independent_refinement_benefit": "No independent outcome evaluation is authorized or implied by this operational pilot",
+      "pair_assessment": "No separately verified pair-assessment attachment was supplied",
+      "runtime_image_attestation": "Named on-disk identities do not attest loaded runtime images"
+    }
+  },
+  "schema_version": 1,
+  "source_kind": "phenix_refine_capture_v1",
+  "subject": "1SAR"
+}

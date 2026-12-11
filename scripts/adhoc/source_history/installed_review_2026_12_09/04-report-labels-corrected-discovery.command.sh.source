@@ -1,0 +1,19 @@
+python3 -I -B - <<'PY'
+import json
+from pathlib import Path
+root=Path('/Users/marcin/agent-work/protstruct_review/refinement-8425-installed01/base-results')
+for name in ['capture_wrong_subject-cli','sdk-missing']:
+    print(name, [p.name for p in (root/name).iterdir()])
+for label in ['historical','complete','incomplete']:
+    data=json.loads((root/(label+'-api/accepted-report.json')).read_text())
+    print(label,'keys',list(data))
+    if label=='historical':
+        for key in ['job','observed','dates','retained_evidence_verification','coverage']:
+            print(key, data[key] if key!='observed' else {k:v for k,v in data[key].items() if k!='producer_header_fields'})
+        print('headers',data['observed']['producer_header_fields'])
+    else:
+        cap=data['capture_report']
+        print('capture keys',list(cap))
+        print({key:cap[key] for key in ['complete','status','scientific_status','evidence_origin','holds']})
+        print('coverage',data['coverage'])
+PY

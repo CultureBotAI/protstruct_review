@@ -72,6 +72,9 @@ path = "scripts/adhoc/package_build_hook_2026_12_08.py"
 # top-level `scripts` package or bundling the scientific harness/data tree.
 [tool.hatch.build.targets.wheel.force-include]
 "scripts/retained_phenix_job.py" = "protstruct_review/_internal/retained_phenix_job.py"
+"scripts/retained_refinement_job.py" = "protstruct_review/_internal/retained_refinement_job.py"
+"scripts/phenix_refinement_capture.py" = "protstruct_review/_internal/phenix_refinement_capture.py"
+"scripts/retained_refinement_capture_job.py" = "protstruct_review/_internal/retained_refinement_capture_job.py"
 "scripts/assessment_mcp.py" = "protstruct_review/_internal/assessment_mcp.py"
 "scripts/onesar_t05_diagnostic.py" = "protstruct_review/_internal/onesar_t05_diagnostic.py"
 "scripts/onesar_t05_native_population.py" = "protstruct_review/_internal/onesar_t05_native_population.py"
@@ -95,6 +98,8 @@ only-include = [
   "scripts/assess_pair.py", "scripts/assess_refinement.py",
   "scripts/audit_1sar_retained_evidence.py", "scripts/t03_reflection_retention.py",
   "scripts/t13_data_quality.py", "scripts/retained_phenix_job.py", "scripts/assessment_mcp.py",
+  "scripts/retained_refinement_job.py", "scripts/phenix_refinement_capture.py",
+  "scripts/retained_refinement_capture_job.py",
   "scripts/onesar_t05_diagnostic.py", "scripts/onesar_t05_native_population.py",
   "scripts/onesar_t05_population.py", "scripts/onesar_probe_observer.py",
   "scripts/onesar_t05_phenix_capture.py", "scripts/refinement_cache.py", "scripts/toolchain.py",
@@ -102,6 +107,7 @@ only-include = [
   "scripts/adhoc/package_build_hook_2026_12_08.py",
   "scripts/adhoc/package_build_hook_checks_2026_12_08.py",
   "scripts/adhoc/package_artifacts_2026_12_08.py",
+  "scripts/adhoc/refinement_package_smoke_2026_12_08.py",
 ]
 
 [tool.ruff]

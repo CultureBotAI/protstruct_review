@@ -447,7 +447,20 @@ def report_retained_job(descriptor_path: Path) -> dict:
     snapshots = {}
     path = Path(descriptor_path).absolute()
     descriptor_raw = _snapshot(path, snapshots)
-    descriptor = _fields(_json(descriptor_raw), DESCRIPTOR_FIELDS, "descriptor")
+    descriptor_value = _json(descriptor_raw)
+    if type(descriptor_value) is dict and descriptor_value.get("source_kind") == "onesar_iter1_archive_v1":
+        if __package__:
+            from .retained_refinement_job import report_refinement_job
+        else:
+            from retained_refinement_job import report_refinement_job
+        return report_refinement_job(path)
+    if type(descriptor_value) is dict and descriptor_value.get("source_kind") == "phenix_refine_capture_v1":
+        if __package__:
+            from .retained_refinement_capture_job import report_capture_job
+        else:
+            from retained_refinement_capture_job import report_capture_job
+        return report_capture_job(path)
+    descriptor = _fields(descriptor_value, DESCRIPTOR_FIELDS, "descriptor")
     _require(descriptor["schema_version"] == "1", "unsupported descriptor schema_version")
     _text(descriptor["import_id"], "import_id")
     _text(descriptor["job_ref"], "job_ref")

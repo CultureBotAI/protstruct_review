@@ -119,10 +119,52 @@ The [reviewed retained-job descriptor contract](https://github.com/CultureBotAI/
 fixture format and the exact retained START attempt04/attempt01 diagnostic
 manifests. Those real retained jobs are PHENIX validation/preparation, with a
 prepared intermediate or a parent diagnostic that stopped before PHENIX.
-They are not completed refinements; a reader for an actual completed refinement
-job is separate future integration work. A supplied log's hash proves byte
+They are not completed refinements. A supplied log's hash proves byte
 identity, not its scientific claim. Native values remain
 `native_reported_not_independent_measurement`.
+
+## Retained refinement reports
+
+Two additional descriptor kinds use the same `report_retained_job` Python API,
+`protstruct-review job` CLI, and read-only MCP interface bound to the retained
+inputs selected at launch. They require externally supplied evidence; the
+package does not include large native bundles or launch PHENIX or an agent
+controller.
+
+- `onesar_iter1_archive_v1` verifies the pinned historical 1SAR archive, its five
+  specified members, and the retained parameter request. Its execution state
+  remains `unknown_no_execution_receipt`, with `completed_execution: null`.
+  Requested parameters are not an observed command or effective PHIL file.
+  Output coordinates can support an informational pair assessment when the
+  exact materialized inputs are supplied, but output presence does not prove
+  successful execution. Header values remain
+  `producer_reported_not_independent_measurement`.
+- `phenix_refine_capture_v1` replays a capture manifest and its retained inputs,
+  outputs, command, parameters, and returned status. A complete capture retains
+  `capture_report.status: operational_capture_complete` and
+  `capture_report.scientific_status: informational_only`. It supports an
+  operational execution report, not an independent measurement of refinement
+  benefit. An incomplete capture remains a valid report of missing or failed
+  execution evidence; it must not acquire a final pair assessment.
+
+Owned complete and incomplete capture controls retain
+`evidence_origin: owned_synthetic_fixture`. They exercise installed routing and
+refusal behavior but are not real refinement jobs. The registered one-cycle
+1SAR pilot now has retained native execution and corrected offline replay,
+with installed Python, CLI and read-only MCP acceptance. The original outer
+collector return 2 remains recorded separately from native/worker return 0;
+the offline correction did not rerun refinement. Reflection retention is
+`not_preserved`, so this is reporting interoperability evidence, not a successful
+scientific comparison or proof of refinement benefit.
+
+The report is at repository path
+`ref/research/phenix_installed_reporting_pilot_2026_12_09_results.md`; its external
+source/evidence bundle is under
+`data/coscientists/openscientist/phenix_reporting_pilot_2026_12_09/`.
+Those repository materials are not embedded in the installed distribution.
+The local stdio MCP exchange does not establish PHENIX agent-host compatibility,
+and no agent controller ran. These reports remain informational with empty
+pass-criterion bindings and do not release study or execution holds.
 
 ## External T05 evidence
 
@@ -237,9 +279,11 @@ source archive against the explicit reviewed commit URLs above.
 
 The packaging workflow covers this small installation matrix separately from
 the existing Stage 3/4 scientific gates. Before tagging, require both the
-package checks and the required reviewed-head scientific CI, finalize the
-`CITATION.cff` release date/version and changelog, and review artifact inventories
-and checksums. Merge approval is a distinct repository workflow requirement.
+package checks and the required reviewed-head scientific CI, verify the
+`CITATION.cff` version and changelog, and review artifact inventories and
+checksums. This prerelease omits the optional `date-released` field under
+`LICENSE-DOCS.md`; upon publication, verify the actual publication timestamp
+in the retained release receipt. Merge approval is a distinct repository workflow requirement.
 Publish the approved version as a GitHub prerelease with the exact reviewed
 wheel/source/checksum assets and bounded release notes. Do not reuse an existing
 tag or silently replace published assets. Do not describe preparation or a

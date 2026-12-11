@@ -1,0 +1,9 @@
+#!python
+"""Installed MCP launch guard: disable bytecode before importing the package."""
+import sys
+
+sys.dont_write_bytecode = True
+
+from protstruct_review._internal.assessment_mcp import main
+
+raise SystemExit(main())

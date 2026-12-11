@@ -1,0 +1,15 @@
+{
+  "schema_version": "1",
+  "import_id": "owned-failed",
+  "source_kind": "owned_synthetic_v1",
+  "evidence_root": ".",
+  "source_manifest": {
+    "path": "source.json",
+    "sha256": "52efd3e6456b64c21acbb4deed9f3c444ebe0a089de38bc41de37747a515ba44",
+    "bytes": 879
+  },
+  "job_ref": "fixture:owned-failed",
+  "subject_ref": "pdb:sha256:ef000bd9ecd45f8a0bbbf120c39cfc48a5ae045318c7542a12d2ad172a29d1e8",
+  "pair_manifest": null,
+  "pair_unavailable_reason": "failed_job_no_admitted_final"
+}

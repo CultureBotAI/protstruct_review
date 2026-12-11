@@ -1,0 +1,104 @@
+name: Informational beta packaging
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  installed:
+    name: package (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python: ["3.11", "3.12"]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
+        with:
+          version: "0.6.13"
+          enable-cache: true
+
+      - name: Prepare isolated sibling workspace and build artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          beta_work="${GITHUB_WORKSPACE%/*}/beta-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${{ matrix.python }}"
+          mkdir "${beta_work}"
+          printf 'BETA_WORK=%s\n' "${beta_work}" >> "${GITHUB_ENV}"
+          uv build --out-dir "${beta_work}/dist"
+          uv venv --python "${{ matrix.python }}" "${beta_work}/base"
+          wheels=("${beta_work}"/dist/*.whl)
+          uv pip install --python "${beta_work}/base/bin/python" "${wheels[0]}"
+          cp -R data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_phantom_control01 "${beta_work}/t05-evidence"
+
+      - name: Exercise installed base API and CLI with portable evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "${BETA_WORK}"
+          unset PYTHONPATH
+          "${BETA_WORK}/base/bin/python" -I "${GITHUB_WORKSPACE}/scripts/adhoc/package_smoke_2026_12_08.py" \
+            --source-root "${GITHUB_WORKSPACE}" --output-dir "${BETA_WORK}/base-receipts" \
+            --t05-evidence "${BETA_WORK}/t05-evidence" \
+            --manifest-sha256 769d1e2891b67fcb264c12f990dae523fccfe21d727ddcf067ab41d6d31cfad3
+
+      - name: Exercise optional SDK through the actual installed script
+        shell: bash
+        run: |
+          set -euo pipefail
+          wheels=("${BETA_WORK}"/dist/*.whl)
+          uv pip install --python "${BETA_WORK}/base/bin/python" "${wheels[0]}[agent]"
+          cd "${BETA_WORK}"
+          unset PYTHONPATH
+          "${BETA_WORK}/base/bin/python" -I "${GITHUB_WORKSPACE}/scripts/adhoc/package_smoke_2026_12_08.py" \
+            --source-root "${GITHUB_WORKSPACE}" --output-dir "${BETA_WORK}/agent-receipts" --agent
+
+      - name: Rebuild and independently install the source archive
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir "${BETA_WORK}/extracted"
+          sources=("${BETA_WORK}"/dist/*.tar.gz)
+          tar -xzf "${sources[0]}" -C "${BETA_WORK}/extracted"
+          projects=("${BETA_WORK}"/extracted/*)
+          uv build "${projects[0]}" --wheel --out-dir "${BETA_WORK}/rebuilt"
+          uv venv --python 3.12 "${BETA_WORK}/sdist"
+          uv pip install --python "${BETA_WORK}/sdist/bin/python" "${sources[0]}"
+          cd "${BETA_WORK}"
+          unset PYTHONPATH
+          "${BETA_WORK}/sdist/bin/python" -I "${GITHUB_WORKSPACE}/scripts/adhoc/package_smoke_2026_12_08.py" \
+            --source-root "${GITHUB_WORKSPACE}" --output-dir "${BETA_WORK}/sdist-receipts"
+
+      - name: Inspect artifact closure and calculate release checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          artifact_command=("${BETA_WORK}/base/bin/python" -I scripts/adhoc/package_artifacts_2026_12_08.py
+            --dist "${BETA_WORK}/dist" --output-dir "${BETA_WORK}/artifact-receipts")
+          if [ -d "${BETA_WORK}/rebuilt" ]; then
+            rebuilt=("${BETA_WORK}"/rebuilt/*.whl)
+            artifact_command+=(--rebuilt-wheel "${rebuilt[0]}")
+          fi
+          "${artifact_command[@]}"
+
+      - name: Retain packaging artifacts and acceptance receipts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: beta-${{ matrix.os }}-py${{ matrix.python }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ env.BETA_WORK }}/dist/*.whl
+            ${{ env.BETA_WORK }}/dist/*.tar.gz
+            ${{ env.BETA_WORK }}/*-receipts
+          if-no-files-found: error

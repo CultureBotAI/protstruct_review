@@ -1,0 +1,1 @@
+Owned opaque dataset context; not measured diffraction data.

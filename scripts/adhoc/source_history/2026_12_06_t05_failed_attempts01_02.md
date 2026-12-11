@@ -8,6 +8,11 @@ existing nonexecuted `.source` archives. The shared old PHENIX capture source is
 stored once for both attempts. No unchanged bytes or licensed vendor sources are
 duplicated by this index.
 
+The 2026-12-08 package import adaptations changed the current observer and
+native-population helpers. Their common-source mappings now resolve to exact
+archives under `t05_common_2026_12_06/scripts/`, preserving the original logical
+paths and execution-time hashes for every attempt that uses these sources.
+
 The index binds both failed manifests, their execution base commit and `uv.lock`,
 and the source-manifest hashes of the original canonical pre-execution snapshots
 8198 and 8201. Those coordination directories are local retained evidence, not

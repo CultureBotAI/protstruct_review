@@ -1,0 +1,3709 @@
+{
+  "figures": [
+    {
+      "derivative": {
+        "base_builder": {
+          "bytes": 129967,
+          "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178",
+          "path": "data/coscientists/openscientist/slides_2026-11-06/build_figures.py",
+          "sha256": "b2b230956a960e66d4f2302f5b7755c9c745ff2bc8b09ef525ad999bf3444a2e"
+        },
+        "base_function": "build_fig01_cohort_resolution",
+        "date": "2026-12-08",
+        "id": "fig01_cohort_resolution_labels_2026-12-08",
+        "label_changes": {
+          "stratum=F\n(n=2)": "stratum\nF\n(n=2)",
+          "stratum=T\n(n=20)": "stratum\nT\n(n=20)"
+        },
+        "scope": "Panel A label wrapping only; scientific inputs and all plotted content retained."
+      },
+      "derivative_label_layout": {
+        "bounds_logical_px_bottom_left_origin": [
+          [
+            160.69249014911534,
+            79.85629340277777,
+            89.0,
+            60.021484375
+          ],
+          [
+            292.8002317855211,
+            75.85629340277777,
+            102.0,
+            64.021484375
+          ],
+          [
+            420.15797342192684,
+            79.86215277777777,
+            124.5,
+            60.015625
+          ],
+          [
+            571.2657150583326,
+            49.857269965277766,
+            99.5,
+            90.0205078125
+          ],
+          [
+            709.8734566947384,
+            49.857269965277766,
+            99.5,
+            90.0205078125
+          ]
+        ],
+        "labels": [
+          "All\n(n=22)",
+          "≤0.90 Å\n(n=15)",
+          "0.90–1.00\n(n=7)",
+          "stratum\nT\n(n=20)",
+          "stratum\nF\n(n=2)"
+        ],
+        "minimum_horizontal_gap_logical_px": 25.357741636405763,
+        "panel": "A"
+      },
+      "dimensions_px": [
+        3328,
+        1360
+      ],
+      "file": "figures/fig01.png",
+      "historical": {
+        "derived_summaries": {
+          "actual_gt_0_90_d_min_a": {
+            "max": 1.0,
+            "mean": 0.967143,
+            "median": 0.96,
+            "min": 0.94,
+            "n": 7,
+            "q25": 0.955,
+            "q75": 0.98
+          },
+          "actual_le_0_90_d_min_a": {
+            "max": 0.9,
+            "mean": 0.868,
+            "median": 0.88,
+            "min": 0.79,
+            "n": 15,
+            "q25": 0.86,
+            "q75": 0.895
+          },
+          "all_enrolled_d_min_a": {
+            "max": 1.0,
+            "mean": 0.899545,
+            "median": 0.895,
+            "min": 0.79,
+            "n": 22,
+            "q25": 0.8725,
+            "q75": 0.9475
+          },
+          "screen_attrition": {
+            "n_attempts": 58,
+            "n_data_defects": 32,
+            "n_enrolled": 22,
+            "n_floor_excluded": 3,
+            "n_headroom_excluded": 1,
+            "n_initial": 30,
+            "n_replacements": 28,
+            "n_screened": 23
+          },
+          "stored_stratum_false_d_min_a": {
+            "max": 0.98,
+            "mean": 0.965,
+            "median": 0.965,
+            "min": 0.95,
+            "n": 2,
+            "q25": 0.9575,
+            "q75": 0.9725
+          },
+          "stored_stratum_true_d_min_a": {
+            "max": 1.0,
+            "mean": 0.893,
+            "median": 0.89,
+            "min": 0.79,
+            "n": 20,
+            "q25": 0.87,
+            "q75": 0.91
+          }
+        },
+        "dimensions_px": [
+          3328,
+          1360
+        ],
+        "file": "figures/fig01_cohort_resolution.png",
+        "id": "fig01_cohort_resolution",
+        "inherited_stratum_true_above_0_90_pdb_ids": [
+          "7ATV",
+          "6ZWY",
+          "8QXQ",
+          "6F1O",
+          "5KXV"
+        ],
+        "n_groups": {
+          "actual_d_min_gt_0_90": 7,
+          "actual_d_min_le_0_90": 15,
+          "all_enrolled": 22,
+          "inherited_stratum_true_above_0_90": 5,
+          "stored_stratum_false": 2,
+          "stored_stratum_true": 20
+        },
+        "pdb_ids": [
+          "4M7G",
+          "7R2H",
+          "2VXN",
+          "7ATV",
+          "6Q01",
+          "6ZWY",
+          "5XS6",
+          "8ERE",
+          "3ZOJ",
+          "9YGW",
+          "9P25",
+          "8R5K",
+          "7TVL",
+          "8QXQ",
+          "6F1O",
+          "7TWR",
+          "6XVM",
+          "9TEU",
+          "5R32",
+          "5KXV",
+          "7OYN",
+          "9TXE"
+        ],
+        "record_selectors": [
+          "ref/research/data/negative_control_round2_enrolled.json#/entries[*]/pdb_id",
+          "ref/research/data/negative_control_round2_enrolled.json#/entries[*]/d_min",
+          "ref/research/data/negative_control_round2_enrolled.json#/entries[*]/stratum",
+          "ref/research/data/negative_control_round2_screen.json#/rows[*]/status",
+          "ref/research/data/negative_control_round2_screen.json#/d6"
+        ],
+        "selection": "22 enrolled cluster representatives surviving Round-2 D3 (>=50 unmasked residues) and D6 two-path headroom screening out of 58 attempts (30 initial + 28 replacements).",
+        "sha256": "3c59dd434fa8f8de19491ea629c114c1868ee951d5a207d5cd0feee723e6e1eb",
+        "sources": [
+          {
+            "path": "ref/research/data/negative_control_round2_enrolled.json",
+            "revision": "f3cfad326f28ddbf652dcdb0c5858443bee6e413",
+            "sha256": "02fc974da9d1f8a2d8fb3c496c13196c200b31d182f1b7323cb25dcc59cbe7da"
+          },
+          {
+            "path": "ref/research/data/negative_control_round2_screen.json",
+            "revision": "f3cfad326f28ddbf652dcdb0c5858443bee6e413",
+            "sha256": "dfebc4b131a8df1ceac4190c00bc1d60eeaba00846167530e5a4d1a2152cb313"
+          }
+        ],
+        "thresholds_used": [
+          {
+            "kind": "selection_stratum_boundary",
+            "label": "Subatomic stratum boundary",
+            "source": "ref/research/negative_control_round2_preregistration.md:105-119",
+            "unit": "Å",
+            "value": 0.9
+          }
+        ],
+        "unit": "Å",
+        "what_it_shows": "Diffraction resolution d_min (Å) distribution of the 22 enrolled extreme-resolution X-ray control proteins, comparing actual d_min <= 0.90 Å (n=15) vs (0.90, 1.00] Å (n=7) against the stored cluster-inherited stratum flag (stratum=true n=20 vs false n=2)."
+      },
+      "id": "fig01",
+      "input_commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178",
+      "input_path": "data/coscientists/openscientist/slides_2026-11-06/figures/fig01_cohort_resolution.png",
+      "layout_bounds": null,
+      "layout_scope": "Pinned November geometry check plus measured category-label separation; human review required.",
+      "mode": "historical_layout_derivative",
+      "pixel_sha256": "d68dd0590d36176fba76c7b3d4cd0ddceea026cf6f553309db6844f3215fbd36",
+      "scientific_record_matches_historical": true,
+      "scientific_source_commit": "f3cfad326f28ddbf652dcdb0c5858443bee6e413",
+      "sha256": "0b0b860283a58b448bd7fadd6802fae9a750ebf327784da6a6c28d7662d37e75"
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1360
+      ],
+      "file": "figures/fig02.png",
+      "historical": {
+        "derived_summaries": {
+          "gemmi_common_n21": {
+            "max": 0.022,
+            "mean": 0.004624,
+            "median": 0.003,
+            "min": -0.0054,
+            "n": 21,
+            "q25": 0.0018,
+            "q75": 0.0055
+          },
+          "gemmi_native_n22": {
+            "max": 0.022,
+            "mean": 0.004709,
+            "median": 0.00365,
+            "min": -0.0054,
+            "n": 22,
+            "q25": 0.00185,
+            "q75": 0.00625
+          },
+          "phenix_common_n21": {
+            "max": 0.0214,
+            "mean": 0.004319,
+            "median": 0.0032,
+            "min": -0.0051,
+            "n": 21,
+            "q25": 0.0009,
+            "q75": 0.0063
+          },
+          "phenix_native_n22": {
+            "max": 0.0214,
+            "mean": 0.004418,
+            "median": 0.0033,
+            "min": -0.0051,
+            "n": 22,
+            "q25": 0.0009,
+            "q75": 0.00645
+          },
+          "refmac_anis_native_n21": {
+            "max": 0.0154,
+            "mean": 0.0048,
+            "median": 0.0037,
+            "min": -0.0052,
+            "n": 21,
+            "q25": 0.0015,
+            "q75": 0.0078
+          }
+        },
+        "dimensions_px": [
+          3328,
+          1360
+        ],
+        "file": "figures/fig02_r9_null_delta_rfree.png",
+        "id": "fig02_r9_null_delta_rfree",
+        "n_groups": {
+          "common_subset": 21,
+          "gemmi_native": 22,
+          "phenix_native": 22,
+          "refmac_anis_native": 21
+        },
+        "pdb_ids": [
+          "4M7G",
+          "7R2H",
+          "2VXN",
+          "7ATV",
+          "6Q01",
+          "6ZWY",
+          "5XS6",
+          "8ERE",
+          "3ZOJ",
+          "9YGW",
+          "9P25",
+          "8R5K",
+          "7TVL",
+          "8QXQ",
+          "6F1O",
+          "7TWR",
+          "6XVM",
+          "9TEU",
+          "5R32",
+          "5KXV",
+          "7OYN",
+          "9TXE"
+        ],
+        "record_selectors": [
+          "ref/research/data/negative_control_round9_anis.json#/rows[*]/paths/phenix/delta",
+          "ref/research/data/negative_control_round9_anis.json#/rows[*]/paths/gemmi/delta",
+          "ref/research/data/negative_control_round9_anis.json#/rows[*]/refmac/anis/delta",
+          "ref/research/data/negative_control_round9_anis.json#/j2_anis"
+        ],
+        "refmac_pdb_ids": [
+          "4M7G",
+          "7R2H",
+          "2VXN",
+          "7ATV",
+          "6Q01",
+          "6ZWY",
+          "5XS6",
+          "8ERE",
+          "3ZOJ",
+          "9P25",
+          "8R5K",
+          "7TVL",
+          "8QXQ",
+          "6F1O",
+          "7TWR",
+          "6XVM",
+          "9TEU",
+          "5R32",
+          "5KXV",
+          "7OYN",
+          "9TXE"
+        ],
+        "selection": "22 enrolled extreme-resolution control structures; 9YGW absent in REFMAC5 (n=21).",
+        "sha256": "271f86e2937fb042803a5bc91bc72237d59ecc48973765214b8ac6fa3da7c7b8",
+        "sources": [
+          {
+            "path": "ref/research/data/negative_control_round9_anis.json",
+            "revision": "f3cfad326f28ddbf652dcdb0c5858443bee6e413",
+            "sha256": "d323cdf1ccbb02d5a131b7f1a0912a31fd607e78c63618adb5c9bafb39ebbb46"
+          },
+          {
+            "path": "ref/thresholds_and_standards.md",
+            "revision": "f3cfad326f28ddbf652dcdb0c5858443bee6e413",
+            "sha256": "5ba9b0c057e41a82bd7fad8bd16625f101a5362f7e4d183b561b5930f59c0a2e"
+          }
+        ],
+        "thresholds_used": [
+          {
+            "kind": "refinement_change_benchmark_threshold",
+            "label": "§6 FIT refinement-change benchmark threshold (d_phenix)",
+            "source": "ref/thresholds_and_standards.md:263",
+            "unit": "dimensionless fraction",
+            "value": 0.012
+          },
+          {
+            "kind": "refinement_change_benchmark_threshold",
+            "label": "§6 FIT refinement-change benchmark threshold (d_gemmi)",
+            "source": "ref/thresholds_and_standards.md:263",
+            "unit": "dimensionless fraction",
+            "value": 0.01025
+          },
+          {
+            "kind": "refinement_change_benchmark_threshold",
+            "label": "§6 FIT refinement-change benchmark threshold (d_refmac, ANIS)",
+            "source": "ref/thresholds_and_standards.md:263",
+            "unit": "dimensionless fraction",
+            "value": 0.0115
+          }
+        ],
+        "unit": "dimensionless fraction (ΔR-free)",
+        "what_it_shows": "Distribution of Round-9 regenerated null-refinement ΔR-free (post minus deposited baseline) across PHENIX model_vs_data (n=22), Gemmi sfcalc (n=22), and CCP4 REFMAC5 BREF ANIS (n=21, 9YGW absent)."
+      },
+      "id": "fig02",
+      "input_commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178",
+      "input_path": "data/coscientists/openscientist/slides_2026-11-06/figures/fig02_r9_null_delta_rfree.png",
+      "layout_bounds": null,
+      "mode": "historical_png_copy",
+      "pixel_sha256": "2a8827c64d59cc74425f150116c9248585ec52f14d568a179e1cbb98c0d10364",
+      "scientific_source_commit": "f3cfad326f28ddbf652dcdb0c5858443bee6e413",
+      "sha256": "271f86e2937fb042803a5bc91bc72237d59ecc48973765214b8ac6fa3da7c7b8"
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1360
+      ],
+      "file": "figures/fig03.png",
+      "historical": {
+        "derived_summaries": {
+          "direction_agreement": {
+            "anis": {
+              "agree": 20,
+              "excluded_sign_split": 0,
+              "population": 21
+            },
+            "isot": {
+              "agree": 17,
+              "excluded_sign_split": 0,
+              "population": 21
+            }
+          },
+          "gemmi_common_n21": {
+            "max": 0.022,
+            "mean": 0.004624,
+            "median": 0.003,
+            "min": -0.0054,
+            "n": 21,
+            "q25": 0.0018,
+            "q75": 0.0055
+          },
+          "gemmi_native_n22": {
+            "max": 0.022,
+            "mean": 0.004709,
+            "median": 0.00365,
+            "min": -0.0054,
+            "n": 22,
+            "q25": 0.00185,
+            "q75": 0.00625
+          },
+          "highlight_2VXN": {
+            "gemmi_delta": 0.022,
+            "phenix_delta": 0.0214,
+            "refmac_anis_delta": 0.013,
+            "refmac_isot_delta": -0.0122
+          },
+          "phenix_common_n21": {
+            "max": 0.0214,
+            "mean": 0.004319,
+            "median": 0.0032,
+            "min": -0.0051,
+            "n": 21,
+            "q25": 0.0009,
+            "q75": 0.0063
+          },
+          "phenix_native_n22": {
+            "max": 0.0214,
+            "mean": 0.004418,
+            "median": 0.0033,
+            "min": -0.0051,
+            "n": 22,
+            "q25": 0.0009,
+            "q75": 0.00645
+          },
+          "refmac_anis_n21": {
+            "max": 0.0154,
+            "mean": 0.0048,
+            "median": 0.0037,
+            "min": -0.0052,
+            "n": 21,
+            "q25": 0.0015,
+            "q75": 0.0078
+          },
+          "refmac_isot_n21": {
+            "max": 0.0071,
+            "mean": 0.001552,
+            "median": 0.0018,
+            "min": -0.0122,
+            "n": 21,
+            "q25": 0.0006,
+            "q75": 0.0033
+          }
+        },
+        "dimensions_px": [
+          3328,
+          1360
+        ],
+        "file": "figures/fig03_r9_isot_vs_anis_paired.png",
+        "id": "fig03_r9_isot_vs_anis_paired",
+        "n_groups": {
+          "gemmi_common": 21,
+          "phenix_common": 21,
+          "refmac_anis_paired": 21,
+          "refmac_isot_paired": 21
+        },
+        "pdb_ids": [
+          "4M7G",
+          "7R2H",
+          "2VXN",
+          "7ATV",
+          "6Q01",
+          "6ZWY",
+          "5XS6",
+          "8ERE",
+          "3ZOJ",
+          "9P25",
+          "8R5K",
+          "7TVL",
+          "8QXQ",
+          "6F1O",
+          "7TWR",
+          "6XVM",
+          "9TEU",
+          "5R32",
+          "5KXV",
+          "7OYN",
+          "9TXE"
+        ],
+        "record_selectors": [
+          "ref/research/data/negative_control_round9_anis.json#/rows[*]/refmac/isot/delta",
+          "ref/research/data/negative_control_round9_anis.json#/rows[*]/refmac/anis/delta",
+          "ref/research/data/negative_control_round9_anis.json#/x3_direction_agreement"
+        ],
+        "selection": "21 REFMAC-measurable structures from the 22-entry cohort (9YGW excluded due to REFMAC absence).",
+        "sha256": "a9530c947983c7816ab8d89a7be7cc3dc959a900e3e45a0cedd4167d700b9367",
+        "sources": [
+          {
+            "path": "ref/research/data/negative_control_round9_anis.json",
+            "revision": "f3cfad326f28ddbf652dcdb0c5858443bee6e413",
+            "sha256": "d323cdf1ccbb02d5a131b7f1a0912a31fd607e78c63618adb5c9bafb39ebbb46"
+          }
+        ],
+        "thresholds_used": [],
+        "unit": "dimensionless fraction (ΔR-free)",
+        "what_it_shows": "Paired per-PDB comparison on the common 21-structure subset (9YGW absent in REFMAC5) between REFMAC5 BREF ISOT (collapsing deposited ANISOU) and REFMAC5 BREF ANIS (preserving ANISOU on both sides), alongside common-subset PHENIX and Gemmi ΔR-free."
+      },
+      "id": "fig03",
+      "input_commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178",
+      "input_path": "data/coscientists/openscientist/slides_2026-11-06/figures/fig03_r9_isot_vs_anis_paired.png",
+      "layout_bounds": null,
+      "mode": "historical_png_copy",
+      "pixel_sha256": "65db48618f480a0c8fc649531c5196f65f4531c9b80ffe4d709473eb5bd66595",
+      "scientific_source_commit": "f3cfad326f28ddbf652dcdb0c5858443bee6e413",
+      "sha256": "a9530c947983c7816ab8d89a7be7cc3dc959a900e3e45a0cedd4167d700b9367"
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1360
+      ],
+      "file": "figures/fig04.png",
+      "id": "fig04",
+      "layout_bounds": [
+        {
+          "actual_bounds_logical_px": [
+            45.0,
+            20.0,
+            928.5,
+            45.75
+          ],
+          "box": [
+            45,
+            20,
+            1574,
+            57
+          ],
+          "font_pt": 27,
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            45.0,
+            95.0,
+            332.5,
+            40.667
+          ],
+          "box": [
+            45,
+            95,
+            850,
+            52
+          ],
+          "font_pt": 24,
+          "id": "fit-header",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1045.0,
+            95.0,
+            508.5,
+            38.972
+          ],
+          "box": [
+            1045,
+            95,
+            575,
+            85
+          ],
+          "font_pt": 23,
+          "id": "shift-header",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            45.0,
+            150.0,
+            612.062,
+            30.5
+          ],
+          "box": [
+            45,
+            150,
+            920,
+            52
+          ],
+          "font_pt": 18,
+          "id": "fit-scale",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1045.0,
+            185.0,
+            489.0,
+            30.5
+          ],
+          "box": [
+            1045,
+            185,
+            575,
+            85
+          ],
+          "font_pt": 18,
+          "id": "shift-scale",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            90.0,
+            217.0,
+            136.0,
+            38.972
+          ],
+          "box": [
+            90,
+            217,
+            200,
+            100
+          ],
+          "font_pt": 23,
+          "id": "tool-0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            300.0,
+            220.0,
+            133.5,
+            32.194
+          ],
+          "box": [
+            300,
+            220,
+            195,
+            47
+          ],
+          "font_pt": 19,
+          "id": "state-0-perturbed",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            865.0,
+            217.0,
+            116.5,
+            37.278
+          ],
+          "box": [
+            865,
+            217,
+            170,
+            46
+          ],
+          "font_pt": 22,
+          "id": "value-0-perturbed",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            300.0,
+            271.0,
+            133.344,
+            32.194
+          ],
+          "box": [
+            300,
+            271,
+            195,
+            47
+          ],
+          "font_pt": 19,
+          "id": "state-0-recovered",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            865.0,
+            268.0,
+            116.5,
+            37.278
+          ],
+          "box": [
+            865,
+            268,
+            170,
+            46
+          ],
+          "font_pt": 22,
+          "id": "value-0-recovered",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            90.0,
+            345.0,
+            126.0,
+            38.972
+          ],
+          "box": [
+            90,
+            345,
+            200,
+            100
+          ],
+          "font_pt": 23,
+          "id": "tool-1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            300.0,
+            348.0,
+            133.5,
+            32.194
+          ],
+          "box": [
+            300,
+            348,
+            195,
+            47
+          ],
+          "font_pt": 19,
+          "id": "state-1-perturbed",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            865.0,
+            345.0,
+            116.5,
+            37.278
+          ],
+          "box": [
+            865,
+            345,
+            170,
+            46
+          ],
+          "font_pt": 22,
+          "id": "value-1-perturbed",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            300.0,
+            399.0,
+            133.344,
+            32.194
+          ],
+          "box": [
+            300,
+            399,
+            195,
+            47
+          ],
+          "font_pt": 19,
+          "id": "state-1-recovered",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            865.0,
+            396.0,
+            116.5,
+            37.278
+          ],
+          "box": [
+            865,
+            396,
+            170,
+            46
+          ],
+          "font_pt": 22,
+          "id": "value-1-recovered",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            90.0,
+            473.0,
+            149.0,
+            77.944
+          ],
+          "box": [
+            90,
+            473,
+            200,
+            100
+          ],
+          "font_pt": 23,
+          "id": "tool-2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            300.0,
+            476.0,
+            133.5,
+            32.194
+          ],
+          "box": [
+            300,
+            476,
+            195,
+            47
+          ],
+          "font_pt": 19,
+          "id": "state-2-perturbed",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            865.0,
+            473.0,
+            116.5,
+            37.278
+          ],
+          "box": [
+            865,
+            473,
+            170,
+            46
+          ],
+          "font_pt": 22,
+          "id": "value-2-perturbed",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            300.0,
+            527.0,
+            133.344,
+            32.194
+          ],
+          "box": [
+            300,
+            527,
+            195,
+            47
+          ],
+          "font_pt": 19,
+          "id": "state-2-recovered",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            865.0,
+            524.0,
+            116.5,
+            37.278
+          ],
+          "box": [
+            865,
+            524,
+            170,
+            46
+          ],
+          "font_pt": 22,
+          "id": "value-2-recovered",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1045.0,
+            247.0,
+            145.5,
+            35.583
+          ],
+          "box": [
+            1045,
+            247,
+            575,
+            45
+          ],
+          "font_pt": 21,
+          "id": "shift-state-perturbed",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1430.0,
+            292.0,
+            116.5,
+            37.278
+          ],
+          "box": [
+            1430,
+            292,
+            170,
+            46
+          ],
+          "font_pt": 22,
+          "id": "shift-value-perturbed",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1045.0,
+            379.0,
+            145.719,
+            35.583
+          ],
+          "box": [
+            1045,
+            379,
+            575,
+            45
+          ],
+          "font_pt": 21,
+          "id": "shift-state-recovered",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1430.0,
+            424.0,
+            116.5,
+            37.278
+          ],
+          "box": [
+            1430,
+            424,
+            170,
+            46
+          ],
+          "font_pt": 22,
+          "id": "shift-value-recovered",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1045.0,
+            516.0,
+            447.922,
+            32.194
+          ],
+          "box": [
+            1045,
+            516,
+            575,
+            82
+          ],
+          "font_pt": 19,
+          "id": "denominator",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            45.0,
+            620.0,
+            735.5,
+            38.972
+          ],
+          "box": [
+            45,
+            620,
+            1574,
+            55
+          ],
+          "font_pt": 23,
+          "id": "verdict",
+          "kind": "text"
+        }
+      ],
+      "mode": "case_record_plot",
+      "new_criterion_binding": null,
+      "new_execution": false,
+      "pixel_sha256": "9123c3801334bdb5715224e889006e83dbbdf62cd1c8daaabde34ddb2bf51d90",
+      "scientific_source_commit": "f712398303dd4de02c00382bb55789d6c57a9361",
+      "selectors": [
+        "/run/fit_thresholds",
+        "/rows[pdb_id=7R2H|6Q01]/{perturbed,recovered}/numbers/d_*",
+        "/rows[pdb_id=7R2H|6Q01]/{perturbed,recovered}/shift_all_residue",
+        "/rows[pdb_id=7R2H|6Q01]/{recovery_success,status}",
+        "/rows[pdb_id=7R2H|6Q01]/recovered/{verdict,fit_degraded,flags,conflicts}"
+      ],
+      "sha256": "4ec994b4a9047f2bf723e107afcbcb3deb656c26879ae9146e35b28f2646d8eb",
+      "sources": [
+        {
+          "bytes": 38367,
+          "commit": "f712398303dd4de02c00382bb55789d6c57a9361",
+          "path": "ref/research/data/negative_control_round4_recover.json",
+          "sha256": "dee4b3994c81ec2e5aecfe86569c36b720f8fd0a9c04581dc96585edb275afdf"
+        },
+        {
+          "bytes": 3741,
+          "commit": "f712398303dd4de02c00382bb55789d6c57a9361",
+          "path": "ref/research/negative_control_round4.md",
+          "sha256": "55ac6913d51b208f77f356ecd9252a02ae9247693932928884ebb200a715ed87"
+        },
+        {
+          "bytes": 19637,
+          "commit": "f712398303dd4de02c00382bb55789d6c57a9361",
+          "path": "scripts/bench_negative_control.py",
+          "sha256": "33632cca718be10e7923a3fbabb1b2b17f26676fdb8be5e1ea22d8664483eeaa"
+        },
+        {
+          "bytes": 17442,
+          "commit": "f712398303dd4de02c00382bb55789d6c57a9361",
+          "path": "scripts/bench_recover_leg.py",
+          "sha256": "b5686def212d890e4678d041dedce425a18f60a66128e1f958f88d3ccab3726f"
+        },
+        {
+          "bytes": 79507,
+          "commit": "f712398303dd4de02c00382bb55789d6c57a9361",
+          "path": "ref/thresholds_and_standards.md",
+          "sha256": "b1a78a4072f5fb8e69bd21859da28f7805e8467b8e8b8a90149abbc12fc260cc"
+        }
+      ],
+      "summary": {
+        "all_shared_ca_count_status": "not retained by unmasked_ca_shift return; do not borrow subset count",
+        "cases": {
+          "6Q01": {
+            "d_min_angstrom": 0.85,
+            "historical_recovery_success": false,
+            "pdb_id": "6Q01",
+            "round": 4,
+            "states": {
+              "perturbed": {
+                "all_shared_ca_count": null,
+                "conflicts": [
+                  "F-geom: cctbx worsening but REFMAC zBOND improved (-0.662) — flag stands down"
+                ],
+                "delta_rfree": {
+                  "Gemmi": 0.2761,
+                  "PHENIX": 0.2762,
+                  "REFMAC": 0.2341
+                },
+                "fit_degraded": true,
+                "flags": {
+                  "F-data": true,
+                  "F-geom": false,
+                  "F-protected": false,
+                  "F-shift": true
+                },
+                "historical_verdict": "DEGRADED",
+                "raw_all_shared_ca_rmsd_angstrom": 0.2417,
+                "raw_unmasked_ca_rmsd_angstrom": 0.2303,
+                "unmasked_subset_count": 98
+              },
+              "recovered": {
+                "all_shared_ca_count": null,
+                "conflicts": [],
+                "delta_rfree": {
+                  "Gemmi": 0.0351,
+                  "PHENIX": 0.0341,
+                  "REFMAC": 0.0239
+                },
+                "fit_degraded": true,
+                "flags": {
+                  "F-data": true,
+                  "F-geom": false,
+                  "F-protected": false,
+                  "F-shift": false
+                },
+                "historical_verdict": "FIT-DEGRADED",
+                "raw_all_shared_ca_rmsd_angstrom": 0.0462,
+                "raw_unmasked_ca_rmsd_angstrom": 0.0174,
+                "unmasked_subset_count": 98
+              }
+            },
+            "status": "completed"
+          },
+          "7R2H": {
+            "d_min_angstrom": 0.79,
+            "historical_recovery_success": true,
+            "pdb_id": "7R2H",
+            "round": 4,
+            "states": {
+              "perturbed": {
+                "all_shared_ca_count": null,
+                "conflicts": [],
+                "delta_rfree": {
+                  "Gemmi": 0.2863,
+                  "PHENIX": 0.2872,
+                  "REFMAC": 0.2766
+                },
+                "fit_degraded": true,
+                "flags": {
+                  "F-data": true,
+                  "F-geom": true,
+                  "F-protected": false,
+                  "F-shift": true
+                },
+                "historical_verdict": "DEGRADED",
+                "raw_all_shared_ca_rmsd_angstrom": 0.2769,
+                "raw_unmasked_ca_rmsd_angstrom": 0.2837,
+                "unmasked_subset_count": 114
+              },
+              "recovered": {
+                "all_shared_ca_count": null,
+                "conflicts": [],
+                "delta_rfree": {
+                  "Gemmi": 0.011,
+                  "PHENIX": 0.011,
+                  "REFMAC": 0.0119
+                },
+                "fit_degraded": false,
+                "flags": {
+                  "F-data": true,
+                  "F-geom": false,
+                  "F-protected": false,
+                  "F-shift": false
+                },
+                "historical_verdict": "not-degraded",
+                "raw_all_shared_ca_rmsd_angstrom": 0.0156,
+                "raw_unmasked_ca_rmsd_angstrom": 0.0154,
+                "unmasked_subset_count": 114
+              }
+            },
+            "status": "completed"
+          }
+        },
+        "coordinate_selection": "all shared C-alpha atoms; no superposition; state versus deposition",
+        "current_criterion_binding": null,
+        "delta_rfree_definition": "state minus deposited baseline, separately within each tool",
+        "delta_rfree_unit": "fraction",
+        "historical_criterion": "C1: all three channels above their own Round-4 threshold",
+        "historical_fit_thresholds": {
+          "d_gemmi": 0.0109,
+          "d_phenix": 0.0122,
+          "d_refmac": 0.0054
+        },
+        "new_quality_grade": false,
+        "refmac_convention": "historical BREF ISOT; retained convention-sensitive observation"
+      }
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1360
+      ],
+      "file": "figures/fig05.png",
+      "id": "fig05",
+      "layout_bounds": [
+        {
+          "actual_bounds_logical_px": [
+            45.0,
+            20.0,
+            926.0,
+            45.75
+          ],
+          "box": [
+            45,
+            20,
+            1574,
+            57
+          ],
+          "font_pt": 27,
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            45.0,
+            95.0,
+            332.5,
+            40.667
+          ],
+          "box": [
+            45,
+            95,
+            850,
+            52
+          ],
+          "font_pt": 24,
+          "id": "fit-header",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1045.0,
+            95.0,
+            508.5,
+            38.972
+          ],
+          "box": [
+            1045,
+            95,
+            575,
+            85
+          ],
+          "font_pt": 23,
+          "id": "shift-header",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            45.0,
+            150.0,
+            612.062,
+            30.5
+          ],
+          "box": [
+            45,
+            150,
+            920,
+            52
+          ],
+          "font_pt": 18,
+          "id": "fit-scale",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1045.0,
+            185.0,
+            489.0,
+            30.5
+          ],
+          "box": [
+            1045,
+            185,
+            575,
+            85
+          ],
+          "font_pt": 18,
+          "id": "shift-scale",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            90.0,
+            217.0,
+            136.0,
+            38.972
+          ],
+          "box": [
+            90,
+            217,
+            200,
+            100
+          ],
+          "font_pt": 23,
+          "id": "tool-0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            300.0,
+            220.0,
+            133.5,
+            32.194
+          ],
+          "box": [
+            300,
+            220,
+            195,
+            47
+          ],
+          "font_pt": 19,
+          "id": "state-0-perturbed",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            865.0,
+            217.0,
+            116.5,
+            37.278
+          ],
+          "box": [
+            865,
+            217,
+            170,
+            46
+          ],
+          "font_pt": 22,
+          "id": "value-0-perturbed",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            300.0,
+            271.0,
+            133.344,
+            32.194
+          ],
+          "box": [
+            300,
+            271,
+            195,
+            47
+          ],
+          "font_pt": 19,
+          "id": "state-0-recovered",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            865.0,
+            268.0,
+            116.5,
+            37.278
+          ],
+          "box": [
+            865,
+            268,
+            170,
+            46
+          ],
+          "font_pt": 22,
+          "id": "value-0-recovered",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            90.0,
+            345.0,
+            126.0,
+            38.972
+          ],
+          "box": [
+            90,
+            345,
+            200,
+            100
+          ],
+          "font_pt": 23,
+          "id": "tool-1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            300.0,
+            348.0,
+            133.5,
+            32.194
+          ],
+          "box": [
+            300,
+            348,
+            195,
+            47
+          ],
+          "font_pt": 19,
+          "id": "state-1-perturbed",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            865.0,
+            345.0,
+            116.5,
+            37.278
+          ],
+          "box": [
+            865,
+            345,
+            170,
+            46
+          ],
+          "font_pt": 22,
+          "id": "value-1-perturbed",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            300.0,
+            399.0,
+            133.344,
+            32.194
+          ],
+          "box": [
+            300,
+            399,
+            195,
+            47
+          ],
+          "font_pt": 19,
+          "id": "state-1-recovered",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            865.0,
+            396.0,
+            116.5,
+            37.278
+          ],
+          "box": [
+            865,
+            396,
+            170,
+            46
+          ],
+          "font_pt": 22,
+          "id": "value-1-recovered",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            90.0,
+            473.0,
+            149.0,
+            77.944
+          ],
+          "box": [
+            90,
+            473,
+            200,
+            100
+          ],
+          "font_pt": 23,
+          "id": "tool-2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            300.0,
+            476.0,
+            133.5,
+            32.194
+          ],
+          "box": [
+            300,
+            476,
+            195,
+            47
+          ],
+          "font_pt": 19,
+          "id": "state-2-perturbed",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            865.0,
+            473.0,
+            116.5,
+            37.278
+          ],
+          "box": [
+            865,
+            473,
+            170,
+            46
+          ],
+          "font_pt": 22,
+          "id": "value-2-perturbed",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            300.0,
+            527.0,
+            133.344,
+            32.194
+          ],
+          "box": [
+            300,
+            527,
+            195,
+            47
+          ],
+          "font_pt": 19,
+          "id": "state-2-recovered",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            865.0,
+            524.0,
+            116.5,
+            37.278
+          ],
+          "box": [
+            865,
+            524,
+            170,
+            46
+          ],
+          "font_pt": 22,
+          "id": "value-2-recovered",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1045.0,
+            247.0,
+            145.5,
+            35.583
+          ],
+          "box": [
+            1045,
+            247,
+            575,
+            45
+          ],
+          "font_pt": 21,
+          "id": "shift-state-perturbed",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1430.0,
+            292.0,
+            116.5,
+            37.278
+          ],
+          "box": [
+            1430,
+            292,
+            170,
+            46
+          ],
+          "font_pt": 22,
+          "id": "shift-value-perturbed",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1045.0,
+            379.0,
+            145.719,
+            35.583
+          ],
+          "box": [
+            1045,
+            379,
+            575,
+            45
+          ],
+          "font_pt": 21,
+          "id": "shift-state-recovered",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1430.0,
+            424.0,
+            116.5,
+            37.278
+          ],
+          "box": [
+            1430,
+            424,
+            170,
+            46
+          ],
+          "font_pt": 22,
+          "id": "shift-value-recovered",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1045.0,
+            516.0,
+            447.922,
+            32.194
+          ],
+          "box": [
+            1045,
+            516,
+            575,
+            82
+          ],
+          "font_pt": 19,
+          "id": "denominator",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            45.0,
+            620.0,
+            760.805,
+            38.972
+          ],
+          "box": [
+            45,
+            620,
+            1574,
+            55
+          ],
+          "font_pt": 23,
+          "id": "verdict",
+          "kind": "text"
+        }
+      ],
+      "mode": "case_record_plot",
+      "new_criterion_binding": null,
+      "new_execution": false,
+      "pixel_sha256": "145959686258082a17088fffab3a1ac1fd058bf3aaf673039405ecb81142a540",
+      "scientific_source_commit": "f712398303dd4de02c00382bb55789d6c57a9361",
+      "selectors": [
+        "/run/fit_thresholds",
+        "/rows[pdb_id=7R2H|6Q01]/{perturbed,recovered}/numbers/d_*",
+        "/rows[pdb_id=7R2H|6Q01]/{perturbed,recovered}/shift_all_residue",
+        "/rows[pdb_id=7R2H|6Q01]/{recovery_success,status}",
+        "/rows[pdb_id=7R2H|6Q01]/recovered/{verdict,fit_degraded,flags,conflicts}"
+      ],
+      "sha256": "76cc81f0525b2f86f7e05d8b8a146facfcfa305e59d4b3001d98bce98b7b45d0",
+      "sources": [
+        {
+          "bytes": 38367,
+          "commit": "f712398303dd4de02c00382bb55789d6c57a9361",
+          "path": "ref/research/data/negative_control_round4_recover.json",
+          "sha256": "dee4b3994c81ec2e5aecfe86569c36b720f8fd0a9c04581dc96585edb275afdf"
+        },
+        {
+          "bytes": 3741,
+          "commit": "f712398303dd4de02c00382bb55789d6c57a9361",
+          "path": "ref/research/negative_control_round4.md",
+          "sha256": "55ac6913d51b208f77f356ecd9252a02ae9247693932928884ebb200a715ed87"
+        },
+        {
+          "bytes": 19637,
+          "commit": "f712398303dd4de02c00382bb55789d6c57a9361",
+          "path": "scripts/bench_negative_control.py",
+          "sha256": "33632cca718be10e7923a3fbabb1b2b17f26676fdb8be5e1ea22d8664483eeaa"
+        },
+        {
+          "bytes": 17442,
+          "commit": "f712398303dd4de02c00382bb55789d6c57a9361",
+          "path": "scripts/bench_recover_leg.py",
+          "sha256": "b5686def212d890e4678d041dedce425a18f60a66128e1f958f88d3ccab3726f"
+        },
+        {
+          "bytes": 79507,
+          "commit": "f712398303dd4de02c00382bb55789d6c57a9361",
+          "path": "ref/thresholds_and_standards.md",
+          "sha256": "b1a78a4072f5fb8e69bd21859da28f7805e8467b8e8b8a90149abbc12fc260cc"
+        }
+      ],
+      "summary": {
+        "all_shared_ca_count_status": "not retained by unmasked_ca_shift return; do not borrow subset count",
+        "cases": {
+          "6Q01": {
+            "d_min_angstrom": 0.85,
+            "historical_recovery_success": false,
+            "pdb_id": "6Q01",
+            "round": 4,
+            "states": {
+              "perturbed": {
+                "all_shared_ca_count": null,
+                "conflicts": [
+                  "F-geom: cctbx worsening but REFMAC zBOND improved (-0.662) — flag stands down"
+                ],
+                "delta_rfree": {
+                  "Gemmi": 0.2761,
+                  "PHENIX": 0.2762,
+                  "REFMAC": 0.2341
+                },
+                "fit_degraded": true,
+                "flags": {
+                  "F-data": true,
+                  "F-geom": false,
+                  "F-protected": false,
+                  "F-shift": true
+                },
+                "historical_verdict": "DEGRADED",
+                "raw_all_shared_ca_rmsd_angstrom": 0.2417,
+                "raw_unmasked_ca_rmsd_angstrom": 0.2303,
+                "unmasked_subset_count": 98
+              },
+              "recovered": {
+                "all_shared_ca_count": null,
+                "conflicts": [],
+                "delta_rfree": {
+                  "Gemmi": 0.0351,
+                  "PHENIX": 0.0341,
+                  "REFMAC": 0.0239
+                },
+                "fit_degraded": true,
+                "flags": {
+                  "F-data": true,
+                  "F-geom": false,
+                  "F-protected": false,
+                  "F-shift": false
+                },
+                "historical_verdict": "FIT-DEGRADED",
+                "raw_all_shared_ca_rmsd_angstrom": 0.0462,
+                "raw_unmasked_ca_rmsd_angstrom": 0.0174,
+                "unmasked_subset_count": 98
+              }
+            },
+            "status": "completed"
+          },
+          "7R2H": {
+            "d_min_angstrom": 0.79,
+            "historical_recovery_success": true,
+            "pdb_id": "7R2H",
+            "round": 4,
+            "states": {
+              "perturbed": {
+                "all_shared_ca_count": null,
+                "conflicts": [],
+                "delta_rfree": {
+                  "Gemmi": 0.2863,
+                  "PHENIX": 0.2872,
+                  "REFMAC": 0.2766
+                },
+                "fit_degraded": true,
+                "flags": {
+                  "F-data": true,
+                  "F-geom": true,
+                  "F-protected": false,
+                  "F-shift": true
+                },
+                "historical_verdict": "DEGRADED",
+                "raw_all_shared_ca_rmsd_angstrom": 0.2769,
+                "raw_unmasked_ca_rmsd_angstrom": 0.2837,
+                "unmasked_subset_count": 114
+              },
+              "recovered": {
+                "all_shared_ca_count": null,
+                "conflicts": [],
+                "delta_rfree": {
+                  "Gemmi": 0.011,
+                  "PHENIX": 0.011,
+                  "REFMAC": 0.0119
+                },
+                "fit_degraded": false,
+                "flags": {
+                  "F-data": true,
+                  "F-geom": false,
+                  "F-protected": false,
+                  "F-shift": false
+                },
+                "historical_verdict": "not-degraded",
+                "raw_all_shared_ca_rmsd_angstrom": 0.0156,
+                "raw_unmasked_ca_rmsd_angstrom": 0.0154,
+                "unmasked_subset_count": 114
+              }
+            },
+            "status": "completed"
+          }
+        },
+        "coordinate_selection": "all shared C-alpha atoms; no superposition; state versus deposition",
+        "current_criterion_binding": null,
+        "delta_rfree_definition": "state minus deposited baseline, separately within each tool",
+        "delta_rfree_unit": "fraction",
+        "historical_criterion": "C1: all three channels above their own Round-4 threshold",
+        "historical_fit_thresholds": {
+          "d_gemmi": 0.0109,
+          "d_phenix": 0.0122,
+          "d_refmac": 0.0054
+        },
+        "new_quality_grade": false,
+        "refmac_convention": "historical BREF ISOT; retained convention-sensitive observation"
+      }
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1360
+      ],
+      "file": "figures/fig06.png",
+      "id": "fig06",
+      "layout_bounds": [
+        {
+          "actual_bounds_logical_px": [
+            45.0,
+            20.0,
+            986.0,
+            45.75
+          ],
+          "box": [
+            45,
+            20,
+            1574,
+            58
+          ],
+          "font_pt": 27,
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            45.0,
+            100.0,
+            605.5,
+            38.972
+          ],
+          "box": [
+            45,
+            100,
+            920,
+            60
+          ],
+          "font_pt": 23,
+          "id": "fit-header",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1045.0,
+            100.0,
+            511.0,
+            77.944
+          ],
+          "box": [
+            1045,
+            100,
+            575,
+            100
+          ],
+          "font_pt": 23,
+          "id": "shift-header",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            45.0,
+            200.0,
+            107.5,
+            44.056
+          ],
+          "box": [
+            45,
+            200,
+            190,
+            55
+          ],
+          "font_pt": 26,
+          "id": "subject-0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            275.0,
+            200.0,
+            104.0,
+            33.889
+          ],
+          "box": [
+            275,
+            200,
+            190,
+            48
+          ],
+          "font_pt": 20,
+          "id": "tool-0-0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            860.0,
+            197.0,
+            116.5,
+            37.278
+          ],
+          "box": [
+            860,
+            197,
+            170,
+            46
+          ],
+          "font_pt": 22,
+          "id": "fit-0-0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            275.0,
+            254.0,
+            101.5,
+            33.889
+          ],
+          "box": [
+            275,
+            254,
+            190,
+            48
+          ],
+          "font_pt": 20,
+          "id": "tool-0-1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            860.0,
+            251.0,
+            116.5,
+            37.278
+          ],
+          "box": [
+            860,
+            251,
+            170,
+            46
+          ],
+          "font_pt": 22,
+          "id": "fit-0-1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            275.0,
+            308.0,
+            115.008,
+            33.889
+          ],
+          "box": [
+            275,
+            308,
+            190,
+            48
+          ],
+          "font_pt": 20,
+          "id": "tool-0-2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            860.0,
+            305.0,
+            116.5,
+            37.278
+          ],
+          "box": [
+            860,
+            305,
+            170,
+            46
+          ],
+          "font_pt": 22,
+          "id": "fit-0-2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1425.0,
+            247.0,
+            116.5,
+            37.278
+          ],
+          "box": [
+            1425,
+            247,
+            170,
+            46
+          ],
+          "font_pt": 22,
+          "id": "shift-0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1045.0,
+            308.0,
+            523.5,
+            32.194
+          ],
+          "box": [
+            1045,
+            308,
+            575,
+            90
+          ],
+          "font_pt": 19,
+          "id": "outcome-0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            45.0,
+            420.0,
+            105.5,
+            44.056
+          ],
+          "box": [
+            45,
+            420,
+            190,
+            55
+          ],
+          "font_pt": 26,
+          "id": "subject-1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            275.0,
+            420.0,
+            104.0,
+            33.889
+          ],
+          "box": [
+            275,
+            420,
+            190,
+            48
+          ],
+          "font_pt": 20,
+          "id": "tool-1-0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            860.0,
+            417.0,
+            116.5,
+            37.278
+          ],
+          "box": [
+            860,
+            417,
+            170,
+            46
+          ],
+          "font_pt": 22,
+          "id": "fit-1-0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            275.0,
+            474.0,
+            101.5,
+            33.889
+          ],
+          "box": [
+            275,
+            474,
+            190,
+            48
+          ],
+          "font_pt": 20,
+          "id": "tool-1-1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            860.0,
+            471.0,
+            116.5,
+            37.278
+          ],
+          "box": [
+            860,
+            471,
+            170,
+            46
+          ],
+          "font_pt": 22,
+          "id": "fit-1-1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            275.0,
+            528.0,
+            115.008,
+            33.889
+          ],
+          "box": [
+            275,
+            528,
+            190,
+            48
+          ],
+          "font_pt": 20,
+          "id": "tool-1-2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            860.0,
+            525.0,
+            116.5,
+            37.278
+          ],
+          "box": [
+            860,
+            525,
+            170,
+            46
+          ],
+          "font_pt": 22,
+          "id": "fit-1-2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1425.0,
+            467.0,
+            116.5,
+            37.278
+          ],
+          "box": [
+            1425,
+            467,
+            170,
+            46
+          ],
+          "font_pt": 22,
+          "id": "shift-1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1045.0,
+            528.0,
+            475.414,
+            32.194
+          ],
+          "box": [
+            1045,
+            528,
+            575,
+            90
+          ],
+          "font_pt": 19,
+          "id": "outcome-1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            45.0,
+            627.0,
+            1120.875,
+            32.194
+          ],
+          "box": [
+            45,
+            627,
+            1574,
+            50
+          ],
+          "font_pt": 19,
+          "id": "scope",
+          "kind": "text"
+        }
+      ],
+      "mode": "case_record_plot",
+      "new_criterion_binding": null,
+      "new_execution": false,
+      "pixel_sha256": "60607a56225c69e2aef719aadd514b2d80988a1a246db7599079ecbeb6967e4a",
+      "scientific_source_commit": "f712398303dd4de02c00382bb55789d6c57a9361",
+      "selectors": [
+        "/run/fit_thresholds",
+        "/rows[pdb_id=7R2H|6Q01]/{perturbed,recovered}/numbers/d_*",
+        "/rows[pdb_id=7R2H|6Q01]/{perturbed,recovered}/shift_all_residue",
+        "/rows[pdb_id=7R2H|6Q01]/{recovery_success,status}",
+        "/rows[pdb_id=7R2H|6Q01]/recovered/{verdict,fit_degraded,flags,conflicts}"
+      ],
+      "sha256": "264e7134f686507154b1ddf46f2aee86e2dc245bf37fdfdf64f4ec41334e3901",
+      "sources": [
+        {
+          "bytes": 38367,
+          "commit": "f712398303dd4de02c00382bb55789d6c57a9361",
+          "path": "ref/research/data/negative_control_round4_recover.json",
+          "sha256": "dee4b3994c81ec2e5aecfe86569c36b720f8fd0a9c04581dc96585edb275afdf"
+        },
+        {
+          "bytes": 3741,
+          "commit": "f712398303dd4de02c00382bb55789d6c57a9361",
+          "path": "ref/research/negative_control_round4.md",
+          "sha256": "55ac6913d51b208f77f356ecd9252a02ae9247693932928884ebb200a715ed87"
+        },
+        {
+          "bytes": 19637,
+          "commit": "f712398303dd4de02c00382bb55789d6c57a9361",
+          "path": "scripts/bench_negative_control.py",
+          "sha256": "33632cca718be10e7923a3fbabb1b2b17f26676fdb8be5e1ea22d8664483eeaa"
+        },
+        {
+          "bytes": 17442,
+          "commit": "f712398303dd4de02c00382bb55789d6c57a9361",
+          "path": "scripts/bench_recover_leg.py",
+          "sha256": "b5686def212d890e4678d041dedce425a18f60a66128e1f958f88d3ccab3726f"
+        },
+        {
+          "bytes": 79507,
+          "commit": "f712398303dd4de02c00382bb55789d6c57a9361",
+          "path": "ref/thresholds_and_standards.md",
+          "sha256": "b1a78a4072f5fb8e69bd21859da28f7805e8467b8e8b8a90149abbc12fc260cc"
+        }
+      ],
+      "summary": {
+        "all_shared_ca_count_status": "not retained by unmasked_ca_shift return; do not borrow subset count",
+        "cases": {
+          "6Q01": {
+            "d_min_angstrom": 0.85,
+            "historical_recovery_success": false,
+            "pdb_id": "6Q01",
+            "round": 4,
+            "states": {
+              "perturbed": {
+                "all_shared_ca_count": null,
+                "conflicts": [
+                  "F-geom: cctbx worsening but REFMAC zBOND improved (-0.662) — flag stands down"
+                ],
+                "delta_rfree": {
+                  "Gemmi": 0.2761,
+                  "PHENIX": 0.2762,
+                  "REFMAC": 0.2341
+                },
+                "fit_degraded": true,
+                "flags": {
+                  "F-data": true,
+                  "F-geom": false,
+                  "F-protected": false,
+                  "F-shift": true
+                },
+                "historical_verdict": "DEGRADED",
+                "raw_all_shared_ca_rmsd_angstrom": 0.2417,
+                "raw_unmasked_ca_rmsd_angstrom": 0.2303,
+                "unmasked_subset_count": 98
+              },
+              "recovered": {
+                "all_shared_ca_count": null,
+                "conflicts": [],
+                "delta_rfree": {
+                  "Gemmi": 0.0351,
+                  "PHENIX": 0.0341,
+                  "REFMAC": 0.0239
+                },
+                "fit_degraded": true,
+                "flags": {
+                  "F-data": true,
+                  "F-geom": false,
+                  "F-protected": false,
+                  "F-shift": false
+                },
+                "historical_verdict": "FIT-DEGRADED",
+                "raw_all_shared_ca_rmsd_angstrom": 0.0462,
+                "raw_unmasked_ca_rmsd_angstrom": 0.0174,
+                "unmasked_subset_count": 98
+              }
+            },
+            "status": "completed"
+          },
+          "7R2H": {
+            "d_min_angstrom": 0.79,
+            "historical_recovery_success": true,
+            "pdb_id": "7R2H",
+            "round": 4,
+            "states": {
+              "perturbed": {
+                "all_shared_ca_count": null,
+                "conflicts": [],
+                "delta_rfree": {
+                  "Gemmi": 0.2863,
+                  "PHENIX": 0.2872,
+                  "REFMAC": 0.2766
+                },
+                "fit_degraded": true,
+                "flags": {
+                  "F-data": true,
+                  "F-geom": true,
+                  "F-protected": false,
+                  "F-shift": true
+                },
+                "historical_verdict": "DEGRADED",
+                "raw_all_shared_ca_rmsd_angstrom": 0.2769,
+                "raw_unmasked_ca_rmsd_angstrom": 0.2837,
+                "unmasked_subset_count": 114
+              },
+              "recovered": {
+                "all_shared_ca_count": null,
+                "conflicts": [],
+                "delta_rfree": {
+                  "Gemmi": 0.011,
+                  "PHENIX": 0.011,
+                  "REFMAC": 0.0119
+                },
+                "fit_degraded": false,
+                "flags": {
+                  "F-data": true,
+                  "F-geom": false,
+                  "F-protected": false,
+                  "F-shift": false
+                },
+                "historical_verdict": "not-degraded",
+                "raw_all_shared_ca_rmsd_angstrom": 0.0156,
+                "raw_unmasked_ca_rmsd_angstrom": 0.0154,
+                "unmasked_subset_count": 114
+              }
+            },
+            "status": "completed"
+          }
+        },
+        "coordinate_selection": "all shared C-alpha atoms; no superposition; state versus deposition",
+        "current_criterion_binding": null,
+        "delta_rfree_definition": "state minus deposited baseline, separately within each tool",
+        "delta_rfree_unit": "fraction",
+        "historical_criterion": "C1: all three channels above their own Round-4 threshold",
+        "historical_fit_thresholds": {
+          "d_gemmi": 0.0109,
+          "d_phenix": 0.0122,
+          "d_refmac": 0.0054
+        },
+        "new_quality_grade": false,
+        "refmac_convention": "historical BREF ISOT; retained convention-sensitive observation"
+      }
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1360
+      ],
+      "file": "figures/fig07.png",
+      "id": "fig07",
+      "layout_bounds": [
+        {
+          "actual_bounds_logical_px": [
+            45.0,
+            20.0,
+            713.5,
+            45.75
+          ],
+          "box": [
+            45,
+            20,
+            1574,
+            55
+          ],
+          "font_pt": 27,
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            45.0,
+            80.0,
+            1007.656,
+            33.889
+          ],
+          "box": [
+            45,
+            80,
+            1574,
+            52
+          ],
+          "font_pt": 20,
+          "id": "context",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            63.0,
+            168.0,
+            112.586,
+            38.972
+          ],
+          "box": [
+            63,
+            168,
+            244,
+            63
+          ],
+          "font_pt": 23,
+          "id": "stage-0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            63.0,
+            238.0,
+            159.539,
+            64.389
+          ],
+          "box": [
+            63,
+            238,
+            244,
+            68
+          ],
+          "font_pt": 19,
+          "id": "retained-0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            100.0,
+            312.0,
+            150.0,
+            47.444
+          ],
+          "box": [
+            100,
+            312,
+            205,
+            70
+          ],
+          "font_pt": 28,
+          "id": "fit-0",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            373.0,
+            168.0,
+            47.0,
+            38.972
+          ],
+          "box": [
+            373,
+            168,
+            244,
+            63
+          ],
+          "font_pt": 23,
+          "id": "stage-1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            373.0,
+            238.0,
+            192.352,
+            32.194
+          ],
+          "box": [
+            373,
+            238,
+            244,
+            68
+          ],
+          "font_pt": 19,
+          "id": "retained-1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            410.0,
+            312.0,
+            150.0,
+            47.444
+          ],
+          "box": [
+            410,
+            312,
+            205,
+            70
+          ],
+          "font_pt": 28,
+          "id": "fit-1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            683.0,
+            168.0,
+            47.0,
+            38.972
+          ],
+          "box": [
+            683,
+            168,
+            244,
+            63
+          ],
+          "font_pt": 23,
+          "id": "stage-2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            683.0,
+            238.0,
+            159.539,
+            64.389
+          ],
+          "box": [
+            683,
+            238,
+            244,
+            68
+          ],
+          "font_pt": 19,
+          "id": "retained-2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            720.0,
+            312.0,
+            150.0,
+            47.444
+          ],
+          "box": [
+            720,
+            312,
+            205,
+            70
+          ],
+          "font_pt": 28,
+          "id": "fit-2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            993.0,
+            168.0,
+            47.0,
+            38.972
+          ],
+          "box": [
+            993,
+            168,
+            244,
+            63
+          ],
+          "font_pt": 23,
+          "id": "stage-3",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            993.0,
+            238.0,
+            159.539,
+            64.389
+          ],
+          "box": [
+            993,
+            238,
+            244,
+            68
+          ],
+          "font_pt": 19,
+          "id": "retained-3",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1030.0,
+            312.0,
+            150.0,
+            47.444
+          ],
+          "box": [
+            1030,
+            312,
+            205,
+            70
+          ],
+          "font_pt": 28,
+          "id": "fit-3",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1303.0,
+            168.0,
+            239.5,
+            38.972
+          ],
+          "box": [
+            1303,
+            168,
+            298,
+            65
+          ],
+          "font_pt": 23,
+          "id": "r7-title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1303.0,
+            238.0,
+            272.508,
+            101.667
+          ],
+          "box": [
+            1303,
+            238,
+            298,
+            110
+          ],
+          "font_pt": 20,
+          "id": "r7-absence",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1303.0,
+            351.0,
+            204.5,
+            30.5
+          ],
+          "box": [
+            1303,
+            351,
+            298,
+            44
+          ],
+          "font_pt": 18,
+          "id": "r7-unplotted",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            45.0,
+            422.0,
+            768.914,
+            40.667
+          ],
+          "box": [
+            45,
+            422,
+            1574,
+            55
+          ],
+          "font_pt": 24,
+          "id": "pair-title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            45.0,
+            490.0,
+            373.938,
+            116.917
+          ],
+          "box": [
+            45,
+            490,
+            720,
+            165
+          ],
+          "font_pt": 23,
+          "id": "rmsd",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            850.0,
+            490.0,
+            566.734,
+            116.917
+          ],
+          "box": [
+            850,
+            490,
+            760,
+            165
+          ],
+          "font_pt": 23,
+          "id": "inventory",
+          "kind": "text"
+        }
+      ],
+      "mode": "case_record_plot",
+      "new_criterion_binding": null,
+      "new_execution": false,
+      "pixel_sha256": "169033cb16970f2e793bce54d1eac812c74220d37fb9a084aa736d24fa941595",
+      "scientific_source_commit": "f712398303dd4de02c00382bb55789d6c57a9361",
+      "selectors": [
+        "/case_study_1sar/provenance/{starting_model,packaged_final_model}",
+        "/case_study_1sar/change_relative_to_input/coordinate_and_b_factor_changes/shared_ca_atoms",
+        "/case_study_1sar/change_relative_to_input/model_composition_and_experimental_fit_trajectory/r_factor_trajectory_across_retained_eval_and_logs"
+      ],
+      "sha256": "628ea31c61eacdb24ce815fa64dedabc6a834950f986cee35d309d0242411036",
+      "sources": [
+        {
+          "bytes": 201939,
+          "commit": "f712398303dd4de02c00382bb55789d6c57a9361",
+          "path": "ref/research/data/refinement_assessment_1sar_and_controls_2026-10-18.json",
+          "sha256": "db100e926bfcf6331c303087846c4d51117a4411c6afdf58877aada5dbf14245"
+        },
+        {
+          "bytes": 12896,
+          "commit": "f712398303dd4de02c00382bb55789d6c57a9361",
+          "path": "ref/research/refinement_assessment_source_corrections_2026-11-09.md",
+          "sha256": "23f67bf1cc008297a51c834f09f3831af74dabdf88c3fcd75e4470dac9c367ce"
+        }
+      ],
+      "summary": {
+        "archive": {
+          "path": "data/coscientists/openscientist/cdba2c07-daff-4f60-ae96-12452b3a5fbb_artifacts.zip",
+          "sha256": "9fc5352284b7ffa7763c633a3eb4d3d0db96b8c25a1be9bcea361722d2c53054"
+        },
+        "ca": {
+          "comparison": "actual START versus packaged R4; shared C-alpha",
+          "kabsch_superposed_rmsd_angstrom": 0.4191,
+          "matched_atom_count": 192,
+          "raw_rmsd_angstrom": 0.4229
+        },
+        "independently_remeasured_rfree_trajectory": false,
+        "new_quality_grade": false,
+        "packaged_final_stage": "R4",
+        "r4_sha256": "8cbc1650f8be5a3833f98833fa514ec7d490c2c3bb9aa930413abac05e2a510b",
+        "r7": {
+          "coordinates_retained_in_archive": false,
+          "evidence_kind": "log/report claim only; omitted from measured-coordinate series",
+          "plotted_rfree": null
+        },
+        "rfree_evidence_kind": "historical PHENIX reports; original raw output/effective selection incomplete",
+        "stages": [
+          {
+            "archive_member": "data/1sar.pdb",
+            "historical_phenix_rfree": 0.3956,
+            "source_measurement_refs": "EVAL_1sar_cdba2c07_2026-09-23_M_round0_rwork / M_round0_rfree",
+            "stage": "START"
+          },
+          {
+            "archive_member": "data/1sar_final.pdb",
+            "historical_phenix_rfree": 0.2116,
+            "source_measurement_refs": "EVAL_1sar_cdba2c07_2026-09-07_M_001 / M_002 (data/1sar_final.pdb)",
+            "stage": "R4"
+          },
+          {
+            "archive_member": "data/1sar_round5.pdb",
+            "historical_phenix_rfree": 0.2104,
+            "source_measurement_refs": "EVAL_1sar_cdba2c07_2026-09-23_M_round5_rwork / M_round5_rfree",
+            "stage": "R5"
+          },
+          {
+            "archive_member": "data/1sar_round6.pdb",
+            "historical_phenix_rfree": 0.2068,
+            "source_measurement_refs": "EVAL_1sar_cdba2c07_2026-09-23_M_round6_rwork / M_round6_rfree",
+            "stage": "R6"
+          }
+        ],
+        "start_sha256": "6b34c5d0dec6647df20eae9021ff7d511d6dedc03b4349c0b634d8e5b1f869e4",
+        "subject": "1SAR",
+        "water_inventory": {
+          "r4": 146,
+          "start": 0,
+          "unit": "HOH oxygen atoms in retained coordinates"
+        }
+      }
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1360
+      ],
+      "file": "figures/fig08.png",
+      "id": "fig08",
+      "layout_bounds": [
+        {
+          "actual_bounds_logical_px": [
+            45.0,
+            22.0,
+            934.07,
+            44.056
+          ],
+          "box": [
+            45,
+            22,
+            1574,
+            57
+          ],
+          "font_pt": 26,
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            45.0,
+            79.0,
+            961.656,
+            30.5
+          ],
+          "box": [
+            45,
+            79,
+            1574,
+            45
+          ],
+          "font_pt": 18,
+          "id": "selection",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            835.0,
+            124.0,
+            365.5,
+            30.5
+          ],
+          "box": [
+            835,
+            124,
+            410,
+            67
+          ],
+          "font_pt": 18,
+          "id": "standalone",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1273.0,
+            124.0,
+            320.0,
+            30.5
+          ],
+          "box": [
+            1273,
+            124,
+            350,
+            67
+          ],
+          "font_pt": 18,
+          "id": "phenix",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            55.0,
+            191.0,
+            452.906,
+            32.194
+          ],
+          "box": [
+            55,
+            191,
+            730,
+            55
+          ],
+          "font_pt": 19,
+          "id": "row0-label",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            860.0,
+            191.0,
+            212.5,
+            35.583
+          ],
+          "box": [
+            860,
+            191,
+            300,
+            55
+          ],
+          "font_pt": 21,
+          "id": "row0-standalone",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1300.0,
+            191.0,
+            212.5,
+            35.583
+          ],
+          "box": [
+            1300,
+            191,
+            300,
+            55
+          ],
+          "font_pt": 21,
+          "id": "row0-phenix",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            55.0,
+            246.0,
+            389.023,
+            32.194
+          ],
+          "box": [
+            55,
+            246,
+            730,
+            55
+          ],
+          "font_pt": 19,
+          "id": "row1-label",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            860.0,
+            246.0,
+            212.5,
+            35.583
+          ],
+          "box": [
+            860,
+            246,
+            300,
+            55
+          ],
+          "font_pt": 21,
+          "id": "row1-standalone",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1300.0,
+            246.0,
+            212.5,
+            35.583
+          ],
+          "box": [
+            1300,
+            246,
+            300,
+            55
+          ],
+          "font_pt": 21,
+          "id": "row1-phenix",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            55.0,
+            301.0,
+            320.039,
+            32.194
+          ],
+          "box": [
+            55,
+            301,
+            730,
+            55
+          ],
+          "font_pt": 19,
+          "id": "row2-label",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            860.0,
+            301.0,
+            20.0,
+            35.583
+          ],
+          "box": [
+            860,
+            301,
+            300,
+            55
+          ],
+          "font_pt": 21,
+          "id": "row2-standalone",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1300.0,
+            301.0,
+            20.0,
+            35.583
+          ],
+          "box": [
+            1300,
+            301,
+            300,
+            55
+          ],
+          "font_pt": 21,
+          "id": "row2-phenix",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            55.0,
+            356.0,
+            434.922,
+            32.194
+          ],
+          "box": [
+            55,
+            356,
+            730,
+            55
+          ],
+          "font_pt": 19,
+          "id": "row3-label",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            860.0,
+            356.0,
+            91.0,
+            35.583
+          ],
+          "box": [
+            860,
+            356,
+            300,
+            55
+          ],
+          "font_pt": 21,
+          "id": "row3-standalone",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1300.0,
+            356.0,
+            91.0,
+            35.583
+          ],
+          "box": [
+            1300,
+            356,
+            300,
+            55
+          ],
+          "font_pt": 21,
+          "id": "row3-phenix",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            55.0,
+            411.0,
+            350.5,
+            32.194
+          ],
+          "box": [
+            55,
+            411,
+            730,
+            55
+          ],
+          "font_pt": 19,
+          "id": "row4-label",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            860.0,
+            411.0,
+            40.0,
+            35.583
+          ],
+          "box": [
+            860,
+            411,
+            300,
+            55
+          ],
+          "font_pt": 21,
+          "id": "row4-standalone",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1300.0,
+            411.0,
+            40.0,
+            35.583
+          ],
+          "box": [
+            1300,
+            411,
+            300,
+            55
+          ],
+          "font_pt": 21,
+          "id": "row4-phenix",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            55.0,
+            466.0,
+            468.422,
+            32.194
+          ],
+          "box": [
+            55,
+            466,
+            730,
+            55
+          ],
+          "font_pt": 19,
+          "id": "row5-label",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            860.0,
+            466.0,
+            151.0,
+            35.583
+          ],
+          "box": [
+            860,
+            466,
+            300,
+            55
+          ],
+          "font_pt": 21,
+          "id": "row5-standalone",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1300.0,
+            466.0,
+            151.0,
+            35.583
+          ],
+          "box": [
+            1300,
+            466,
+            300,
+            55
+          ],
+          "font_pt": 21,
+          "id": "row5-phenix",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            45.0,
+            543.0,
+            1336.422,
+            30.5
+          ],
+          "box": [
+            45,
+            543,
+            1574,
+            43
+          ],
+          "font_pt": 18,
+          "id": "caveat1",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            45.0,
+            586.0,
+            1404.031,
+            30.5
+          ],
+          "box": [
+            45,
+            586,
+            1574,
+            46
+          ],
+          "font_pt": 18,
+          "id": "caveat2",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            45.0,
+            632.0,
+            1189.602,
+            30.5
+          ],
+          "box": [
+            45,
+            632,
+            1574,
+            48
+          ],
+          "font_pt": 18,
+          "id": "source",
+          "kind": "text"
+        }
+      ],
+      "mode": "retained_record_plot",
+      "pixel_sha256": "608d7bfd5e1e3c6e7fad0a31d6e0c10434ec3fe75904267955c97a1132b04823",
+      "selectors": [
+        "standalone|phenix/prepared_atoms",
+        "prepared_hydrogen_keys",
+        "prepared_source_keys",
+        "prepared_target_keys",
+        "denominator_count",
+        "clash_pair_count",
+        "clashscore",
+        "generated_target_nodes"
+      ],
+      "sha256": "c11f0fe31e284bfb3453dc3d804ede6482e454f0a3a79a8c8c66f8b9ef46b8c5",
+      "sources": [
+        {
+          "bytes": 66955236,
+          "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178",
+          "path": "data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt04/populations.json",
+          "sha256": "aecce2e6853c52228c67aa217f55381ecf6c4e0112bb4a14defd1a35f22755b2"
+        },
+        {
+          "bytes": 574,
+          "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178",
+          "path": "data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt04/comparison.json",
+          "sha256": "60632134f5413cd3de03ca3e6e6866227055d63e11669b3ea2f5182ff08ad5b8"
+        },
+        {
+          "bytes": 33709,
+          "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178",
+          "path": "data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt04/manifest.json",
+          "sha256": "ef54a865cc9671ca21c64189111a9b4e05ed2a4e6814c2210e40ea37c8251979"
+        }
+      ],
+      "summary": {
+        "comparison": {
+          "causal_decomposition_established": false,
+          "equal_dimensions": {
+            "contact_definition": false,
+            "denominator_keys": true,
+            "prepared_hydrogen_keys": true,
+            "prepared_input": false,
+            "prepared_source_keys": false,
+            "prepared_target_keys": false
+          },
+          "hydrogen_coordinates_equal": false,
+          "records": [
+            "d19abd7269d60b2a22925851e6442edc73bd43c6dd65fcf3fec39acf6063627f",
+            "6e381d5bf33f8ea692b0867d7a6a8cd9fb9b44b7898e6f4edd9f920384ef5c6e"
+          ],
+          "scientific_comparison_admitted": false,
+          "status": "separate_population_dimensions_reported"
+        },
+        "independent_oracle": false,
+        "methods": {
+          "phenix": {
+            "clashscore_per_1000": 32.59361997226075,
+            "denominator": 2884,
+            "denominator_semantics": "native count-selected source population",
+            "generated_target_nodes": 0,
+            "prepared_atom_records": 2884,
+            "prepared_hydrogen_keys": 1386,
+            "record_sha256": "6e381d5bf33f8ea692b0867d7a6a8cd9fb9b44b7898e6f4edd9f920384ef5c6e",
+            "selected_source_keys": 2884,
+            "selected_target_keys": 2884,
+            "serious_label_pairs": 94
+          },
+          "standalone": {
+            "clashscore_per_1000": 32.246879334257976,
+            "denominator": 2884,
+            "denominator_semantics": "all prepared ATOM/HETATM except literal HOH; occupancy unfiltered",
+            "generated_target_nodes": 0,
+            "prepared_atom_records": 2884,
+            "prepared_hydrogen_keys": 1386,
+            "record_sha256": "d19abd7269d60b2a22925851e6442edc73bd43c6dd65fcf3fec39acf6063627f",
+            "selected_source_keys": 2882,
+            "selected_target_keys": 2882,
+            "serious_label_pairs": 93
+          }
+        },
+        "n_models": 1,
+        "scientific_holds": {
+          "actual_outcomes": [],
+          "development_frozen": false,
+          "execution_authorized": false,
+          "frozen_result_free": false,
+          "held_out_enrolled": false,
+          "outcomes_included": false,
+          "pass_criterion_bindings": [],
+          "refmac_followup": "held",
+          "selected_identifier": null
+        },
+        "subject": "archived_1sar_START"
+      }
+    },
+    {
+      "dimensions_px": [
+        3328,
+        1360
+      ],
+      "file": "figures/fig09.png",
+      "id": "fig09",
+      "layout_bounds": [
+        {
+          "actual_bounds_logical_px": [
+            45.0,
+            22.0,
+            1109.367,
+            44.056
+          ],
+          "box": [
+            45,
+            22,
+            1574,
+            58
+          ],
+          "font_pt": 26,
+          "id": "title",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            45.0,
+            80.0,
+            1079.914,
+            30.5
+          ],
+          "box": [
+            45,
+            80,
+            1574,
+            45
+          ],
+          "font_pt": 18,
+          "id": "selection",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            91.0,
+            125.0,
+            194.0,
+            32.194
+          ],
+          "box": [
+            91,
+            125,
+            310,
+            77
+          ],
+          "font_pt": 19,
+          "id": "legend-heavy",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            470.0,
+            125.0,
+            178.922,
+            32.194
+          ],
+          "box": [
+            470,
+            125,
+            320,
+            77
+          ],
+          "font_pt": 19,
+          "id": "legend-h",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            820.0,
+            125.0,
+            556.375,
+            30.5
+          ],
+          "box": [
+            820,
+            125,
+            810,
+            77
+          ],
+          "font_pt": 18,
+          "id": "legend-unit",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            45.0,
+            211.0,
+            283.5,
+            35.583
+          ],
+          "box": [
+            45,
+            211,
+            430,
+            72
+          ],
+          "font_pt": 21,
+          "id": "row0-label",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            540.0,
+            210.0,
+            95.5,
+            37.278
+          ],
+          "box": [
+            540,
+            210,
+            527.7265238879737,
+            48
+          ],
+          "font_pt": 22,
+          "id": "row0-heavy",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1112.727,
+            211.0,
+            80.5,
+            33.889
+          ],
+          "box": [
+            1112.7265238879736,
+            211,
+            330,
+            47
+          ],
+          "font_pt": 20,
+          "id": "row0-h",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            45.0,
+            292.0,
+            328.5,
+            35.583
+          ],
+          "box": [
+            45,
+            292,
+            430,
+            72
+          ],
+          "font_pt": 21,
+          "id": "row1-label",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            540.0,
+            291.0,
+            95.5,
+            37.278
+          ],
+          "box": [
+            540,
+            291,
+            527.7265238879737,
+            48
+          ],
+          "font_pt": 22,
+          "id": "row1-heavy",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1107.727,
+            291.0,
+            95.5,
+            37.278
+          ],
+          "box": [
+            1107.7265238879736,
+            291,
+            442.2734761120264,
+            48
+          ],
+          "font_pt": 22,
+          "id": "row1-h",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            45.0,
+            373.0,
+            283.5,
+            35.583
+          ],
+          "box": [
+            45,
+            373,
+            430,
+            72
+          ],
+          "font_pt": 21,
+          "id": "row2-label",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            540.0,
+            372.0,
+            95.5,
+            37.278
+          ],
+          "box": [
+            540,
+            372,
+            527.7265238879737,
+            48
+          ],
+          "font_pt": 22,
+          "id": "row2-heavy",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1112.727,
+            373.0,
+            80.5,
+            33.889
+          ],
+          "box": [
+            1112.7265238879736,
+            373,
+            330,
+            47
+          ],
+          "font_pt": 20,
+          "id": "row2-h",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            45.0,
+            454.0,
+            328.5,
+            35.583
+          ],
+          "box": [
+            45,
+            454,
+            430,
+            72
+          ],
+          "font_pt": 21,
+          "id": "row3-label",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            540.0,
+            453.0,
+            95.5,
+            37.278
+          ],
+          "box": [
+            540,
+            453,
+            527.7265238879737,
+            48
+          ],
+          "font_pt": 22,
+          "id": "row3-heavy",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            1107.727,
+            453.0,
+            95.5,
+            37.278
+          ],
+          "box": [
+            1107.7265238879736,
+            453,
+            442.2734761120264,
+            48
+          ],
+          "font_pt": 22,
+          "id": "row3-h",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            45.0,
+            548.0,
+            1289.648,
+            32.194
+          ],
+          "box": [
+            45,
+            548,
+            1574,
+            49
+          ],
+          "font_pt": 19,
+          "id": "caveat",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            45.0,
+            597.0,
+            1175.211,
+            30.5
+          ],
+          "box": [
+            45,
+            597,
+            1574,
+            44
+          ],
+          "font_pt": 18,
+          "id": "policy",
+          "kind": "text"
+        },
+        {
+          "actual_bounds_logical_px": [
+            45.0,
+            641.0,
+            1184.875,
+            30.5
+          ],
+          "box": [
+            45,
+            641,
+            1574,
+            39
+          ],
+          "font_pt": 18,
+          "id": "source",
+          "kind": "text"
+        }
+      ],
+      "mode": "retained_record_plot",
+      "pixel_sha256": "c0a731d9830d93d5a8670f375a96b008e43458461a9beb5438634d40883f9acb",
+      "selectors": [
+        "attempts[*]/pdb/{heavy,H,D}",
+        "attempts[*]/mmcif/{heavy,H,D,atom_site_rows}",
+        "internal_active_scatterer_population_proven",
+        "attempts[*]/scientific_admission"
+      ],
+      "sha256": "1236484505d74ccce647529153f58f351e2723b9f100c51be05d6c05a3df56c3",
+      "sources": [
+        {
+          "bytes": 2885,
+          "commit": "638682d7ce0ffba622a2ebf2bf8f7639fa9d2178",
+          "path": "data/coscientists/openscientist/slides_2026-12-05_1sar_hydrogen_disclosure/evidence.json",
+          "sha256": "b8ea899e0afa13d40742ebb2a75940f7cba2bc6521802a4f0f77bc4c4a69ef4f"
+        }
+      ],
+      "summary": {
+        "internal_active_scatterer_population_proven": false,
+        "n_attempts": 2,
+        "policy": {
+          "decision": "keep_defaults_disclose",
+          "make_hout": "MAKE HOUT No",
+          "make_hydr": "MAKE HYDR All",
+          "path": "ref/research/1sar_rerun_2026_11_07_hydrogen_policy.json",
+          "sha256": "3b0cf35c7cd12465527306c4f6691f02980da337a5953ab30293f455494be13f"
+        },
+        "rows": [
+          {
+            "D": 0,
+            "H": 0,
+            "attempt": "attempt03",
+            "format": "pdb",
+            "heavy": 1641,
+            "path": "data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt03/refmac/refmac/refmac_xyzout.pdb",
+            "producer": "installed_ccp4_refmac5_5.8.0431",
+            "sha256": "7b8b33b6b05baf4069a4130526043b5b3e85ff9e982f99ff541f06891378af34",
+            "total": 1641
+          },
+          {
+            "D": 0,
+            "H": 1394,
+            "attempt": "attempt03",
+            "format": "mmcif",
+            "heavy": 1641,
+            "path": "data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt03/refmac/refmac/refmac_xyzout.mmcif",
+            "producer": "installed_ccp4_refmac5_5.8.0431",
+            "sha256": "61e107999e5e35b5c31c70ce079fe0ad1b9b63201363207d3558b74e1024344f",
+            "total": 3035
+          },
+          {
+            "D": 0,
+            "H": 0,
+            "attempt": "attempt04",
+            "format": "pdb",
+            "heavy": 1641,
+            "path": "data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt04/refmac/refmac_xyzout.pdb",
+            "producer": "refmac_5_8_0431_instrumented_attempt4_v1",
+            "sha256": "1c495e84880beb4b85bebd9f33095c4fed519a3cfaed9d8f76427f7784111ee6",
+            "total": 1641
+          },
+          {
+            "D": 0,
+            "H": 1394,
+            "attempt": "attempt04",
+            "format": "mmcif",
+            "heavy": 1641,
+            "path": "data/coscientists/openscientist/retained_1sar_pr1007_R4_rfactors_attempt04/refmac/refmac_xyzout.mmcif",
+            "producer": "refmac_5_8_0431_instrumented_attempt4_v1",
+            "sha256": "61e107999e5e35b5c31c70ce079fe0ad1b9b63201363207d3558b74e1024344f",
+            "total": 3035
+          }
+        ],
+        "scientific_admission": false,
+        "subject": "1SAR R4"
+      }
+    }
+  ],
+  "palette": {
+    "Gemmi": {
+      "color": "#E69F00",
+      "marker": "D"
+    },
+    "PHENIX": {
+      "color": "#0072B2",
+      "marker": "o"
+    },
+    "REFMAC": {
+      "color": "#009E73",
+      "marker": "^"
+    },
+    "Standalone Reduce/Probe": {
+      "color": "#1a1a2e",
+      "marker": "s"
+    },
+    "wwPDB": {
+      "color": "#CC79A7",
+      "marker": "s"
+    }
+  },
+  "schema": "protstruct_case_deck_rendered_figures_v1",
+  "source_commit": "f712398303dd4de02c00382bb55789d6c57a9361"
+}

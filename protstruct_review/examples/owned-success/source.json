@@ -1,0 +1,62 @@
+{
+  "schema_version": "1",
+  "synthetic": true,
+  "job_id": "owned-success",
+  "job_kind": "refinement",
+  "program": "owned.synthetic_job",
+  "state": "complete",
+  "input_models": [
+    {
+      "path": "start.pdb",
+      "sha256": "ef000bd9ecd45f8a0bbbf120c39cfc48a5ae045318c7542a12d2ad172a29d1e8",
+      "bytes": 490,
+      "subject_ref": "pdb:sha256:ef000bd9ecd45f8a0bbbf120c39cfc48a5ae045318c7542a12d2ad172a29d1e8",
+      "role": "input"
+    }
+  ],
+  "output_models": [
+    {
+      "path": "final.pdb",
+      "sha256": "7e4fba077cc471c6887af4563f66421a168e9aba4b5d8c9ae2142a00fdf99bce",
+      "bytes": 571,
+      "subject_ref": "pdb:sha256:7e4fba077cc471c6887af4563f66421a168e9aba4b5d8c9ae2142a00fdf99bce",
+      "role": "final"
+    }
+  ],
+  "datasets": [
+    {
+      "path": "synthetic-data.txt",
+      "sha256": "d1dd0645d927f15122a2b269c22d1709b9260f2d40f48f1faebfe94f406a2743",
+      "bytes": 61,
+      "subject_ref": "data:sha256:d1dd0645d927f15122a2b269c22d1709b9260f2d40f48f1faebfe94f406a2743",
+      "role": "input_data"
+    }
+  ],
+  "command": {
+    "recorded_argv": [
+      "owned_fixture_not_executed",
+      "start.pdb",
+      "final.pdb",
+      "synthetic-data.txt"
+    ],
+    "executed": false
+  },
+  "tool": {
+    "reported_version": "owned_fixture_v1",
+    "identity_scope": "owned_synthetic_no_execution"
+  },
+  "reported_results": [
+    {
+      "name": "fabricated_score",
+      "value": 999,
+      "unit": "arbitrary_fixture_units",
+      "subject_ref": "pdb:sha256:7e4fba077cc471c6887af4563f66421a168e9aba4b5d8c9ae2142a00fdf99bce",
+      "evidence": {
+        "path": "reported.json",
+        "sha256": "fd8cf7e29f269c461c3c9f049b0a89ab935c04b2b8adeaafd7eadbd75a6ffbd3",
+        "bytes": 294
+      }
+    }
+  ],
+  "failure": null
+}

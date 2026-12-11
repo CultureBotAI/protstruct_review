@@ -4,6 +4,13 @@ Quality-assessment harness for agent-refined or generated protein structures. It
 cross-tool measurements, applies independent-oracle checks, and emits LinkML-validated evaluation
 and Quality Data Sheet records.
 
+The [installable informational beta](ref/installable_beta.md) provides PDB-pair
+reports, explicit retained-job reports, offline replay of supported external T05
+evidence, and optional read-only MCP on Python 3.11–3.12. Install a versioned
+wheel or source archive from the scoped GitHub prerelease; no PyPI publication
+is claimed. The beta ships complete owned synthetic examples. EVAL/QDS authoring
+and the full scientific validation harness remain checkout workflows.
+
 Start with [the first-use guide](ref/first_use.md) to reproduce the retained 1SAR assessment,
 replay the START T05 diagnostic offline, follow a complete current EVAL → QDS example, or
 compare your own supported PDB pair. These routes produce informational evidence without

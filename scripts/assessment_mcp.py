@@ -15,7 +15,10 @@ from pathlib import Path
 import re
 from typing import Any
 
-from retained_phenix_job import JobEvidenceError, report_retained_job
+if __package__:
+    from .retained_phenix_job import JobEvidenceError, report_retained_job
+else:
+    from retained_phenix_job import JobEvidenceError, report_retained_job
 
 
 SDK_VERSION = "2.3.0"
@@ -50,13 +53,13 @@ def create_server(job_descriptors: Mapping[str, str | Path]) -> Any:
     """Create one read-only tool over a copied launch allowlist, with no HTTP mode."""
     if importlib.util.find_spec("mcp") is None:
         raise AgentConfigurationError(
-            "MCP SDK missing: run uv sync --locked --extra benchmark --extra agent"
+            "MCP SDK missing: install the exact beta artifact with its [agent] extra; in a checkout run uv sync --locked --extra benchmark --extra agent"
         )
     try:
         installed_version = importlib.metadata.version("mcp")
     except importlib.metadata.PackageNotFoundError as error:
         raise AgentConfigurationError(
-            "MCP SDK metadata missing: run uv sync --locked --extra benchmark --extra agent"
+            "MCP SDK metadata missing: install the exact beta artifact with its [agent] extra; in a checkout run uv sync --locked --extra benchmark --extra agent"
         ) from error
     if installed_version != SDK_VERSION:
         raise AgentConfigurationError(f"This interface requires mcp=={SDK_VERSION}")

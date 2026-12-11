@@ -5,6 +5,18 @@ and grants no additional rights. The root `LICENSE` (BSD-3-Clause, code) and `LI
 (CC-BY-4.0, documentation/schema/authored records) cover repository-owned content only; nothing
 listed in this file is licensed by them.
 
+## Informational beta distribution
+
+The beta wheel and source archive ship repository-owned Python code and the
+complete owned synthetic pair and job fixtures under `protstruct_review/examples/`.
+They do not ship deposited coordinate/reflection data, upstream agent archives,
+PHENIX/CCP4 binaries or licensed sources, restraint dictionaries, Probe source,
+the local documentation mirror, or retained native scientific evidence.
+Optional replay requires the user to supply a complete supported evidence bundle
+whose manifest digest is checked; the supplied files retain their original
+provenance and terms. Dependencies such as NumPy, Pydantic, PyYAML and the optional
+MCP SDK retain their respective licenses and are installed separately.
+
 ## PHENIX documentation
 
 No PHENIX documentation mirror is included in the repository. `ref/download_phenix_docs.sh` can

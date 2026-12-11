@@ -8,7 +8,7 @@
   },
   "common_sources_reference": {
     "path": "scripts/adhoc/source_history/2026_12_06_t05_failed_attempts01_02.index.json",
-    "sha256": "15ac694dbb215760a6b66513831100added40c47a422617c33e7a5f72c138669",
+    "sha256": "df4bdb50481a7ab175ebb518c1c50fb8402fe834936d936d62d93a95282c9dce",
     "json_pointer": "/common_sources",
     "expected_entry_count": 8
   },

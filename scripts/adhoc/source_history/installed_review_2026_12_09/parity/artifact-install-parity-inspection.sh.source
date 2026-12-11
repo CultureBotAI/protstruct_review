@@ -1,0 +1,54 @@
+python3 -I -B - <<'PY'
+import email
+import hashlib
+import json
+from pathlib import Path
+import re
+import tarfile
+import zipfile
+
+repo = Path('/Users/marcin/Documents/VIMSS/ontology/protstruct_review')
+candidate = repo / '.orchestration/evidence/8385-three-milestone-execution/integration-installed01'
+external = Path('/Users/marcin/agent-work/protstruct_review')
+wheel = candidate / 'dist/protstruct_review-0.1.0b1-py3-none-any.whl'
+sdist = candidate / 'dist/protstruct_review-0.1.0b1.tar.gz'
+rebuilt = external / 'refinement-8425-sdist01/rebuilt-dist/protstruct_review-0.1.0b1-py3-none-any.whl'
+inventory = json.loads((candidate / 'artifact-checks/archive-inventory.json').read_text())
+summary = {'wheel_rebuild_byte_equal': wheel.read_bytes() == rebuilt.read_bytes()}
+with zipfile.ZipFile(wheel) as archive:
+    names = archive.namelist()
+    summary['wheel_inventory_exact'] = names == inventory[wheel.name]
+    payload = {name: archive.read(name) for name in names if name.startswith('protstruct_review/') and not name.endswith('/')}
+    summary['wheel_package_file_count'] = len(payload)
+    installs = {}
+    for label, version, packages in (
+        ('installed', '3.12', 'agent-packages.json'),
+        ('sdist', '3.12', 'base-packages.json'),
+        ('py311', '3.11', 'base-packages.json'),
+    ):
+        root = external / ('refinement-8425-' + label + '01')
+        site = root / ('environment/lib/python' + version + '/site-packages')
+        mismatches = [name for name, content in payload.items() if (site / name).read_bytes() != content]
+        normalize = lambda name: re.sub(r'[-_.]+', '-', name.lower())
+        observed = {}
+        for metadata in site.glob('*.dist-info/METADATA'):
+            headers = email.message_from_bytes(metadata.read_bytes())
+            observed[normalize(headers['Name'])] = headers['Version']
+        retained = {normalize(row['name']): row['version'] for row in json.loads((root / packages).read_text())}
+        installs[label] = {
+            'wheel_package_mismatches': mismatches,
+            'retained_inventory': packages,
+            'inventory_matches_current_metadata': observed == retained,
+            'distribution_count': len(observed),
+            'mcp': observed.get('mcp'),
+            'gemmi': observed.get('gemmi'),
+            'biotite': observed.get('biotite'),
+        }
+    summary['installs'] = installs
+with tarfile.open(sdist, 'r:gz') as archive:
+    names = archive.getnames()
+    summary['sdist_inventory_exact'] = names == inventory[sdist.name]
+    helper = archive.extractfile('protstruct_review-0.1.0b1/scripts/adhoc/refinement_package_smoke_2026_12_08.py').read()
+    summary['sdist_helper_sha256'] = hashlib.sha256(helper).hexdigest()
+print(json.dumps(summary, indent=2, sort_keys=True))
+PY

@@ -17,8 +17,14 @@ import re
 import struct
 from typing import Any
 
-import onesar_t05_population as v1
-from onesar_probe_observer import parse_observer_trace
+if __package__:
+    from . import onesar_t05_population as v1
+else:
+    import onesar_t05_population as v1
+if __package__:
+    from .onesar_probe_observer import parse_observer_trace
+else:
+    from onesar_probe_observer import parse_observer_trace
 
 
 SCHEMA = "protstruct_onesar_t05_native_population_v1"

@@ -1,0 +1,9 @@
+# Task 8427 parity inspection: retrospective source preservation
+
+`artifact-install-parity-inspection.sh.source` preserves the exact shell command passed to the execution tool for the one new inline Python inspection used by the Task 8427 parity/installation subreview. It includes the `python3 -I -B` invocation and heredoc verbatim; it is an evidence file, not a new runner. The file has no trailing newline after the closing `PY`, matching the original command string.
+
+This source is being saved after the original execution, at PRIMARY's request. It has not been rerun during preservation. The reported results come from the original tool output: canonical and rebuilt wheel bytes were equal; both retained archive inventories matched; all 41 package payload files matched the canonical wheel in each of three installed environments; current distribution metadata matched the retained inventories (31 SDK distributions and eight in each remaining base environment); and the embedded sdist helper had the expected digest.
+
+The original source is recoverable verbatim from the visible execution-tool call, so no source-body reconstruction or omitted exploratory/failing custom snippet is known. Other inspection commands used existing tools (`cat`, `nl`, `rg`, and `shasum`) to read retained evidence and verify its pins. No other new inline result-producing Python or shell program was executed by this subreview. No product source was imported or executed.
+
+The preservation time and source digest do not establish that these bytes were retained or hashed at the original runtime. The original tool invocation/output and parent review messages supply the recorded sequence; this file is retrospective provenance, not independent runtime attestation. Only this source file is hashed during this preservation step; no original inspection or check is repeated.

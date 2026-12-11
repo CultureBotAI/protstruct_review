@@ -30,15 +30,15 @@
     },
     {
       "logical_path": "scripts/onesar_probe_observer.py",
-      "retained_path": "scripts/onesar_probe_observer.py",
+      "retained_path": "scripts/adhoc/source_history/t05_common_2026_12_06/scripts/onesar_probe_observer.py.source",
       "sha256": "070003e008a24d825326006ff6adaec14116bbeb9f336a4949612fd6bfb0c4a6",
-      "retention": "identical_repository_file"
+      "retention": "shared_nonexecuted_exact_source_archive"
     },
     {
       "logical_path": "scripts/onesar_t05_native_population.py",
-      "retained_path": "scripts/onesar_t05_native_population.py",
+      "retained_path": "scripts/adhoc/source_history/t05_common_2026_12_06/scripts/onesar_t05_native_population.py.source",
       "sha256": "5605a1294a769114cb87b0c4abf7ce62bce5849cd0ea0a0b3d3c128570313d54",
-      "retention": "identical_repository_file"
+      "retention": "shared_nonexecuted_exact_source_archive"
     },
     {
       "logical_path": "scripts/onesar_t05_population.py",

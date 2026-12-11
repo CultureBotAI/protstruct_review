@@ -1,0 +1,535 @@
+{
+  "argv": [
+    "/Users/marcin/phenix-2.0-5936/phenix_bin/phenix.refine",
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8385-three-milestone-execution/pilot8433-attempt01/original.pdb",
+    "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8385-three-milestone-execution/pilot8433-attempt01/original.mtz",
+    "refinement.refine.strategy=individual_sites",
+    "refinement.main.number_of_macro_cycles=1",
+    "refinement.main.ordered_solvent=False",
+    "refinement.main.nqh_flips=False",
+    "refinement.target_weights.optimize_xyz_weight=False",
+    "refinement.target_weights.optimize_adp_weight=False",
+    "data_manager.fmodel.xray_data.r_free_flags.generate=False",
+    "data_manager.fmodel.xray_data.r_free_flags.test_flag_value=1",
+    "miller_array.labels.name=F-obs,SIGF-obs",
+    "miller_array.labels.name=R-free-flags",
+    "output.prefix=reporting_pilot"
+  ],
+  "cwd": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.orchestration/evidence/8385-three-milestone-execution/pilot8433-attempt01/jobs/refine/work",
+  "environment": {
+    "HOME": "/Users/marcin",
+    "LANG": "C",
+    "LC_ALL": "C",
+    "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "error": null,
+  "inputs_after": {
+    "original_data": {
+      "artifact": "original.mtz",
+      "bytes": 469312,
+      "sha256": "f36d5fe685a3e524e8809d17d19ce12073acdf339eba2cfd3b0347a818850ab2"
+    },
+    "starting_model": {
+      "artifact": "original.pdb",
+      "bytes": 118588,
+      "sha256": "6b34c5d0dec6647df20eae9021ff7d511d6dedc03b4349c0b634d8e5b1f869e4"
+    }
+  },
+  "native_returncode": 0,
+  "output_inventory": [
+    {
+      "artifact": "jobs/refine/work/reporting_pilot_001.cif",
+      "bytes": 137650,
+      "sha256": "feec5faeb7cb8215429e27025638ead179f7ec4ef9b35220428a2d8794cee959"
+    },
+    {
+      "artifact": "jobs/refine/work/reporting_pilot_001.eff",
+      "bytes": 42868,
+      "sha256": "6940e955e66ff1feb8f373dbb9527a306d488c90c06c6504dc3e7cbe3652fc94"
+    },
+    {
+      "artifact": "jobs/refine/work/reporting_pilot_001.geo",
+      "bytes": 2762429,
+      "sha256": "3899110342cc3838128d194085e6c94fb95acd710e98555c8099ea3ae9a97c75"
+    },
+    {
+      "artifact": "jobs/refine/work/reporting_pilot_001.log",
+      "bytes": 33151,
+      "sha256": "db8df23bab1798c2dd9cd562ba5a11b56df188be147fb4832e2980acfdacab54"
+    },
+    {
+      "artifact": "jobs/refine/work/reporting_pilot_001.mtz",
+      "bytes": 470208,
+      "sha256": "cefd14d9b4521a97606872cb2e4dfad70420c35a28efc78dd4383531267c4dc2"
+    },
+    {
+      "artifact": "jobs/refine/work/reporting_pilot_001.pdb",
+      "bytes": 124136,
+      "sha256": "6f03ca29c94676419b1757c42efbd3df9bf76732f7d529005d4c214182ca550f"
+    },
+    {
+      "artifact": "jobs/refine/work/reporting_pilot_002.def",
+      "bytes": 42881,
+      "sha256": "38267b943ce1f16a389e18f9a1d50595ca9e541d20a3126d45de08fbe343b686"
+    }
+  ],
+  "process_group_owner": "parent_EntrySandbox",
+  "request": {
+    "artifact": "request.json",
+    "bytes": 3777,
+    "sha256": "4d646941a0ca1421dfc53432d4ceacd184b631a965b95d024994d7414adb7ab8"
+  },
+  "schema_version": 1,
+  "snapshot_after": {
+    "capture_contract_sources": {
+      "iotbx/data_manager/model.py": {
+        "bytes": 13462,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/iotbx/data_manager/model.py",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/iotbx/data_manager/model.py",
+        "sha256": "3ac6ed1368b36ee604aa40c4df6560d477f3607a279c7236f1a64083f84a0353"
+      },
+      "libtbx/phil/__init__.py": {
+        "bytes": 79498,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/libtbx/phil/__init__.py",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/libtbx/phil/__init__.py",
+        "sha256": "0eb65cfba816370a91b98b54198fb83cad2f542916681457b33e9cef1cbbe491"
+      },
+      "libtbx/program_template.py": {
+        "bytes": 21737,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/libtbx/program_template.py",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/libtbx/program_template.py",
+        "sha256": "9c4795ca6be24c87acda96923ab3b5a68d4ec029762bcc995cd65032f8d6a734"
+      },
+      "phenix/refinement/fsr/io.py": {
+        "bytes": 10500,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/phenix/refinement/fsr/io.py",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/phenix/refinement/fsr/io.py",
+        "sha256": "64dd35ea2735749f7b03f488d17a64c0ddb4ca56e1bc52c75847d149f9d033a3"
+      }
+    },
+    "chemistry": {
+      "lib/python3.9/site-packages/chem_data/geostd/a/data_ALA.cif": {
+        "bytes": 3050,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/a/data_ALA.cif",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/a/data_ALA.cif",
+        "sha256": "ab9df11569800dc344171d5abc52d0f0bc4c362f8e2f3ea40a8c616dc9ede825"
+      },
+      "lib/python3.9/site-packages/chem_data/geostd/a/data_ARG.cif": {
+        "bytes": 12424,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/a/data_ARG.cif",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/a/data_ARG.cif",
+        "sha256": "ec3c29547bbf6dbb1cd180d5c136e65c98f1fc6b3fd0ea5afb888e0a20ae3061"
+      },
+      "lib/python3.9/site-packages/chem_data/geostd/a/data_ASN.cif": {
+        "bytes": 4820,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/a/data_ASN.cif",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/a/data_ASN.cif",
+        "sha256": "04ba6499c4fa124ec2fbbded1d81a441d686fe5a41b2cffeac3a843f23f9b708"
+      },
+      "lib/python3.9/site-packages/chem_data/geostd/a/data_ASP.cif": {
+        "bytes": 4138,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/a/data_ASP.cif",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/a/data_ASP.cif",
+        "sha256": "2657292d7d3442870c41446868500f1a3fce2b95f325d9bddfa9010105c4f523"
+      },
+      "lib/python3.9/site-packages/chem_data/geostd/c/data_CYS.cif": {
+        "bytes": 3549,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/c/data_CYS.cif",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/c/data_CYS.cif",
+        "sha256": "4eb107ec4dd22ce923832d2401e144125f92e444d25a9eb279123ed656d8e007"
+      },
+      "lib/python3.9/site-packages/chem_data/geostd/g/data_GLN.cif": {
+        "bytes": 6044,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/g/data_GLN.cif",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/g/data_GLN.cif",
+        "sha256": "285947cc0260fbef7e063a1f37d4b09dd806066ec8cabe9fde0c90629ddc9aed"
+      },
+      "lib/python3.9/site-packages/chem_data/geostd/g/data_GLU.cif": {
+        "bytes": 5062,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/g/data_GLU.cif",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/g/data_GLU.cif",
+        "sha256": "298f2e8d9f921748c2acc8dee999ba03709c790da92265262d2e7195f9310438"
+      },
+      "lib/python3.9/site-packages/chem_data/geostd/g/data_GLY.cif": {
+        "bytes": 2320,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/g/data_GLY.cif",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/g/data_GLY.cif",
+        "sha256": "6a694bc1883dcc0dd864931bcb3e2b360418c16144e6533010f1651e3257c114"
+      },
+      "lib/python3.9/site-packages/chem_data/geostd/h/data_HIS.cif": {
+        "bytes": 6131,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/h/data_HIS.cif",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/h/data_HIS.cif",
+        "sha256": "f9b7403c87f68555e31c2aead341ced77842ea3392824f0045a199b7674c4901"
+      },
+      "lib/python3.9/site-packages/chem_data/geostd/i/data_ILE.cif": {
+        "bytes": 5650,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/i/data_ILE.cif",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/i/data_ILE.cif",
+        "sha256": "c7ed87a543f3dbbae8b6db4592f495c861d9126cfb7b8a877465cec34097b0a3"
+      },
+      "lib/python3.9/site-packages/chem_data/geostd/l/data_LEU.cif": {
+        "bytes": 5815,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/l/data_LEU.cif",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/l/data_LEU.cif",
+        "sha256": "90d64a7299ec81b565539e4cd2288f1880ea8fbb2a8baadc60c2918b8224afeb"
+      },
+      "lib/python3.9/site-packages/chem_data/geostd/p/data_PHE.cif": {
+        "bytes": 6354,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/p/data_PHE.cif",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/p/data_PHE.cif",
+        "sha256": "95ab6340a2bbe5ab1d8ff10bf3c0ca24ff49e14bf9acca232942dc57ff8bb913"
+      },
+      "lib/python3.9/site-packages/chem_data/geostd/p/data_PRO.cif": {
+        "bytes": 4711,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/p/data_PRO.cif",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/p/data_PRO.cif",
+        "sha256": "94eafcb83704828fad07a89e40c692644e8a3c2331744c130ed33003dadcb537"
+      },
+      "lib/python3.9/site-packages/chem_data/geostd/s/data_SER.cif": {
+        "bytes": 3547,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/s/data_SER.cif",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/s/data_SER.cif",
+        "sha256": "bd2c436d124c8c111d90f4df3940c42f791a60e7ba1f1ee4a1517d967b2c0f76"
+      },
+      "lib/python3.9/site-packages/chem_data/geostd/s/data_SO4.cif": {
+        "bytes": 2000,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/s/data_SO4.cif",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/s/data_SO4.cif",
+        "sha256": "6e0fc42391fefeb6a15d201c13635f9876318d4939f83d5610ce583dc1423c2b"
+      },
+      "lib/python3.9/site-packages/chem_data/geostd/t/data_THR.cif": {
+        "bytes": 4298,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/t/data_THR.cif",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/t/data_THR.cif",
+        "sha256": "444c0a967214c2c57ae86b1d8e636c831f2542aa08bb03e9da47c27fed7b9efa"
+      },
+      "lib/python3.9/site-packages/chem_data/geostd/t/data_TYR.cif": {
+        "bytes": 6569,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/t/data_TYR.cif",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/t/data_TYR.cif",
+        "sha256": "997a4efd886bbe2785fd5bb3a1ae31e640fe7397822d36815e7f8bf85c9bc0a4"
+      },
+      "lib/python3.9/site-packages/chem_data/geostd/v/data_VAL.cif": {
+        "bytes": 4678,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/v/data_VAL.cif",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/v/data_VAL.cif",
+        "sha256": "2fd819b0e2355c03a85204c245730b7e46abbbbf0c4fe0a8e65e47ba77697d32"
+      }
+    },
+    "dispatcher": {
+      "bytes": 3046,
+      "path": "/Users/marcin/phenix-2.0-5936/phenix_bin/phenix.refine",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/bin/phenix.refine",
+      "sha256": "a93ae501848cd659100f143db2d9a061177be0630221360a3062de3172b9757c"
+    },
+    "helper": {
+      "bytes": 58664,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/refinement-job-wt-8390/scripts/phenix_refinement_capture.py",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/refinement-job-wt-8390/scripts/phenix_refinement_capture.py",
+      "sha256": "817448c6623438f9b42b3eae3bf455c9ccd871c1a7caf0389f328e6ca98c140a"
+    },
+    "prefix": "/Users/marcin/phenix-2.0-5936",
+    "python": {
+      "bytes": 3584928,
+      "path": "/Users/marcin/phenix-2.0-5936/python.app/Contents/MacOS/python",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/bin/python3.9",
+      "sha256": "822bf66988bb3db2694834cd3f1d80fab72c5dbb76c50c3548f670f28e68263c"
+    },
+    "runtime_image_coverage": "not_assessed",
+    "sources": {
+      "iotbx/data_manager/miller_array.py": {
+        "bytes": 40097,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/iotbx/data_manager/miller_array.py",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/iotbx/data_manager/miller_array.py",
+        "sha256": "7c240926ec5f504bcdf5de0dc4c0c9317ba67d954769359f1a73ef9b38dbde39"
+      },
+      "iotbx/extract_xtal_data.py": {
+        "bytes": 31188,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/iotbx/extract_xtal_data.py",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/iotbx/extract_xtal_data.py",
+        "sha256": "ae19ae6c380fcf4a080897a6820aac9e2b8a49eeabac973c5126b7d793980d5c"
+      },
+      "mmtbx/monomer_library/server.py": {
+        "bytes": 29116,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/mmtbx/monomer_library/server.py",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/mmtbx/monomer_library/server.py",
+        "sha256": "ee7c6d95d5d8ebf7fa055274935424914b53f18d92843045dd7a13ac0d029aaa"
+      },
+      "mmtbx/refinement/weights.py": {
+        "bytes": 19012,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/mmtbx/refinement/weights.py",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/mmtbx/refinement/weights.py",
+        "sha256": "76de3f19482b233ac58bec449959eb608c3954955eb271b5d143700e0d1a5089"
+      },
+      "phenix/command_line/phenix_refine.py": {
+        "bytes": 243,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/phenix/command_line/phenix_refine.py",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/phenix/command_line/phenix_refine.py",
+        "sha256": "b76e16af89dfa745c01f1b5000d7a7fc2b2369bbc3a26e2f0f706b3584c0120c"
+      },
+      "phenix/programs/phenix_refine.py": {
+        "bytes": 22374,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/phenix/programs/phenix_refine.py",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/phenix/programs/phenix_refine.py",
+        "sha256": "b2d0eccacdb393929fe5706225307e28c253f7bfe69e6adbc3861e77b91a69fa"
+      },
+      "phenix/refinement/__init__.params": {
+        "bytes": 40867,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/phenix/refinement/__init__.params",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/phenix/refinement/__init__.params",
+        "sha256": "d13f3e21da067657cdd5440926212729656afcda8abf70dce96cbe2e2a05a95b"
+      },
+      "phenix/refinement/driver.py": {
+        "bytes": 36350,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/phenix/refinement/driver.py",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/phenix/refinement/driver.py",
+        "sha256": "10782c18028f56bff8e1faee0085599ec7c5c7497953a2ca3e971453b72f4510"
+      }
+    },
+    "version_dispatcher": {
+      "bytes": 3029,
+      "path": "/Users/marcin/phenix-2.0-5936/phenix_bin/phenix.version",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/bin/phenix.version",
+      "sha256": "7892ca35343f3aafa50d548506c484561128a1e6c56e8fafd0fee9ccd866abd7"
+    },
+    "version_setup": {
+      "bytes": 206,
+      "path": "/Users/marcin/phenix-2.0-5936/phenix_env.sh",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/phenix_env.sh",
+      "sha256": "1e0d9ef0f77d31c216e5a297ef8695a0d1a8097e41b55aff2edc8bd6f5a3872c"
+    }
+  },
+  "snapshot_before": {
+    "capture_contract_sources": {
+      "iotbx/data_manager/model.py": {
+        "bytes": 13462,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/iotbx/data_manager/model.py",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/iotbx/data_manager/model.py",
+        "sha256": "3ac6ed1368b36ee604aa40c4df6560d477f3607a279c7236f1a64083f84a0353"
+      },
+      "libtbx/phil/__init__.py": {
+        "bytes": 79498,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/libtbx/phil/__init__.py",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/libtbx/phil/__init__.py",
+        "sha256": "0eb65cfba816370a91b98b54198fb83cad2f542916681457b33e9cef1cbbe491"
+      },
+      "libtbx/program_template.py": {
+        "bytes": 21737,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/libtbx/program_template.py",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/libtbx/program_template.py",
+        "sha256": "9c4795ca6be24c87acda96923ab3b5a68d4ec029762bcc995cd65032f8d6a734"
+      },
+      "phenix/refinement/fsr/io.py": {
+        "bytes": 10500,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/phenix/refinement/fsr/io.py",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/phenix/refinement/fsr/io.py",
+        "sha256": "64dd35ea2735749f7b03f488d17a64c0ddb4ca56e1bc52c75847d149f9d033a3"
+      }
+    },
+    "chemistry": {
+      "lib/python3.9/site-packages/chem_data/geostd/a/data_ALA.cif": {
+        "bytes": 3050,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/a/data_ALA.cif",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/a/data_ALA.cif",
+        "sha256": "ab9df11569800dc344171d5abc52d0f0bc4c362f8e2f3ea40a8c616dc9ede825"
+      },
+      "lib/python3.9/site-packages/chem_data/geostd/a/data_ARG.cif": {
+        "bytes": 12424,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/a/data_ARG.cif",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/a/data_ARG.cif",
+        "sha256": "ec3c29547bbf6dbb1cd180d5c136e65c98f1fc6b3fd0ea5afb888e0a20ae3061"
+      },
+      "lib/python3.9/site-packages/chem_data/geostd/a/data_ASN.cif": {
+        "bytes": 4820,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/a/data_ASN.cif",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/a/data_ASN.cif",
+        "sha256": "04ba6499c4fa124ec2fbbded1d81a441d686fe5a41b2cffeac3a843f23f9b708"
+      },
+      "lib/python3.9/site-packages/chem_data/geostd/a/data_ASP.cif": {
+        "bytes": 4138,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/a/data_ASP.cif",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/a/data_ASP.cif",
+        "sha256": "2657292d7d3442870c41446868500f1a3fce2b95f325d9bddfa9010105c4f523"
+      },
+      "lib/python3.9/site-packages/chem_data/geostd/c/data_CYS.cif": {
+        "bytes": 3549,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/c/data_CYS.cif",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/c/data_CYS.cif",
+        "sha256": "4eb107ec4dd22ce923832d2401e144125f92e444d25a9eb279123ed656d8e007"
+      },
+      "lib/python3.9/site-packages/chem_data/geostd/g/data_GLN.cif": {
+        "bytes": 6044,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/g/data_GLN.cif",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/g/data_GLN.cif",
+        "sha256": "285947cc0260fbef7e063a1f37d4b09dd806066ec8cabe9fde0c90629ddc9aed"
+      },
+      "lib/python3.9/site-packages/chem_data/geostd/g/data_GLU.cif": {
+        "bytes": 5062,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/g/data_GLU.cif",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/g/data_GLU.cif",
+        "sha256": "298f2e8d9f921748c2acc8dee999ba03709c790da92265262d2e7195f9310438"
+      },
+      "lib/python3.9/site-packages/chem_data/geostd/g/data_GLY.cif": {
+        "bytes": 2320,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/g/data_GLY.cif",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/g/data_GLY.cif",
+        "sha256": "6a694bc1883dcc0dd864931bcb3e2b360418c16144e6533010f1651e3257c114"
+      },
+      "lib/python3.9/site-packages/chem_data/geostd/h/data_HIS.cif": {
+        "bytes": 6131,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/h/data_HIS.cif",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/h/data_HIS.cif",
+        "sha256": "f9b7403c87f68555e31c2aead341ced77842ea3392824f0045a199b7674c4901"
+      },
+      "lib/python3.9/site-packages/chem_data/geostd/i/data_ILE.cif": {
+        "bytes": 5650,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/i/data_ILE.cif",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/i/data_ILE.cif",
+        "sha256": "c7ed87a543f3dbbae8b6db4592f495c861d9126cfb7b8a877465cec34097b0a3"
+      },
+      "lib/python3.9/site-packages/chem_data/geostd/l/data_LEU.cif": {
+        "bytes": 5815,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/l/data_LEU.cif",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/l/data_LEU.cif",
+        "sha256": "90d64a7299ec81b565539e4cd2288f1880ea8fbb2a8baadc60c2918b8224afeb"
+      },
+      "lib/python3.9/site-packages/chem_data/geostd/p/data_PHE.cif": {
+        "bytes": 6354,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/p/data_PHE.cif",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/p/data_PHE.cif",
+        "sha256": "95ab6340a2bbe5ab1d8ff10bf3c0ca24ff49e14bf9acca232942dc57ff8bb913"
+      },
+      "lib/python3.9/site-packages/chem_data/geostd/p/data_PRO.cif": {
+        "bytes": 4711,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/p/data_PRO.cif",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/p/data_PRO.cif",
+        "sha256": "94eafcb83704828fad07a89e40c692644e8a3c2331744c130ed33003dadcb537"
+      },
+      "lib/python3.9/site-packages/chem_data/geostd/s/data_SER.cif": {
+        "bytes": 3547,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/s/data_SER.cif",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/s/data_SER.cif",
+        "sha256": "bd2c436d124c8c111d90f4df3940c42f791a60e7ba1f1ee4a1517d967b2c0f76"
+      },
+      "lib/python3.9/site-packages/chem_data/geostd/s/data_SO4.cif": {
+        "bytes": 2000,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/s/data_SO4.cif",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/s/data_SO4.cif",
+        "sha256": "6e0fc42391fefeb6a15d201c13635f9876318d4939f83d5610ce583dc1423c2b"
+      },
+      "lib/python3.9/site-packages/chem_data/geostd/t/data_THR.cif": {
+        "bytes": 4298,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/t/data_THR.cif",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/t/data_THR.cif",
+        "sha256": "444c0a967214c2c57ae86b1d8e636c831f2542aa08bb03e9da47c27fed7b9efa"
+      },
+      "lib/python3.9/site-packages/chem_data/geostd/t/data_TYR.cif": {
+        "bytes": 6569,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/t/data_TYR.cif",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/t/data_TYR.cif",
+        "sha256": "997a4efd886bbe2785fd5bb3a1ae31e640fe7397822d36815e7f8bf85c9bc0a4"
+      },
+      "lib/python3.9/site-packages/chem_data/geostd/v/data_VAL.cif": {
+        "bytes": 4678,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/v/data_VAL.cif",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/chem_data/geostd/v/data_VAL.cif",
+        "sha256": "2fd819b0e2355c03a85204c245730b7e46abbbbf0c4fe0a8e65e47ba77697d32"
+      }
+    },
+    "dispatcher": {
+      "bytes": 3046,
+      "path": "/Users/marcin/phenix-2.0-5936/phenix_bin/phenix.refine",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/bin/phenix.refine",
+      "sha256": "a93ae501848cd659100f143db2d9a061177be0630221360a3062de3172b9757c"
+    },
+    "helper": {
+      "bytes": 58664,
+      "path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/refinement-job-wt-8390/scripts/phenix_refinement_capture.py",
+      "resolved_path": "/Users/marcin/Documents/VIMSS/ontology/protstruct_review/.temp/refinement-job-wt-8390/scripts/phenix_refinement_capture.py",
+      "sha256": "817448c6623438f9b42b3eae3bf455c9ccd871c1a7caf0389f328e6ca98c140a"
+    },
+    "prefix": "/Users/marcin/phenix-2.0-5936",
+    "python": {
+      "bytes": 3584928,
+      "path": "/Users/marcin/phenix-2.0-5936/python.app/Contents/MacOS/python",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/bin/python3.9",
+      "sha256": "822bf66988bb3db2694834cd3f1d80fab72c5dbb76c50c3548f670f28e68263c"
+    },
+    "runtime_image_coverage": "not_assessed",
+    "sources": {
+      "iotbx/data_manager/miller_array.py": {
+        "bytes": 40097,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/iotbx/data_manager/miller_array.py",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/iotbx/data_manager/miller_array.py",
+        "sha256": "7c240926ec5f504bcdf5de0dc4c0c9317ba67d954769359f1a73ef9b38dbde39"
+      },
+      "iotbx/extract_xtal_data.py": {
+        "bytes": 31188,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/iotbx/extract_xtal_data.py",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/iotbx/extract_xtal_data.py",
+        "sha256": "ae19ae6c380fcf4a080897a6820aac9e2b8a49eeabac973c5126b7d793980d5c"
+      },
+      "mmtbx/monomer_library/server.py": {
+        "bytes": 29116,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/mmtbx/monomer_library/server.py",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/mmtbx/monomer_library/server.py",
+        "sha256": "ee7c6d95d5d8ebf7fa055274935424914b53f18d92843045dd7a13ac0d029aaa"
+      },
+      "mmtbx/refinement/weights.py": {
+        "bytes": 19012,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/mmtbx/refinement/weights.py",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/mmtbx/refinement/weights.py",
+        "sha256": "76de3f19482b233ac58bec449959eb608c3954955eb271b5d143700e0d1a5089"
+      },
+      "phenix/command_line/phenix_refine.py": {
+        "bytes": 243,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/phenix/command_line/phenix_refine.py",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/phenix/command_line/phenix_refine.py",
+        "sha256": "b76e16af89dfa745c01f1b5000d7a7fc2b2369bbc3a26e2f0f706b3584c0120c"
+      },
+      "phenix/programs/phenix_refine.py": {
+        "bytes": 22374,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/phenix/programs/phenix_refine.py",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/phenix/programs/phenix_refine.py",
+        "sha256": "b2d0eccacdb393929fe5706225307e28c253f7bfe69e6adbc3861e77b91a69fa"
+      },
+      "phenix/refinement/__init__.params": {
+        "bytes": 40867,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/phenix/refinement/__init__.params",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/phenix/refinement/__init__.params",
+        "sha256": "d13f3e21da067657cdd5440926212729656afcda8abf70dce96cbe2e2a05a95b"
+      },
+      "phenix/refinement/driver.py": {
+        "bytes": 36350,
+        "path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/phenix/refinement/driver.py",
+        "resolved_path": "/Users/marcin/phenix-2.0-5936/lib/python3.9/site-packages/phenix/refinement/driver.py",
+        "sha256": "10782c18028f56bff8e1faee0085599ec7c5c7497953a2ca3e971453b72f4510"
+      }
+    },
+    "version_dispatcher": {
+      "bytes": 3029,
+      "path": "/Users/marcin/phenix-2.0-5936/phenix_bin/phenix.version",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/bin/phenix.version",
+      "sha256": "7892ca35343f3aafa50d548506c484561128a1e6c56e8fafd0fee9ccd866abd7"
+    },
+    "version_setup": {
+      "bytes": 206,
+      "path": "/Users/marcin/phenix-2.0-5936/phenix_env.sh",
+      "resolved_path": "/Users/marcin/phenix-2.0-5936/phenix_env.sh",
+      "sha256": "1e0d9ef0f77d31c216e5a297ef8695a0d1a8097e41b55aff2edc8bd6f5a3872c"
+    }
+  },
+  "start_new_session": false,
+  "stderr": {
+    "artifact": "jobs/refine/native-stderr.txt",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "stdout": {
+    "artifact": "jobs/refine/native-stdout.txt",
+    "bytes": 33151,
+    "sha256": "db8df23bab1798c2dd9cd562ba5a11b56df188be147fb4832e2980acfdacab54"
+  }
+}

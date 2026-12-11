@@ -234,7 +234,10 @@ def _guard_probe_filename(argv):
 
 def _native_call(root, role, argv, prepared, *, input_bytes=None, observer=None):
     """One direct call inside an owning worker; no nested process group."""
-    import toolchain
+    if __package__:
+        from . import toolchain
+    else:
+        import toolchain
 
     call_root = root / role
     call_root.mkdir()
@@ -269,7 +272,10 @@ def _native_call(root, role, argv, prepared, *, input_bytes=None, observer=None)
         record["returncode"] = result.returncode
         if result.returncode != 0:
             raise DiagnosticError("native diagnostic call returned nonzero")
-        from onesar_t05_phenix_capture import _ERROR_TEXT
+        if __package__:
+            from .onesar_t05_phenix_capture import _ERROR_TEXT
+        else:
+            from onesar_t05_phenix_capture import _ERROR_TEXT
 
         if _ERROR_TEXT.search(stderr.read_bytes().decode("ascii")):
             raise DiagnosticError("native diagnostic stderr reports an error")
@@ -329,7 +335,10 @@ def _hydrate_material(root, material):
 
 
 def _build_record(root, material):
-    from onesar_t05_native_population import build_native_population_record
+    if __package__:
+        from .onesar_t05_native_population import build_native_population_record
+    else:
+        from onesar_t05_native_population import build_native_population_record
 
     return build_native_population_record(**_hydrate_material(root, material))
 
@@ -456,8 +465,14 @@ def _retain_build(root, verified):
 
 
 def _version_worker(request):
-    import refinement_cache
-    import toolchain
+    if __package__:
+        from . import refinement_cache
+    else:
+        import refinement_cache
+    if __package__:
+        from . import toolchain
+    else:
+        import toolchain
 
     root = Path(request["output_root"])
     root.mkdir()
@@ -501,7 +516,12 @@ def _source_identity(path):
 
 
 def _pinned_probe_sources():
-    raw = (PROBE_SOURCE / "SOURCE_SHA256SUMS").read_bytes()
+    if __package__:
+        from importlib.resources import files
+
+        raw = files("protstruct_review").joinpath("resources", "probe_SOURCE_SHA256SUMS").read_bytes()
+    else:
+        raw = (PROBE_SOURCE / "SOURCE_SHA256SUMS").read_bytes()
     if _sha(raw) != SOURCE_MANIFEST_SHA256:
         raise DiagnosticError("pinned Probe source manifest changed")
     result = {}
@@ -532,7 +552,10 @@ def _identities(producer, preparation_argv, preparation_executable, dictionary, 
 def _standalone_worker(request):
     import bench_t05_clashscore_h as benchmark
     import standalone_reduce
-    import toolchain
+    if __package__:
+        from . import toolchain
+    else:
+        import toolchain
 
     root = Path(request["output_root"])
     root.mkdir()
@@ -712,7 +735,10 @@ def _material(root, original, prepared, producer, pairs, identities, *, syntheti
 
 def _phenix_request(root, original):
     import onesar_t05_phenix_capture as capture
-    import toolchain
+    if __package__:
+        from . import toolchain
+    else:
+        import toolchain
 
     prefix = toolchain._phenix_configured_prefix(toolchain.PHENIX_BIN)
     expected = {
@@ -733,7 +759,10 @@ def _phenix_request(root, original):
 
 def _execute_start(root, original, verified, retained_build):
     import onesar_t05_population as population
-    import toolchain
+    if __package__:
+        from . import toolchain
+    else:
+        import toolchain
 
     observer = verified["binary"]
     _launch_worker(root, "standalone", {
@@ -797,7 +826,10 @@ def _control_bytes():
 
 
 def _control_worker(request):
-    import toolchain
+    if __package__:
+        from . import toolchain
+    else:
+        import toolchain
 
     root = Path(request["output_root"])
     root.mkdir()
@@ -844,7 +876,10 @@ def _execute_control(root, original, verified, retained_build):
 
 
 def _control_observation(root, material):
-    from onesar_probe_observer import parse_observer_trace
+    if __package__:
+        from .onesar_probe_observer import parse_observer_trace
+    else:
+        from onesar_probe_observer import parse_observer_trace
 
     value = _hydrate_material(root, material)
     population = _build_record(root, material)
@@ -897,7 +932,10 @@ def execute(output_root, observer_build, *, start_receipt=None):
             raise DiagnosticError("owned control requires a successfully replayed START diagnostic")
     verified = verify_observer_build(observer_build)
     if parent_start:
-        import toolchain
+        if __package__:
+            from . import toolchain
+        else:
+            import toolchain
 
         start_root = Path(start_receipt).resolve(strict=True)
         candidate_root = Path(output_root)
@@ -939,7 +977,10 @@ def execute(output_root, observer_build, *, start_receipt=None):
         materials = (_execute_control(root, original, verified, retained_build) if parent_start
                      else _execute_start(root, original, verified, retained_build))
         populations = {name: _build_record(root, material) for name, material in materials.items()}
-        from onesar_t05_native_population import compare_native_population_materials
+        if __package__:
+            from .onesar_t05_native_population import compare_native_population_materials
+        else:
+            from onesar_t05_native_population import compare_native_population_materials
 
         comparison = (compare_native_population_materials(
             _hydrate_material(root, materials["standalone"]), _hydrate_material(root, materials["phenix"]),
@@ -1092,7 +1133,10 @@ def replay(root, *, _candidate_manifest=None):
         raise DiagnosticError("complete diagnostic has unavailable native membership")
     _replay_native_joins(root, manifest, materials)
     _replay_versions(root, manifest, materials)
-    from onesar_t05_native_population import compare_native_population_materials
+    if __package__:
+        from .onesar_t05_native_population import compare_native_population_materials
+    else:
+        from onesar_t05_native_population import compare_native_population_materials
 
     comparison = None
     if set(materials) == {"standalone", "phenix"}:
@@ -1118,7 +1162,10 @@ def replay(root, *, _candidate_manifest=None):
 
 
 def _replay_printable(root, material, manifest=None):
-    from onesar_probe_observer import parse_observer_trace
+    if __package__:
+        from .onesar_probe_observer import parse_observer_trace
+    else:
+        from onesar_probe_observer import parse_observer_trace
 
     pair = json.loads((root / "phenix-printable-pair.json").read_text(encoding="ascii"))
     if manifest is None:
@@ -1369,7 +1416,10 @@ def _replay_standalone_preparation(root, recorded_root, manifest, material, actu
 
 
 def _replay_phenix_preparation(root, recorded_root, material, captured, build):
-    from onesar_t05_phenix_capture import SITE_PACKAGES, stdin_bytes
+    if __package__:
+        from .onesar_t05_phenix_capture import SITE_PACKAGES, stdin_bytes
+    else:
+        from onesar_t05_phenix_capture import SITE_PACKAGES, stdin_bytes
 
     calls = captured["calls"]
     if [call["role"] for call in calls] != ["trim", "build", "primary", "printable", "count"]:
@@ -1395,7 +1445,10 @@ def _replay_phenix_preparation(root, recorded_root, material, captured, build):
     # those retained bytes are deliberately not equated to archive formatting.
     trim_input = _native_bytes(root, recorded_root, trim["stdin"])
     trim_output = _native_bytes(root, recorded_root, trim["stdout"])
-    from onesar_t05_phenix_capture import CaptureError, interpret_trim_completion
+    if __package__:
+        from .onesar_t05_phenix_capture import CaptureError, interpret_trim_completion
+    else:
+        from onesar_t05_phenix_capture import CaptureError, interpret_trim_completion
 
     try:
         interpretation = interpret_trim_completion(
@@ -1482,7 +1535,10 @@ def _join_native_call(root, recorded_root, call, native, prepared):
 
 
 def _require_no_native_error(raw):
-    from onesar_t05_phenix_capture import _ERROR_TEXT
+    if __package__:
+        from .onesar_t05_phenix_capture import _ERROR_TEXT
+    else:
+        from onesar_t05_phenix_capture import _ERROR_TEXT
 
     if _ERROR_TEXT.search(raw.decode("ascii")):
         raise DiagnosticError("retained native stderr reports an error")
@@ -1526,8 +1582,14 @@ def _replay_control_parent(root, manifest):
 
 
 def _replay_versions(root, manifest, materials):
-    import refinement_cache
-    import toolchain
+    if __package__:
+        from . import refinement_cache
+    else:
+        import refinement_cache
+    if __package__:
+        from . import toolchain
+    else:
+        import toolchain
 
     versions = json.loads((root / "versions/versions.json").read_text(encoding="ascii"))
     control = manifest["subject"] == "owned_three_oxygen_water_control"

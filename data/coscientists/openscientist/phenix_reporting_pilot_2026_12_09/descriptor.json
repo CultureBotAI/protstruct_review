@@ -1,0 +1,19 @@
+{
+  "schema_version": "1",
+  "import_id": "onesar-installed-reporting-pilot-2026-12-09-attempt01",
+  "source_kind": "phenix_refine_capture_v1",
+  "evidence_root": ".",
+  "source_manifest": {
+    "path": "attempt01/manifest.json",
+    "sha256": "9b162742515fe2bebcd32021105d1d276eea6eb5cc129fa27f13a0e85be7ac1d",
+    "bytes": 40667
+  },
+  "job_ref": "retained:sha256:9b162742515fe2bebcd32021105d1d276eea6eb5cc129fa27f13a0e85be7ac1d#phenix-refine",
+  "subject_ref": "pdb:sha256:6b34c5d0dec6647df20eae9021ff7d511d6dedc03b4349c0b634d8e5b1f869e4",
+  "pair_manifest": {
+    "path": "pair.json",
+    "sha256": "59c66c2fe1b71200c9718b8e444c72d2d8b50a919b3ed59851a3b0dcce431d04",
+    "bytes": 1512
+  },
+  "pair_unavailable_reason": null
+}

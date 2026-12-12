@@ -1,0 +1,1585 @@
+{
+  "schema_version": "retained_case_evaluator_qualification_v1",
+  "scope": "Eight retained case/readout groups for 1SAR, 7R2H, 6Q01 and 2VXN; partial DQ05 evidence qualification, not study qualification or a new measurement",
+  "new_scientific_measurements": false,
+  "rows": [
+    {
+      "row_id": "1SAR-pilot-T03-retention",
+      "case_id": "1SAR",
+      "record_kind": "subject_level_retained_audit",
+      "baseline": "archived START used as the one-cycle pilot input",
+      "endpoint": "2026-12-09 one-cycle reporting pilot output; not historical R4",
+      "metric": "T03 reflection retention",
+      "units": "reflection counts and integer Miller indices; retention status is categorical",
+      "sources": {
+        "capture_manifest": {
+          "path": "data/coscientists/openscientist/phenix_reporting_pilot_2026_12_09/attempt01/manifest.json",
+          "sha256": "9b162742515fe2bebcd32021105d1d276eea6eb5cc129fa27f13a0e85be7ac1d"
+        },
+        "installed_report": {
+          "path": "ref/research/data/phenix_reporting_pilot_2026_12_09/installed-actual-report.json",
+          "sha256": "6dc28118321ba72e1388fdf2a0c27eabb3dc9696194772910a84545465b0cb7f"
+        },
+        "audit_implementation": {
+          "path": "scripts/t03_reflection_retention.py",
+          "sha256": "fdf2b3650f844d6dd602b0b695586bff2b25a5b9202748b1f1c07b79ff353d4a"
+        }
+      },
+      "artifacts": {
+        "baseline_model": {
+          "path": "data/coscientists/openscientist/phenix_reporting_pilot_2026_12_09/attempt01/original.pdb",
+          "bytes": 118588,
+          "sha256": "6b34c5d0dec6647df20eae9021ff7d511d6dedc03b4349c0b634d8e5b1f869e4"
+        },
+        "baseline_data": {
+          "path": "data/coscientists/openscientist/phenix_reporting_pilot_2026_12_09/attempt01/original.mtz",
+          "bytes": 469312,
+          "sha256": "f36d5fe685a3e524e8809d17d19ce12073acdf339eba2cfd3b0347a818850ab2"
+        },
+        "endpoint_model": {
+          "path": "data/coscientists/openscientist/phenix_reporting_pilot_2026_12_09/attempt01/jobs/refine/work/reporting_pilot_001.pdb",
+          "bytes": 124136,
+          "sha256": "6f03ca29c94676419b1757c42efbd3df9bf76732f7d529005d4c214182ca550f"
+        },
+        "endpoint_data": {
+          "path": "data/coscientists/openscientist/phenix_reporting_pilot_2026_12_09/attempt01/jobs/refine/work/reporting_pilot_001.mtz",
+          "bytes": 470208,
+          "sha256": "cefd14d9b4521a97606872cb2e4dfad70420c35a28efc78dd4383531267c4dc2"
+        }
+      },
+      "method": {
+        "function": "audit_mtz_retention",
+        "source_pointer": "/report/reflection_retention/audit",
+        "input_domain": "finite F, including zero or negative F; finite positive SIGF; explicitly encoded integer flags over the input HKL domain",
+        "population_evidence": "retained MTZ bytes and the existing T03 audit; this verifier does not reconstruct membership from counts or rerun the MTZ audit",
+        "execution": "retained audit result; no new scientific computation",
+        "added_row_interpretation": "added_all_nan_rows describes only the selected F-obs/SIGF-obs/R-free-flags triplet, not every exported MTZ column"
+      },
+      "producer": {
+        "refinement_build": "2.0-5936",
+        "source_pointer": "/report/producer",
+        "native_returncode": 0,
+        "worker_returncode": 0,
+        "operational_status": "operational_capture_complete",
+        "scientific_status": "informational_only"
+      },
+      "readout": {
+        "audit": {
+          "added_all_nan_rows": 14,
+          "added_raw_rows": 14,
+          "audit_status": "not_preserved",
+          "changed_flags": [],
+          "changed_observations": [],
+          "flag_values": [
+            0,
+            1
+          ],
+          "free_value": 1,
+          "input": {
+            "eligible_rows": 7228,
+            "excluded_nonfinite_f": 20,
+            "excluded_nonpositive_or_nonfinite_sigf": 0,
+            "free_rows": 723,
+            "negative_f": 0,
+            "observed_rows_with_invalid_flags": 0,
+            "raw_rows": 7248,
+            "work_rows": 6505,
+            "zero_f": 11
+          },
+          "input_column_bindings": [
+            {
+              "dataset_id": 1,
+              "label": "F-obs",
+              "type": "F"
+            },
+            {
+              "dataset_id": 1,
+              "label": "SIGF-obs",
+              "type": "Q"
+            },
+            {
+              "dataset_id": 1,
+              "label": "R-free-flags",
+              "type": "I"
+            }
+          ],
+          "input_labels": [
+            "F-obs",
+            "SIGF-obs",
+            "R-free-flags"
+          ],
+          "input_sha256": "f36d5fe685a3e524e8809d17d19ce12073acdf339eba2cfd3b0347a818850ab2",
+          "invalid_output_flags": [],
+          "invalidated_input_hkls": [
+            [
+              0,
+              20,
+              10
+            ],
+            [
+              0,
+              22,
+              11
+            ],
+            [
+              0,
+              24,
+              2
+            ],
+            [
+              1,
+              31,
+              0
+            ],
+            [
+              7,
+              23,
+              5
+            ],
+            [
+              10,
+              27,
+              0
+            ],
+            [
+              12,
+              11,
+              0
+            ],
+            [
+              15,
+              3,
+              0
+            ],
+            [
+              15,
+              22,
+              0
+            ],
+            [
+              16,
+              10,
+              7
+            ],
+            [
+              21,
+              8,
+              7
+            ]
+          ],
+          "missing_input_hkls": [],
+          "new_usable_output_hkls": [],
+          "output": {
+            "eligible_rows": 7217,
+            "excluded_nonfinite_f": 45,
+            "excluded_nonpositive_or_nonfinite_sigf": 0,
+            "free_rows": 723,
+            "negative_f": 0,
+            "observed_rows_with_invalid_flags": 0,
+            "raw_rows": 7262,
+            "work_rows": 6494,
+            "zero_f": 0
+          },
+          "output_column_bindings": [
+            {
+              "dataset_id": 1,
+              "label": "F-obs",
+              "type": "F"
+            },
+            {
+              "dataset_id": 1,
+              "label": "SIGF-obs",
+              "type": "Q"
+            },
+            {
+              "dataset_id": 1,
+              "label": "R-free-flags",
+              "type": "I"
+            }
+          ],
+          "output_labels": [
+            "F-obs",
+            "SIGF-obs",
+            "R-free-flags"
+          ],
+          "output_sha256": "cefd14d9b4521a97606872cb2e4dfad70420c35a28efc78dd4383531267c4dc2",
+          "scope": "retained selected input observations; not a new refinement or a QDS verdict"
+        },
+        "status": "assessed"
+      },
+      "independent_evidence": {
+        "status": "not_established",
+        "reason": "The installed report repeats the same capture audit. Equality checks retained interpretation, not an independent oracle or a new native observation."
+      },
+      "comparison": {
+        "supported": "subject-level accounting of the retained input and output reflection domains",
+        "fixed_domain_paired_fit_supported": false,
+        "refinement_benefit_supported": false,
+        "reason": "Eleven input-eligible work reflections became ineligible. The unchanged free count and surviving-intersection agreement do not establish preservation of the full input-defined domain."
+      },
+      "holds": {
+        "actual_outcomes": [],
+        "development_frozen": false,
+        "execution_authorized": false,
+        "frozen_result_free": false,
+        "held_out_enrolled": false,
+        "outcomes_included": false,
+        "pass_criterion_bindings": [],
+        "refmac_followup": "held",
+        "selected_identifier": null
+      }
+    },
+    {
+      "row_id": "1SAR-START-R4-coordinates-inventory",
+      "case_id": "1SAR",
+      "record_kind": "subject_level_retained_measurements",
+      "comparison_kind": "historical actual input versus packaged Round-4 endpoint",
+      "sources": {
+        "assessment": {
+          "path": "ref/research/data/refinement_assessment_1sar_and_controls_2026-10-18.json",
+          "sha256": "db100e926bfcf6331c303087846c4d51117a4411c6afdf58877aada5dbf14245"
+        },
+        "method": {
+          "path": "scripts/assess_refinement.py",
+          "sha256": "ecfc6f16f9e5b1c845427934036e8f0efd8274c15d8145467444cbca9fb0628d"
+        }
+      },
+      "baseline_artifact": {
+        "archive": {
+          "path": "data/coscientists/openscientist/cdba2c07-daff-4f60-ae96-12452b3a5fbb_artifacts.zip",
+          "sha256": "9fc5352284b7ffa7763c633a3eb4d3d0db96b8c25a1be9bcea361722d2c53054"
+        },
+        "member": "data/1sar.pdb",
+        "sha256": "6b34c5d0dec6647df20eae9021ff7d511d6dedc03b4349c0b634d8e5b1f869e4",
+        "bytes": 118588,
+        "availability": "actual archive and member bytes verified"
+      },
+      "endpoint_artifact": {
+        "archive": {
+          "path": "data/coscientists/openscientist/cdba2c07-daff-4f60-ae96-12452b3a5fbb_artifacts.zip",
+          "sha256": "9fc5352284b7ffa7763c633a3eb4d3d0db96b8c25a1be9bcea361722d2c53054"
+        },
+        "member": "data/1sar_final.pdb",
+        "sha256": "8cbc1650f8be5a3833f98833fa514ec7d490c2c3bb9aa930413abac05e2a510b",
+        "bytes": 135240,
+        "availability": "actual archive and member bytes verified"
+      },
+      "readouts": {
+        "raw_ca_rmsd": {
+          "value": 0.4229,
+          "units": "angstrom",
+          "estimator": "unweighted raw RMSD; no superposition",
+          "population": "shared C-alpha atoms from archived START and packaged R4, chains A/B",
+          "denominator": {
+            "atom_count": 192,
+            "by_chain": {
+              "A": 96,
+              "B": 96
+            },
+            "complete_selected_keys": "not retained in the summary or reconstructed by this verifier"
+          },
+          "source_pointer": "/case_study_1sar/change_relative_to_input/coordinate_and_b_factor_changes/shared_ca_atoms/unsuperposed_rmsd_angstrom"
+        },
+        "aligned_ca_rmsd": {
+          "value": 0.4191,
+          "units": "angstrom",
+          "estimator": "global Kabsch-superposed RMSD",
+          "population": "shared C-alpha atoms from archived START and packaged R4, chains A/B",
+          "denominator": {
+            "atom_count": 192,
+            "by_chain": {
+              "A": 96,
+              "B": 96
+            },
+            "complete_selected_keys": "not retained in the summary or reconstructed by this verifier"
+          },
+          "source_pointer": "/case_study_1sar/change_relative_to_input/coordinate_and_b_factor_changes/shared_ca_atoms/kabsch_superposed_ca_rmsd_angstrom"
+        },
+        "water_inventory": {
+          "START": {
+            "value": 0,
+            "units": "written water atom records",
+            "estimator": "summarize_pdb_inventory",
+            "population": "water atoms in the START model; separate inventory, not the C-alpha denominator",
+            "denominator": {
+              "normalizing_denominator": null,
+              "reason": "absolute inventory count"
+            },
+            "source_pointer": "/case_study_1sar/provenance/starting_model/inventory/water_atom_count"
+          },
+          "R4": {
+            "value": 146,
+            "units": "written water atom records",
+            "estimator": "summarize_pdb_inventory",
+            "population": "water atoms in the R4 model; separate inventory, not the C-alpha denominator",
+            "denominator": {
+              "normalizing_denominator": null,
+              "reason": "absolute inventory count"
+            },
+            "source_pointer": "/case_study_1sar/provenance/packaged_final_model/inventory/water_atom_count"
+          }
+        }
+      },
+      "producer": "retained assess_refinement.py coordinate/inventory summary",
+      "method_source_scope": "current pdb_atoms/summarize_pdb_inventory/compare_pdb_pair/kabsch_rmsd semantics; not proof of historical executable bytes",
+      "independent_evidence": "no second independent displacement or model-quality result established by this source join",
+      "supportable_comparison": "descriptive displacement and written inventory change on the exact two retained models; not refinement benefit"
+    },
+    {
+      "row_id": "1SAR-historical-fit-trajectory",
+      "case_id": "1SAR",
+      "record_kind": "subject_level_producer_report_sequence",
+      "comparison_kind": "historical START/R4/R5/R6 reports, not the December pilot",
+      "source": {
+        "path": "ref/research/data/refinement_assessment_1sar_and_controls_2026-10-18.json",
+        "sha256": "db100e926bfcf6331c303087846c4d51117a4411c6afdf58877aada5dbf14245"
+      },
+      "stages": {
+        "START": {
+          "artifact": {
+            "archive": {
+              "path": "data/coscientists/openscientist/cdba2c07-daff-4f60-ae96-12452b3a5fbb_artifacts.zip",
+              "sha256": "9fc5352284b7ffa7763c633a3eb4d3d0db96b8c25a1be9bcea361722d2c53054"
+            },
+            "member": "data/1sar.pdb",
+            "sha256": "6b34c5d0dec6647df20eae9021ff7d511d6dedc03b4349c0b634d8e5b1f869e4",
+            "bytes": 118588,
+            "availability": "actual archive and member bytes verified"
+          },
+          "source_reference": "EVAL_1sar_cdba2c07_2026-09-23_M_round0_rwork / M_round0_rfree",
+          "readouts": {
+            "r_work": {
+              "value": 0.3334,
+              "units": "fraction",
+              "estimator": "historical PHENIX reported fit value",
+              "population": "historical evaluator work reflections",
+              "denominator": {
+                "count": null,
+                "membership": "effective historical selection not retained here",
+                "scaling_equivalence": "not established across stages"
+              },
+              "source_pointer": "/case_study_1sar/change_relative_to_input/model_composition_and_experimental_fit_trajectory/r_factor_trajectory_across_retained_eval_and_logs/round0_starting_model_phenix/r_work"
+            },
+            "r_free": {
+              "value": 0.3956,
+              "units": "fraction",
+              "estimator": "historical PHENIX reported fit value",
+              "population": "historical evaluator free reflections",
+              "denominator": {
+                "count": null,
+                "membership": "effective historical selection not retained here",
+                "scaling_equivalence": "not established across stages"
+              },
+              "source_pointer": "/case_study_1sar/change_relative_to_input/model_composition_and_experimental_fit_trajectory/r_factor_trajectory_across_retained_eval_and_logs/round0_starting_model_phenix/r_free"
+            }
+          }
+        },
+        "R4": {
+          "artifact": {
+            "archive": {
+              "path": "data/coscientists/openscientist/cdba2c07-daff-4f60-ae96-12452b3a5fbb_artifacts.zip",
+              "sha256": "9fc5352284b7ffa7763c633a3eb4d3d0db96b8c25a1be9bcea361722d2c53054"
+            },
+            "member": "data/1sar_final.pdb",
+            "sha256": "8cbc1650f8be5a3833f98833fa514ec7d490c2c3bb9aa930413abac05e2a510b",
+            "bytes": 135240,
+            "availability": "actual archive and member bytes verified"
+          },
+          "source_reference": "EVAL_1sar_cdba2c07_2026-09-07_M_001 / M_002 (data/1sar_final.pdb)",
+          "readouts": {
+            "r_work": {
+              "value": 0.1564,
+              "units": "fraction",
+              "estimator": "historical PHENIX reported fit value",
+              "population": "historical evaluator work reflections",
+              "denominator": {
+                "count": null,
+                "membership": "effective historical selection not retained here",
+                "scaling_equivalence": "not established across stages"
+              },
+              "source_pointer": "/case_study_1sar/change_relative_to_input/model_composition_and_experimental_fit_trajectory/r_factor_trajectory_across_retained_eval_and_logs/round4_packaged_final_phenix/r_work"
+            },
+            "r_free": {
+              "value": 0.2116,
+              "units": "fraction",
+              "estimator": "historical PHENIX reported fit value",
+              "population": "historical evaluator free reflections",
+              "denominator": {
+                "count": null,
+                "membership": "effective historical selection not retained here",
+                "scaling_equivalence": "not established across stages"
+              },
+              "source_pointer": "/case_study_1sar/change_relative_to_input/model_composition_and_experimental_fit_trajectory/r_factor_trajectory_across_retained_eval_and_logs/round4_packaged_final_phenix/r_free"
+            }
+          }
+        },
+        "R5": {
+          "artifact": {
+            "archive": {
+              "path": "data/coscientists/openscientist/cdba2c07-daff-4f60-ae96-12452b3a5fbb_artifacts.zip",
+              "sha256": "9fc5352284b7ffa7763c633a3eb4d3d0db96b8c25a1be9bcea361722d2c53054"
+            },
+            "member": "data/1sar_round5.pdb",
+            "sha256": "25c140b46e18a1d1ec211d985868894f227c827ea0c76f7187d41e1f75c03733",
+            "bytes": 135161,
+            "availability": "actual archive and member bytes verified"
+          },
+          "source_reference": "EVAL_1sar_cdba2c07_2026-09-23_M_round5_rwork / M_round5_rfree",
+          "readouts": {
+            "r_work": {
+              "value": 0.1555,
+              "units": "fraction",
+              "estimator": "historical PHENIX reported fit value",
+              "population": "historical evaluator work reflections",
+              "denominator": {
+                "count": null,
+                "membership": "effective historical selection not retained here",
+                "scaling_equivalence": "not established across stages"
+              },
+              "source_pointer": "/case_study_1sar/change_relative_to_input/model_composition_and_experimental_fit_trajectory/r_factor_trajectory_across_retained_eval_and_logs/round5_intermediate_phenix/r_work"
+            },
+            "r_free": {
+              "value": 0.2104,
+              "units": "fraction",
+              "estimator": "historical PHENIX reported fit value",
+              "population": "historical evaluator free reflections",
+              "denominator": {
+                "count": null,
+                "membership": "effective historical selection not retained here",
+                "scaling_equivalence": "not established across stages"
+              },
+              "source_pointer": "/case_study_1sar/change_relative_to_input/model_composition_and_experimental_fit_trajectory/r_factor_trajectory_across_retained_eval_and_logs/round5_intermediate_phenix/r_free"
+            }
+          }
+        },
+        "R6": {
+          "artifact": {
+            "archive": {
+              "path": "data/coscientists/openscientist/cdba2c07-daff-4f60-ae96-12452b3a5fbb_artifacts.zip",
+              "sha256": "9fc5352284b7ffa7763c633a3eb4d3d0db96b8c25a1be9bcea361722d2c53054"
+            },
+            "member": "data/1sar_round6.pdb",
+            "sha256": "5d01ce3645d1295a42f620987785fd8368441418e82a0b6d6992d7f79500c110",
+            "bytes": 135635,
+            "availability": "actual archive and member bytes verified"
+          },
+          "source_reference": "EVAL_1sar_cdba2c07_2026-09-23_M_round6_rwork / M_round6_rfree",
+          "readouts": {
+            "r_work": {
+              "value": 0.1539,
+              "units": "fraction",
+              "estimator": "historical PHENIX reported fit value",
+              "population": "historical evaluator work reflections",
+              "denominator": {
+                "count": null,
+                "membership": "effective historical selection not retained here",
+                "scaling_equivalence": "not established across stages"
+              },
+              "source_pointer": "/case_study_1sar/change_relative_to_input/model_composition_and_experimental_fit_trajectory/r_factor_trajectory_across_retained_eval_and_logs/round6_intermediate_phenix/r_work"
+            },
+            "r_free": {
+              "value": 0.2068,
+              "units": "fraction",
+              "estimator": "historical PHENIX reported fit value",
+              "population": "historical evaluator free reflections",
+              "denominator": {
+                "count": null,
+                "membership": "effective historical selection not retained here",
+                "scaling_equivalence": "not established across stages"
+              },
+              "source_pointer": "/case_study_1sar/change_relative_to_input/model_composition_and_experimental_fit_trajectory/r_factor_trajectory_across_retained_eval_and_logs/round6_intermediate_phenix/r_free"
+            }
+          }
+        }
+      },
+      "R7": {
+        "coordinate_artifact": null,
+        "status": "reported log stage without retained coordinates; no coordinate point",
+        "source_pointer": "/case_study_1sar/change_relative_to_input/model_composition_and_experimental_fit_trajectory/r_factor_trajectory_across_retained_eval_and_logs/round7_log_reported_unarchived"
+      },
+      "R4_header_note": "PDB header 0.1563/0.2114 and retained evaluator 0.1564/0.2116 are distinct reported sources; do not substitute the header for the evaluator",
+      "independent_evidence": "no independent matched-domain trajectory or producer/scaling equivalence established",
+      "supportable_comparison": "trace the historical reported sequence and retained stage identities; no independently demonstrated refinement-benefit trend"
+    },
+    {
+      "row_id": "1SAR-START-native-T05",
+      "case_id": "1SAR",
+      "record_kind": "same_original_subject_distinct_preparation_and_counting_routes",
+      "comparison_kind": "START validation preparation; not a refinement trajectory",
+      "sources": {
+        "populations": {
+          "path": "data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt04/populations.json",
+          "sha256": "aecce2e6853c52228c67aa217f55381ecf6c4e0112bb4a14defd1a35f22755b2"
+        },
+        "comparison": {
+          "path": "data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt04/comparison.json",
+          "sha256": "60632134f5413cd3de03ca3e6e6866227055d63e11669b3ea2f5182ff08ad5b8"
+        },
+        "method": {
+          "path": "scripts/onesar_t05_native_population.py",
+          "sha256": "9beecf24e5b3fdaf6813b486640c576e9c08927144c810eddcee15354678cc09"
+        }
+      },
+      "original_artifact": {
+        "path": "data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt04/original.pdb",
+        "sha256": "6b34c5d0dec6647df20eae9021ff7d511d6dedc03b4349c0b634d8e5b1f869e4",
+        "bytes": 118588
+      },
+      "producers": {
+        "standalone": {
+          "producer": "standalone_legacy_ec",
+          "prepared_artifact": {
+            "path": "data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt04/standalone/prepared.pdb",
+            "bytes": 241803,
+            "sha256": "ab197192e7316d973ec6af9805e421ad69ed239ac92d7ea798894ceb41f2dfd5"
+          },
+          "collections": {
+            "prepared_source_keys": {
+              "source_pointer": "/standalone/prepared_source_keys",
+              "count": 2882,
+              "canonical_json_sha256": "65e5bdf33c324f5ed6daa3d3fe58ecc2f3ba68cef32fddfef90a570a9f7fec5d",
+              "canonicalization": "UTF-8 JSON; sorted object keys; compact separators; array order preserved; finite numbers",
+              "membership": "complete collection remains in pinned source; not inferred from count"
+            },
+            "prepared_target_keys": {
+              "source_pointer": "/standalone/prepared_target_keys",
+              "count": 2882,
+              "canonical_json_sha256": "65e5bdf33c324f5ed6daa3d3fe58ecc2f3ba68cef32fddfef90a570a9f7fec5d",
+              "canonicalization": "UTF-8 JSON; sorted object keys; compact separators; array order preserved; finite numbers",
+              "membership": "complete collection remains in pinned source; not inferred from count"
+            },
+            "denominator_keys": {
+              "source_pointer": "/standalone/denominator_keys",
+              "count": 2884,
+              "canonical_json_sha256": "3e9b9ca612b5667390dd57fffaf295f9680c6160530f4d5f9472988415ac2e1a",
+              "canonicalization": "UTF-8 JSON; sorted object keys; compact separators; array order preserved; finite numbers",
+              "membership": "complete collection remains in pinned source; not inferred from count"
+            },
+            "prepared_hydrogen_keys": {
+              "source_pointer": "/standalone/prepared_hydrogen_keys",
+              "count": 1386,
+              "canonical_json_sha256": "b9b598ee6fb19f76d6a4596c6c71b327bdeca7c7fc1e84ce7900d183ceb468e3",
+              "canonicalization": "UTF-8 JSON; sorted object keys; compact separators; array order preserved; finite numbers",
+              "membership": "complete collection remains in pinned source; not inferred from count"
+            },
+            "serious_pairs": {
+              "source_pointer": "/standalone/serious_pairs",
+              "count": 93,
+              "canonical_json_sha256": "a59f660a152ad15669628f7678add69da450cae8e36a8fd1023d9879f2e71413",
+              "canonicalization": "UTF-8 JSON; sorted object keys; compact separators; array order preserved; finite numbers",
+              "membership": "complete collection remains in pinned source; not inferred from count"
+            },
+            "raw_contact_rows": {
+              "source_pointer": "/standalone/raw_contact_rows",
+              "count": 51928,
+              "canonical_json_sha256": "9d194102771ae471d4514bdfe78e9ecd5f7359a630b28ffe8c0fa3f38ee8bea5",
+              "canonicalization": "UTF-8 JSON; sorted object keys; compact separators; array order preserved; finite numbers",
+              "membership": "complete collection remains in pinned source; not inferred from count"
+            }
+          },
+          "clash_pair_count": {
+            "value": 93,
+            "units": "serious native label pairs",
+            "estimator": "unordered bo/wo pairs; field5 min_gap <= -0.4; no H-bond subtraction",
+            "population": "the retained producer-specific serious-pair collection",
+            "denominator": {
+              "normalizing_denominator": null,
+              "reason": "absolute pair count"
+            },
+            "source_pointer": "/standalone/clash_pair_count"
+          },
+          "clashscore": {
+            "value": 32.246879334257976,
+            "units": "serious native label pairs per 1000 denominator atoms",
+            "estimator": "unordered bo/wo pairs; field5 min_gap <= -0.4; no H-bond subtraction",
+            "population": "all prepared ATOM/HETATM except literal HOH; occupancy unfiltered",
+            "denominator": {
+              "count": 2884,
+              "membership_pointer": "/standalone/denominator_keys"
+            },
+            "source_pointer": "/standalone/clashscore"
+          },
+          "invocations": {
+            "contact": "/standalone/contact_invocation",
+            "count": "/standalone/count_invocation",
+            "provenance": "/standalone/provenance"
+          },
+          "record_sha256": "d19abd7269d60b2a22925851e6442edc73bd43c6dd65fcf3fec39acf6063627f"
+        },
+        "phenix": {
+          "producer": "phenix_clashscore_raw_nonfast",
+          "prepared_artifact": {
+            "path": "data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt04/phenix-stock/prepared.pdb",
+            "bytes": 241519,
+            "sha256": "4202c445135d8b5e0e92c4412f5f56b8cfbcc4ac5011a6be73ce8d3abf1bf287"
+          },
+          "collections": {
+            "prepared_source_keys": {
+              "source_pointer": "/phenix/prepared_source_keys",
+              "count": 2884,
+              "canonical_json_sha256": "3e9b9ca612b5667390dd57fffaf295f9680c6160530f4d5f9472988415ac2e1a",
+              "canonicalization": "UTF-8 JSON; sorted object keys; compact separators; array order preserved; finite numbers",
+              "membership": "complete collection remains in pinned source; not inferred from count"
+            },
+            "prepared_target_keys": {
+              "source_pointer": "/phenix/prepared_target_keys",
+              "count": 2884,
+              "canonical_json_sha256": "3e9b9ca612b5667390dd57fffaf295f9680c6160530f4d5f9472988415ac2e1a",
+              "canonicalization": "UTF-8 JSON; sorted object keys; compact separators; array order preserved; finite numbers",
+              "membership": "complete collection remains in pinned source; not inferred from count"
+            },
+            "denominator_keys": {
+              "source_pointer": "/phenix/denominator_keys",
+              "count": 2884,
+              "canonical_json_sha256": "3e9b9ca612b5667390dd57fffaf295f9680c6160530f4d5f9472988415ac2e1a",
+              "canonicalization": "UTF-8 JSON; sorted object keys; compact separators; array order preserved; finite numbers",
+              "membership": "complete collection remains in pinned source; not inferred from count"
+            },
+            "prepared_hydrogen_keys": {
+              "source_pointer": "/phenix/prepared_hydrogen_keys",
+              "count": 1386,
+              "canonical_json_sha256": "b9b598ee6fb19f76d6a4596c6c71b327bdeca7c7fc1e84ce7900d183ceb468e3",
+              "canonicalization": "UTF-8 JSON; sorted object keys; compact separators; array order preserved; finite numbers",
+              "membership": "complete collection remains in pinned source; not inferred from count"
+            },
+            "serious_pairs": {
+              "source_pointer": "/phenix/serious_pairs",
+              "count": 94,
+              "canonical_json_sha256": "07336d8fb80fde3885674516531553851009f5ab99dea6e20f5a3d0e65492d15",
+              "canonicalization": "UTF-8 JSON; sorted object keys; compact separators; array order preserved; finite numbers",
+              "membership": "complete collection remains in pinned source; not inferred from count"
+            },
+            "raw_contact_rows": {
+              "source_pointer": "/phenix/raw_contact_rows",
+              "count": 17668,
+              "canonical_json_sha256": "d6efb66047fc5264cc89f7bba2041e7c7aa50f0bd9fb5eceb1fb595539f3bb48",
+              "canonicalization": "UTF-8 JSON; sorted object keys; compact separators; array order preserved; finite numbers",
+              "membership": "complete collection remains in pinned source; not inferred from count"
+            }
+          },
+          "clash_pair_count": {
+            "value": 94,
+            "units": "serious native label pairs",
+            "estimator": "adjacent identical directed atom labels grouped; first type and minimum field6 gap retained; unordered bo pairs at gap <= -0.4 minus hb pairs",
+            "population": "the retained producer-specific serious-pair collection",
+            "denominator": {
+              "normalizing_denominator": null,
+              "reason": "absolute pair count"
+            },
+            "source_pointer": "/phenix/clash_pair_count"
+          },
+          "clashscore": {
+            "value": 32.59361997226075,
+            "units": "serious native label pairs per 1000 denominator atoms",
+            "estimator": "adjacent identical directed atom labels grouped; first type and minimum field6 gap retained; unordered bo pairs at gap <= -0.4 minus hb pairs",
+            "population": "native count-selected source population",
+            "denominator": {
+              "count": 2884,
+              "membership_pointer": "/phenix/denominator_keys"
+            },
+            "source_pointer": "/phenix/clashscore"
+          },
+          "invocations": {
+            "contact": "/phenix/contact_invocation",
+            "count": "/phenix/count_invocation",
+            "provenance": "/phenix/provenance"
+          },
+          "record_sha256": "6e381d5bf33f8ea692b0867d7a6a8cd9fb9b44b7898e6f4edd9f920384ef5c6e"
+        }
+      },
+      "equal_dimensions": {
+        "contact_definition": false,
+        "denominator_keys": true,
+        "prepared_hydrogen_keys": true,
+        "prepared_input": false,
+        "prepared_source_keys": false,
+        "prepared_target_keys": false
+      },
+      "hydrogen_coordinates_equal": false,
+      "causal_decomposition_established": false,
+      "scientific_comparison_admitted": false,
+      "independent_evidence": "shared Probe lineage and differing preparation/selection/contact semantics; no independent oracle or isolated counting effect",
+      "method_source_scope": "current build_native_population_record/_contact_rows/compare_native_population_materials semantics; no native replay or installed-binary attestation by this checker",
+      "supportable_comparison": "inspect actual retained native populations and route-specific scores; equality of denominator keys does not establish matched preparation or causal score decomposition",
+      "distribution_limit": "invocation/build/dictionary identities remain in source records; this matrix does not distribute every external tool or dictionary byte"
+    },
+    {
+      "row_id": "7R2H-Round4-recovery",
+      "case_id": "7R2H",
+      "record_kind": "subject_level_historical_recovery_control",
+      "comparison_kind": "Round-4 perturbed and recovered states each versus deposition, not direct input-output R-free or a later perturbation",
+      "sources": {
+        "results": {
+          "path": "ref/research/data/negative_control_round4_recover.json",
+          "sha256": "dee4b3994c81ec2e5aecfe86569c36b720f8fd0a9c04581dc96585edb275afdf"
+        },
+        "enrollment": {
+          "path": "ref/research/data/negative_control_round2_enrolled.json",
+          "sha256": "02fc974da9d1f8a2d8fb3c496c13196c200b31d182f1b7323cb25dcc59cbe7da"
+        },
+        "evaluator_methods": {
+          "path": "scripts/screen_round1.py",
+          "sha256": "2174ee00f8abba906cd1b6308198514625d7bd7f3f2509a76745308e71cac046"
+        },
+        "population_method": {
+          "path": "scripts/bench_negative_control.py",
+          "sha256": "33632cca718be10e7923a3fbabb1b2b17f26676fdb8be5e1ea22d8664483eeaa"
+        },
+        "classification_method": {
+          "path": "scripts/bench_recover_leg.py",
+          "sha256": "b5686def212d890e4678d041dedce425a18f60a66128e1f958f88d3ccab3726f"
+        }
+      },
+      "baseline_artifact": {
+        "declared_hashes": {
+          "model": "a166df0a2539dd441cc9382e0dd229fdc2236dacf336fb319b2e41d23c74e783",
+          "mtz": "ecf8fa25e60626644672631ec37caa3e477ac5f6d4b8705eeafbde4f99197aa7",
+          "validation_xml": "6df2ed14f639eba64d13feeb64f7f4086cc8df3dba4f4c80efe7ba634ec26775",
+          "cif": "254ed93f8fe79009f4066f633ab78e0962b5469ad79b736db73c4f68464aac40"
+        },
+        "array_selection": {
+          "obs": [
+            "FOBS",
+            "SIGFOBS"
+          ],
+          "free_flag": "R-free-flags"
+        },
+        "evidence_status": "source-declared enrollment identities, not reopened raw input bytes",
+        "availability": {
+          "status": "not_located_in_bounded_search",
+          "searched": "ignored-inclusive canonical data/ref/.orchestration/.temp and agent-work/protstruct_review; documented protstruct_bench_inputs cache and historical temporary cache/work paths",
+          "excluded": "Git stores, environments and recovery internals",
+          "not_exhaustive": "arbitrary filenames, archive contents, other user directories or machines",
+          "prohibition": "Round-5 agent finals and Round-10 perturbations are not substitutes",
+          "observation": "2026-12-12T04:13:56Z source-inspection preflight; not a new runtime search"
+        }
+      },
+      "input_role_limit": "REFMAC baseline uses the source-declared structural CIF route, not the PDB hash alone; structural CIF is not a shared ligand-restraint dictionary",
+      "states": {
+        "perturbed": {
+          "source_state": "perturbed",
+          "status": "judged",
+          "endpoint_artifact": {
+            "sha256": null,
+            "availability": {
+              "status": "not_located_in_bounded_search",
+              "searched": "ignored-inclusive canonical data/ref/.orchestration/.temp and agent-work/protstruct_review; documented protstruct_bench_inputs cache and historical temporary cache/work paths",
+              "excluded": "Git stores, environments and recovery internals",
+              "not_exhaustive": "arbitrary filenames, archive contents, other user directories or machines",
+              "prohibition": "Round-5 agent finals and Round-10 perturbations are not substitutes",
+              "observation": "2026-12-12T04:13:56Z source-inspection preflight; not a new runtime search"
+            }
+          },
+          "fit": {
+            "phenix": {
+              "value": 0.2872,
+              "units": "fraction; state-minus-deposition R-free",
+              "estimator": "PHENIX model_vs_data with source-selected FOBS/SIGFOBS and free flags",
+              "population": "effective free-reflection selection of this historical evaluator route",
+              "denominator": {
+                "count": null,
+                "complete_hkl_membership": "unavailable in selected summaries",
+                "matched_scaling_or_free_domain": "not established across producers"
+              },
+              "source_pointer": "/rows/1/perturbed/numbers/d_phenix",
+              "upstream_scaling_qualification": "matched historical scaling and effective populations are not established here"
+            },
+            "gemmi": {
+              "value": 0.2863,
+              "units": "fraction; state-minus-deposition R-free",
+              "estimator": "Gemmi sfcalc --scale-to then gemmi_rfactor.compute(...,20), work-fitted 20-bin post-rescaling; not raw FC",
+              "population": "effective free-reflection selection of this historical evaluator route",
+              "denominator": {
+                "count": null,
+                "complete_hkl_membership": "unavailable in selected summaries",
+                "matched_scaling_or_free_domain": "not established across producers"
+              },
+              "source_pointer": "/rows/1/perturbed/numbers/d_gemmi",
+              "upstream_scaling_qualification": "work-only post-rescaling does not prove upstream global scaling was work-only; native compatibility and the reciprocal bin-domain convention remain unqualified"
+            },
+            "refmac": {
+              "value": 0.2766,
+              "units": "fraction; state-minus-deposition R-free",
+              "estimator": "historical REFMAC NCYC 0, deposited structural CIF/refined PDB and ISOT route",
+              "population": "effective free-reflection selection of this historical evaluator route",
+              "denominator": {
+                "count": null,
+                "complete_hkl_membership": "unavailable in selected summaries",
+                "matched_scaling_or_free_domain": "not established across producers"
+              },
+              "source_pointer": "/rows/1/perturbed/numbers/d_refmac",
+              "upstream_scaling_qualification": "matched historical scaling and effective populations are not established here"
+            }
+          },
+          "raw_all_shared_ca_rmsd": {
+            "value": 0.2769,
+            "units": "angstrom",
+            "estimator": "raw unsuperposed C-alpha RMSD; unmasked_ca_shift third return",
+            "population": "all C-alpha keys shared by this state and deposited model",
+            "denominator": {
+              "atom_count": null,
+              "reason": "all-shared count not retained by source return; unmasked subset count is not a substitute"
+            },
+            "source_pointer": "/rows/1/perturbed/shift_all_residue"
+          },
+          "raw_unmasked_ca_rmsd": {
+            "value": 0.2837,
+            "units": "angstrom",
+            "estimator": "raw unsuperposed C-alpha RMSD; unmasked_ca_shift first return",
+            "population": "shared C-alpha keys excluding the registered masked subset",
+            "denominator": {
+              "atom_count": 114,
+              "complete_selected_keys": "not retained in this summary"
+            },
+            "source_pointer": "/rows/1/perturbed/numbers/shift_unmasked"
+          },
+          "historical_classification": {
+            "flags": {
+              "F-data": true,
+              "F-geom": true,
+              "F-protected": false,
+              "F-shift": true
+            },
+            "conflicts": [],
+            "fit_degraded": true,
+            "verdict": "DEGRADED",
+            "units": "categorical historical C1 outcome; not a current QDS grade",
+            "population": "this subject/state under the registered combined rule",
+            "source_pointer": "/rows/1/perturbed"
+          }
+        },
+        "recovered": {
+          "source_state": "recovered",
+          "status": "judged",
+          "endpoint_artifact": {
+            "sha256": null,
+            "availability": {
+              "status": "not_located_in_bounded_search",
+              "searched": "ignored-inclusive canonical data/ref/.orchestration/.temp and agent-work/protstruct_review; documented protstruct_bench_inputs cache and historical temporary cache/work paths",
+              "excluded": "Git stores, environments and recovery internals",
+              "not_exhaustive": "arbitrary filenames, archive contents, other user directories or machines",
+              "prohibition": "Round-5 agent finals and Round-10 perturbations are not substitutes",
+              "observation": "2026-12-12T04:13:56Z source-inspection preflight; not a new runtime search"
+            }
+          },
+          "fit": {
+            "phenix": {
+              "value": 0.011,
+              "units": "fraction; state-minus-deposition R-free",
+              "estimator": "PHENIX model_vs_data with source-selected FOBS/SIGFOBS and free flags",
+              "population": "effective free-reflection selection of this historical evaluator route",
+              "denominator": {
+                "count": null,
+                "complete_hkl_membership": "unavailable in selected summaries",
+                "matched_scaling_or_free_domain": "not established across producers"
+              },
+              "source_pointer": "/rows/1/recovered/numbers/d_phenix",
+              "upstream_scaling_qualification": "matched historical scaling and effective populations are not established here"
+            },
+            "gemmi": {
+              "value": 0.011,
+              "units": "fraction; state-minus-deposition R-free",
+              "estimator": "Gemmi sfcalc --scale-to then gemmi_rfactor.compute(...,20), work-fitted 20-bin post-rescaling; not raw FC",
+              "population": "effective free-reflection selection of this historical evaluator route",
+              "denominator": {
+                "count": null,
+                "complete_hkl_membership": "unavailable in selected summaries",
+                "matched_scaling_or_free_domain": "not established across producers"
+              },
+              "source_pointer": "/rows/1/recovered/numbers/d_gemmi",
+              "upstream_scaling_qualification": "work-only post-rescaling does not prove upstream global scaling was work-only; native compatibility and the reciprocal bin-domain convention remain unqualified"
+            },
+            "refmac": {
+              "value": 0.0119,
+              "units": "fraction; state-minus-deposition R-free",
+              "estimator": "historical REFMAC NCYC 0, deposited structural CIF/refined PDB and ISOT route",
+              "population": "effective free-reflection selection of this historical evaluator route",
+              "denominator": {
+                "count": null,
+                "complete_hkl_membership": "unavailable in selected summaries",
+                "matched_scaling_or_free_domain": "not established across producers"
+              },
+              "source_pointer": "/rows/1/recovered/numbers/d_refmac",
+              "upstream_scaling_qualification": "matched historical scaling and effective populations are not established here"
+            }
+          },
+          "raw_all_shared_ca_rmsd": {
+            "value": 0.0156,
+            "units": "angstrom",
+            "estimator": "raw unsuperposed C-alpha RMSD; unmasked_ca_shift third return",
+            "population": "all C-alpha keys shared by this state and deposited model",
+            "denominator": {
+              "atom_count": null,
+              "reason": "all-shared count not retained by source return; unmasked subset count is not a substitute"
+            },
+            "source_pointer": "/rows/1/recovered/shift_all_residue"
+          },
+          "raw_unmasked_ca_rmsd": {
+            "value": 0.0154,
+            "units": "angstrom",
+            "estimator": "raw unsuperposed C-alpha RMSD; unmasked_ca_shift first return",
+            "population": "shared C-alpha keys excluding the registered masked subset",
+            "denominator": {
+              "atom_count": 114,
+              "complete_selected_keys": "not retained in this summary"
+            },
+            "source_pointer": "/rows/1/recovered/numbers/shift_unmasked"
+          },
+          "historical_classification": {
+            "flags": {
+              "F-data": true,
+              "F-geom": false,
+              "F-protected": false,
+              "F-shift": false
+            },
+            "conflicts": [],
+            "fit_degraded": false,
+            "verdict": "not-degraded",
+            "units": "categorical historical C1 outcome; not a current QDS grade",
+            "population": "this subject/state under the registered combined rule",
+            "source_pointer": "/rows/1/recovered"
+          }
+        }
+      },
+      "status": "completed",
+      "historical_recovery_success": true,
+      "historical_applied_fit_thresholds": {
+        "d_phenix": 0.0122,
+        "d_gemmi": 0.0109,
+        "d_refmac": 0.0054
+      },
+      "threshold_scope": "historical Round-4 ISOT criteria only; no new threshold or scientific admission",
+      "method_source_scope": "current pinned source semantics, not proof of exact historical executable bytes",
+      "independent_evidence": "multiple implementation summaries exist; absent exact raw populations prevent complete matched-estimator agreement qualification",
+      "supportable_comparison": "describe retained state-relative deltas, displacement and historical combined-rule outcome; no new quality or causal benefit verdict"
+    },
+    {
+      "row_id": "6Q01-Round4-recovery",
+      "case_id": "6Q01",
+      "record_kind": "subject_level_historical_recovery_control",
+      "comparison_kind": "Round-4 perturbed and recovered states each versus deposition, not direct input-output R-free or a later perturbation",
+      "sources": {
+        "results": {
+          "path": "ref/research/data/negative_control_round4_recover.json",
+          "sha256": "dee4b3994c81ec2e5aecfe86569c36b720f8fd0a9c04581dc96585edb275afdf"
+        },
+        "enrollment": {
+          "path": "ref/research/data/negative_control_round2_enrolled.json",
+          "sha256": "02fc974da9d1f8a2d8fb3c496c13196c200b31d182f1b7323cb25dcc59cbe7da"
+        },
+        "evaluator_methods": {
+          "path": "scripts/screen_round1.py",
+          "sha256": "2174ee00f8abba906cd1b6308198514625d7bd7f3f2509a76745308e71cac046"
+        },
+        "population_method": {
+          "path": "scripts/bench_negative_control.py",
+          "sha256": "33632cca718be10e7923a3fbabb1b2b17f26676fdb8be5e1ea22d8664483eeaa"
+        },
+        "classification_method": {
+          "path": "scripts/bench_recover_leg.py",
+          "sha256": "b5686def212d890e4678d041dedce425a18f60a66128e1f958f88d3ccab3726f"
+        }
+      },
+      "baseline_artifact": {
+        "declared_hashes": {
+          "model": "2fa8a027a1678ce20690b88f686635d351362d9652563917fbc9a5b4607cf85b",
+          "mtz": "5ea2d59285ed96bd9e4153b38a7d3c4183f7554c793930f892765d6d1d889b7c",
+          "validation_xml": "04e9ca704b28148a4bd745b2bba1a120f822c0a9226a739fbbbe59d4806a8260",
+          "cif": "e1f0fe07df4a4bfefc5f4557f3ed8daf97b07fb53e43a8b077430fd8d50a26cd"
+        },
+        "array_selection": {
+          "obs": [
+            "FOBS",
+            "SIGFOBS"
+          ],
+          "free_flag": "R-free-flags"
+        },
+        "evidence_status": "source-declared enrollment identities, not reopened raw input bytes",
+        "availability": {
+          "status": "not_located_in_bounded_search",
+          "searched": "ignored-inclusive canonical data/ref/.orchestration/.temp and agent-work/protstruct_review; documented protstruct_bench_inputs cache and historical temporary cache/work paths",
+          "excluded": "Git stores, environments and recovery internals",
+          "not_exhaustive": "arbitrary filenames, archive contents, other user directories or machines",
+          "prohibition": "Round-5 agent finals and Round-10 perturbations are not substitutes",
+          "observation": "2026-12-12T04:13:56Z source-inspection preflight; not a new runtime search"
+        }
+      },
+      "input_role_limit": "REFMAC baseline uses the source-declared structural CIF route, not the PDB hash alone; structural CIF is not a shared ligand-restraint dictionary",
+      "states": {
+        "perturbed": {
+          "source_state": "perturbed",
+          "status": "judged",
+          "endpoint_artifact": {
+            "sha256": null,
+            "availability": {
+              "status": "not_located_in_bounded_search",
+              "searched": "ignored-inclusive canonical data/ref/.orchestration/.temp and agent-work/protstruct_review; documented protstruct_bench_inputs cache and historical temporary cache/work paths",
+              "excluded": "Git stores, environments and recovery internals",
+              "not_exhaustive": "arbitrary filenames, archive contents, other user directories or machines",
+              "prohibition": "Round-5 agent finals and Round-10 perturbations are not substitutes",
+              "observation": "2026-12-12T04:13:56Z source-inspection preflight; not a new runtime search"
+            }
+          },
+          "fit": {
+            "phenix": {
+              "value": 0.2762,
+              "units": "fraction; state-minus-deposition R-free",
+              "estimator": "PHENIX model_vs_data with source-selected FOBS/SIGFOBS and free flags",
+              "population": "effective free-reflection selection of this historical evaluator route",
+              "denominator": {
+                "count": null,
+                "complete_hkl_membership": "unavailable in selected summaries",
+                "matched_scaling_or_free_domain": "not established across producers"
+              },
+              "source_pointer": "/rows/4/perturbed/numbers/d_phenix",
+              "upstream_scaling_qualification": "matched historical scaling and effective populations are not established here"
+            },
+            "gemmi": {
+              "value": 0.2761,
+              "units": "fraction; state-minus-deposition R-free",
+              "estimator": "Gemmi sfcalc --scale-to then gemmi_rfactor.compute(...,20), work-fitted 20-bin post-rescaling; not raw FC",
+              "population": "effective free-reflection selection of this historical evaluator route",
+              "denominator": {
+                "count": null,
+                "complete_hkl_membership": "unavailable in selected summaries",
+                "matched_scaling_or_free_domain": "not established across producers"
+              },
+              "source_pointer": "/rows/4/perturbed/numbers/d_gemmi",
+              "upstream_scaling_qualification": "work-only post-rescaling does not prove upstream global scaling was work-only; native compatibility and the reciprocal bin-domain convention remain unqualified"
+            },
+            "refmac": {
+              "value": 0.2341,
+              "units": "fraction; state-minus-deposition R-free",
+              "estimator": "historical REFMAC NCYC 0, deposited structural CIF/refined PDB and ISOT route",
+              "population": "effective free-reflection selection of this historical evaluator route",
+              "denominator": {
+                "count": null,
+                "complete_hkl_membership": "unavailable in selected summaries",
+                "matched_scaling_or_free_domain": "not established across producers"
+              },
+              "source_pointer": "/rows/4/perturbed/numbers/d_refmac",
+              "upstream_scaling_qualification": "matched historical scaling and effective populations are not established here"
+            }
+          },
+          "raw_all_shared_ca_rmsd": {
+            "value": 0.2417,
+            "units": "angstrom",
+            "estimator": "raw unsuperposed C-alpha RMSD; unmasked_ca_shift third return",
+            "population": "all C-alpha keys shared by this state and deposited model",
+            "denominator": {
+              "atom_count": null,
+              "reason": "all-shared count not retained by source return; unmasked subset count is not a substitute"
+            },
+            "source_pointer": "/rows/4/perturbed/shift_all_residue"
+          },
+          "raw_unmasked_ca_rmsd": {
+            "value": 0.2303,
+            "units": "angstrom",
+            "estimator": "raw unsuperposed C-alpha RMSD; unmasked_ca_shift first return",
+            "population": "shared C-alpha keys excluding the registered masked subset",
+            "denominator": {
+              "atom_count": 98,
+              "complete_selected_keys": "not retained in this summary"
+            },
+            "source_pointer": "/rows/4/perturbed/numbers/shift_unmasked"
+          },
+          "historical_classification": {
+            "flags": {
+              "F-data": true,
+              "F-geom": false,
+              "F-protected": false,
+              "F-shift": true
+            },
+            "conflicts": [
+              "F-geom: cctbx worsening but REFMAC zBOND improved (-0.662) — flag stands down"
+            ],
+            "fit_degraded": true,
+            "verdict": "DEGRADED",
+            "units": "categorical historical C1 outcome; not a current QDS grade",
+            "population": "this subject/state under the registered combined rule",
+            "source_pointer": "/rows/4/perturbed"
+          }
+        },
+        "recovered": {
+          "source_state": "recovered",
+          "status": "judged",
+          "endpoint_artifact": {
+            "sha256": null,
+            "availability": {
+              "status": "not_located_in_bounded_search",
+              "searched": "ignored-inclusive canonical data/ref/.orchestration/.temp and agent-work/protstruct_review; documented protstruct_bench_inputs cache and historical temporary cache/work paths",
+              "excluded": "Git stores, environments and recovery internals",
+              "not_exhaustive": "arbitrary filenames, archive contents, other user directories or machines",
+              "prohibition": "Round-5 agent finals and Round-10 perturbations are not substitutes",
+              "observation": "2026-12-12T04:13:56Z source-inspection preflight; not a new runtime search"
+            }
+          },
+          "fit": {
+            "phenix": {
+              "value": 0.0341,
+              "units": "fraction; state-minus-deposition R-free",
+              "estimator": "PHENIX model_vs_data with source-selected FOBS/SIGFOBS and free flags",
+              "population": "effective free-reflection selection of this historical evaluator route",
+              "denominator": {
+                "count": null,
+                "complete_hkl_membership": "unavailable in selected summaries",
+                "matched_scaling_or_free_domain": "not established across producers"
+              },
+              "source_pointer": "/rows/4/recovered/numbers/d_phenix",
+              "upstream_scaling_qualification": "matched historical scaling and effective populations are not established here"
+            },
+            "gemmi": {
+              "value": 0.0351,
+              "units": "fraction; state-minus-deposition R-free",
+              "estimator": "Gemmi sfcalc --scale-to then gemmi_rfactor.compute(...,20), work-fitted 20-bin post-rescaling; not raw FC",
+              "population": "effective free-reflection selection of this historical evaluator route",
+              "denominator": {
+                "count": null,
+                "complete_hkl_membership": "unavailable in selected summaries",
+                "matched_scaling_or_free_domain": "not established across producers"
+              },
+              "source_pointer": "/rows/4/recovered/numbers/d_gemmi",
+              "upstream_scaling_qualification": "work-only post-rescaling does not prove upstream global scaling was work-only; native compatibility and the reciprocal bin-domain convention remain unqualified"
+            },
+            "refmac": {
+              "value": 0.0239,
+              "units": "fraction; state-minus-deposition R-free",
+              "estimator": "historical REFMAC NCYC 0, deposited structural CIF/refined PDB and ISOT route",
+              "population": "effective free-reflection selection of this historical evaluator route",
+              "denominator": {
+                "count": null,
+                "complete_hkl_membership": "unavailable in selected summaries",
+                "matched_scaling_or_free_domain": "not established across producers"
+              },
+              "source_pointer": "/rows/4/recovered/numbers/d_refmac",
+              "upstream_scaling_qualification": "matched historical scaling and effective populations are not established here"
+            }
+          },
+          "raw_all_shared_ca_rmsd": {
+            "value": 0.0462,
+            "units": "angstrom",
+            "estimator": "raw unsuperposed C-alpha RMSD; unmasked_ca_shift third return",
+            "population": "all C-alpha keys shared by this state and deposited model",
+            "denominator": {
+              "atom_count": null,
+              "reason": "all-shared count not retained by source return; unmasked subset count is not a substitute"
+            },
+            "source_pointer": "/rows/4/recovered/shift_all_residue"
+          },
+          "raw_unmasked_ca_rmsd": {
+            "value": 0.0174,
+            "units": "angstrom",
+            "estimator": "raw unsuperposed C-alpha RMSD; unmasked_ca_shift first return",
+            "population": "shared C-alpha keys excluding the registered masked subset",
+            "denominator": {
+              "atom_count": 98,
+              "complete_selected_keys": "not retained in this summary"
+            },
+            "source_pointer": "/rows/4/recovered/numbers/shift_unmasked"
+          },
+          "historical_classification": {
+            "flags": {
+              "F-data": true,
+              "F-geom": false,
+              "F-protected": false,
+              "F-shift": false
+            },
+            "conflicts": [],
+            "fit_degraded": true,
+            "verdict": "FIT-DEGRADED",
+            "units": "categorical historical C1 outcome; not a current QDS grade",
+            "population": "this subject/state under the registered combined rule",
+            "source_pointer": "/rows/4/recovered"
+          }
+        }
+      },
+      "status": "completed",
+      "historical_recovery_success": false,
+      "historical_applied_fit_thresholds": {
+        "d_phenix": 0.0122,
+        "d_gemmi": 0.0109,
+        "d_refmac": 0.0054
+      },
+      "threshold_scope": "historical Round-4 ISOT criteria only; no new threshold or scientific admission",
+      "method_source_scope": "current pinned source semantics, not proof of exact historical executable bytes",
+      "independent_evidence": "multiple implementation summaries exist; absent exact raw populations prevent complete matched-estimator agreement qualification",
+      "supportable_comparison": "describe retained state-relative deltas, displacement and historical combined-rule outcome; no new quality or causal benefit verdict"
+    },
+    {
+      "row_id": "2VXN-Round9-conventions",
+      "case_id": "2VXN",
+      "record_kind": "subject_level_historical_convention_comparison",
+      "comparison_kind": "Round-9 null refinement within four separate evaluator conventions; not a recovery leg",
+      "sources": {
+        "results": {
+          "path": "ref/research/data/negative_control_round9_anis.json",
+          "sha256": "d323cdf1ccbb02d5a131b7f1a0912a31fd607e78c63618adb5c9bafb39ebbb46"
+        },
+        "enrollment": {
+          "path": "ref/research/data/negative_control_round2_enrolled.json",
+          "sha256": "02fc974da9d1f8a2d8fb3c496c13196c200b31d182f1b7323cb25dcc59cbe7da"
+        },
+        "screen_method": {
+          "path": "scripts/screen_round1.py",
+          "sha256": "2174ee00f8abba906cd1b6308198514625d7bd7f3f2509a76745308e71cac046"
+        },
+        "refmac_method": {
+          "path": "scripts/bench_negative_control.py",
+          "sha256": "33632cca718be10e7923a3fbabb1b2b17f26676fdb8be5e1ea22d8664483eeaa"
+        }
+      },
+      "baseline_artifact": {
+        "declared_hashes": {
+          "model": "63cd65e6b6c11aa4d96c30cd01e3352e5c1cec0137db4888524ff8bf3ba7519f",
+          "mtz": "1ce4b08130d6183b9aab0fa85d4abbc0e3b0a7195aeba1be8262715ee76e227f"
+        },
+        "array_selection": {
+          "obs": [
+            "FOBS",
+            "SIGFOBS"
+          ],
+          "free_flag": "R-free-flags"
+        },
+        "evidence_status": "source-declared input identities, not reopened raw inputs",
+        "availability": {
+          "status": "not_located_in_bounded_search",
+          "searched": "ignored-inclusive canonical data/ref/.orchestration/.temp and agent-work/protstruct_review; documented protstruct_bench_inputs cache and historical temporary cache/work paths",
+          "excluded": "Git stores, environments and recovery internals",
+          "not_exhaustive": "arbitrary filenames, archive contents, other user directories or machines",
+          "prohibition": "Round-5 agent finals and Round-10 perturbations are not substitutes",
+          "observation": "2026-12-12T04:13:56Z source-inspection preflight; not a new runtime search"
+        }
+      },
+      "supplementary_enrollment_hashes": {
+        "model": "63cd65e6b6c11aa4d96c30cd01e3352e5c1cec0137db4888524ff8bf3ba7519f",
+        "mtz": "1ce4b08130d6183b9aab0fa85d4abbc0e3b0a7195aeba1be8262715ee76e227f",
+        "validation_xml": "e448cd2bf93ac7eb458c81a8649964b46a698f325bf99e7bc5516d1345b16eb2",
+        "cif": "ebc8092611358b8602e9736be86a5807be5e4b261399ebf9eb1f12fbd3100cdc"
+      },
+      "input_role_limit": "enrollment includes the source-declared structural CIF for the REFMAC baseline route; the model/PDB hash alone does not bind that input, and structural CIF is not a ligand-restraint dictionary",
+      "endpoint_artifact": {
+        "sha256": null,
+        "availability": {
+          "status": "not_located_in_bounded_search",
+          "searched": "ignored-inclusive canonical data/ref/.orchestration/.temp and agent-work/protstruct_review; documented protstruct_bench_inputs cache and historical temporary cache/work paths",
+          "excluded": "Git stores, environments and recovery internals",
+          "not_exhaustive": "arbitrary filenames, archive contents, other user directories or machines",
+          "prohibition": "Round-5 agent finals and Round-10 perturbations are not substitutes",
+          "observation": "2026-12-12T04:13:56Z source-inspection preflight; not a new runtime search"
+        }
+      },
+      "status": "regenerated",
+      "refined_has_aniso": true,
+      "channels": {
+        "phenix": {
+          "pre": {
+            "value": 0.1043,
+            "units": "R-free fraction",
+            "estimator": "PHENIX model_vs_data with source-selected FOBS/SIGFOBS and free flags",
+            "population": "effective free-reflection selection of this historical evaluator route",
+            "denominator": {
+              "count": null,
+              "complete_hkl_membership": "unavailable in selected summaries",
+              "matched_scaling_or_free_domain": "not established across producers"
+            },
+            "source_pointer": "/rows/2/paths/phenix/pre",
+            "upstream_scaling_qualification": "matched historical scaling and effective populations are not established here",
+            "state": "deposition"
+          },
+          "post": {
+            "value": 0.1257,
+            "units": "R-free fraction",
+            "estimator": "PHENIX model_vs_data with source-selected FOBS/SIGFOBS and free flags",
+            "population": "effective free-reflection selection of this historical evaluator route",
+            "denominator": {
+              "count": null,
+              "complete_hkl_membership": "unavailable in selected summaries",
+              "matched_scaling_or_free_domain": "not established across producers"
+            },
+            "source_pointer": "/rows/2/paths/phenix/post",
+            "upstream_scaling_qualification": "matched historical scaling and effective populations are not established here",
+            "state": "Round-9 null-refined state"
+          },
+          "delta": {
+            "value": 0.0214,
+            "units": "fraction; state-minus-deposition R-free",
+            "estimator": "PHENIX model_vs_data with source-selected FOBS/SIGFOBS and free flags",
+            "population": "effective free-reflection selection of this historical evaluator route",
+            "denominator": {
+              "count": null,
+              "complete_hkl_membership": "unavailable in selected summaries",
+              "matched_scaling_or_free_domain": "not established across producers"
+            },
+            "source_pointer": "/rows/2/paths/phenix/delta",
+            "upstream_scaling_qualification": "matched historical scaling and effective populations are not established here"
+          }
+        },
+        "gemmi": {
+          "pre": {
+            "value": 0.1059,
+            "units": "R-free fraction",
+            "estimator": "Gemmi sfcalc --scale-to then gemmi_rfactor.compute(...,20), work-fitted 20-bin post-rescaling; not raw FC",
+            "population": "effective free-reflection selection of this historical evaluator route",
+            "denominator": {
+              "count": null,
+              "complete_hkl_membership": "unavailable in selected summaries",
+              "matched_scaling_or_free_domain": "not established across producers"
+            },
+            "source_pointer": "/rows/2/paths/gemmi/pre",
+            "upstream_scaling_qualification": "work-only post-rescaling does not prove upstream global scaling was work-only; native compatibility and the reciprocal bin-domain convention remain unqualified",
+            "state": "deposition"
+          },
+          "post": {
+            "value": 0.1279,
+            "units": "R-free fraction",
+            "estimator": "Gemmi sfcalc --scale-to then gemmi_rfactor.compute(...,20), work-fitted 20-bin post-rescaling; not raw FC",
+            "population": "effective free-reflection selection of this historical evaluator route",
+            "denominator": {
+              "count": null,
+              "complete_hkl_membership": "unavailable in selected summaries",
+              "matched_scaling_or_free_domain": "not established across producers"
+            },
+            "source_pointer": "/rows/2/paths/gemmi/post",
+            "upstream_scaling_qualification": "work-only post-rescaling does not prove upstream global scaling was work-only; native compatibility and the reciprocal bin-domain convention remain unqualified",
+            "state": "Round-9 null-refined state"
+          },
+          "delta": {
+            "value": 0.022,
+            "units": "fraction; state-minus-deposition R-free",
+            "estimator": "Gemmi sfcalc --scale-to then gemmi_rfactor.compute(...,20), work-fitted 20-bin post-rescaling; not raw FC",
+            "population": "effective free-reflection selection of this historical evaluator route",
+            "denominator": {
+              "count": null,
+              "complete_hkl_membership": "unavailable in selected summaries",
+              "matched_scaling_or_free_domain": "not established across producers"
+            },
+            "source_pointer": "/rows/2/paths/gemmi/delta",
+            "upstream_scaling_qualification": "work-only post-rescaling does not prove upstream global scaling was work-only; native compatibility and the reciprocal bin-domain convention remain unqualified"
+          }
+        },
+        "refmac_isot": {
+          "pre": {
+            "value": 0.1712,
+            "units": "R-free fraction",
+            "estimator": "REFMAC NCYC 0 with ISOT convention; deposited structural CIF and refined PDB routes",
+            "population": "effective free-reflection selection of this historical evaluator route",
+            "denominator": {
+              "count": null,
+              "complete_hkl_membership": "unavailable in selected summaries",
+              "matched_scaling_or_free_domain": "not established across producers"
+            },
+            "source_pointer": "/rows/2/refmac/isot/pre",
+            "upstream_scaling_qualification": "matched historical scaling and effective populations are not established here",
+            "state": "deposition"
+          },
+          "post": {
+            "value": 0.159,
+            "units": "R-free fraction",
+            "estimator": "REFMAC NCYC 0 with ISOT convention; deposited structural CIF and refined PDB routes",
+            "population": "effective free-reflection selection of this historical evaluator route",
+            "denominator": {
+              "count": null,
+              "complete_hkl_membership": "unavailable in selected summaries",
+              "matched_scaling_or_free_domain": "not established across producers"
+            },
+            "source_pointer": "/rows/2/refmac/isot/post",
+            "upstream_scaling_qualification": "matched historical scaling and effective populations are not established here",
+            "state": "Round-9 null-refined state"
+          },
+          "delta": {
+            "value": -0.0122,
+            "units": "fraction; state-minus-deposition R-free",
+            "estimator": "REFMAC NCYC 0 with ISOT convention; deposited structural CIF and refined PDB routes",
+            "population": "effective free-reflection selection of this historical evaluator route",
+            "denominator": {
+              "count": null,
+              "complete_hkl_membership": "unavailable in selected summaries",
+              "matched_scaling_or_free_domain": "not established across producers"
+            },
+            "source_pointer": "/rows/2/refmac/isot/delta",
+            "upstream_scaling_qualification": "matched historical scaling and effective populations are not established here"
+          }
+        },
+        "refmac_anis": {
+          "pre": {
+            "value": 0.1371,
+            "units": "R-free fraction",
+            "estimator": "REFMAC NCYC 0 with ANIS convention; deposited structural CIF and refined PDB routes",
+            "population": "effective free-reflection selection of this historical evaluator route",
+            "denominator": {
+              "count": null,
+              "complete_hkl_membership": "unavailable in selected summaries",
+              "matched_scaling_or_free_domain": "not established across producers"
+            },
+            "source_pointer": "/rows/2/refmac/anis/pre",
+            "upstream_scaling_qualification": "matched historical scaling and effective populations are not established here",
+            "state": "deposition"
+          },
+          "post": {
+            "value": 0.1501,
+            "units": "R-free fraction",
+            "estimator": "REFMAC NCYC 0 with ANIS convention; deposited structural CIF and refined PDB routes",
+            "population": "effective free-reflection selection of this historical evaluator route",
+            "denominator": {
+              "count": null,
+              "complete_hkl_membership": "unavailable in selected summaries",
+              "matched_scaling_or_free_domain": "not established across producers"
+            },
+            "source_pointer": "/rows/2/refmac/anis/post",
+            "upstream_scaling_qualification": "matched historical scaling and effective populations are not established here",
+            "state": "Round-9 null-refined state"
+          },
+          "delta": {
+            "value": 0.013,
+            "units": "fraction; state-minus-deposition R-free",
+            "estimator": "REFMAC NCYC 0 with ANIS convention; deposited structural CIF and refined PDB routes",
+            "population": "effective free-reflection selection of this historical evaluator route",
+            "denominator": {
+              "count": null,
+              "complete_hkl_membership": "unavailable in selected summaries",
+              "matched_scaling_or_free_domain": "not established across producers"
+            },
+            "source_pointer": "/rows/2/refmac/anis/delta",
+            "upstream_scaling_qualification": "matched historical scaling and effective populations are not established here"
+          }
+        }
+      },
+      "independent_evidence": "channel summaries expose convention sensitivity; complete matched HKL/free-set/scale evidence is unavailable here",
+      "supportable_comparison": "report each within-channel pre/post/delta separately, including opposite ISOT/ANIS delta signs; do not average conventions or claim independent benefit",
+      "criterion_limit": "the registry's directly summed matched-radii R-work envelope is not an R-free or bin-rescaled Gemmi criterion"
+    },
+    {
+      "row_id": "Round9-structure-aggregate",
+      "case_id": "Round-9 enrolled cohort; not one protein or the four selected examples",
+      "record_kind": "retained_structure_level_aggregation",
+      "comparison_kind": "existing cohort medians of within-estimator state-minus-deposition R-free",
+      "sources": {
+        "figure_ledger": {
+          "path": "data/coscientists/openscientist/slides_2026-12-08_case_series/figures.json",
+          "sha256": "52efaf653a0860a9de8b29957286073b61a3b3c8d218ad01a08712cca6b87e5a"
+        },
+        "subject_rows": {
+          "path": "ref/research/data/negative_control_round9_anis.json",
+          "sha256": "d323cdf1ccbb02d5a131b7f1a0912a31fd607e78c63618adb5c9bafb39ebbb46"
+        }
+      },
+      "population": {
+        "phenix_and_gemmi_pdb_ids": [
+          "4M7G",
+          "7R2H",
+          "2VXN",
+          "7ATV",
+          "6Q01",
+          "6ZWY",
+          "5XS6",
+          "8ERE",
+          "3ZOJ",
+          "9YGW",
+          "9P25",
+          "8R5K",
+          "7TVL",
+          "8QXQ",
+          "6F1O",
+          "7TWR",
+          "6XVM",
+          "9TEU",
+          "5R32",
+          "5KXV",
+          "7OYN",
+          "9TXE"
+        ],
+        "refmac_and_common_pdb_ids": [
+          "4M7G",
+          "7R2H",
+          "2VXN",
+          "7ATV",
+          "6Q01",
+          "6ZWY",
+          "5XS6",
+          "8ERE",
+          "3ZOJ",
+          "9P25",
+          "8R5K",
+          "7TVL",
+          "8QXQ",
+          "6F1O",
+          "7TWR",
+          "6XVM",
+          "9TEU",
+          "5R32",
+          "5KXV",
+          "7OYN",
+          "9TXE"
+        ],
+        "n_groups": {
+          "common_subset": 21,
+          "gemmi_native": 22,
+          "phenix_native": 22,
+          "refmac_anis_native": 21
+        },
+        "count_unit": "structures, not atoms, HKLs, trials or agent wins",
+        "missing_refmac": [
+          "9YGW"
+        ]
+      },
+      "record_selectors": [
+        "ref/research/data/negative_control_round9_anis.json#/rows[*]/paths/phenix/delta",
+        "ref/research/data/negative_control_round9_anis.json#/rows[*]/paths/gemmi/delta",
+        "ref/research/data/negative_control_round9_anis.json#/rows[*]/refmac/anis/delta",
+        "ref/research/data/negative_control_round9_anis.json#/j2_anis"
+      ],
+      "retained_summaries": {
+        "gemmi_common_n21": {
+          "max": 0.022,
+          "mean": 0.004624,
+          "median": 0.003,
+          "min": -0.0054,
+          "n": 21,
+          "q25": 0.0018,
+          "q75": 0.0055
+        },
+        "gemmi_native_n22": {
+          "max": 0.022,
+          "mean": 0.004709,
+          "median": 0.00365,
+          "min": -0.0054,
+          "n": 22,
+          "q25": 0.00185,
+          "q75": 0.00625
+        },
+        "phenix_common_n21": {
+          "max": 0.0214,
+          "mean": 0.004319,
+          "median": 0.0032,
+          "min": -0.0051,
+          "n": 21,
+          "q25": 0.0009,
+          "q75": 0.0063
+        },
+        "phenix_native_n22": {
+          "max": 0.0214,
+          "mean": 0.004418,
+          "median": 0.0033,
+          "min": -0.0051,
+          "n": 22,
+          "q25": 0.0009,
+          "q75": 0.00645
+        },
+        "refmac_anis_native_n21": {
+          "max": 0.0154,
+          "mean": 0.0048,
+          "median": 0.0037,
+          "min": -0.0052,
+          "n": 21,
+          "q25": 0.0015,
+          "q75": 0.0078
+        }
+      },
+      "estimator": "retained medians; no new statistic calculated by this verifier",
+      "units": "median delta-R-free fraction; n counts structures",
+      "within_subject_denominators": "effective HKL/free populations remain unavailable in selected historical summaries",
+      "independent_evidence": "structure membership joins do not establish matched native populations or independent scientific agreement",
+      "supportable_comparison": "describe the retained 22-structure PHENIX/Gemmi and 21-structure REFMAC/common summaries separately; no four-case pooling or agent-success rate"
+    }
+  ]
+}

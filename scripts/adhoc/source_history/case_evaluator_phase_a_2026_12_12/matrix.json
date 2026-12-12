@@ -1,0 +1,142 @@
+{
+  "schema_version": "retained_case_evaluator_qualification_v1",
+  "scope": "Phase A: one retained 1SAR T03 population row; four-case expansion pending",
+  "new_scientific_measurements": false,
+  "rows": [
+    {
+      "row_id": "1SAR-pilot-T03-retention",
+      "case_id": "1SAR",
+      "record_kind": "subject_level_retained_audit",
+      "baseline": "archived START used as the one-cycle pilot input",
+      "endpoint": "2026-12-09 one-cycle reporting pilot output; not historical R4",
+      "metric": "T03 reflection retention",
+      "units": "reflection counts and integer Miller indices; retention status is categorical",
+      "sources": {
+        "capture_manifest": {
+          "path": "data/coscientists/openscientist/phenix_reporting_pilot_2026_12_09/attempt01/manifest.json",
+          "sha256": "9b162742515fe2bebcd32021105d1d276eea6eb5cc129fa27f13a0e85be7ac1d"
+        },
+        "installed_report": {
+          "path": "ref/research/data/phenix_reporting_pilot_2026_12_09/installed-actual-report.json",
+          "sha256": "6dc28118321ba72e1388fdf2a0c27eabb3dc9696194772910a84545465b0cb7f"
+        },
+        "audit_implementation": {
+          "path": "scripts/t03_reflection_retention.py",
+          "sha256": "fdf2b3650f844d6dd602b0b695586bff2b25a5b9202748b1f1c07b79ff353d4a"
+        }
+      },
+      "artifacts": {
+        "baseline_model": {
+          "path": "data/coscientists/openscientist/phenix_reporting_pilot_2026_12_09/attempt01/original.pdb",
+          "bytes": 118588,
+          "sha256": "6b34c5d0dec6647df20eae9021ff7d511d6dedc03b4349c0b634d8e5b1f869e4"
+        },
+        "baseline_data": {
+          "path": "data/coscientists/openscientist/phenix_reporting_pilot_2026_12_09/attempt01/original.mtz",
+          "bytes": 469312,
+          "sha256": "f36d5fe685a3e524e8809d17d19ce12073acdf339eba2cfd3b0347a818850ab2"
+        },
+        "endpoint_model": {
+          "path": "data/coscientists/openscientist/phenix_reporting_pilot_2026_12_09/attempt01/jobs/refine/work/reporting_pilot_001.pdb",
+          "bytes": 124136,
+          "sha256": "6f03ca29c94676419b1757c42efbd3df9bf76732f7d529005d4c214182ca550f"
+        },
+        "endpoint_data": {
+          "path": "data/coscientists/openscientist/phenix_reporting_pilot_2026_12_09/attempt01/jobs/refine/work/reporting_pilot_001.mtz",
+          "bytes": 470208,
+          "sha256": "cefd14d9b4521a97606872cb2e4dfad70420c35a28efc78dd4383531267c4dc2"
+        }
+      },
+      "method": {
+        "function": "audit_mtz_retention",
+        "source_pointer": "/report/reflection_retention/audit",
+        "input_domain": "finite F, including zero or negative F; finite positive SIGF; explicitly encoded integer flags over the input HKL domain",
+        "population_evidence": "retained MTZ bytes and the existing T03 audit; this verifier does not reconstruct membership from counts or rerun the MTZ audit",
+        "execution": "retained audit result; no new scientific computation",
+        "added_row_interpretation": "added_all_nan_rows describes only the selected F-obs/SIGF-obs/R-free-flags triplet, not every exported MTZ column"
+      },
+      "producer": {
+        "refinement_build": "2.0-5936",
+        "source_pointer": "/report/producer",
+        "native_returncode": 0,
+        "worker_returncode": 0,
+        "operational_status": "operational_capture_complete",
+        "scientific_status": "informational_only"
+      },
+      "readout": {
+        "status": "assessed",
+        "audit": {
+          "added_all_nan_rows": 14,
+          "added_raw_rows": 14,
+          "audit_status": "not_preserved",
+          "changed_flags": [],
+          "changed_observations": [],
+          "flag_values": [0, 1],
+          "free_value": 1,
+          "input": {
+            "eligible_rows": 7228,
+            "excluded_nonfinite_f": 20,
+            "excluded_nonpositive_or_nonfinite_sigf": 0,
+            "free_rows": 723,
+            "negative_f": 0,
+            "observed_rows_with_invalid_flags": 0,
+            "raw_rows": 7248,
+            "work_rows": 6505,
+            "zero_f": 11
+          },
+          "input_column_bindings": [
+            {"dataset_id": 1, "label": "F-obs", "type": "F"},
+            {"dataset_id": 1, "label": "SIGF-obs", "type": "Q"},
+            {"dataset_id": 1, "label": "R-free-flags", "type": "I"}
+          ],
+          "input_labels": ["F-obs", "SIGF-obs", "R-free-flags"],
+          "input_sha256": "f36d5fe685a3e524e8809d17d19ce12073acdf339eba2cfd3b0347a818850ab2",
+          "invalid_output_flags": [],
+          "invalidated_input_hkls": [[0, 20, 10], [0, 22, 11], [0, 24, 2], [1, 31, 0], [7, 23, 5], [10, 27, 0], [12, 11, 0], [15, 3, 0], [15, 22, 0], [16, 10, 7], [21, 8, 7]],
+          "missing_input_hkls": [],
+          "new_usable_output_hkls": [],
+          "output": {
+            "eligible_rows": 7217,
+            "excluded_nonfinite_f": 45,
+            "excluded_nonpositive_or_nonfinite_sigf": 0,
+            "free_rows": 723,
+            "negative_f": 0,
+            "observed_rows_with_invalid_flags": 0,
+            "raw_rows": 7262,
+            "work_rows": 6494,
+            "zero_f": 0
+          },
+          "output_column_bindings": [
+            {"dataset_id": 1, "label": "F-obs", "type": "F"},
+            {"dataset_id": 1, "label": "SIGF-obs", "type": "Q"},
+            {"dataset_id": 1, "label": "R-free-flags", "type": "I"}
+          ],
+          "output_labels": ["F-obs", "SIGF-obs", "R-free-flags"],
+          "output_sha256": "cefd14d9b4521a97606872cb2e4dfad70420c35a28efc78dd4383531267c4dc2",
+          "scope": "retained selected input observations; not a new refinement or a QDS verdict"
+        }
+      },
+      "independent_evidence": {
+        "status": "not_established",
+        "reason": "The installed report repeats the same capture audit. Equality checks retained interpretation, not an independent oracle or a new native observation."
+      },
+      "comparison": {
+        "supported": "subject-level accounting of the retained input and output reflection domains",
+        "fixed_domain_paired_fit_supported": false,
+        "refinement_benefit_supported": false,
+        "reason": "Eleven input-eligible work reflections became ineligible. The unchanged free count and surviving-intersection agreement do not establish preservation of the full input-defined domain."
+      },
+      "holds": {
+        "actual_outcomes": [],
+        "development_frozen": false,
+        "execution_authorized": false,
+        "frozen_result_free": false,
+        "held_out_enrolled": false,
+        "outcomes_included": false,
+        "pass_criterion_bindings": [],
+        "refmac_followup": "held",
+        "selected_identifier": null
+      }
+    }
+  ]
+}

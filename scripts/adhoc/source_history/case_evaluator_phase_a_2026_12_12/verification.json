@@ -1,0 +1,18 @@
+{
+  "status": "verified",
+  "row_count": 1,
+  "verified_row_ids": [
+    "1SAR-pilot-T03-retention"
+  ],
+  "source_join_complete": true,
+  "scientific_admission": false,
+  "native_execution_performed": false,
+  "verified_source_files": 3,
+  "verified_model_and_mtz_artifacts": 4,
+  "retention_status": "not_preserved",
+  "new_scientific_measurements": false,
+  "mtz_audit_reexecuted": false,
+  "independent_oracle_established": false,
+  "fixed_domain_paired_fit_supported": false,
+  "scope": "byte identities and explicit retained joins; narrative requires separate review"
+}

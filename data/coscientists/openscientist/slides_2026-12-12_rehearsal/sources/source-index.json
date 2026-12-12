@@ -1,0 +1,36 @@
+{
+  "schema": "protstruct_rehearsal_archival_sources_v1",
+  "scope": "Exact source snapshots for offline rehearsal authoring; source review and merge states are unchanged.",
+  "sources": [
+    {
+      "id": "MANUSCRIPT",
+      "filename": "manuscript_case_figure_claims_2026-12-11.md",
+      "origin_path": "ref/research/manuscript_case_figure_claims_2026-12-11.md",
+      "origin_commit": "7fe79c5a3ad5f4117fadd62f35892f73f31c9eae",
+      "sha256": "a8e072915113d2b69a614fc51663acf4459e70b1a66a1ca65e51a75ab4df09b6",
+      "bytes": 10954,
+      "locator": "Main figure sequence; Exact recovery measurements; Supporting diagnostic panels",
+      "origin_url": "https://github.com/CultureBotAI/protstruct_review/blob/7fe79c5a3ad5f4117fadd62f35892f73f31c9eae/ref/research/manuscript_case_figure_claims_2026-12-11.md"
+    },
+    {
+      "id": "QUAL",
+      "filename": "retained_case_evaluator_qualification_2026-12-12.md",
+      "origin_path": "ref/research/retained_case_evaluator_qualification_2026-12-12.md",
+      "origin_commit": "70b30e21f7904510ea9e3721671ce0ad69bc8a3f",
+      "sha256": "254c480ec72bc7fc979e5bc87520498385e9ec891f6ea6da6dfbd81f210b1a72",
+      "bytes": 14702,
+      "locator": "Retained case, endpoint, evaluator and population qualification limits; 1NAR unresolved",
+      "origin_url": "https://github.com/CultureBotAI/protstruct_review/blob/70b30e21f7904510ea9e3721671ce0ad69bc8a3f/ref/research/retained_case_evaluator_qualification_2026-12-12.md"
+    },
+    {
+      "id": "QUALDATA",
+      "filename": "retained_case_evaluator_qualification_2026-12-12.json",
+      "origin_path": "ref/research/data/retained_case_evaluator_qualification_2026-12-12.json",
+      "origin_commit": "70b30e21f7904510ea9e3721671ce0ad69bc8a3f",
+      "sha256": "1e8bb44f3e6315abbc8a5667cfb3771018c43ddd72f4270e9b615a91da8f64f6",
+      "bytes": 78490,
+      "locator": "Structured case, source, population and missing-evidence matrix; later baseline record remains separate",
+      "origin_url": "https://github.com/CultureBotAI/protstruct_review/blob/70b30e21f7904510ea9e3721671ce0ad69bc8a3f/ref/research/data/retained_case_evaluator_qualification_2026-12-12.json"
+    }
+  ]
+}

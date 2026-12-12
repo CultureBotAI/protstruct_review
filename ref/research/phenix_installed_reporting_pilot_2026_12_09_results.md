@@ -42,6 +42,10 @@ as the source of the native run.
 
 ## Reflection and claim limits
 
+December 11 follow-up: the [per-reflection comparison](1sar_pilot_reflection_trace_2026-12-11.md)
+traces the 11 invalidated observations and identifies which columns contain values on the
+14 added rows. The historical all-NaN count below covers the selected observation and flag columns.
+
 The retained check reports 11 invalidated reflection rows: eligible rows change
 from 7,228 to 7,217. The free count remains 723. Fourteen added rows are reported
 as all-NaN. The output is a combined exported MTZ, not evidence that the original

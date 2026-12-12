@@ -1,0 +1,1 @@
+SyntheticCacheTests.test_collect_record_requires_every_owned_file_and_exact_bytes

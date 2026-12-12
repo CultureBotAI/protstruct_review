@@ -1,0 +1,1 @@
+SyntheticCacheTests.test_symlink_to_exact_valid_cache_bytes_refused

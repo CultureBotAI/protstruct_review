@@ -118,13 +118,13 @@
     },
     {
       "bullets": [],
-      "caption": "R-free is a fraction. Fit values are historical PHENIX reports; coordinate inventory and RMSD have separate provenance.",
+      "caption": "Selected retained stages. R-free is a fraction. Historical fit reports have separate provenance from coordinate measurements.",
       "experiment": [],
       "figure_id": "fig07",
       "id": "S03",
       "kind": "figure",
       "message": "192 matched Cα: Kabsch RMSD 0.4191 Å; raw RMSD 0.4229 Å.",
-      "notes": "The figure shows START/R4/R5/R6 only as retained coordinate stages. R7 is an unavailable-coordinate box, with no plotted R-free value. Historical PHENIX values are 0.3956, 0.2116, 0.2104 and 0.2068; no independent before/after fit grade follows. The 192-Cα START-to-R4 comparison is Kabsch-superposed RMSD 0.4191 Å, or raw 0.4229 Å. HOH inventory changes from 0 to 146. These inventory/displacement measurements do not by themselves establish improved model quality.",
+      "notes": "The panel shows selected retained stages: START, packaged R4, R5 and R6. Retained R2 and R3 intermediates are not shown. Their archived models are data/1sar_round2.pdb and data/1sar_round3.pdb. R7 is an unavailable-coordinate box, with no plotted R-free value. Historical PHENIX values are 0.3956, 0.2116, 0.2104 and 0.2068; no independent before/after fit grade follows. The 192-Cα START-to-R4 comparison is Kabsch-superposed RMSD 0.4191 Å, or raw 0.4229 Å. HOH inventory changes from 0 to 146. These inventory/displacement measurements do not by themselves establish improved model quality.",
       "reading": [],
       "section": "1. Measured 1SAR change",
       "sources": [
@@ -856,7 +856,7 @@
       "id": "S19",
       "kind": "results",
       "message": "Ten file matches make the baseline evidence more specific.",
-      "notes": "The missing endpoints are the Round-4 perturbed/recovered models for 7R2H and 6Q01 and the Round-9 regenerated 2VXN endpoint. Absence is bounded by the recorded cache/project/agent-work/temporary-path search, which included ignored files; archive contents, Git object stores and unrelated directories were unsearched. This is not a global absence claim. The earlier qualification matrix is retained as an explicitly pending-review snapshot; the merged December 12 identity record supplies the later update. Neither hashes nor stored directional agreement closes independent-oracle, population or full-trajectory qualification.",
+      "notes": "The missing endpoints are the Round-4 perturbed/recovered models for 7R2H and 6Q01 and the Round-9 regenerated 2VXN endpoint. Absence is bounded by the recorded cache/project/agent-work/temporary-path search, which included ignored files; archive contents, Git object stores and unrelated directories were unsearched. This is not a global absence claim. The earlier qualification matrix remains an exact snapshot of its pending-review state at authoring; the merged December 12 identity record supplies the later file-availability update. QUAL_CURRENT identifies the corrected method/provenance qualification at a separate landed revision. Those corrections do not change these file matches or endpoint-search limits. Neither hashes nor stored directional agreement closes independent-oracle, population or full-trajectory qualification.",
       "reading": [],
       "section": "3. Evaluator convention and baseline identity",
       "sources": [
@@ -883,6 +883,12 @@
           "id": "QUALDATA",
           "locator": "Exact archival copy of ref/research/data/retained_case_evaluator_qualification_2026-12-12.json; Structured case, source, population and missing-evidence matrix; later baseline record remains separate",
           "path": "data/coscientists/openscientist/slides_2026-12-12_rehearsal/sources/retained_case_evaluator_qualification_2026-12-12.json"
+        },
+        {
+          "commit": "519a6a9f09e307dcf54433aee240a18efa7e51fb",
+          "id": "QUAL_CURRENT",
+          "locator": "Historical 1SAR coordinate and fit groups; 2VXN convention group and separate cohort aggregate; Raw-control availability and remaining qualification",
+          "path": "ref/research/retained_case_evaluator_qualification_2026-12-12.md"
         }
       ],
       "subtitle_technical": "The remaining gaps belong to the historical trajectory",
@@ -1223,7 +1229,7 @@
       "bullets": [
         "Equal totals do not prove equal denominator rules.",
         "Prepared inputs, contact definitions, and H coordinates differ.",
-        "Both records retain independent_oracle=false.",
+        "Both routes use Probe, so this comparison is not an independent cross-check.",
         "No R4/R5/R6 trajectory or scientific admission follows."
       ],
       "caption": "",
@@ -1231,7 +1237,7 @@
       "id": "S29",
       "kind": "results",
       "message": "The population evidence is replayable; the score difference is not causally decomposed.",
-      "notes": "The distinct executables share Probe source lineage. Equal H/D keys do not imply equal H coordinates. causal_decomposition_established and scientific_comparison_admitted remain false. The owned three-oxygen control checks generated-node retention and ambiguous label grouping; it is an implementation control, not another protein result. Failed START Attempts 01–03 remain failed and preserved.",
+      "notes": "Both records retain independent_oracle=false. The distinct executables share Probe source lineage. Equal H/D keys do not imply equal H coordinates. causal_decomposition_established and scientific_comparison_admitted remain false. The owned three-oxygen control checks generated-node retention and ambiguous label grouping; it is an implementation control, not another protein result. Failed START Attempts 01–03 remain failed and preserved.",
       "reading": [],
       "section": "4. Population and measurement limits",
       "sources": [
@@ -1472,21 +1478,21 @@
       "id": "S36",
       "kind": "concept",
       "message": "The evidence gaps are concrete enough to plan the next comparison.",
-      "notes": "The qualification snapshots distinguish endpoint identity, effective settings, scientific populations, runtime and independent evidence. Matching baselines does not complete those categories. For 7R2H/6Q01 the missing MTZ hash from before column stripping prevents a link to Round 4; for 2VXN the regenerated endpoint is unlocated. For historical 1SAR, original raw fit outputs and effective selections remain incomplete, and R7 coordinates are not retained in the archive. 1NAR is a distinct unresolved case and must not inherit 1SAR evidence. Prospective agent-versus-baseline population work needs its own approved enrollment and comparison design; this rehearsal does not start it or release any hold.",
+      "notes": "Use QUAL_CURRENT and QUALDATA_CURRENT for current method/provenance qualification. The archived QUAL/QUALDATA preserve the earlier source version. The matrix distinguishes endpoint identity, effective settings, scientific populations, runtime and independent evidence. Matching baselines does not complete those categories. For 7R2H/6Q01 the missing MTZ hash from before column stripping prevents a link to Round 4; for 2VXN the regenerated endpoint is unlocated. For historical 1SAR, original raw fit outputs and effective selections remain incomplete, and R7 coordinates are not retained in the archive. 1NAR is a distinct unresolved case and must not inherit 1SAR evidence. Prospective agent-versus-baseline population work needs its own approved enrollment and comparison design; this rehearsal does not start it or release any hold.",
       "reading": [],
       "section": "5. Pilot lesson and next evidence",
       "sources": [
         {
-          "commit": "70b30e21f7904510ea9e3721671ce0ad69bc8a3f",
-          "id": "QUAL",
-          "locator": "Exact archival copy of ref/research/retained_case_evaluator_qualification_2026-12-12.md; Retained case, endpoint, evaluator and population qualification limits; 1NAR unresolved",
-          "path": "data/coscientists/openscientist/slides_2026-12-12_rehearsal/sources/retained_case_evaluator_qualification_2026-12-12.md"
+          "commit": "519a6a9f09e307dcf54433aee240a18efa7e51fb",
+          "id": "QUAL_CURRENT",
+          "locator": "Historical 1SAR coordinate and fit groups; 2VXN convention group and separate cohort aggregate; Raw-control availability and remaining qualification",
+          "path": "ref/research/retained_case_evaluator_qualification_2026-12-12.md"
         },
         {
-          "commit": "70b30e21f7904510ea9e3721671ce0ad69bc8a3f",
-          "id": "QUALDATA",
-          "locator": "Exact archival copy of ref/research/data/retained_case_evaluator_qualification_2026-12-12.json; Structured case, source, population and missing-evidence matrix; later baseline record remains separate",
-          "path": "data/coscientists/openscientist/slides_2026-12-12_rehearsal/sources/retained_case_evaluator_qualification_2026-12-12.json"
+          "commit": "519a6a9f09e307dcf54433aee240a18efa7e51fb",
+          "id": "QUALDATA_CURRENT",
+          "locator": "/rows; /scope; /new_scientific_measurements",
+          "path": "ref/research/data/retained_case_evaluator_qualification_2026-12-12.json"
         },
         {
           "commit": "cda0316f46b0cd492cd558d9a8eb7d6a84c92f00",
@@ -1517,7 +1523,7 @@
       "id": "S37",
       "kind": "concept",
       "message": "Another reader should be able to tell what was compared without guessing.",
-      "notes": "This is a reporting recommendation supported by the worked examples, not a new readiness or scientific-admission claim. The deck retains original panel bytes, source dates, numerical summaries and historical verdicts. It also provides a slide-by-slide source and claim manifest so that future editorial changes remain reviewable. Ask the audience which missing observation would most change their interpretation of one case. Use the final contributions slide during discussion. Suggested pacing: 1SAR 3 minutes, controls 7, 2VXN 3, baseline identity 3, cohort/null 3, diagnostics 5, pilot and implications 6.",
+      "notes": "This is a reporting recommendation supported by the worked examples, not a new readiness or scientific-admission claim. The deck retains original panel bytes, source dates, numerical summaries and historical verdicts. QUAL_CURRENT records the corrected method and producer provenance; its archived predecessor is retained separately. The deck also provides a slide-by-slide source and claim manifest so that future editorial changes remain reviewable. Ask the audience which missing observation would most change their interpretation of one case. Use the final contributions slide during discussion. Suggested pacing: 1SAR 3 minutes, controls 7, 2VXN 3, baseline identity 3, cohort/null 3, diagnostics 5, pilot and implications 6.",
       "reading": [],
       "section": "5. Pilot lesson and next evidence",
       "sources": [
@@ -1528,10 +1534,10 @@
           "path": "data/coscientists/openscientist/slides_2026-12-12_rehearsal/sources/manuscript_case_figure_claims_2026-12-11.md"
         },
         {
-          "commit": "70b30e21f7904510ea9e3721671ce0ad69bc8a3f",
-          "id": "QUAL",
-          "locator": "Exact archival copy of ref/research/retained_case_evaluator_qualification_2026-12-12.md; Retained case, endpoint, evaluator and population qualification limits; 1NAR unresolved",
-          "path": "data/coscientists/openscientist/slides_2026-12-12_rehearsal/sources/retained_case_evaluator_qualification_2026-12-12.md"
+          "commit": "519a6a9f09e307dcf54433aee240a18efa7e51fb",
+          "id": "QUAL_CURRENT",
+          "locator": "Historical 1SAR coordinate and fit groups; 2VXN convention group and separate cohort aggregate; Raw-control availability and remaining qualification",
+          "path": "ref/research/retained_case_evaluator_qualification_2026-12-12.md"
         },
         {
           "commit": "cda0316f46b0cd492cd558d9a8eb7d6a84c92f00",

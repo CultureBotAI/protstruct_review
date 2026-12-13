@@ -29,11 +29,36 @@ BASELINE = "ref/research/data/control_baseline_identities_2026-12-12.json"
 BASELINE_NOTE = "ref/research/control_baseline_identities_2026-12-12.md"
 PILOT = "ref/research/data/phenix_reporting_pilot_2026_12_09/installed-actual-report.json"
 PILOT_NOTE = "ref/research/phenix_installed_reporting_pilot_2026_12_09_results.md"
+QUAL_CURRENT_COMMIT = "519a6a9f09e307dcf54433aee240a18efa7e51fb"
+QUAL_CURRENT_SHA256 = {
+    "QUAL_CURRENT": "7fac50567883c2b581d7e3987cfdbf7996a4b6221bbab296285bc856dd7551de",
+    "QUALDATA_CURRENT": "4490ef88afcf08d37e60c51f02a78e27f00586be85059f166f02f7f9e50393dd",
+}
 GENERATED = ("deck.json", "claims.json", "sources.json", "figures.json", "outline.md", "slides.md")
 FIGURE_IDS = tuple(f"fig{i:02d}" for i in range(1, 11))
 ORDER = (1, 5, 6, 7, 23, 24, 25, 17, 18, 19, 20, 21, 22, 14, 15, 16,
          None, None, None, 8, 9, 10, 11, 12, 13, 26, 27, 28, 29, 30, 31, 32,
          None, None, None, None, None, 38)
+# These associations follow this edition's content, including rewritten slides.
+# Original slide IDs are retained separately in each inherited claim.
+CURRENT_CLAIM_SLIDES = {
+    "C01": ["S01", "S38"],
+    "C04": ["S20", "S21", "S22"],
+    "C05": ["S23", "S24", "S25"],
+    "C06": ["S14", "S15", "S16"],
+    "C07": ["S16"],
+    "C11": ["S02", "S03"],
+    "C12": ["S27", "S28", "S29"],
+    "C13": ["S28", "S29"],
+    "C14": ["S30", "S31", "S32"],
+    "C15": ["S30", "S32"],
+    "C16": ["S29"],
+    "CASE_1SAR": ["S02", "S03", "S04"],
+    "CASE_7R2H": ["S05", "S06", "S07", "S08", "S09", "S10"],
+    "CASE_6Q01": ["S05", "S06", "S07", "S11", "S12", "S13"],
+    "CASE_RULE_CONTEXT": ["S05", "S06", "S07", "S08", "S10", "S11", "S13"],
+    "NULL_NOT_RECOVERY": ["S16"],
+}
 
 spec = importlib.util.spec_from_file_location("released_case_deck", ROOT / RELEASED / "build_deck.py")
 assert spec is not None and spec.loader is not None
@@ -54,6 +79,13 @@ BASELINE_SOURCES = [
 PILOT_SOURCES = [
     citation("PILOT", PILOT, "/capture_report/reflection_retention/audit; /capture_report/execution_evidence"),
     citation("PILOTRUN", PILOT_NOTE, "Run and original outcome; Reflection and claim limits; Installed acceptance checkpoint"),
+]
+QUAL_CURRENT_SOURCES = [
+    citation("QUAL_CURRENT", "ref/research/retained_case_evaluator_qualification_2026-12-12.md",
+             "Historical 1SAR coordinate and fit groups; 2VXN convention group and separate cohort aggregate; Raw-control availability and remaining qualification",
+             QUAL_CURRENT_COMMIT),
+    citation("QUALDATA_CURRENT", "ref/research/data/retained_case_evaluator_qualification_2026-12-12.json",
+             "/rows; /scope; /new_scientific_measurements", QUAL_CURRENT_COMMIT),
 ]
 
 
@@ -162,7 +194,11 @@ def authored_slides(original: dict[str, Any], archive_sources: list[dict[str, st
     slides[2].update(title_general="Start with the model we actually have.",
         message="1SAR START → R4: Kabsch RMSD 0.4191 Å on 192 matched Cα.")
     slides[3].update(title_general="1SAR changed by a measurable amount.",
-        message="192 matched Cα: Kabsch RMSD 0.4191 Å; raw RMSD 0.4229 Å.")
+        message="192 matched Cα: Kabsch RMSD 0.4191 Å; raw RMSD 0.4229 Å.",
+        caption="Selected retained stages. R-free is a fraction. Historical fit reports have separate provenance from coordinate measurements.")
+    slides[3]["notes"] = slides[3]["notes"].replace(
+        "The figure shows START/R4/R5/R6 only as retained coordinate stages.",
+        "The panel shows selected retained stages: START, packaged R4, R5 and R6. Retained R2 and R3 intermediates are not shown. Their archived models are data/1sar_round2.pdb and data/1sar_round3.pdb.")
     slides[4].update(title_general="1SAR change is measurable.",
         message="Its coordinate comparison and historical fit reports have separate provenance.")
     slides[5].update(title_general="Does a small coordinate offset mean recovery?",
@@ -226,12 +262,12 @@ def authored_slides(original: dict[str, Any], archive_sources: list[dict[str, st
         notes="Read the 2VXN row first: its PDB and MTZ match direct Round-9 declarations; structural CIF and XML match enrollment declarations. For 7R2H and 6Q01, the PDB/CIF/XML match enrollment references used by the Round-4 matrix, not authenticated execution-time Round-4 hashes. Each MTZ matches a later Round-8 post-write hash. The Round-6 hash recorded after column stripping matches the Round-8 pre-write hash. The MTZ hash from before stripping is missing, so this chain cannot be linked to Round 4. Historical refined endpoints were not located in the bounded search. All scientific-admission, endpoint and study-qualification flags remain false.")
     slides[19] = new_slide(19, "results", "The recovered files establish baseline identity.",
         "The remaining gaps belong to the historical trajectory",
-        "Ten file matches make the baseline evidence more specific.", BASELINE_SOURCES + qualification,
+        "Ten file matches make the baseline evidence more specific.", BASELINE_SOURCES + qualification + QUAL_CURRENT_SOURCES[:1],
         bullets=["2VXN model and MTZ match the Round-9 declarations.",
                  "7R2H / 6Q01 MTZs belong to later Round 8.",
                  "The MTZ hash from before column stripping is missing.",
                  "Historical refined endpoints remain unlocated."],
-        notes="The missing endpoints are the Round-4 perturbed/recovered models for 7R2H and 6Q01 and the Round-9 regenerated 2VXN endpoint. Absence is bounded by the recorded cache/project/agent-work/temporary-path search, which included ignored files; archive contents, Git object stores and unrelated directories were unsearched. This is not a global absence claim. The earlier qualification matrix is retained as an explicitly pending-review snapshot; the merged December 12 identity record supplies the later update. Neither hashes nor stored directional agreement closes independent-oracle, population or full-trajectory qualification.")
+        notes="The missing endpoints are the Round-4 perturbed/recovered models for 7R2H and 6Q01 and the Round-9 regenerated 2VXN endpoint. Absence is bounded by the recorded cache/project/agent-work/temporary-path search, which included ignored files; archive contents, Git object stores and unrelated directories were unsearched. This is not a global absence claim. The earlier qualification matrix remains an exact snapshot of its pending-review state at authoring; the merged December 12 identity record supplies the later file-availability update. QUAL_CURRENT identifies the corrected method/provenance qualification at a separate landed revision. Those corrections do not change these file matches or endpoint-search limits. Neither hashes nor stored directional agreement closes independent-oracle, population or full-trajectory qualification.")
     slides[20].update(title_general="Where do these controls sit in the population?",
         message="The retained cohort contains 22 extreme-resolution native controls.")
     slides[23].update(title_general="How much drift occurs without deliberate damage?",
@@ -240,6 +276,11 @@ def authored_slides(original: dict[str, Any], archive_sources: list[dict[str, st
         message="START contact selections and R4 output inventories are separate observations.")
     slides[27]["subtitle_technical"] = "Retained START-only native T05 contact-population diagnostic"
     slides[27]["notes"] = "The START population diagnostic predates this rehearsal. T05 is the harness geometry-validation task; this panel concerns contact scoring. The same prepared-atom count can conceal different selected atoms. This is one exact START subject, not a START-to-final diagnostic trajectory. Preserve actual producer identities, shared Probe lineage and the explicit lack of independent-oracle admission."
+    require(slides[29]["bullets"][2] == "Both records retain independent_oracle=false.",
+            "Inherited START independence bullet changed")
+    slides[29]["bullets"][2] = (
+        "Both routes use Probe, so this comparison is not an independent cross-check.")
+    slides[29]["notes"] = "Both records retain independent_oracle=false. " + slides[29]["notes"]
     slides[33] = new_slide(33, "concept", "The pilot lost part of its comparison domain.",
         "1SAR one-cycle reporting pilot · selected reflection-retention audit",
         "An unchanged free-set count did not establish retention.", PILOT_SOURCES,
@@ -267,20 +308,20 @@ def authored_slides(original: dict[str, Any], archive_sources: list[dict[str, st
         notes="Cycle the recurring phrase here. The source-bound manuscript table provides the editorial claim map for the existing panels; it is archived at its exact pending-review commit without changing its status. The later baseline identity record updates file availability only. These cases teach how to scope a claim rather than supplying a general agent-benefit estimate. Treat PHENIX, the retained Gemmi estimator, REFMAC, contact scoring and coordinate displacement as distinct measurements with their own selections and provenance.")
     slides[36] = new_slide(36, "concept", "The next claim needs specific missing evidence.",
         "Trajectory, independent measurement and population coverage",
-        "The evidence gaps are concrete enough to plan the next comparison.", qualification + BASELINE_SOURCES,
+        "The evidence gaps are concrete enough to plan the next comparison.", QUAL_CURRENT_SOURCES + BASELINE_SOURCES,
         bullets=["Recover the exact historical endpoints and MTZ lineage.",
                  "Match reflection selections and estimator conventions.",
                  "Obtain applicable independent measurements.",
                  "Keep 1SAR separate from the unresolved 1NAR case."],
-        notes="The qualification snapshots distinguish endpoint identity, effective settings, scientific populations, runtime and independent evidence. Matching baselines does not complete those categories. For 7R2H/6Q01 the missing MTZ hash from before column stripping prevents a link to Round 4; for 2VXN the regenerated endpoint is unlocated. For historical 1SAR, original raw fit outputs and effective selections remain incomplete, and R7 coordinates are not retained in the archive. 1NAR is a distinct unresolved case and must not inherit 1SAR evidence. Prospective agent-versus-baseline population work needs its own approved enrollment and comparison design; this rehearsal does not start it or release any hold.")
+        notes="Use QUAL_CURRENT and QUALDATA_CURRENT for current method/provenance qualification. The archived QUAL/QUALDATA preserve the earlier source version. The matrix distinguishes endpoint identity, effective settings, scientific populations, runtime and independent evidence. Matching baselines does not complete those categories. For 7R2H/6Q01 the missing MTZ hash from before column stripping prevents a link to Round 4; for 2VXN the regenerated endpoint is unlocated. For historical 1SAR, original raw fit outputs and effective selections remain incomplete, and R7 coordinates are not retained in the archive. 1NAR is a distinct unresolved case and must not inherit 1SAR evidence. Prospective agent-versus-baseline population work needs its own approved enrollment and comparison design; this rehearsal does not start it or release any hold.")
     slides[37] = new_slide(37, "concept", "Make the next report easy to audit.",
         "Reuse the retained panels, claim map and exact source identities",
-        "Another reader should be able to tell what was compared without guessing.", manuscript + qualification[:1] + PILOT_SOURCES[1:],
+        "Another reader should be able to tell what was compared without guessing.", manuscript + QUAL_CURRENT_SOURCES[:1] + PILOT_SOURCES[1:],
         bullets=["Name the actual starting model and each retained endpoint.",
                  "State units, atom or reflection selection, and producer.",
                  "Show unavailable evidence beside the supported claim.",
                  "Keep operational success and scientific benefit separate."],
-        notes="This is a reporting recommendation supported by the worked examples, not a new readiness or scientific-admission claim. The deck retains original panel bytes, source dates, numerical summaries and historical verdicts. It also provides a slide-by-slide source and claim manifest so that future editorial changes remain reviewable. Ask the audience which missing observation would most change their interpretation of one case. Use the final contributions slide during discussion. Suggested pacing: 1SAR 3 minutes, controls 7, 2VXN 3, baseline identity 3, cohort/null 3, diagnostics 5, pilot and implications 6.")
+        notes="This is a reporting recommendation supported by the worked examples, not a new readiness or scientific-admission claim. The deck retains original panel bytes, source dates, numerical summaries and historical verdicts. QUAL_CURRENT records the corrected method and producer provenance; its archived predecessor is retained separately. The deck also provides a slide-by-slide source and claim manifest so that future editorial changes remain reviewable. Ask the audience which missing observation would most change their interpretation of one case. Use the final contributions slide during discussion. Suggested pacing: 1SAR 3 minutes, controls 7, 2VXN 3, baseline identity 3, cohort/null 3, diagnostics 5, pilot and implications 6.")
     slides[38].update(title_general="Contributions.",
         subtitle_technical="An auditable case report for each named comparison",
         message="Each claim points to its model, comparison and remaining evidence gap.",
@@ -324,6 +365,8 @@ def validate(deck: dict[str, Any], figures: dict[str, Any], store: Any) -> None:
 def prepare() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any], Any]:
     original, old_claims, original_figures, original_sources, original_store = case.prepare()
     store = EvidenceStore(original_store)
+    for source in QUAL_CURRENT_SOURCES:
+        store.read(source["path"], source["commit"], QUAL_CURRENT_SHA256[source["id"]])
     for path in (f"{RELEASED}/build_deck.py", f"{case.BASE_PACKAGE}/build_deck.py"):
         require(store.read(path, SOURCE_COMMIT) == (ROOT / path).read_bytes(), "Released generator changed")
     require(store.json(f"{RELEASED}/deck.json", SOURCE_COMMIT) == original,
@@ -354,13 +397,36 @@ def prepare() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], dict[str,
         for row in slide["sources"]:
             require(row["id"] not in citations or citations[row["id"]] == row, "Citation identity changed")
             citations[row["id"]] = row
-    remap = {f"S{old:02d}": f"S{new:02d}" for new, old in enumerate(ORDER, 1) if old is not None}
+    original_claims = {row["id"]: row for row in old_claims["claims"]}
+    require(set(CURRENT_CLAIM_SLIDES) <= set(original_claims), "Inherited claim identity changed")
     retained_claims = []
-    for row in old_claims["claims"]:
-        mapped = [remap[sid] for sid in row["slide_ids"] if sid in remap]
-        if mapped:
-            retained_claims.append({**copy.deepcopy(row), "slide_ids": mapped,
-                                    "origin_claim_package": RELEASED, "origin_claim_id": row["id"]})
+    for claim_id, mapped in CURRENT_CLAIM_SLIDES.items():
+        row = original_claims[claim_id]
+        retained = {**copy.deepcopy(row), "slide_ids": list(mapped),
+                    "origin_claim_package": RELEASED, "origin_claim_id": claim_id,
+                    "origin_slide_ids": copy.deepcopy(row["slide_ids"])}
+        if claim_id == "C11":
+            assessment_source = citations["CASE_NUM"]
+            trajectory = store.json(assessment_source["path"], assessment_source["commit"])[
+                "case_study_1sar"]["change_relative_to_input"][
+                "model_composition_and_experimental_fit_trajectory"][
+                "r_factor_trajectory_across_retained_eval_and_logs"]
+            omitted = [trajectory[f"round{number}_intermediate_phenix"]["archive_member"]
+                       for number in (2, 3)]
+            require(omitted == ["data/1sar_round2.pdb", "data/1sar_round3.pdb"],
+                    "Unplotted retained 1SAR stage identities changed")
+            retained["claim"] = (
+                "The panel shows selected retained stages START, packaged R4, R5 and R6. "
+                "R2 and R3 are also retained but not shown. R7 coordinates are absent from "
+                "the retained archive. The archive experiment uses 2.50 Å data, distinct "
+                "from the 1.80 Å deposition reference.")
+            retained["values"]["unplotted_retained_members"] = omitted
+            retained["source_ids"].append("CASE_NUM")
+            retained["evidence_locations"].append(
+                assessment_source["path"] + ":/case_study_1sar/change_relative_to_input/"
+                "model_composition_and_experimental_fit_trajectory/"
+                "r_factor_trajectory_across_retained_eval_and_logs")
+        retained_claims.append(retained)
     authored_claims = [{"id": f"TEXT_{row['id']}", "slide_ids": [row["id"]],
                         "claim": row["message"], "source_ids": [s["id"] for s in row["sources"]],
                         "evidence_locations": [s["locator"] for s in row["sources"]],
@@ -379,7 +445,18 @@ def prepare() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], dict[str,
     return deck, claims, figures, sources, store
 
 
+def validate_claim_slide_coverage(claims: dict[str, Any]) -> None:
+    inherited = [row for row in claims["claims"] if "origin_claim_id" in row]
+    require(len(inherited) == len(CURRENT_CLAIM_SLIDES)
+            and {row["id"] for row in inherited} == set(CURRENT_CLAIM_SLIDES),
+            "Inherited claim set changed")
+    for row in inherited:
+        require(row["slide_ids"] == CURRENT_CLAIM_SLIDES[row["id"]],
+                f"Claim slide mapping changed: {row['id']}")
+
+
 def products(deck: dict[str, Any], claims: dict[str, Any], figures: dict[str, Any], sources: dict[str, Any]) -> dict[str, str]:
+    validate_claim_slide_coverage(claims)
     narrative = case.text_sources(deck)
     narrative["outline.md"] = narrative["outline.md"].replace("8 December 2026", "12 December 2026").replace(
         "nine introduction → figure → results sequences. Editorial duration: 30–40 minutes.",
@@ -401,6 +478,14 @@ def generated_sources(expected: dict[str, str], *, write: bool) -> None:
         else:
             require(path.is_file() and path.read_text(encoding="utf-8") == value,
                     f"Generated source drift: {name}; run --write-sources")
+
+
+def verify_rehearsal_panels(figures: dict[str, Any]) -> None:
+    """Verify the published copies, separately from the released source pins."""
+    for fid in (f"fig{i:02d}" for i in range(1, 10)):
+        raw = base.repository_path(f"{PACKAGE}/rendered/figures/{fid}.png").read_bytes()
+        require(base.sha256(raw) == figures[fid]["released_panel"]["sha256"],
+                f"Rehearsal panel changed: {fid}")
 
 
 def draw_baseline(summary: dict[str, Any], plt: Any) -> Any:
@@ -521,6 +606,8 @@ def main(argv: list[str] | None = None) -> int:
         require(not (args.check_only and args.slide), "Check-only does not render")
         deck, claims, figures, sources, store = prepare()
         generated_sources(products(deck, claims, figures, sources), write=args.write_sources)
+        if args.check_only:
+            verify_rehearsal_panels(figures)
         if args.write_sources or args.check_only:
             print(f"{'Generated' if args.write_sources else 'Verified'} 38 slides, 10 figures, {len(claims['claims'])} claim rows.")
             return 0

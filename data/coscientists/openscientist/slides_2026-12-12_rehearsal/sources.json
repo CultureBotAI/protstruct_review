@@ -273,6 +273,22 @@
       "source_mode": "archived_exact_source_bytes"
     },
     {
+      "bytes": 84007,
+      "commit": "519a6a9f09e307dcf54433aee240a18efa7e51fb",
+      "id": "QUALDATA_CURRENT",
+      "locator": "/rows; /scope; /new_scientific_measurements",
+      "path": "ref/research/data/retained_case_evaluator_qualification_2026-12-12.json",
+      "sha256": "4490ef88afcf08d37e60c51f02a78e27f00586be85059f166f02f7f9e50393dd"
+    },
+    {
+      "bytes": 16886,
+      "commit": "519a6a9f09e307dcf54433aee240a18efa7e51fb",
+      "id": "QUAL_CURRENT",
+      "locator": "Historical 1SAR coordinate and fit groups; 2VXN convention group and separate cohort aggregate; Raw-control availability and remaining qualification",
+      "path": "ref/research/retained_case_evaluator_qualification_2026-12-12.md",
+      "sha256": "7fac50567883c2b581d7e3987cfdbf7996a4b6221bbab296285bc856dd7551de"
+    },
+    {
       "bytes": 4526,
       "commit": "f712398303dd4de02c00382bb55789d6c57a9361",
       "id": "R11_HOLD",
@@ -685,6 +701,12 @@
       "sha256": "db100e926bfcf6331c303087846c4d51117a4411c6afdf58877aada5dbf14245"
     },
     {
+      "bytes": 84007,
+      "commit": "519a6a9f09e307dcf54433aee240a18efa7e51fb",
+      "path": "ref/research/data/retained_case_evaluator_qualification_2026-12-12.json",
+      "sha256": "4490ef88afcf08d37e60c51f02a78e27f00586be85059f166f02f7f9e50393dd"
+    },
+    {
       "bytes": 69055,
       "commit": "f3cfad326f28ddbf652dcdb0c5858443bee6e413",
       "path": "ref/research/data/round46_vs_deposited.json",
@@ -749,6 +771,12 @@
       "commit": "f712398303dd4de02c00382bb55789d6c57a9361",
       "path": "ref/research/refinement_assessment_source_corrections_2026-11-09.md",
       "sha256": "23f67bf1cc008297a51c834f09f3831af74dabdf88c3fcd75e4470dac9c367ce"
+    },
+    {
+      "bytes": 16886,
+      "commit": "519a6a9f09e307dcf54433aee240a18efa7e51fb",
+      "path": "ref/research/retained_case_evaluator_qualification_2026-12-12.md",
+      "sha256": "7fac50567883c2b581d7e3987cfdbf7996a4b6221bbab296285bc856dd7551de"
     },
     {
       "bytes": 6185,

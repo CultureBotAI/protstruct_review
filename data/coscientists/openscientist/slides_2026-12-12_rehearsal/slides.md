@@ -41,9 +41,9 @@ Sources: CASE_NUM, CASE_FIX
 192 matched Cα: Kabsch RMSD 0.4191 Å; raw RMSD 0.4229 Å.
 
 
-Figure: `fig07`. R-free is a fraction. Fit values are historical PHENIX reports; coordinate inventory and RMSD have separate provenance.
+Figure: `fig07`. Selected retained stages. R-free is a fraction. Historical fit reports have separate provenance from coordinate measurements.
 
-The figure shows START/R4/R5/R6 only as retained coordinate stages. R7 is an unavailable-coordinate box, with no plotted R-free value. Historical PHENIX values are 0.3956, 0.2116, 0.2104 and 0.2068; no independent before/after fit grade follows. The 192-Cα START-to-R4 comparison is Kabsch-superposed RMSD 0.4191 Å, or raw 0.4229 Å. HOH inventory changes from 0 to 146. These inventory/displacement measurements do not by themselves establish improved model quality.
+The panel shows selected retained stages: START, packaged R4, R5 and R6. Retained R2 and R3 intermediates are not shown. Their archived models are data/1sar_round2.pdb and data/1sar_round3.pdb. R7 is an unavailable-coordinate box, with no plotted R-free value. Historical PHENIX values are 0.3956, 0.2116, 0.2104 and 0.2068; no independent before/after fit grade follows. The 192-Cα START-to-R4 comparison is Kabsch-superposed RMSD 0.4191 Å, or raw 0.4229 Å. HOH inventory changes from 0 to 146. These inventory/displacement measurements do not by themselves establish improved model quality.
 
 Sources: CASE_NUM, CASE_FIX
 
@@ -286,9 +286,9 @@ Ten file matches make the baseline evidence more specific.
 - The MTZ hash from before column stripping is missing.
 - Historical refined endpoints remain unlocated.
 
-The missing endpoints are the Round-4 perturbed/recovered models for 7R2H and 6Q01 and the Round-9 regenerated 2VXN endpoint. Absence is bounded by the recorded cache/project/agent-work/temporary-path search, which included ignored files; archive contents, Git object stores and unrelated directories were unsearched. This is not a global absence claim. The earlier qualification matrix is retained as an explicitly pending-review snapshot; the merged December 12 identity record supplies the later update. Neither hashes nor stored directional agreement closes independent-oracle, population or full-trajectory qualification.
+The missing endpoints are the Round-4 perturbed/recovered models for 7R2H and 6Q01 and the Round-9 regenerated 2VXN endpoint. Absence is bounded by the recorded cache/project/agent-work/temporary-path search, which included ignored files; archive contents, Git object stores and unrelated directories were unsearched. This is not a global absence claim. The earlier qualification matrix remains an exact snapshot of its pending-review state at authoring; the merged December 12 identity record supplies the later file-availability update. QUAL_CURRENT identifies the corrected method/provenance qualification at a separate landed revision. Those corrections do not change these file matches or endpoint-search limits. Neither hashes nor stored directional agreement closes independent-oracle, population or full-trajectory qualification.
 
-Sources: BASEID, BASEGAP, QUAL, QUALDATA
+Sources: BASEID, BASEGAP, QUAL, QUALDATA, QUAL_CURRENT
 
 ### S20 — Where do these controls sit in the population?
 
@@ -435,10 +435,10 @@ The population evidence is replayable; the score difference is not causally deco
 
 - Equal totals do not prove equal denominator rules.
 - Prepared inputs, contact definitions, and H coordinates differ.
-- Both records retain independent_oracle=false.
+- Both routes use Probe, so this comparison is not an independent cross-check.
 - No R4/R5/R6 trajectory or scientific admission follows.
 
-The distinct executables share Probe source lineage. Equal H/D keys do not imply equal H coordinates. causal_decomposition_established and scientific_comparison_admitted remain false. The owned three-oxygen control checks generated-node retention and ambiguous label grouping; it is an implementation control, not another protein result. Failed START Attempts 01–03 remain failed and preserved.
+Both records retain independent_oracle=false. The distinct executables share Probe source lineage. Equal H/D keys do not imply equal H coordinates. causal_decomposition_established and scientific_comparison_admitted remain false. The owned three-oxygen control checks generated-node retention and ambiguous label grouping; it is an implementation control, not another protein result. Failed START Attempts 01–03 remain failed and preserved.
 
 Sources: POP, POPCMP
 
@@ -544,9 +544,9 @@ The evidence gaps are concrete enough to plan the next comparison.
 - Obtain applicable independent measurements.
 - Keep 1SAR separate from the unresolved 1NAR case.
 
-The qualification snapshots distinguish endpoint identity, effective settings, scientific populations, runtime and independent evidence. Matching baselines does not complete those categories. For 7R2H/6Q01 the missing MTZ hash from before column stripping prevents a link to Round 4; for 2VXN the regenerated endpoint is unlocated. For historical 1SAR, original raw fit outputs and effective selections remain incomplete, and R7 coordinates are not retained in the archive. 1NAR is a distinct unresolved case and must not inherit 1SAR evidence. Prospective agent-versus-baseline population work needs its own approved enrollment and comparison design; this rehearsal does not start it or release any hold.
+Use QUAL_CURRENT and QUALDATA_CURRENT for current method/provenance qualification. The archived QUAL/QUALDATA preserve the earlier source version. The matrix distinguishes endpoint identity, effective settings, scientific populations, runtime and independent evidence. Matching baselines does not complete those categories. For 7R2H/6Q01 the missing MTZ hash from before column stripping prevents a link to Round 4; for 2VXN the regenerated endpoint is unlocated. For historical 1SAR, original raw fit outputs and effective selections remain incomplete, and R7 coordinates are not retained in the archive. 1NAR is a distinct unresolved case and must not inherit 1SAR evidence. Prospective agent-versus-baseline population work needs its own approved enrollment and comparison design; this rehearsal does not start it or release any hold.
 
-Sources: QUAL, QUALDATA, BASEID, BASEGAP
+Sources: QUAL_CURRENT, QUALDATA_CURRENT, BASEID, BASEGAP
 
 ### S37 — Make the next report easy to audit.
 
@@ -559,9 +559,9 @@ Another reader should be able to tell what was compared without guessing.
 - Show unavailable evidence beside the supported claim.
 - Keep operational success and scientific benefit separate.
 
-This is a reporting recommendation supported by the worked examples, not a new readiness or scientific-admission claim. The deck retains original panel bytes, source dates, numerical summaries and historical verdicts. It also provides a slide-by-slide source and claim manifest so that future editorial changes remain reviewable. Ask the audience which missing observation would most change their interpretation of one case. Use the final contributions slide during discussion. Suggested pacing: 1SAR 3 minutes, controls 7, 2VXN 3, baseline identity 3, cohort/null 3, diagnostics 5, pilot and implications 6.
+This is a reporting recommendation supported by the worked examples, not a new readiness or scientific-admission claim. The deck retains original panel bytes, source dates, numerical summaries and historical verdicts. QUAL_CURRENT records the corrected method and producer provenance; its archived predecessor is retained separately. The deck also provides a slide-by-slide source and claim manifest so that future editorial changes remain reviewable. Ask the audience which missing observation would most change their interpretation of one case. Use the final contributions slide during discussion. Suggested pacing: 1SAR 3 minutes, controls 7, 2VXN 3, baseline identity 3, cohort/null 3, diagnostics 5, pilot and implications 6.
 
-Sources: MANUSCRIPT, QUAL, PILOTRUN
+Sources: MANUSCRIPT, QUAL_CURRENT, PILOTRUN
 
 ### S38 — Contributions.
 

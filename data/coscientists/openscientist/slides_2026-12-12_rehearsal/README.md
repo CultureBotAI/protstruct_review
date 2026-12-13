@@ -20,7 +20,7 @@ The control outcomes and 2VXN convention effect were already in the released dec
 | `deck.json`, `slides.md`, `outline.md` | Generated slide source, complete speaker notes and ordered outline. |
 | `claims.json` | Historical claims remapped to this sequence, plus every authored slide bound to its text hash and exact cited sources. |
 | `sources.json`, `figures.json` | Exact source identities, selectors, numerical summaries and unchanged scientific provenance. |
-| `sources/` | Exact pending-review manuscript/qualification snapshots, with explicit origin paths, commits, hashes and byte lengths. |
+| `sources/` | Exact manuscript/qualification snapshots, including review status at authoring, origin paths, commits, hashes and byte lengths. |
 | `rendered/` | Full PDF, slide PNGs, notes, contact sheet and render/source manifests after actual export. |
 
 The source baseline is `cda0316f46b0cd492cd558d9a8eb7d6a84c92f00`.
@@ -29,6 +29,22 @@ scientific source revisions, summaries and historical image provenance remain
 in the figure manifest. The new `fig10` is a 3 × 4 file-identity matrix derived
 from the retained JSON, without parsing coordinates or reflections. New layout
 does not change measurement dates.
+
+Qualification reference amendment (2026-12-13): the archived
+`QUAL`/`QUALDATA` files preserve the earlier `70b30e21` snapshot. Use the
+[corrected qualification report](https://github.com/CultureBotAI/protstruct_review/blob/519a6a9f09e307dcf54433aee240a18efa7e51fb/ref/research/retained_case_evaluator_qualification_2026-12-12.md)
+and [matrix JSON](https://github.com/CultureBotAI/protstruct_review/blob/519a6a9f09e307dcf54433aee240a18efa7e51fb/ref/research/data/retained_case_evaluator_qualification_2026-12-12.json)
+for current method and provenance qualification. These identify
+`phenix.model_vs_data`, the documented R4 model/data pairing, the Round 9
+`regen_null` to Round 8 `refmac_conv` source route, the applicable R-work
+criterion context and the retained distribution summaries. They do not add
+measurements, change the reported values or release any scientific hold.
+The R-work criterion does not apply to the historical bin-rescaled R-free
+estimator. S19 keeps the earlier bounded-search context; S36/S37 cite the
+corrected source. The landed revision is `519a6a9f09e307dcf54433aee240a18efa7e51fb`, with
+Markdown SHA-256 `7fac50567883c2b581d7e3987cfdbf7996a4b6221bbab296285bc856dd7551de` and JSON SHA-256
+`4490ef88afcf08d37e60c51f02a78e27f00586be85059f166f02f7f9e50393dd`. Their separate citation IDs are
+`QUAL_CURRENT` and `QUALDATA_CURRENT`.
 
 | Slides | Evidence and speaking purpose |
 |---|---|
@@ -57,13 +73,17 @@ any correction, retain the failed output and use a fresh canary directory.
 After the canary passes, freeze the source and export the full edition:
 
 ```bash
-uv run --locked --extra benchmark --extra slides -- python scripts/adhoc/build_rehearsal_deck_2026_12_12.py --output data/coscientists/openscientist/slides_2026-12-12_rehearsal/rendered
+uv run --locked --extra benchmark --extra slides -- python scripts/adhoc/build_rehearsal_deck_2026_12_12.py --output .temp/rehearsal-20261212-full-01
 uv run --locked --extra benchmark -- bash scripts/validate.sh
 ```
 
+Choose an unused output path for each run. Keep the committed `rendered/`
+package and any earlier canary/export intact when reproducing the edition.
+
 `--write-sources` writes only the six generated files in this package.
-`--check-only` performs exact source replay without rendering. Export refuses
-an existing directory. The helper has no native-tool, controller, acquisition
+`--check-only` performs exact source replay and verifies the nine rehearsal
+panel copies against their released source pins without rendering. Export
+refuses an existing directory. The helper has no native-tool, controller, acquisition
 or publication route. The script test is focused on claim and identity
 boundaries; the required hermetic gate remains separate.
 
@@ -95,9 +115,11 @@ Scientific limits remain visible:
 
 The snapshots in `sources/` retain original bytes, including relative links
 that refer to their original source tree. Their origin permalinks are in
-`source-index.json`. They do not merge, approve or advance the pending source
-PRs. Runtime checks use the archive hashes, so these pending commits need not
-be present in a future checkout's Git object store.
+`source-index.json`. The pending-review label records their status when
+copied, not the current status of those PRs. Runtime archive checks use their
+hashes, so the archived commits need not be present in a future checkout's
+Git object store. The corrected qualification files are read independently
+from the landed revision above, which must be available in that object store.
 
 Acceptance requires independent source/diff review and visual inspection of
 **every exported slide at presentation size**. Measured layout bounds and a

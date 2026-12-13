@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""Source-join and interpretation regressions; no native execution or new scores."""
+
+from __future__ import annotations
+
+import copy
+import importlib.util
+import json
+from pathlib import Path
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+HELPER = ROOT / "scripts/adhoc/check_retained_case_evaluators_2026_12_12.py"
+SPEC = importlib.util.spec_from_file_location("case_evaluator_qualification", HELPER)
+assert SPEC is not None and SPEC.loader is not None
+CHECKER = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(CHECKER)
+
+
+class RetainedCaseEvaluatorQualificationTests(unittest.TestCase):
+    def setUp(self):
+        self.document = json.loads((ROOT / CHECKER.MATRIX).read_bytes())
+        self.row = next(row for row in self.document["rows"]
+                        if row["row_id"] == "1SAR-pilot-T03-retention")
+
+    def test_actual_retained_row_verifies_without_promoting_retention(self):
+        before = copy.deepcopy(self.document)
+        result = CHECKER.check_matrix(ROOT, self.document)
+        self.assertEqual(result["status"], "verified")
+        self.assertIn("1SAR-pilot-T03-retention", result["verified_row_ids"])
+        self.assertEqual(result["retention_status"], "not_preserved")
+        self.assertIs(result["scientific_admission"], False)
+        self.assertIs(result["native_execution_performed"], False)
+        self.assertIs(result["mtz_audit_reexecuted"], False)
+        self.assertIs(result["independent_oracle_established"], False)
+        self.assertIs(result["fixed_domain_paired_fit_supported"], False)
+        self.assertEqual(self.document, before)
+
+    def test_wrong_subject_or_same_subject_wrong_stage_is_refused(self):
+        for field, value in (("case_id", "2VXN"), ("endpoint", "historical packaged R4")):
+            with self.subTest(field=field):
+                document = copy.deepcopy(self.document)
+                document["rows"][0][field] = value
+                with self.assertRaisesRegex(ValueError, "case identity"):
+                    CHECKER.check_matrix(ROOT, document)
+
+    def test_coherent_mtz_role_swap_is_refused(self):
+        artifacts = self.row["artifacts"]
+        artifacts["baseline_data"], artifacts["endpoint_data"] = (
+            artifacts["endpoint_data"], artifacts["baseline_data"])
+        with self.assertRaisesRegex(ValueError, "artifact role"):
+            CHECKER.check_matrix(ROOT, self.document)
+
+    def test_same_count_changed_hkl_membership_is_refused(self):
+        hkls = self.row["readout"]["audit"]["invalidated_input_hkls"]
+        self.assertEqual(len(hkls), 11)
+        hkls[0] = [0, 20, 11]
+        self.assertEqual(len(hkls), 11)
+        with self.assertRaisesRegex(ValueError, "retained audit projection"):
+            CHECKER.check_matrix(ROOT, self.document)
+
+    def test_changed_eligible_population_is_refused(self):
+        self.row["readout"]["audit"]["output"]["eligible_rows"] = 7228
+        with self.assertRaisesRegex(ValueError, "retained audit projection"):
+            CHECKER.check_matrix(ROOT, self.document)
+
+    def test_numeric_boolean_substitution_is_refused(self):
+        self.row["readout"]["audit"]["free_value"] = True
+        with self.assertRaisesRegex(ValueError, "retained audit projection"):
+            CHECKER.check_matrix(ROOT, self.document)
+
+    def test_changed_selected_column_order_is_refused(self):
+        self.row["readout"]["audit"]["input_labels"][:2] = ["SIGF-obs", "F-obs"]
+        with self.assertRaisesRegex(ValueError, "retained audit projection"):
+            CHECKER.check_matrix(ROOT, self.document)
+
+    def test_retention_status_promotion_is_refused(self):
+        self.row["readout"]["audit"]["audit_status"] = "preserved"
+        with self.assertRaisesRegex(ValueError, "retained audit projection"):
+            CHECKER.check_matrix(ROOT, self.document)
+
+    def test_paired_fit_or_benefit_promotion_is_refused(self):
+        for field in ("fixed_domain_paired_fit_supported", "refinement_benefit_supported"):
+            with self.subTest(field=field):
+                document = copy.deepcopy(self.document)
+                document["rows"][0]["comparison"][field] = True
+                with self.assertRaisesRegex(ValueError, "comparison boundary"):
+                    CHECKER.check_matrix(ROOT, document)
+
+    def test_independent_oracle_promotion_is_refused(self):
+        self.row["independent_evidence"]["status"] = "independently_verified"
+        with self.assertRaisesRegex(ValueError, "independent-evidence limit"):
+            CHECKER.check_matrix(ROOT, self.document)
+
+    def test_false_source_receipt_is_refused(self):
+        self.row["sources"]["capture_manifest"]["sha256"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "source identities"):
+            CHECKER.check_matrix(ROOT, self.document)
+
+    def test_readiness_promotion_is_refused(self):
+        self.row["holds"]["development_frozen"] = True
+        with self.assertRaisesRegex(ValueError, "capture holds"):
+            CHECKER.check_matrix(ROOT, self.document)
+
+
+if __name__ == "__main__":
+    unittest.main()

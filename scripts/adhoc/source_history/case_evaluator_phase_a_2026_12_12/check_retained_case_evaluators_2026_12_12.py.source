@@ -1,0 +1,243 @@
+#!/usr/bin/env python3
+"""Verify the Phase A retained 1SAR row; do not rerun its scientific audit.
+
+The fixed source pins identify the reviewed historical records. This helper
+checks their bytes and the row's joins, not scientific quality or independence.
+Its stdout is a JSON receipt suitable for retention outside the source tree.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import stat
+import sys
+
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+MATRIX = Path("ref/research/data/retained_case_evaluator_qualification_2026-12-12.json")
+PILOT = "data/coscientists/openscientist/phenix_reporting_pilot_2026_12_09/attempt01"
+SOURCES = {
+    "capture_manifest": {
+        "path": f"{PILOT}/manifest.json",
+        "sha256": "9b162742515fe2bebcd32021105d1d276eea6eb5cc129fa27f13a0e85be7ac1d",
+    },
+    "installed_report": {
+        "path": "ref/research/data/phenix_reporting_pilot_2026_12_09/installed-actual-report.json",
+        "sha256": "6dc28118321ba72e1388fdf2a0c27eabb3dc9696194772910a84545465b0cb7f",
+    },
+    "audit_implementation": {
+        "path": "scripts/t03_reflection_retention.py",
+        "sha256": "fdf2b3650f844d6dd602b0b695586bff2b25a5b9202748b1f1c07b79ff353d4a",
+    },
+}
+IDENTITY = {
+    "row_id": "1SAR-pilot-T03-retention",
+    "case_id": "1SAR",
+    "record_kind": "subject_level_retained_audit",
+    "baseline": "archived START used as the one-cycle pilot input",
+    "endpoint": "2026-12-09 one-cycle reporting pilot output; not historical R4",
+    "metric": "T03 reflection retention",
+    "units": "reflection counts and integer Miller indices; retention status is categorical",
+}
+METHOD = {
+    "function": "audit_mtz_retention",
+    "source_pointer": "/report/reflection_retention/audit",
+    "input_domain": (
+        "finite F, including zero or negative F; finite positive SIGF; "
+        "explicitly encoded integer flags over the input HKL domain"
+    ),
+    "population_evidence": (
+        "retained MTZ bytes and the existing T03 audit; this verifier does not "
+        "reconstruct membership from counts or rerun the MTZ audit"
+    ),
+    "execution": "retained audit result; no new scientific computation",
+    "added_row_interpretation": (
+        "added_all_nan_rows describes only the selected F-obs/SIGF-obs/R-free-flags "
+        "triplet, not every exported MTZ column"
+    ),
+}
+INDEPENDENT_EVIDENCE = {
+    "status": "not_established",
+    "reason": (
+        "The installed report repeats the same capture audit. Equality checks "
+        "retained interpretation, not an independent oracle or a new native observation."
+    ),
+}
+COMPARISON = {
+    "supported": "subject-level accounting of the retained input and output reflection domains",
+    "fixed_domain_paired_fit_supported": False,
+    "refinement_benefit_supported": False,
+    "reason": (
+        "Eleven input-eligible work reflections became ineligible. The unchanged "
+        "free count and surviving-intersection agreement do not establish "
+        "preservation of the full input-defined domain."
+    ),
+}
+
+
+def _regular_bytes(path: Path) -> bytes:
+    """Admit a regular file before reading, including on the opened descriptor."""
+    if not stat.S_ISREG(path.lstat().st_mode):
+        raise ValueError(f"not a regular source file: {path}")
+    flags = os.O_RDONLY | os.O_NONBLOCK | getattr(os, "O_NOFOLLOW", 0)
+    descriptor = os.open(path, flags)
+    try:
+        if not stat.S_ISREG(os.fstat(descriptor).st_mode):
+            raise ValueError(f"not an opened regular source file: {path}")
+        with os.fdopen(descriptor, "rb") as stream:
+            descriptor = -1
+            return stream.read()
+    finally:
+        if descriptor >= 0:
+            os.close(descriptor)
+
+
+def _object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate JSON key: {key}")
+        result[key] = value
+    return result
+
+
+def _invalid_constant(value):
+    raise ValueError(f"nonfinite JSON constant: {value}")
+
+
+def _json(raw: bytes):
+    return json.loads(raw, object_pairs_hook=_object, parse_constant=_invalid_constant)
+
+
+def _same(actual, expected, name: str) -> None:
+    # JSON comparison preserves distinctions such as true versus 1.
+    options = {"sort_keys": True, "allow_nan": False, "separators": (",", ":")}
+    if json.dumps(actual, **options) != json.dumps(expected, **options):
+        raise ValueError(f"{name} contradicts retained source")
+
+
+def _pinned_bytes(repo_root: Path, reference: dict) -> bytes:
+    raw = _regular_bytes(repo_root / reference["path"])
+    if hashlib.sha256(raw).hexdigest() != reference["sha256"]:
+        raise ValueError(f"source digest mismatch: {reference['path']}")
+    if "bytes" in reference and len(raw) != reference["bytes"]:
+        raise ValueError(f"source size mismatch: {reference['path']}")
+    return raw
+
+
+def check_matrix(repo_root: Path, document: dict) -> dict:
+    """Verify the single actual Phase A row against fixed retained sources."""
+    try:
+        _same(
+            sorted(document),
+            ["new_scientific_measurements", "rows", "schema_version", "scope"],
+            "document fields",
+        )
+        _same(document["schema_version"], "retained_case_evaluator_qualification_v1", "schema")
+        _same(document["new_scientific_measurements"], False, "measurement scope")
+        _same(
+            document["scope"],
+            "Phase A: one retained 1SAR T03 population row; four-case expansion pending",
+            "document scope",
+        )
+        rows = document["rows"]
+        if not isinstance(rows, list) or len(rows) != 1 or not isinstance(rows[0], dict):
+            raise ValueError("Phase A requires exactly one actual 1SAR row")
+        row = rows[0]
+        _same(
+            sorted(row),
+            sorted([
+                *IDENTITY, "sources", "artifacts", "method", "producer", "readout",
+                "independent_evidence", "comparison", "holds",
+            ]),
+            "row fields",
+        )
+        _same({key: row[key] for key in IDENTITY}, IDENTITY, "case identity (stage/metric included)")
+        _same(row["sources"], SOURCES, "source identities")
+        _same(row["method"], METHOD, "method and population definition")
+        _same(row["independent_evidence"], INDEPENDENT_EVIDENCE, "independent-evidence limit")
+        _same(row["comparison"], COMPARISON, "comparison boundary")
+
+        source_bytes = {key: _pinned_bytes(repo_root, value) for key, value in SOURCES.items()}
+        capture = _json(source_bytes["capture_manifest"])
+        installed = _json(source_bytes["installed_report"])
+        report = capture["report"]
+        _same(capture["subject"], row["case_id"], "capture subject")
+        _same(report["subject"], row["case_id"], "report subject")
+        _same(installed["source_kind"], "phenix_refine_capture_v1", "installed source kind")
+        _same(installed["capture_report"], report, "installed/capture report equality")
+
+        roles = {
+            "baseline_model": report["inputs"]["starting_model"],
+            "baseline_data": report["inputs"]["original_data"],
+            "endpoint_model": report["outputs"]["roles"]["final_model"],
+            "endpoint_data": report["outputs"]["roles"]["combined_reflection_export"],
+        }
+        expected_artifacts = {
+            role: {
+                "path": f"{PILOT}/{identity['artifact']}",
+                "bytes": identity["bytes"],
+                "sha256": identity["sha256"],
+            }
+            for role, identity in roles.items()
+        }
+        _same(row["artifacts"], expected_artifacts, "artifact role")
+        for identity in expected_artifacts.values():
+            _pinned_bytes(repo_root, identity)
+
+        _same(row["readout"], report["reflection_retention"], "retained audit projection")
+        audit = row["readout"]["audit"]
+        _same(audit["input_sha256"], roles["baseline_data"]["sha256"], "audit input identity")
+        _same(audit["output_sha256"], roles["endpoint_data"]["sha256"], "audit output identity")
+        _same(audit["audit_status"], "not_preserved", "retention interpretation")
+        producer = {
+            "refinement_build": report["producer"]["build"]["parsed_build"],
+            "source_pointer": "/report/producer",
+            "native_returncode": report["execution_evidence"]["native_returncode"],
+            "worker_returncode": report["execution_evidence"]["worker"]["returncode"],
+            "operational_status": report["status"],
+            "scientific_status": report["scientific_status"],
+        }
+        _same(row["producer"], producer, "producer and operational evidence")
+        _same(row["holds"], capture["holds"], "capture holds")
+        _same(row["holds"], report["holds"], "report holds")
+    except (KeyError, TypeError) as error:
+        raise ValueError(f"incomplete qualification row or retained source: {error}") from error
+
+    return {
+        "status": "verified",
+        "row_count": 1,
+        "verified_row_ids": [row["row_id"]],
+        "source_join_complete": True,
+        "scientific_admission": False,
+        "native_execution_performed": False,
+        "verified_source_files": len(SOURCES),
+        "verified_model_and_mtz_artifacts": len(roles),
+        "retention_status": audit["audit_status"],
+        "new_scientific_measurements": False,
+        "mtz_audit_reexecuted": False,
+        "independent_oracle_established": False,
+        "fixed_domain_paired_fit_supported": False,
+        "scope": "byte identities and explicit retained joins; narrative requires separate review",
+    }
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--matrix", type=Path, default=REPO_ROOT / MATRIX)
+    args = parser.parse_args(argv)
+    try:
+        result = check_matrix(REPO_ROOT, _json(_regular_bytes(args.matrix)))
+    except (OSError, UnicodeError, ValueError) as error:
+        print(json.dumps({"status": "refused", "error": str(error)}, ensure_ascii=False), file=sys.stderr)
+        return 2
+    print(json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

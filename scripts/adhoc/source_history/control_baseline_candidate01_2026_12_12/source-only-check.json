@@ -1,0 +1,16 @@
+{
+  "status": "verified",
+  "mode": "retained_record_source_joins_only",
+  "record_entries_checked": 12,
+  "cache_files_reobserved": 0,
+  "cache_scope_complete": false,
+  "partial_cache_case": null,
+  "historical_match_count_in_reobserved_subset": null,
+  "historical_mismatch_count_in_reobserved_subset": null,
+  "observed_files": [],
+  "all_endpoints_available": false,
+  "reflection_membership_independently_verified": false,
+  "scientific_admission": false,
+  "native_execution_performed": false,
+  "note": "default success does not re-observe unavailable external cache bytes; expected historical mismatches stay explicit"
+}

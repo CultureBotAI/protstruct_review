@@ -1,0 +1,101 @@
+{
+  "status": "verified",
+  "mode": "source_and_supplied_cache",
+  "record_entries_checked": 12,
+  "cache_files_reobserved": 12,
+  "cache_scope_complete": true,
+  "partial_cache_case": null,
+  "historical_match_count_in_reobserved_subset": 10,
+  "historical_mismatch_count_in_reobserved_subset": 2,
+  "observed_files": [
+    {
+      "case_id": "7R2H",
+      "role": "model",
+      "filename": "7r2h.pdb",
+      "sha256": "a166df0a2539dd441cc9382e0dd229fdc2236dacf336fb319b2e41d23c74e783",
+      "bytes": 363204
+    },
+    {
+      "case_id": "7R2H",
+      "role": "mtz",
+      "filename": "7r2h.mtz",
+      "sha256": "c4e84836698ce14e6d89af49f77416ae59f6c274c433d90cbb048df20ff1804e",
+      "bytes": 4479732
+    },
+    {
+      "case_id": "7R2H",
+      "role": "cif",
+      "filename": "7r2h.cif",
+      "sha256": "254ed93f8fe79009f4066f633ab78e0962b5469ad79b736db73c4f68464aac40",
+      "bytes": 495732
+    },
+    {
+      "case_id": "7R2H",
+      "role": "validation_xml",
+      "filename": "7r2h_validation.xml",
+      "sha256": "6df2ed14f639eba64d13feeb64f7f4086cc8df3dba4f4c80efe7ba634ec26775",
+      "bytes": 126537
+    },
+    {
+      "case_id": "6Q01",
+      "role": "model",
+      "filename": "6q01.pdb",
+      "sha256": "2fa8a027a1678ce20690b88f686635d351362d9652563917fbc9a5b4607cf85b",
+      "bytes": 699516
+    },
+    {
+      "case_id": "6Q01",
+      "role": "mtz",
+      "filename": "6q01.mtz",
+      "sha256": "4eb2de8b3e0e9c005e61b6ced6dd57474d0ac9ac6b8f861bccc8933affd0623c",
+      "bytes": 9032928
+    },
+    {
+      "case_id": "6Q01",
+      "role": "cif",
+      "filename": "6q01.cif",
+      "sha256": "e1f0fe07df4a4bfefc5f4557f3ed8daf97b07fb53e43a8b077430fd8d50a26cd",
+      "bytes": 822626
+    },
+    {
+      "case_id": "6Q01",
+      "role": "validation_xml",
+      "filename": "6q01_validation.xml",
+      "sha256": "04e9ca704b28148a4bd745b2bba1a120f822c0a9226a739fbbbe59d4806a8260",
+      "bytes": 263578
+    },
+    {
+      "case_id": "2VXN",
+      "role": "model",
+      "filename": "2vxn.pdb",
+      "sha256": "63cd65e6b6c11aa4d96c30cd01e3352e5c1cec0137db4888524ff8bf3ba7519f",
+      "bytes": 449469
+    },
+    {
+      "case_id": "2VXN",
+      "role": "mtz",
+      "filename": "2vxn.mtz",
+      "sha256": "1ce4b08130d6183b9aab0fa85d4abbc0e3b0a7195aeba1be8262715ee76e227f",
+      "bytes": 5362488
+    },
+    {
+      "case_id": "2VXN",
+      "role": "cif",
+      "filename": "2vxn.cif",
+      "sha256": "ebc8092611358b8602e9736be86a5807be5e4b261399ebf9eb1f12fbd3100cdc",
+      "bytes": 531188
+    },
+    {
+      "case_id": "2VXN",
+      "role": "validation_xml",
+      "filename": "2vxn_validation.xml",
+      "sha256": "e448cd2bf93ac7eb458c81a8649964b46a698f325bf99e7bc5516d1345b16eb2",
+      "bytes": 183479
+    }
+  ],
+  "all_endpoints_available": false,
+  "reflection_membership_independently_verified": false,
+  "scientific_admission": false,
+  "native_execution_performed": false,
+  "note": "default success does not re-observe unavailable external cache bytes; expected historical mismatches stay explicit"
+}

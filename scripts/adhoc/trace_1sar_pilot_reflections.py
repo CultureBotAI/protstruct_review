@@ -8,6 +8,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+import tempfile
 
 import gemmi
 
@@ -18,9 +19,16 @@ MANIFEST_SHA = "9b162742515fe2bebcd32021105d1d276eea6eb5cc129fa27f13a0e85be7ac1d
 
 
 def table(path, digest):
-    if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+    snapshot = path.read_bytes()
+    if hashlib.sha256(snapshot).hexdigest() != digest:
         raise ValueError(f"unexpected retained file: {path.name}")
-    mtz = gemmi.read_mtz_file(str(path))
+    # Gemmi 0.7.5 reads MTZs by path. The held anonymous file makes that path
+    # refer to the verified snapshot on Linux/macOS, never a reopened input.
+    with tempfile.TemporaryFile() as verified:
+        verified.write(snapshot)
+        verified.flush()
+        verified.seek(0)
+        mtz = gemmi.read_mtz_file(f"/dev/fd/{verified.fileno()}")
     labels = mtz.column_labels()
     if labels[:3] != ["H", "K", "L"] or len(set(labels)) != len(labels):
         raise ValueError("expected unique column labels and leading H,K,L")

@@ -38,9 +38,10 @@ without a row-level decision trace for the earlier input processing.
 The M5 installation of PHENIX 2.0-5936 supplies a specific explanation. In
 `iotbx/extract_xtal_data.py`, `_extract_data()` returns a regularized array (line 516).
 The extractor uses that array as the source of the exported observations (lines 312
-and 348–360). In `cctbx/miller/__init__.py`, `regularize()` excludes zero data
-when uncertainties are supplied (lines 2399–2403). All 11 affected observations meet
-that condition. The extractor file matches its SHA-256 in the [pilot qualification](../../data/coscientists/openscientist/phenix_reporting_pilot_2026_12_09/attempt01/qualification.json)
+and 348–360). In `cctbx/miller/__init__.py`, `regularize()` removes zero-sigma or
+zero-data observations only if the sigma array survives `sigmas_are_sensible()`
+(lines 2391–2403). All 11 affected observations have zero data. The extractor file
+matches its SHA-256 in the [pilot qualification](../../data/coscientists/openscientist/phenix_reporting_pilot_2026_12_09/attempt01/qualification.json)
 (`ae19ae6c380fcf4a080897a6820aac9e2b8a49eeabac973c5126b7d793980d5c`).
 The Miller module was inspected on M5 on December 11
 (`c57feb3a1cee7bda6ed1680d18539163da2b682682381ce56dc3d2c6eac9439f`).

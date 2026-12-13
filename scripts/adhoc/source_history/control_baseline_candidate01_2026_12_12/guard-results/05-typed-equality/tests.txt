@@ -1,0 +1,2 @@
+RetainedRecordTests.test_historical_match_boolean_is_not_integer_one
+SyntheticCacheTests.test_one_byte_size_is_not_boolean_true

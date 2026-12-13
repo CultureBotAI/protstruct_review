@@ -1,0 +1,351 @@
+{
+  "schema_version": "control_baseline_identities_v1",
+  "record_date": "2026-12-12",
+  "observation_scope": "retained supplied-cache whole-file SHA-256/size observations; generation does not establish when the original files were created",
+  "raw_cache_distributed": false,
+  "sources": {
+    "round2": {
+      "path": "ref/research/data/negative_control_round2_enrolled.json",
+      "sha256": "02fc974da9d1f8a2d8fb3c496c13196c200b31d182f1b7323cb25dcc59cbe7da"
+    },
+    "round4": {
+      "path": "ref/research/data/negative_control_round4_recover.json",
+      "sha256": "dee4b3994c81ec2e5aecfe86569c36b720f8fd0a9c04581dc96585edb275afdf"
+    },
+    "round6": {
+      "path": "ref/research/data/negative_control_round6_hygiene.json",
+      "sha256": "603ac6d7891c8013942a1bbf368a6960a85bc94edfddcfee5e373584e1d4264f"
+    },
+    "round8": {
+      "path": "ref/research/data/negative_control_round8_closeout.json",
+      "sha256": "dbb2e8b9455d91cf441af3ad99f7310cd952cef6fcf6c3e80507fb1f95578fc4"
+    },
+    "round9": {
+      "path": "ref/research/data/negative_control_round9_anis.json",
+      "sha256": "d323cdf1ccbb02d5a131b7f1a0912a31fd607e78c63618adb5c9bafb39ebbb46"
+    },
+    "migration_method": {
+      "path": "scripts/bench_round6.py",
+      "sha256": "8a1184e11ae426d0bda938417210471592db20c0fbf3277ef897c609974f3b09"
+    },
+    "patch_method": {
+      "path": "scripts/bench_round8.py",
+      "sha256": "cd2dbc74c8d56c754f8cd3927883f6b6712239a4dcbb2bf32c0e7fa0a0b875b0"
+    }
+  },
+  "historical_search_context": {
+    "matrix_commit": "70b30e21f7904510ea9e3721671ce0ad69bc8a3f",
+    "matrix_blob": "55ae0817aa46562c4ca23b55f12e9cb68ccdbbf3",
+    "matrix_sha256": "1e8bb44f3e6315abbc8a5667cfb3771018c43ddd72f4270e9b615a91da8f64f6",
+    "role": "citation to the earlier bounded M5 search; not an imported runtime dependency",
+    "url": "https://github.com/CultureBotAI/protstruct_review/blob/70b30e21f7904510ea9e3721671ce0ad69bc8a3f/ref/research/retained_case_evaluator_qualification_2026-12-12.md"
+  },
+  "entries": [
+    {
+      "case_id": "7R2H",
+      "role": "model",
+      "filename": "7r2h.pdb",
+      "observed": {
+        "sha256": "a166df0a2539dd441cc9382e0dd229fdc2236dacf336fb319b2e41d23c74e783",
+        "bytes": 363204
+      },
+      "historical_reference": {
+        "sha256": "a166df0a2539dd441cc9382e0dd229fdc2236dacf336fb319b2e41d23c74e783",
+        "source": "round2",
+        "pointer": "/entries/1/input_hashes/model",
+        "context_source": "round4",
+        "context_pointer": "/rows/1",
+        "identity_scope": "R2 enrollment declaration used by the R4 matrix; not an authenticated R4 execution-time digest"
+      },
+      "historical_identity_match": true,
+      "disposition": "exact_historical_identity",
+      "later_chain": null,
+      "role_limit": "whole-file identity; contents and scientific membership not independently parsed here"
+    },
+    {
+      "case_id": "7R2H",
+      "role": "mtz",
+      "filename": "7r2h.mtz",
+      "observed": {
+        "sha256": "c4e84836698ce14e6d89af49f77416ae59f6c274c433d90cbb048df20ff1804e",
+        "bytes": 4479732
+      },
+      "historical_reference": {
+        "sha256": "ecf8fa25e60626644672631ec37caa3e477ac5f6d4b8705eeafbde4f99197aa7",
+        "source": "round2",
+        "pointer": "/entries/1/input_hashes/mtz",
+        "context_source": "round4",
+        "context_pointer": "/rows/1",
+        "identity_scope": "R2 enrollment declaration used by the R4 matrix; not an authenticated R4 execution-time digest"
+      },
+      "historical_identity_match": false,
+      "disposition": "historical_MTZ_mismatch_matches_later_Round8_write",
+      "later_chain": {
+        "round6_post_strip_sha256": "59291a9837e83691ce9c99c4d452b3ac24f845d1bbfe9bd3289d9557fbd27e02",
+        "round8_pre_write_sha256": "59291a9837e83691ce9c99c4d452b3ac24f845d1bbfe9bd3289d9557fbd27e02",
+        "round8_post_write_sha256": "c4e84836698ce14e6d89af49f77416ae59f6c274c433d90cbb048df20ff1804e",
+        "round6_source_pointer": "/migration/1",
+        "round8_source_pointer": "/i2_authorized_writes/events/7",
+        "post_strip_equals_pre_write": true,
+        "round6_recorded_obs_identity_preserved": true,
+        "round8_recorded_fingerprints_identical": true,
+        "round8_recorded_patched_wavelength": 0.8265,
+        "round6_pre_strip_sha256": null,
+        "copy_or_refetch_for_this_case": "not identified by the retained migration row",
+        "proof_scope": "recorded KEEP-column float32 fingerprints and explicit write hashes, not an independently repeated reflection-membership audit",
+        "bridge_to_round4": false,
+        "gap": "migration allowed an existing store, copy or refetch and lacks the pre-strip whole-file hash; no chain to the historical Round 4 MTZ is established"
+      },
+      "role_limit": "whole-file identity; contents and scientific membership not independently parsed here"
+    },
+    {
+      "case_id": "7R2H",
+      "role": "cif",
+      "filename": "7r2h.cif",
+      "observed": {
+        "sha256": "254ed93f8fe79009f4066f633ab78e0962b5469ad79b736db73c4f68464aac40",
+        "bytes": 495732
+      },
+      "historical_reference": {
+        "sha256": "254ed93f8fe79009f4066f633ab78e0962b5469ad79b736db73c4f68464aac40",
+        "source": "round2",
+        "pointer": "/entries/1/input_hashes/cif",
+        "context_source": "round4",
+        "context_pointer": "/rows/1",
+        "identity_scope": "R2 enrollment declaration used by the R4 matrix; not an authenticated R4 execution-time digest"
+      },
+      "historical_identity_match": true,
+      "disposition": "exact_historical_identity",
+      "later_chain": null,
+      "role_limit": "structural CIF, not a ligand-restraint dictionary"
+    },
+    {
+      "case_id": "7R2H",
+      "role": "validation_xml",
+      "filename": "7r2h_validation.xml",
+      "observed": {
+        "sha256": "6df2ed14f639eba64d13feeb64f7f4086cc8df3dba4f4c80efe7ba634ec26775",
+        "bytes": 126537
+      },
+      "historical_reference": {
+        "sha256": "6df2ed14f639eba64d13feeb64f7f4086cc8df3dba4f4c80efe7ba634ec26775",
+        "source": "round2",
+        "pointer": "/entries/1/input_hashes/validation_xml",
+        "context_source": "round4",
+        "context_pointer": "/rows/1",
+        "identity_scope": "R2 enrollment declaration used by the R4 matrix; not an authenticated R4 execution-time digest"
+      },
+      "historical_identity_match": true,
+      "disposition": "exact_historical_identity",
+      "later_chain": null,
+      "role_limit": "whole-file identity; contents and scientific membership not independently parsed here"
+    },
+    {
+      "case_id": "6Q01",
+      "role": "model",
+      "filename": "6q01.pdb",
+      "observed": {
+        "sha256": "2fa8a027a1678ce20690b88f686635d351362d9652563917fbc9a5b4607cf85b",
+        "bytes": 699516
+      },
+      "historical_reference": {
+        "sha256": "2fa8a027a1678ce20690b88f686635d351362d9652563917fbc9a5b4607cf85b",
+        "source": "round2",
+        "pointer": "/entries/4/input_hashes/model",
+        "context_source": "round4",
+        "context_pointer": "/rows/4",
+        "identity_scope": "R2 enrollment declaration used by the R4 matrix; not an authenticated R4 execution-time digest"
+      },
+      "historical_identity_match": true,
+      "disposition": "exact_historical_identity",
+      "later_chain": null,
+      "role_limit": "whole-file identity; contents and scientific membership not independently parsed here"
+    },
+    {
+      "case_id": "6Q01",
+      "role": "mtz",
+      "filename": "6q01.mtz",
+      "observed": {
+        "sha256": "4eb2de8b3e0e9c005e61b6ced6dd57474d0ac9ac6b8f861bccc8933affd0623c",
+        "bytes": 9032928
+      },
+      "historical_reference": {
+        "sha256": "5ea2d59285ed96bd9e4153b38a7d3c4183f7554c793930f892765d6d1d889b7c",
+        "source": "round2",
+        "pointer": "/entries/4/input_hashes/mtz",
+        "context_source": "round4",
+        "context_pointer": "/rows/4",
+        "identity_scope": "R2 enrollment declaration used by the R4 matrix; not an authenticated R4 execution-time digest"
+      },
+      "historical_identity_match": false,
+      "disposition": "historical_MTZ_mismatch_matches_later_Round8_write",
+      "later_chain": {
+        "round6_post_strip_sha256": "b51181cc96eb89aff3f062da35aee59387ad58c22ae0f870e01727cf9008aef4",
+        "round8_pre_write_sha256": "b51181cc96eb89aff3f062da35aee59387ad58c22ae0f870e01727cf9008aef4",
+        "round8_post_write_sha256": "4eb2de8b3e0e9c005e61b6ced6dd57474d0ac9ac6b8f861bccc8933affd0623c",
+        "round6_source_pointer": "/migration/4",
+        "round8_source_pointer": "/i2_authorized_writes/events/3",
+        "post_strip_equals_pre_write": true,
+        "round6_recorded_obs_identity_preserved": true,
+        "round8_recorded_fingerprints_identical": true,
+        "round8_recorded_patched_wavelength": 0.8211,
+        "round6_pre_strip_sha256": null,
+        "copy_or_refetch_for_this_case": "not identified by the retained migration row",
+        "proof_scope": "recorded KEEP-column float32 fingerprints and explicit write hashes, not an independently repeated reflection-membership audit",
+        "bridge_to_round4": false,
+        "gap": "migration allowed an existing store, copy or refetch and lacks the pre-strip whole-file hash; no chain to the historical Round 4 MTZ is established"
+      },
+      "role_limit": "whole-file identity; contents and scientific membership not independently parsed here"
+    },
+    {
+      "case_id": "6Q01",
+      "role": "cif",
+      "filename": "6q01.cif",
+      "observed": {
+        "sha256": "e1f0fe07df4a4bfefc5f4557f3ed8daf97b07fb53e43a8b077430fd8d50a26cd",
+        "bytes": 822626
+      },
+      "historical_reference": {
+        "sha256": "e1f0fe07df4a4bfefc5f4557f3ed8daf97b07fb53e43a8b077430fd8d50a26cd",
+        "source": "round2",
+        "pointer": "/entries/4/input_hashes/cif",
+        "context_source": "round4",
+        "context_pointer": "/rows/4",
+        "identity_scope": "R2 enrollment declaration used by the R4 matrix; not an authenticated R4 execution-time digest"
+      },
+      "historical_identity_match": true,
+      "disposition": "exact_historical_identity",
+      "later_chain": null,
+      "role_limit": "structural CIF, not a ligand-restraint dictionary"
+    },
+    {
+      "case_id": "6Q01",
+      "role": "validation_xml",
+      "filename": "6q01_validation.xml",
+      "observed": {
+        "sha256": "04e9ca704b28148a4bd745b2bba1a120f822c0a9226a739fbbbe59d4806a8260",
+        "bytes": 263578
+      },
+      "historical_reference": {
+        "sha256": "04e9ca704b28148a4bd745b2bba1a120f822c0a9226a739fbbbe59d4806a8260",
+        "source": "round2",
+        "pointer": "/entries/4/input_hashes/validation_xml",
+        "context_source": "round4",
+        "context_pointer": "/rows/4",
+        "identity_scope": "R2 enrollment declaration used by the R4 matrix; not an authenticated R4 execution-time digest"
+      },
+      "historical_identity_match": true,
+      "disposition": "exact_historical_identity",
+      "later_chain": null,
+      "role_limit": "whole-file identity; contents and scientific membership not independently parsed here"
+    },
+    {
+      "case_id": "2VXN",
+      "role": "model",
+      "filename": "2vxn.pdb",
+      "observed": {
+        "sha256": "63cd65e6b6c11aa4d96c30cd01e3352e5c1cec0137db4888524ff8bf3ba7519f",
+        "bytes": 449469
+      },
+      "historical_reference": {
+        "sha256": "63cd65e6b6c11aa4d96c30cd01e3352e5c1cec0137db4888524ff8bf3ba7519f",
+        "source": "round9",
+        "pointer": "/rows/2/input_hashes/model",
+        "context_source": "round9",
+        "context_pointer": "/rows/2",
+        "identity_scope": "direct R9 model/MTZ declaration"
+      },
+      "historical_identity_match": true,
+      "disposition": "exact_historical_identity",
+      "later_chain": null,
+      "role_limit": "whole-file identity; contents and scientific membership not independently parsed here"
+    },
+    {
+      "case_id": "2VXN",
+      "role": "mtz",
+      "filename": "2vxn.mtz",
+      "observed": {
+        "sha256": "1ce4b08130d6183b9aab0fa85d4abbc0e3b0a7195aeba1be8262715ee76e227f",
+        "bytes": 5362488
+      },
+      "historical_reference": {
+        "sha256": "1ce4b08130d6183b9aab0fa85d4abbc0e3b0a7195aeba1be8262715ee76e227f",
+        "source": "round9",
+        "pointer": "/rows/2/input_hashes/mtz",
+        "context_source": "round9",
+        "context_pointer": "/rows/2",
+        "identity_scope": "direct R9 model/MTZ declaration"
+      },
+      "historical_identity_match": true,
+      "disposition": "exact_historical_identity",
+      "later_chain": null,
+      "role_limit": "whole-file identity; contents and scientific membership not independently parsed here"
+    },
+    {
+      "case_id": "2VXN",
+      "role": "cif",
+      "filename": "2vxn.cif",
+      "observed": {
+        "sha256": "ebc8092611358b8602e9736be86a5807be5e4b261399ebf9eb1f12fbd3100cdc",
+        "bytes": 531188
+      },
+      "historical_reference": {
+        "sha256": "ebc8092611358b8602e9736be86a5807be5e4b261399ebf9eb1f12fbd3100cdc",
+        "source": "round2",
+        "pointer": "/entries/2/input_hashes/cif",
+        "context_source": "round9",
+        "context_pointer": "/rows/2",
+        "identity_scope": "R2 enrollment structural-CIF/XML declaration supplementing the R9 context"
+      },
+      "historical_identity_match": true,
+      "disposition": "exact_historical_identity",
+      "later_chain": null,
+      "role_limit": "structural CIF, not a ligand-restraint dictionary"
+    },
+    {
+      "case_id": "2VXN",
+      "role": "validation_xml",
+      "filename": "2vxn_validation.xml",
+      "observed": {
+        "sha256": "e448cd2bf93ac7eb458c81a8649964b46a698f325bf99e7bc5516d1345b16eb2",
+        "bytes": 183479
+      },
+      "historical_reference": {
+        "sha256": "e448cd2bf93ac7eb458c81a8649964b46a698f325bf99e7bc5516d1345b16eb2",
+        "source": "round2",
+        "pointer": "/entries/2/input_hashes/validation_xml",
+        "context_source": "round9",
+        "context_pointer": "/rows/2",
+        "identity_scope": "R2 enrollment structural-CIF/XML declaration supplementing the R9 context"
+      },
+      "historical_identity_match": true,
+      "disposition": "exact_historical_identity",
+      "later_chain": null,
+      "role_limit": "whole-file identity; contents and scientific membership not independently parsed here"
+    }
+  ],
+  "summary": {
+    "observed_files": 12,
+    "exact_historical_matches": 10,
+    "historical_mismatches": 2
+  },
+  "missing_endpoints": {
+    "status": "not located in the bounded follow-up search; not a global absence claim",
+    "scope": "M1 benchmark cache, project data/ref/agent-work directories and documented temporary work paths; ignored files included",
+    "unsearched": "archive contents, Git object stores and unrelated directories",
+    "roles": [
+      "Round 4 perturbed/recovered endpoints for 7R2H and 6Q01",
+      "Round 9 regenerated endpoint for 2VXN"
+    ]
+  },
+  "limits": {
+    "new_scientific_measurements": false,
+    "reflection_membership_independently_verified": false,
+    "historical_endpoints_verified": false,
+    "round4_mtz_bridge_established": false,
+    "scientific_admission": false,
+    "native_execution_performed": false,
+    "study_qualification_complete": false,
+    "reason": "whole-file hash/size identity and retained metadata joins; no coordinate/MTZ parsing, matched estimator audit or independent scientific validation"
+  }
+}

@@ -9,6 +9,7 @@ Its stdout is a JSON receipt suitable for retention outside the source tree.
 from __future__ import annotations
 
 import argparse
+import copy
 import hashlib
 import io
 import json
@@ -109,6 +110,34 @@ MODEL_MEMBERS = {
     "R5": ("data/1sar_round5.pdb", "25c140b46e18a1d1ec211d985868894f227c827ea0c76f7187d41e1f75c03733"),
     "R6": ("data/1sar_round6.pdb", "5d01ce3645d1295a42f620987785fd8368441418e82a0b6d6992d7f79500c110"),
 }
+R4_DATA_MEMBER = (
+    "data/1sar.mtz", "f36d5fe685a3e524e8809d17d19ce12073acdf339eba2cfd3b0347a818850ab2",
+)
+HISTORICAL_FIT_SOURCES = {
+    "R4": {
+        "path": "data/coscientists/openscientist/EVAL_1sar_cdba2c07_2026-09-07.yaml",
+        "sha256": "34973db5ae89ca5276cee44f3b5e72c3ef6256810683a20af6a24b1d2c4c3c37",
+    },
+    "other_stages": {
+        "path": "data/coscientists/openscientist/EVAL_1sar_cdba2c07_2026-09-23.yaml",
+        "sha256": "1d971c69997d19456d288fa5882547bcdde608c689407d275186f2319a1ae310",
+    },
+}
+HISTORICAL_FIT_IDS = {
+    "START": {"r_work": "EVAL_1sar_cdba2c07_2026-09-23_M_round0_rwork",
+              "r_free": "EVAL_1sar_cdba2c07_2026-09-23_M_round0_rfree"},
+    "R4": {"r_work": "EVAL_1sar_cdba2c07_2026-09-07_M_001",
+           "r_free": "EVAL_1sar_cdba2c07_2026-09-07_M_002"},
+    "R5": {"r_work": "EVAL_1sar_cdba2c07_2026-09-23_M_round5_rwork",
+           "r_free": "EVAL_1sar_cdba2c07_2026-09-23_M_round5_rfree"},
+    "R6": {"r_work": "EVAL_1sar_cdba2c07_2026-09-23_M_round6_rwork",
+           "r_free": "EVAL_1sar_cdba2c07_2026-09-23_M_round6_rfree"},
+}
+R4_COMMAND_SOURCE = {
+    "path": "data/coscientists/openscientist/EVAL_1sar_cdba2c07_2026-09-07.md",
+    "sha256": "c236333e6ffbc7afc33a6eae4cc5ec682ccc3568ed11ab5c2ac700bc2c817408",
+}
+R4_RECORDED_COMMAND = ["phenix.model_vs_data", "data/1sar_final.pdb", "data/1sar.mtz"]
 ROUND4_SOURCE = {
     "path": "ref/research/data/negative_control_round4_recover.json",
     "sha256": "dee4b3994c81ec2e5aecfe86569c36b720f8fd0a9c04581dc96585edb275afdf",
@@ -125,6 +154,16 @@ CONTROL_METHOD = {
     "path": "scripts/bench_negative_control.py",
     "sha256": "33632cca718be10e7923a3fbabb1b2b17f26676fdb8be5e1ea22d8664483eeaa",
 }
+ROUND9_REFMAC_METHOD = {
+    "path": "scripts/bench_round8.py",
+    "sha256": "cd2dbc74c8d56c754f8cd3927883f6b6712239a4dcbb2bf32c0e7fa0a0b875b0",
+    "function": "refmac_conv",
+}
+ROUND9_REFMAC_CALLER = {
+    "path": "scripts/bench_round9.py",
+    "sha256": "c671ce0c703845709f4b5dbd7bd5118e567b3290cb7ed736f200c5d34553bb49",
+    "function": "regen_null",
+}
 RECOVERY_METHOD = {
     "path": "scripts/bench_recover_leg.py",
     "sha256": "b5686def212d890e4678d041dedce425a18f60a66128e1f958f88d3ccab3726f",
@@ -132,6 +171,16 @@ RECOVERY_METHOD = {
 THRESHOLD_SOURCE = {
     "path": "ref/thresholds_and_standards.md",
     "sha256": "b1a78a4072f5fb8e69bd21859da28f7805e8467b8e8b8a90149abbc12fc260cc",
+}
+THRESHOLD_CRITERION = {
+    "source_path": THRESHOLD_SOURCE["path"],
+    "historical_source_commit": "70b30e21f7904510ea9e3721671ce0ad69bc8a3f",
+    "historical_full_file_sha256": THRESHOLD_SOURCE["sha256"],
+    "row_label": "Independent-code-path R-work offset",
+    "row_sha256": "77c44135c5693a3b0b4a3c5e871c3bc97d2880e84e0bcfc90109a3abfd10f9f9",
+    "row_encoding": "exact UTF-8 Markdown table row including its final LF",
+    "current_validation_scope": "exact applicable row only; the historical full-file hash does not attest today's unrelated registry rows",
+    "use": "estimator applicability context, not a criterion applied to these historical R-free values",
 }
 ROUND9_SOURCE = {
     "path": "ref/research/data/negative_control_round9_anis.json",
@@ -338,30 +387,74 @@ def _measurement(value, units: str, estimator: str, population: str, denominator
     }
 
 
-def _archive_models(repo_root: Path, case: dict) -> dict:
+def _archive_models_and_r4_data(repo_root: Path, case: dict) -> tuple[dict, dict]:
     provenance = case["provenance"]
     _same(provenance["archive_path"], ARCHIVE["path"], "historical archive path")
     _same(provenance["archive_sha256"], ARCHIVE["sha256"], "historical archive identity")
-    models = {}
+    artifacts = {}
     with zipfile.ZipFile(io.BytesIO(_pinned_bytes(repo_root, ARCHIVE))) as archive:
-        for stage, (member, expected_hash) in MODEL_MEMBERS.items():
+        for stage, (member, expected_hash) in {**MODEL_MEMBERS, "R4_data": R4_DATA_MEMBER}.items():
             members = [info for info in archive.infolist() if info.filename == member]
             if len(members) != 1 or members[0].is_dir():
                 raise ValueError(f"historical archive member must be unique: {member}")
             raw = archive.read(members[0])
             if hashlib.sha256(raw).hexdigest() != expected_hash:
                 raise ValueError(f"historical archive member digest mismatch: {member}")
-            models[stage] = {
+            artifacts[stage] = {
                 "archive": ARCHIVE,
                 "member": member,
                 "sha256": expected_hash,
                 "bytes": len(raw),
                 "availability": "actual archive and member bytes verified",
             }
+    models = {stage: artifacts[stage] for stage in MODEL_MEMBERS}
     for stage, key in (("START", "starting_model"), ("R4", "packaged_final_model")):
         _same(provenance[key]["archive_member"], models[stage]["member"], "historical model role")
         _same(provenance[key]["sha256"], models[stage]["sha256"], "historical model identity")
-    return models
+    return models, artifacts["R4_data"]
+
+
+def _historical_evaluator_evidence(repo_root: Path, stage: str, model: dict, values: dict) -> dict:
+    """Join eight fixed, full-byte-pinned EVAL rows; not a general YAML parser."""
+    reference = HISTORICAL_FIT_SOURCES["R4" if stage == "R4" else "other_stages"]
+    lines = _pinned_bytes(repo_root, reference).decode("utf-8").splitlines()
+    measurement_ids = HISTORICAL_FIT_IDS[stage]
+    for metric, measurement_id in measurement_ids.items():
+        starts = [index for index, line in enumerate(lines) if line == f"  - id: {measurement_id}"]
+        _same(len(starts), 1, "historical evaluator measurement identity")
+        start = starts[0]
+        stop = next((index for index in range(start + 1, len(lines))
+                     if lines[index].startswith("  - id: ")), len(lines))
+        block = lines[start:stop]
+        for expected in (
+            "    oracle_tool_ref: phenix.model_vs_data",
+            f"    metric_definition_ref: T03_{metric.replace('_', '-')}",
+            f"    subject_ref: artifact:cdba2c07-daff-4f60-ae96-12452b3a5fbb#{model['member']}",
+        ):
+            _same(block.count(expected), 1, "historical evaluator tool/metric/subject")
+        prefix = "      value_numeric: "
+        stored = [line[len(prefix):] for line in block if line.startswith(prefix)]
+        _same(len(stored), 1, "historical evaluator value cardinality")
+        _same(float(stored[0]), values[metric], "historical evaluator/summary value")
+    return {
+        "tool_ref": "phenix.model_vs_data",
+        "source": reference,
+        "measurement_ids": measurement_ids,
+        "evidence_status": "historical reported oracle rows; no retained raw-output replay or new evaluator execution",
+    }
+
+
+def _threshold_criterion(repo_root: Path) -> dict:
+    raw = _regular_bytes(repo_root / THRESHOLD_CRITERION["source_path"])
+    label = THRESHOLD_CRITERION["row_label"].encode("utf-8")
+    selected = []
+    for line in raw.splitlines(keepends=True):
+        cells = line.split(b"|", 2)
+        if len(cells) == 3 and not cells[0].strip() and cells[1].strip() == label:
+            selected.append(line)
+    if len(selected) != 1 or hashlib.sha256(selected[0]).hexdigest() != THRESHOLD_CRITERION["row_sha256"]:
+        raise ValueError("applicable R-work criterion context changed or is not unique")
+    return THRESHOLD_CRITERION
 
 
 def _pilot_row(repo_root: Path) -> dict:
@@ -434,7 +527,7 @@ def _historical_coordinate_row(case: dict, models: dict) -> dict:
     }
 
 
-def _historical_fit_row(case: dict, models: dict) -> dict:
+def _historical_fit_row(repo_root: Path, case: dict, models: dict, r4_data: dict) -> dict:
     key = "r_factor_trajectory_across_retained_eval_and_logs"
     trajectory = case["change_relative_to_input"]["model_composition_and_experimental_fit_trajectory"][key]
     pointer = "/case_study_1sar/change_relative_to_input/model_composition_and_experimental_fit_trajectory/" + key
@@ -450,12 +543,28 @@ def _historical_fit_row(case: dict, models: dict) -> dict:
         readouts = {}
         for metric, population in (("r_work", "historical evaluator work reflections"), ("r_free", "historical evaluator free reflections")):
             readouts[metric] = _measurement(
-                source[metric], "fraction", "historical PHENIX reported fit value",
+                source[metric], "fraction", "phenix.model_vs_data; historical reported evaluator value",
                 population,
                 {"count": None, "membership": "effective historical selection not retained here", "scaling_equivalence": "not established across stages"},
                 f"{pointer}/{source_key}/{metric}",
             )
-        stages[stage] = {"artifact": models[stage], "source_reference": source["source"], "readouts": readouts}
+        stages[stage] = {
+            "artifact": models[stage], "source_reference": source["source"], "readouts": readouts,
+            "evaluator_evidence": _historical_evaluator_evidence(repo_root, stage, models[stage], source),
+            "documented_data_artifact": r4_data if stage == "R4" else None,
+            "data_evidence_limit": (
+                "the retained R4 command names this archive member; effective runtime selection is not retained"
+                if stage == "R4" else
+                "no exact dataset is assigned to this stage by this source join"
+            ),
+        }
+    command_lines = _pinned_bytes(repo_root, R4_COMMAND_SOURCE).decode("utf-8").splitlines()
+    _same(command_lines.count(" ".join(R4_RECORDED_COMMAND)), 1, "historical R4 documented command")
+    stages["R4"].update({
+        "recorded_command": R4_RECORDED_COMMAND,
+        "command_source": {**R4_COMMAND_SOURCE, "selector": "Commands: first phenix.model_vs_data command"},
+        "command_evidence_status": "retained documented command; not an effective runtime argv receipt",
+    })
     _same(trajectory["round7_log_reported_unarchived"]["archive_member"], None, "absent R7 coordinates")
     return {
         "row_id": "1SAR-historical-fit-trajectory",
@@ -614,7 +723,7 @@ def _recovery_row(case_id: str, round4: dict, enrollment: dict) -> dict:
     }
 
 
-def _convention_row(round9: dict, enrollment: dict) -> dict:
+def _convention_row(round9: dict, enrollment: dict, criterion: dict) -> dict:
     source = _unique(round9["rows"], "pdb_id", "2VXN")
     entry = _unique(enrollment["entries"], "pdb_id", "2VXN")
     pointer = f"/rows/{round9['rows'].index(source)}"
@@ -638,7 +747,8 @@ def _convention_row(round9: dict, enrollment: dict) -> dict:
         "case_id": "2VXN",
         "record_kind": "subject_level_historical_convention_comparison",
         "comparison_kind": "Round-9 null refinement within four separate evaluator conventions; not a recovery leg",
-        "sources": {"results": ROUND9_SOURCE, "enrollment": ENROLLMENT_SOURCE, "screen_method": SCREEN_METHOD, "refmac_method": CONTROL_METHOD},
+        "sources": {"results": ROUND9_SOURCE, "enrollment": ENROLLMENT_SOURCE, "screen_method": SCREEN_METHOD, "refmac_method": ROUND9_REFMAC_METHOD, "refmac_caller": ROUND9_REFMAC_CALLER},
+        "method_source_scope": "pinned current refmac_conv and regen_null source semantics; not proof of exact historical executable bytes",
         "baseline_artifact": {"declared_hashes": source["input_hashes"], "array_selection": source["array_selection"], "evidence_status": "source-declared input identities, not reopened raw inputs", "availability": CONTROL_ABSENCE},
         "supplementary_enrollment_hashes": entry["input_hashes"],
         "input_role_limit": "enrollment includes the source-declared structural CIF for the REFMAC baseline route; the model/PDB hash alone does not bind that input, and structural CIF is not a ligand-restraint dictionary",
@@ -649,6 +759,7 @@ def _convention_row(round9: dict, enrollment: dict) -> dict:
         "independent_evidence": "channel summaries expose convention sensitivity; complete matched HKL/free-set/scale evidence is unavailable here",
         "supportable_comparison": "report each within-channel pre/post/delta separately, including opposite ISOT/ANIS delta signs; do not average conventions or claim independent benefit",
         "criterion_limit": "the registry's directly summed matched-radii R-work envelope is not an R-free or bin-rescaled Gemmi criterion",
+        "criterion_context": criterion,
     }
 
 
@@ -675,13 +786,13 @@ def _aggregate_row(figures: dict, round9: dict) -> dict:
         "row_id": "Round9-structure-aggregate",
         "case_id": "Round-9 enrolled cohort; not one protein or the four selected examples",
         "record_kind": "retained_structure_level_aggregation",
-        "comparison_kind": "existing cohort medians of within-estimator state-minus-deposition R-free",
+        "comparison_kind": "existing cohort distribution summaries of within-estimator state-minus-deposition R-free",
         "sources": {"figure_ledger": FIGURE_SOURCE, "subject_rows": ROUND9_SOURCE},
         "population": {"phenix_and_gemmi_pdb_ids": pdb_ids, "refmac_and_common_pdb_ids": refmac_ids, "n_groups": historical["n_groups"], "count_unit": "structures, not atoms, HKLs, trials or agent wins", "missing_refmac": sorted(set(pdb_ids) - set(refmac_ids))},
         "record_selectors": historical["record_selectors"],
         "retained_summaries": historical["derived_summaries"],
-        "estimator": "retained medians; no new statistic calculated by this verifier",
-        "units": "median delta-R-free fraction; n counts structures",
+        "estimator": "retained distribution summaries: mean, median, quartiles and extrema; no new statistic calculated by this verifier",
+        "units": "delta-R-free fraction for value statistics; n counts structures",
         "within_subject_denominators": "effective HKL/free populations remain unavailable in selected historical summaries",
         "independent_evidence": "structure membership joins do not establish matched native populations or independent scientific agreement",
         "supportable_comparison": "describe the retained 22-structure PHENIX/Gemmi and 21-structure REFMAC/common summaries separately; no four-case pooling or agent-success rate",
@@ -691,9 +802,11 @@ def _aggregate_row(figures: dict, round9: dict) -> dict:
 def build_matrix(repo_root: Path) -> dict:
     """Derive eight declared groups from pinned records, without new measurements."""
     case = _load_source(repo_root, CASE_SOURCE)["case_study_1sar"]
-    for reference in (ASSESSMENT_METHOD, SCREEN_METHOD, CONTROL_METHOD, RECOVERY_METHOD, THRESHOLD_SOURCE):
+    for reference in (ASSESSMENT_METHOD, SCREEN_METHOD, CONTROL_METHOD, RECOVERY_METHOD,
+                      ROUND9_REFMAC_METHOD, ROUND9_REFMAC_CALLER):
         _pinned_bytes(repo_root, reference)
-    models = _archive_models(repo_root, case)
+    criterion = _threshold_criterion(repo_root)
+    models, r4_data = _archive_models_and_r4_data(repo_root, case)
     round4 = _load_source(repo_root, ROUND4_SOURCE)
     enrollment = _load_source(repo_root, ENROLLMENT_SOURCE)
     round9 = _load_source(repo_root, ROUND9_SOURCE)
@@ -701,19 +814,22 @@ def build_matrix(repo_root: Path) -> dict:
     rows = [
         _pilot_row(repo_root),
         _historical_coordinate_row(case, models),
-        _historical_fit_row(case, models),
+        _historical_fit_row(repo_root, case, models, r4_data),
         _population_row(repo_root),
         _recovery_row("7R2H", round4, enrollment),
         _recovery_row("6Q01", round4, enrollment),
-        _convention_row(round9, enrollment),
+        _convention_row(round9, enrollment, criterion),
         _aggregate_row(figures, round9),
     ]
-    return {
+    # Callers may edit emitted data without changing the verifier's expectations.
+    # This detaches every nested source/method/comparison dictionary, not just the
+    # two scientific-promotion fields that exposed the original aliasing defect.
+    return copy.deepcopy({
         "schema_version": "retained_case_evaluator_qualification_v1",
         "scope": FULL_SCOPE,
         "new_scientific_measurements": False,
         "rows": rows,
-    }
+    })
 
 
 def check_matrix(repo_root: Path, document: dict) -> dict:
@@ -736,7 +852,7 @@ def check_matrix(repo_root: Path, document: dict) -> dict:
     return {
         "status": "verified",
         "row_count": len(ROW_IDS),
-        "verified_row_ids": ROW_IDS,
+        "verified_row_ids": ROW_IDS.copy(),
         "source_join_complete": True,
         "source_join_scope": "declared retained-source references and joins; not universal artifact availability",
         "all_case_artifacts_available": False,

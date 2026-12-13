@@ -55,7 +55,9 @@ uv run --locked --extra benchmark -- python scripts/adhoc/check_retained_case_ev
 The verifier preserves those first-row checks and verifies the seven additional
 groups below against pinned source records, actual retained archive members and
 prepared models. Method, denominator and comparison metadata are checked as
-well as values. `--emit-matrix` prints the matrix derived from these fixed
+well as values. Generated rows are detached from the verifier's expectations,
+so changing a returned row cannot change what a later check accepts.
+`--emit-matrix` prints the matrix derived from these fixed
 sources; it does not write inputs or calculate new scientific measurements.
 Default verification checks the committed companion and prints a JSON receipt;
 a contradiction returns exit 2. It performs no native execution, full capture
@@ -79,8 +81,21 @@ list is not retained in this summary or reconstructed by the verifier.
 The historical PHENIX R-work/R-free sequence is START **0.3334/0.3956**, R4
 **0.1564/0.2116**, R5 **0.1555/0.2104** and R6 **0.1539/0.2068**. R4 PDB-header
 **0.1563/0.2114** is a distinct source, not a substitute for the evaluator row.
-Each stage has its own actual model member. R7 is log-reported with no retained
-coordinate endpoint. Effective historical evaluator HKL memberships, work/free
+The retained [September 7 EVAL rows](../../data/coscientists/openscientist/EVAL_1sar_cdba2c07_2026-09-07.yaml)
+and [September 23 historical rows](../../data/coscientists/openscientist/EVAL_1sar_cdba2c07_2026-09-23.yaml)
+identify `phenix.model_vs_data` as the evaluator. The matrix binds each of the
+eight values to its fixed source bytes, measurement ID, tool and model subject.
+These remain historical reported oracle values, not a new evaluator execution.
+
+For R4, the [documented command](../../data/coscientists/openscientist/EVAL_1sar_cdba2c07_2026-09-07.md)
+names `data/1sar_final.pdb` and `data/1sar.mtz`. The exact archive MTZ member is
+retained: 469,312 bytes, SHA-256 `f36d5fe6…850ab2`; the complete identity is in
+the matrix. This establishes the documented model/data pairing, not effective
+runtime argv or reflection-selection evidence. This join does not assign an
+exact dataset to START, R5 or R6 from that R4 command.
+
+Each selected stage has its own actual model member. R7 is log-reported with no
+retained coordinate endpoint. Effective historical evaluator HKL memberships, work/free
 denominators and cross-stage scaling equivalence are unavailable here. These
 reported values do not establish an independently measured refinement-benefit
 trajectory. 1SAR remains distinct from the unresolved 1NAR request.
@@ -162,14 +177,32 @@ directly summed matched-radii **R-work** envelope does not apply to these
 illustrate convention sensitivity; they do not certify a separate recovery leg
 or justify averaging the channels.
 
+The actual Round 9 caller is
+[`regen_null`](../../scripts/bench_round9.py), which uses
+[`bench_round8.refmac_conv`](../../scripts/bench_round8.py) for both REFMAC
+conventions. The matrix pins both files and names these functions separately
+from the Round 4 negative-control route. They document the pinned current
+source semantics; they do not attest exact historical executable bytes.
+
+The applicability note binds the exact **Independent-code-path R-work offset**
+row in the [registry](../thresholds_and_standards.md), including its estimator
+and population limits. The matrix separately records the registry's complete
+hash at historical revision `70b30e21`. That old whole-file identity does not
+assert that unrelated rows in today's registry are unchanged. Verification
+checks the applicable row's exact bytes and refuses a changed or duplicated
+row, while unrelated registry edits leave this historical context intact.
+No criterion is applied to these R-free values.
+
 The [figure ledger](../../data/coscientists/openscientist/slides_2026-12-08_case_series/figures.json)
-separately records cohort medians: native PHENIX **0.0033 (22 structures)**,
+separately records cohort distribution summaries. Its medians are native PHENIX **0.0033 (22 structures)**,
 native Gemmi **0.00365 (22)** and REFMAC ANIS **0.0037 (21)**; common-subset
 PHENIX **0.0032 (21)** and Gemmi **0.0030 (21)**. REFMAC lacks 9YGW. Exact
 accession lists and selectors remain in the matrix. These n values count
 **structures**, not reflections, atoms, trials or agent wins. The verifier
-joins membership to subject rows and copies retained summaries; it neither
-recalculates medians nor pools the four selected examples.
+joins membership to subject rows and copies the retained means, medians,
+quartiles, minima and maxima in delta-R-free fractions, alongside structure
+counts. It neither recalculates those statistics nor pools the four selected
+examples.
 
 ## Raw-control availability and remaining qualification
 

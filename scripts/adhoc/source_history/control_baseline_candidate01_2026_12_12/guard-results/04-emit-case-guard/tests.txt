@@ -1,0 +1,1 @@
+SyntheticCacheTests.test_emit_refuses_case_even_with_complete_owned_cache

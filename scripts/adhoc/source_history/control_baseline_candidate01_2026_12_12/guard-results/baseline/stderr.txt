@@ -1,0 +1,12 @@
+test_complete_and_partial_owned_cache_through_check_record (__main__.SyntheticCacheTests.test_complete_and_partial_owned_cache_through_check_record) ... ok
+test_collect_record_requires_every_owned_file_and_exact_bytes (__main__.SyntheticCacheTests.test_collect_record_requires_every_owned_file_and_exact_bytes) ... ok
+test_emit_refuses_case_even_with_complete_owned_cache (__main__.SyntheticCacheTests.test_emit_refuses_case_even_with_complete_owned_cache) ... ok
+test_historical_match_boolean_is_not_integer_one (__main__.RetainedRecordTests.test_historical_match_boolean_is_not_integer_one) ... ok
+test_one_byte_size_is_not_boolean_true (__main__.SyntheticCacheTests.test_one_byte_size_is_not_boolean_true) ... ok
+test_symlink_to_exact_valid_cache_bytes_refused (__main__.SyntheticCacheTests.test_symlink_to_exact_valid_cache_bytes_refused) ... ok
+test_historical_search_context_substitution_refused (__main__.RetainedRecordTests.test_historical_search_context_substitution_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.017s
+
+OK

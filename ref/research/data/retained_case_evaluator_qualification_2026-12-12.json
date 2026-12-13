@@ -351,7 +351,7 @@
             "r_work": {
               "value": 0.3334,
               "units": "fraction",
-              "estimator": "historical PHENIX reported fit value",
+              "estimator": "phenix.model_vs_data; historical reported evaluator value",
               "population": "historical evaluator work reflections",
               "denominator": {
                 "count": null,
@@ -363,7 +363,7 @@
             "r_free": {
               "value": 0.3956,
               "units": "fraction",
-              "estimator": "historical PHENIX reported fit value",
+              "estimator": "phenix.model_vs_data; historical reported evaluator value",
               "population": "historical evaluator free reflections",
               "denominator": {
                 "count": null,
@@ -372,7 +372,21 @@
               },
               "source_pointer": "/case_study_1sar/change_relative_to_input/model_composition_and_experimental_fit_trajectory/r_factor_trajectory_across_retained_eval_and_logs/round0_starting_model_phenix/r_free"
             }
-          }
+          },
+          "evaluator_evidence": {
+            "tool_ref": "phenix.model_vs_data",
+            "source": {
+              "path": "data/coscientists/openscientist/EVAL_1sar_cdba2c07_2026-09-23.yaml",
+              "sha256": "1d971c69997d19456d288fa5882547bcdde608c689407d275186f2319a1ae310"
+            },
+            "measurement_ids": {
+              "r_work": "EVAL_1sar_cdba2c07_2026-09-23_M_round0_rwork",
+              "r_free": "EVAL_1sar_cdba2c07_2026-09-23_M_round0_rfree"
+            },
+            "evidence_status": "historical reported oracle rows; no retained raw-output replay or new evaluator execution"
+          },
+          "documented_data_artifact": null,
+          "data_evidence_limit": "no exact dataset is assigned to this stage by this source join"
         },
         "R4": {
           "artifact": {
@@ -390,7 +404,7 @@
             "r_work": {
               "value": 0.1564,
               "units": "fraction",
-              "estimator": "historical PHENIX reported fit value",
+              "estimator": "phenix.model_vs_data; historical reported evaluator value",
               "population": "historical evaluator work reflections",
               "denominator": {
                 "count": null,
@@ -402,7 +416,7 @@
             "r_free": {
               "value": 0.2116,
               "units": "fraction",
-              "estimator": "historical PHENIX reported fit value",
+              "estimator": "phenix.model_vs_data; historical reported evaluator value",
               "population": "historical evaluator free reflections",
               "denominator": {
                 "count": null,
@@ -411,7 +425,41 @@
               },
               "source_pointer": "/case_study_1sar/change_relative_to_input/model_composition_and_experimental_fit_trajectory/r_factor_trajectory_across_retained_eval_and_logs/round4_packaged_final_phenix/r_free"
             }
-          }
+          },
+          "evaluator_evidence": {
+            "tool_ref": "phenix.model_vs_data",
+            "source": {
+              "path": "data/coscientists/openscientist/EVAL_1sar_cdba2c07_2026-09-07.yaml",
+              "sha256": "34973db5ae89ca5276cee44f3b5e72c3ef6256810683a20af6a24b1d2c4c3c37"
+            },
+            "measurement_ids": {
+              "r_work": "EVAL_1sar_cdba2c07_2026-09-07_M_001",
+              "r_free": "EVAL_1sar_cdba2c07_2026-09-07_M_002"
+            },
+            "evidence_status": "historical reported oracle rows; no retained raw-output replay or new evaluator execution"
+          },
+          "documented_data_artifact": {
+            "archive": {
+              "path": "data/coscientists/openscientist/cdba2c07-daff-4f60-ae96-12452b3a5fbb_artifacts.zip",
+              "sha256": "9fc5352284b7ffa7763c633a3eb4d3d0db96b8c25a1be9bcea361722d2c53054"
+            },
+            "member": "data/1sar.mtz",
+            "sha256": "f36d5fe685a3e524e8809d17d19ce12073acdf339eba2cfd3b0347a818850ab2",
+            "bytes": 469312,
+            "availability": "actual archive and member bytes verified"
+          },
+          "data_evidence_limit": "the retained R4 command names this archive member; effective runtime selection is not retained",
+          "recorded_command": [
+            "phenix.model_vs_data",
+            "data/1sar_final.pdb",
+            "data/1sar.mtz"
+          ],
+          "command_source": {
+            "path": "data/coscientists/openscientist/EVAL_1sar_cdba2c07_2026-09-07.md",
+            "sha256": "c236333e6ffbc7afc33a6eae4cc5ec682ccc3568ed11ab5c2ac700bc2c817408",
+            "selector": "Commands: first phenix.model_vs_data command"
+          },
+          "command_evidence_status": "retained documented command; not an effective runtime argv receipt"
         },
         "R5": {
           "artifact": {
@@ -429,7 +477,7 @@
             "r_work": {
               "value": 0.1555,
               "units": "fraction",
-              "estimator": "historical PHENIX reported fit value",
+              "estimator": "phenix.model_vs_data; historical reported evaluator value",
               "population": "historical evaluator work reflections",
               "denominator": {
                 "count": null,
@@ -441,7 +489,7 @@
             "r_free": {
               "value": 0.2104,
               "units": "fraction",
-              "estimator": "historical PHENIX reported fit value",
+              "estimator": "phenix.model_vs_data; historical reported evaluator value",
               "population": "historical evaluator free reflections",
               "denominator": {
                 "count": null,
@@ -450,7 +498,21 @@
               },
               "source_pointer": "/case_study_1sar/change_relative_to_input/model_composition_and_experimental_fit_trajectory/r_factor_trajectory_across_retained_eval_and_logs/round5_intermediate_phenix/r_free"
             }
-          }
+          },
+          "evaluator_evidence": {
+            "tool_ref": "phenix.model_vs_data",
+            "source": {
+              "path": "data/coscientists/openscientist/EVAL_1sar_cdba2c07_2026-09-23.yaml",
+              "sha256": "1d971c69997d19456d288fa5882547bcdde608c689407d275186f2319a1ae310"
+            },
+            "measurement_ids": {
+              "r_work": "EVAL_1sar_cdba2c07_2026-09-23_M_round5_rwork",
+              "r_free": "EVAL_1sar_cdba2c07_2026-09-23_M_round5_rfree"
+            },
+            "evidence_status": "historical reported oracle rows; no retained raw-output replay or new evaluator execution"
+          },
+          "documented_data_artifact": null,
+          "data_evidence_limit": "no exact dataset is assigned to this stage by this source join"
         },
         "R6": {
           "artifact": {
@@ -468,7 +530,7 @@
             "r_work": {
               "value": 0.1539,
               "units": "fraction",
-              "estimator": "historical PHENIX reported fit value",
+              "estimator": "phenix.model_vs_data; historical reported evaluator value",
               "population": "historical evaluator work reflections",
               "denominator": {
                 "count": null,
@@ -480,7 +542,7 @@
             "r_free": {
               "value": 0.2068,
               "units": "fraction",
-              "estimator": "historical PHENIX reported fit value",
+              "estimator": "phenix.model_vs_data; historical reported evaluator value",
               "population": "historical evaluator free reflections",
               "denominator": {
                 "count": null,
@@ -489,7 +551,21 @@
               },
               "source_pointer": "/case_study_1sar/change_relative_to_input/model_composition_and_experimental_fit_trajectory/r_factor_trajectory_across_retained_eval_and_logs/round6_intermediate_phenix/r_free"
             }
-          }
+          },
+          "evaluator_evidence": {
+            "tool_ref": "phenix.model_vs_data",
+            "source": {
+              "path": "data/coscientists/openscientist/EVAL_1sar_cdba2c07_2026-09-23.yaml",
+              "sha256": "1d971c69997d19456d288fa5882547bcdde608c689407d275186f2319a1ae310"
+            },
+            "measurement_ids": {
+              "r_work": "EVAL_1sar_cdba2c07_2026-09-23_M_round6_rwork",
+              "r_free": "EVAL_1sar_cdba2c07_2026-09-23_M_round6_rfree"
+            },
+            "evidence_status": "historical reported oracle rows; no retained raw-output replay or new evaluator execution"
+          },
+          "documented_data_artifact": null,
+          "data_evidence_limit": "no exact dataset is assigned to this stage by this source join"
         }
       },
       "R7": {
@@ -1224,10 +1300,17 @@
           "sha256": "2174ee00f8abba906cd1b6308198514625d7bd7f3f2509a76745308e71cac046"
         },
         "refmac_method": {
-          "path": "scripts/bench_negative_control.py",
-          "sha256": "33632cca718be10e7923a3fbabb1b2b17f26676fdb8be5e1ea22d8664483eeaa"
+          "path": "scripts/bench_round8.py",
+          "sha256": "cd2dbc74c8d56c754f8cd3927883f6b6712239a4dcbb2bf32c0e7fa0a0b875b0",
+          "function": "refmac_conv"
+        },
+        "refmac_caller": {
+          "path": "scripts/bench_round9.py",
+          "sha256": "c671ce0c703845709f4b5dbd7bd5118e567b3290cb7ed736f200c5d34553bb49",
+          "function": "regen_null"
         }
       },
+      "method_source_scope": "pinned current refmac_conv and regen_null source semantics; not proof of exact historical executable bytes",
       "baseline_artifact": {
         "declared_hashes": {
           "model": "63cd65e6b6c11aa4d96c30cd01e3352e5c1cec0137db4888524ff8bf3ba7519f",
@@ -1446,13 +1529,23 @@
       },
       "independent_evidence": "channel summaries expose convention sensitivity; complete matched HKL/free-set/scale evidence is unavailable here",
       "supportable_comparison": "report each within-channel pre/post/delta separately, including opposite ISOT/ANIS delta signs; do not average conventions or claim independent benefit",
-      "criterion_limit": "the registry's directly summed matched-radii R-work envelope is not an R-free or bin-rescaled Gemmi criterion"
+      "criterion_limit": "the registry's directly summed matched-radii R-work envelope is not an R-free or bin-rescaled Gemmi criterion",
+      "criterion_context": {
+        "source_path": "ref/thresholds_and_standards.md",
+        "historical_source_commit": "70b30e21f7904510ea9e3721671ce0ad69bc8a3f",
+        "historical_full_file_sha256": "b1a78a4072f5fb8e69bd21859da28f7805e8467b8e8b8a90149abbc12fc260cc",
+        "row_label": "Independent-code-path R-work offset",
+        "row_sha256": "77c44135c5693a3b0b4a3c5e871c3bc97d2880e84e0bcfc90109a3abfd10f9f9",
+        "row_encoding": "exact UTF-8 Markdown table row including its final LF",
+        "current_validation_scope": "exact applicable row only; the historical full-file hash does not attest today's unrelated registry rows",
+        "use": "estimator applicability context, not a criterion applied to these historical R-free values"
+      }
     },
     {
       "row_id": "Round9-structure-aggregate",
       "case_id": "Round-9 enrolled cohort; not one protein or the four selected examples",
       "record_kind": "retained_structure_level_aggregation",
-      "comparison_kind": "existing cohort medians of within-estimator state-minus-deposition R-free",
+      "comparison_kind": "existing cohort distribution summaries of within-estimator state-minus-deposition R-free",
       "sources": {
         "figure_ledger": {
           "path": "data/coscientists/openscientist/slides_2026-12-08_case_series/figures.json",
@@ -1575,8 +1668,8 @@
           "q75": 0.0078
         }
       },
-      "estimator": "retained medians; no new statistic calculated by this verifier",
-      "units": "median delta-R-free fraction; n counts structures",
+      "estimator": "retained distribution summaries: mean, median, quartiles and extrema; no new statistic calculated by this verifier",
+      "units": "delta-R-free fraction for value statistics; n counts structures",
       "within_subject_denominators": "effective HKL/free populations remain unavailable in selected historical summaries",
       "independent_evidence": "structure membership joins do not establish matched native populations or independent scientific agreement",
       "supportable_comparison": "describe the retained 22-structure PHENIX/Gemmi and 21-structure REFMAC/common summaries separately; no four-case pooling or agent-success rate"

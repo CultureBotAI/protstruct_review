@@ -1,0 +1,293 @@
+{
+  "files": [
+    {
+      "bytes": 545516,
+      "file": "contact_sheet.png",
+      "sha256": "7753efbfc17af7eebbb4efacaa37211cd16a77ad7161560884f067bd95384ba5"
+    },
+    {
+      "bytes": 19550,
+      "file": "notes.md",
+      "sha256": "e4d645418a09e76a7cb1d2eaaaf213c165b2c401c3edb513ae2ab3ee490d046f"
+    },
+    {
+      "bytes": 356359,
+      "file": "presentation.pdf",
+      "sha256": "d8808127c8e7859d267844493117e500fef041fdd93ca7bc3e9b648226b47325"
+    },
+    {
+      "bytes": 184841,
+      "file": "slides/1SAR-coordinates.png",
+      "sha256": "bcefb5ab93e0606fdb94bb0a4aadc0591b072935efa3602044928dc3ff338891"
+    },
+    {
+      "bytes": 270336,
+      "file": "slides/1SAR-historical-fit.png",
+      "sha256": "1000282b0b67ffcc99a0ea3ea66d2b81dd13d5e89cff957c5463882865cb5209"
+    },
+    {
+      "bytes": 151830,
+      "file": "slides/1SAR-pilot.png",
+      "sha256": "5406ea42ed54a833abd1c4537ad15d72d5f6af4066d3541399fa5ba76fd16a6f"
+    },
+    {
+      "bytes": 179545,
+      "file": "slides/2VXN-conventions.png",
+      "sha256": "2f7923e5409990c7907194030bf39f1b116189f140a0037c57ec4c0f9bf8c901"
+    },
+    {
+      "bytes": 195350,
+      "file": "slides/3ZOJ.png",
+      "sha256": "84f9ddcf22eca4c24fe47451caab46480f3039d0e1df73b2d76de7da9166be3a"
+    },
+    {
+      "bytes": 209467,
+      "file": "slides/5KXV.png",
+      "sha256": "5f7777937cc214f73d159e342c80290479800146aec5fbebeb850afb43a9a6d6"
+    },
+    {
+      "bytes": 220419,
+      "file": "slides/5XS6.png",
+      "sha256": "b75304a4d544862267bcc2bd8221e480801a9e20c0cc92887812c010fe990bbd"
+    },
+    {
+      "bytes": 204131,
+      "file": "slides/6F1O.png",
+      "sha256": "b09e36883a0dbb5ea8117481dc0f08178b28fa52c999f97c9c4b84ad6aef6040"
+    },
+    {
+      "bytes": 208891,
+      "file": "slides/6Q01-control.png",
+      "sha256": "aeb254e572f44f154483c37966bbd1c7838b3ca57cd59f8abe24f3f0ee2084be"
+    },
+    {
+      "bytes": 220257,
+      "file": "slides/6ZWY.png",
+      "sha256": "e004fd083761cd4909406056e07ebd8196fc9c4f793519b71ee1c2d60b529cb0"
+    },
+    {
+      "bytes": 218926,
+      "file": "slides/7OYN.png",
+      "sha256": "2fb67519f286b07f14d91ce979de982d201ad50a2a71f0df5564c21fd824853f"
+    },
+    {
+      "bytes": 191728,
+      "file": "slides/7R2H-control.png",
+      "sha256": "5aba13f99ed3935b8784ebccaf85803c2c60203c525115914637a43970d395ac"
+    },
+    {
+      "bytes": 343500,
+      "file": "slides/comparison.png",
+      "sha256": "95328c4a0a44291c278b99566a66ff16ff356b93154abbb00354e24730d817f4"
+    },
+    {
+      "bytes": 114644,
+      "file": "slides/opening.png",
+      "sha256": "0b6da17a4c961344af33edcd1597df9639b869aa24accbd7ea379e1eb6612ca2"
+    }
+  ],
+  "input_sha256": "1ea39d3c2058dfec396a32e7cc0919748866026de3467d4a9f9c1b6e20c69fa6",
+  "renderers": [
+    {
+      "bytes": 11003,
+      "file": "scripts/adhoc/render_ten_case_deck_2026_12_14.py",
+      "sha256": "6673629b7503e6ad0ad2e276fba040cfced3b8f3504eaaf1ff59805e65d407f3"
+    },
+    {
+      "bytes": 51462,
+      "file": "data/coscientists/openscientist/slides_2026-12-08/build_deck.py",
+      "sha256": "2155a5a5ade4c5b940a8dc2a0d36170f59ec9047e83310f48dde7a56bdd85595"
+    }
+  ],
+  "runtime": {
+    "backend": "Agg",
+    "font_family": "DejaVu Sans",
+    "font_sha256": "3fdf69cabf06049ea70a00b5919340e2ce1e6d02b0cc3c4b44fb6801bd1e0d22",
+    "freetype": "2.14.3",
+    "matplotlib": "3.11.2",
+    "pdf_fonttype": 42,
+    "pillow": "11.3.0",
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "python": "3.12.9",
+    "zlib": "1.2.12"
+  },
+  "schema": "protstruct_ten_case_render_v1",
+  "slide_count": 14,
+  "slide_ids": [
+    "opening",
+    "1SAR-coordinates",
+    "1SAR-historical-fit",
+    "1SAR-pilot",
+    "7R2H-control",
+    "6Q01-control",
+    "2VXN-conventions",
+    "5KXV",
+    "3ZOJ",
+    "5XS6",
+    "6F1O",
+    "6ZWY",
+    "7OYN",
+    "comparison"
+  ],
+  "slides": [
+    {
+      "bytes": 114644,
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/opening.png",
+      "id": "opening",
+      "input_sha256": "98cd037c413cc062e5f58a49bbda9a5b1e6b8736c59289e3ca881cd08c4ba8a8",
+      "sha256": "0b6da17a4c961344af33edcd1597df9639b869aa24accbd7ea379e1eb6612ca2"
+    },
+    {
+      "bytes": 184841,
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/1SAR-coordinates.png",
+      "id": "1SAR-coordinates",
+      "input_sha256": "282d86b60b1860dedd14a8551c1a432c9bdb968ae29110635047b3cb141001f3",
+      "sha256": "bcefb5ab93e0606fdb94bb0a4aadc0591b072935efa3602044928dc3ff338891"
+    },
+    {
+      "bytes": 270336,
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/1SAR-historical-fit.png",
+      "id": "1SAR-historical-fit",
+      "image_input": {
+        "bytes": 239427,
+        "file": "data/coscientists/openscientist/slides_2026-12-12_rehearsal/rendered/figures/fig07.png",
+        "sha256": "628ea31c61eacdb24ce815fa64dedabc6a834950f986cee35d309d0242411036"
+      },
+      "input_sha256": "8e86fa5459d18d9c05450d31cb23fac9655e5c761d90cb52df95a7af66332db8",
+      "sha256": "1000282b0b67ffcc99a0ea3ea66d2b81dd13d5e89cff957c5463882865cb5209"
+    },
+    {
+      "bytes": 151830,
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/1SAR-pilot.png",
+      "id": "1SAR-pilot",
+      "input_sha256": "542ddf5fe12a3d3e353d6bd2bda1f649da9c7a4c5a2369b192bdf0c6343f3a78",
+      "sha256": "5406ea42ed54a833abd1c4537ad15d72d5f6af4066d3541399fa5ba76fd16a6f"
+    },
+    {
+      "bytes": 191728,
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/7R2H-control.png",
+      "id": "7R2H-control",
+      "input_sha256": "dc6f35918142b3efc4df2ce594d4aeb25e99e8aef5bfab37715cebe25a1b3f74",
+      "sha256": "5aba13f99ed3935b8784ebccaf85803c2c60203c525115914637a43970d395ac"
+    },
+    {
+      "bytes": 208891,
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/6Q01-control.png",
+      "id": "6Q01-control",
+      "input_sha256": "b6c9ed5c7c9fbe85c1210149546d17d603d344e3495b785a2abe50870009cdfa",
+      "sha256": "aeb254e572f44f154483c37966bbd1c7838b3ca57cd59f8abe24f3f0ee2084be"
+    },
+    {
+      "bytes": 179545,
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/2VXN-conventions.png",
+      "id": "2VXN-conventions",
+      "input_sha256": "ec62653e88e1bc1d2fe75358bac54dd0900702d86ac70e9618872d9fa1f65e38",
+      "sha256": "2f7923e5409990c7907194030bf39f1b116189f140a0037c57ec4c0f9bf8c901"
+    },
+    {
+      "bytes": 209467,
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/5KXV.png",
+      "id": "5KXV",
+      "input_sha256": "ed43d479400c4f00890c48025b80804c664d1235cc715d36ae0ebf6fc9d07e7b",
+      "sha256": "5f7777937cc214f73d159e342c80290479800146aec5fbebeb850afb43a9a6d6"
+    },
+    {
+      "bytes": 195350,
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/3ZOJ.png",
+      "id": "3ZOJ",
+      "input_sha256": "b2233072caafa8296523f7648951c0045dc7c7e4164b339803e59f92714f7f5e",
+      "sha256": "84f9ddcf22eca4c24fe47451caab46480f3039d0e1df73b2d76de7da9166be3a"
+    },
+    {
+      "bytes": 220419,
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/5XS6.png",
+      "id": "5XS6",
+      "input_sha256": "b80dda281f32bbda5e96448ae1f687e96724c8ddad4d96359fafc9112372ba4d",
+      "sha256": "b75304a4d544862267bcc2bd8221e480801a9e20c0cc92887812c010fe990bbd"
+    },
+    {
+      "bytes": 204131,
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/6F1O.png",
+      "id": "6F1O",
+      "input_sha256": "77417efbf281b866d887ed0934722bbfa8853c611256b04c3524f0809664ae36",
+      "sha256": "b09e36883a0dbb5ea8117481dc0f08178b28fa52c999f97c9c4b84ad6aef6040"
+    },
+    {
+      "bytes": 220257,
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/6ZWY.png",
+      "id": "6ZWY",
+      "input_sha256": "0cb441802a974ca097def4889812e696d09450c1f1588a63bb32beaac8ebfe36",
+      "sha256": "e004fd083761cd4909406056e07ebd8196fc9c4f793519b71ee1c2d60b529cb0"
+    },
+    {
+      "bytes": 218926,
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/7OYN.png",
+      "id": "7OYN",
+      "input_sha256": "faa443ad5810180c7b316c414ce0d101200f221bf0288b4e9d0d0b7f5d4ccdf5",
+      "sha256": "2fb67519f286b07f14d91ce979de982d201ad50a2a71f0df5564c21fd824853f"
+    },
+    {
+      "bytes": 343500,
+      "dimensions_px": [
+        3328,
+        1872
+      ],
+      "file": "slides/comparison.png",
+      "id": "comparison",
+      "input_sha256": "91a8d0d0e74232505f3f95c71ea5200e61b7fd01f945fcd7b6a262638367a02f",
+      "sha256": "95328c4a0a44291c278b99566a66ff16ff356b93154abbb00354e24730d817f4"
+    }
+  ]
+}

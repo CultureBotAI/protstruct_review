@@ -1,0 +1,40 @@
+{
+  "cases": [
+    {
+      "pdb_id": "5KXV",
+      "name": "Proteinase K",
+      "takeaway": "The measured Cα positions returned to within 0.0079 Å RMSD of the deposit. All three methods gave the final model a lower R-free than the deposit."
+    },
+    {
+      "pdb_id": "3ZOJ",
+      "name": "Aquaporin Aqy1",
+      "takeaway": "The measured Cα positions moved closer to the deposit. All three methods still gave the final model a higher R-free.",
+      "detail": "A small coordinate difference can coexist with less agreement on held-out reflections."
+    },
+    {
+      "pdb_id": "5XS6",
+      "name": "Transketolase",
+      "takeaway": "The final model lay within 0.0094 Å RMSD of the deposit at 423 measured Cα positions. Each scoring method favored the final model.",
+      "detail": "The historical decision log records a mid-run loss of the cached input MTZ. Later steps used amplitudes and flags carried through an earlier PHENIX output.",
+      "decision_log_sha256": "bdc7df46c87d0d655b3d8b658f95bff3cca36ef97297943a4072f4dd6fe2a95b"
+    },
+    {
+      "pdb_id": "6F1O",
+      "name": "Lysozyme C",
+      "takeaway": "PHENIX and Gemmi gave the final model a lower R-free. REFMAC gave it a slightly higher value (+0.0005).",
+      "detail": "These signed offsets do not establish significance. The three scoring conventions can disagree even when the measured coordinates are close."
+    },
+    {
+      "pdb_id": "6ZWY",
+      "name": "UMP synthase, OMP decarboxylase domain",
+      "takeaway": "All three scores favored the final model. The PHENIX and Gemmi R-free offsets were more than three times the size of the REFMAC offset.",
+      "detail": "This crystal model covers the OMP decarboxylase domain of human UMP synthase. The scoring methods use different scaling and displacement-parameter conventions."
+    },
+    {
+      "pdb_id": "7OYN",
+      "name": "Carbonic anhydrase II",
+      "takeaway": "Across 198 measured Cα positions, RMSD fell from 0.2241 to 0.0276 Å. All three R-free offsets were negative.",
+      "detail": "The coordinate comparisons only cover positions paired to the deposit in each state. A low RMSD does not describe local ligand or solvent density."
+    }
+  ]
+}

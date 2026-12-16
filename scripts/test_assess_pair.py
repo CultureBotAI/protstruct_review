@@ -8,6 +8,7 @@ import hashlib
 import importlib.metadata
 import io
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -223,10 +224,8 @@ class FirstUseContractTests(unittest.TestCase):
         with patch.object(stream, "read", side_effect=OSError("private")):
             self.assertEqual(example._failure_cause(stream), "stderr unavailable")
 
-    def test_refused_child_reports_safe_cause_in_suite_log(self) -> None:
-        # Exercise the real --verify CLI without repeating the two unrelated replays.
-        run = subprocess.run
-
+    def _exercise_refusal(self, run) -> str:
+        # Exercise --verify without repeating the two unrelated replays.
         def refuse_existing_output(argv, **kwargs):
             if "--verify" not in argv:
                 return subprocess.CompletedProcess(argv, 0)
@@ -241,12 +240,33 @@ class FirstUseContractTests(unittest.TestCase):
             receipt = json.loads((output / "canary-receipt.json").read_text())
             self.assertEqual(receipt["status"], "failed")
             self.assertEqual(receipt["commands"][-1]["returncode"], 2)
-            self.assertIn("private-canary-path", (output / "contract4.stderr.txt").read_text())
-            self.assertEqual(receipt["reason"], str(caught.exception))
-            self.assertEqual(str(caught.exception),
-                             "canary contract4 failed (returncode=2, cause=EEXIST). Local stderr: contract4.stderr.txt")
-            # Make the expected, sanitized failure visible in both platforms' uploaded output.log.
-            print(f"Expected refusal in regression test: {caught.exception}")
+            # Never give unittest raw stderr or unexpected messages to format on failure.
+            with (output / "contract4.stderr.txt").open("rb") as stderr:
+                size = stderr.seek(0, os.SEEK_END)
+                stderr.seek(max(0, size - 4096))
+                has_marker = b"private-canary-path" in stderr.read(4096)
+            self.assertTrue(has_marker, "missing expected marker in local stderr")
+            message = str(caught.exception)
+            expected = "canary contract4 failed (returncode=2, cause=EEXIST). Local stderr: contract4.stderr.txt"
+            self.assertTrue(receipt["reason"] == message, "receipt and exception differ")
+            self.assertTrue(message == expected, "unexpected child failure summary")
+            return message
+
+    def test_refused_child_reports_safe_cause_in_suite_log(self) -> None:
+        message = self._exercise_refusal(subprocess.run)
+        print(f"Expected refusal in regression test: {message}")
+
+    def test_unexpected_stderr_stays_out_of_assertion_failures(self) -> None:
+        marker = "synthetic-private-detail"
+
+        def unexpected_error(argv, *, stderr, **kwargs):
+            stderr.write(marker.encode() * 500)
+            return subprocess.CompletedProcess(argv, 2)
+
+        with self.assertRaises(AssertionError) as caught:
+            self._exercise_refusal(unexpected_error)
+        self.assertTrue(marker not in str(caught.exception), "assertion disclosed raw child stderr")
+        self.assertTrue("missing expected marker" in str(caught.exception), "wrong assertion failed")
 
     def test_documented_cli_canary_with_native_tools_unavailable(self) -> None:
         observation = json.loads((example.EXAMPLE / "nmr-precision.json").read_text())

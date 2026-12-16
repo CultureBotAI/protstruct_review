@@ -57,6 +57,48 @@ class TestTenCaseDeck(unittest.TestCase):
                     digests[path] = hashlib.sha256((builder.ROOT / path).read_bytes()).hexdigest()
                 self.assertEqual(source["sha256"], digests[path], path)
 
+    def test_enrollment_and_refinement_resolutions_are_distinct(self):
+        enrollment = builder.ROOT / "ref/research/data/negative_control_round2_enrolled.json"
+        limits = {row["pdb_id"]: row["d_min"] for row in json.loads(enrollment.read_bytes())["entries"]}
+        pages = {slide["id"]: slide for slide in self.slides}
+        for case in ("5KXV", "3ZOJ", "5XS6", "6F1O", "6ZWY", "7OYN"):
+            self.assertIn(f"Enrollment resolution {limits[case]:.2f} Å", pages[case]["subtitle"])
+        self.assertIn("0.902 Å", pages["5XS6"]["notes"])
+        self.assertIn("0.90 Å for refinement", pages["5XS6"]["notes"])
+
+    def test_round_seven_credits_both_historical_sources(self):
+        page = next(slide for slide in self.slides if slide["id"] == "1SAR-historical-fit")
+        self.assertIn("log and final report", page["takeaway"])
+        self.assertIn("lacks its coordinates", page["takeaway"])
+        archive = next(source for source in page["sources"] if source["path"].endswith(".zip"))
+        self.assertIn("claude_iterations.log", archive["locator"])
+        self.assertIn("final_report.md", archive["locator"])
+
+    def test_runtime_receipt_is_required_and_portable(self):
+        output = self.export_copy()
+        path = output / "render_manifest.json"
+        manifest = json.loads(path.read_bytes())
+        runtime = manifest.pop("runtime")
+        path.write_text(json.dumps(manifest), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "runtime"):
+            renderer.verify_export(self.slides, output)
+
+        variants = [
+            None, [], {key: value for key, value in runtime.items() if key != "python"},
+            {**runtime, "platform": " "}, {**runtime, "matplotlib": 3.11},
+            {**runtime, "font_sha256": "invalid"}, {**runtime, "pdf_fonttype": 42.0},
+            {**runtime, "backend": "unexpected"},
+        ]
+        for invalid in variants:
+            with self.subTest(runtime=invalid):
+                path.write_text(json.dumps({**manifest, "runtime": invalid}), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "runtime"):
+                    renderer.verify_export(self.slides, output)
+
+        other_host = {**runtime, "platform": "Linux-x86_64", "python": "3.12.9"}
+        path.write_text(json.dumps({**manifest, "runtime": other_host}), encoding="utf-8")
+        renderer.verify_export(self.slides, output)
+
     def test_substituted_authored_value_and_note_with_same_page_ids_are_rejected(self):
         for field in ("value", "notes"):
             with self.subTest(field=field):

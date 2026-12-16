@@ -50,17 +50,20 @@ def case_slide(entry, record):
         label = "REFMAC ISOT" if method == "REFMAC" else method
         rows.append(row(f"{label} ΔR-free", delta(value)))
     sources = record["sources"].copy()
+    sources.append(pinned_source("ref/research/data/negative_control_round2_enrolled.json",
+                                 "/entries",
+                                 "02fc974da9d1f8a2d8fb3c496c13196c200b31d182f1b7323cb25dcc59cbe7da"))
     sources.append(pinned_source("ref/research/negative_control_round3_preregistration.md", "B2, REFMAC5 NCYC 0",
                                  "f49d3c224d2a501929f7bd0c94fcea8c9f1eefb4574c64ced6d47293c864c20b"))
     sources.append(pinned_source("ref/research/negative_control_round9.md", "J3, rounds 3–8 ISOT default",
                                  "0a4778bc67c24593c787d4cde7db673de25348f79d89a0c69494382fbf35573b"))
     if "decision_log_sha256" in entry:
         path = f"data/agents/round5/{entry['pdb_id']}/decisions.md"
-        sources.append(pinned_source(path, "Step 6", entry["decision_log_sha256"]))
+        sources.append(pinned_source(path, "Line 52 and Step 6", entry["decision_log_sha256"]))
     return {
         "id": entry["pdb_id"],
         "title": entry["name"],
-        "subtitle": f"{entry['pdb_id']} · {record['d_min']:.2f} Å X-ray data · ΔR-free = agent final minus deposited",
+        "subtitle": f"{entry['pdb_id']} · Enrollment resolution {record['d_min']:.2f} Å · ΔR-free = agent final minus deposited",
         "rows": rows,
         "takeaway": entry["takeaway"],
         "notes": COMPARATORS + " " + entry.get("detail", "The three fit offsets cannot locate or validate individual solvent sites."),
@@ -102,8 +105,7 @@ def build_slides(pilot=False):
             "rows": comparison,
             "takeaway": "All six Cα RMSDs fell. R-free favored the deposit for aquaporin. The three methods disagreed for lysozyme.",
             "notes": "Read the six arrows as two distances against a common reference. The case pages give both atom counts, the available scoring methods, and their limits. 1SAR uses a START-to-R4 superposition. The historical Round 4 controls and the 2VXN scoring-convention case serve separate purposes.",
-            "sources": [*sources.values(), pinned_source("ref/research/data/negative_control_round2_enrolled.json",
-                        "/entries", "02fc974da9d1f8a2d8fb3c496c13196c200b31d182f1b7323cb25dcc59cbe7da")],
+            "sources": list(sources.values()),
         }
         pages = [opening, *context, *pages, summary]
     validate_slides(pages)

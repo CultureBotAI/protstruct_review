@@ -1,19 +1,19 @@
 {
   "files": [
     {
-      "bytes": 545516,
+      "bytes": 549009,
       "file": "contact_sheet.png",
-      "sha256": "7753efbfc17af7eebbb4efacaa37211cd16a77ad7161560884f067bd95384ba5"
+      "sha256": "1fe24fda8ce68698d6ce085f7929903624705b542a232aaa7e7930cd397f7e70"
     },
     {
-      "bytes": 19550,
+      "bytes": 21162,
       "file": "notes.md",
-      "sha256": "e4d645418a09e76a7cb1d2eaaaf213c165b2c401c3edb513ae2ab3ee490d046f"
+      "sha256": "1fbd5e41bb6eb4f76be5834a9c0da09da6afd2498527d4e3d765a0e73100c4a8"
     },
     {
-      "bytes": 356359,
+      "bytes": 359573,
       "file": "presentation.pdf",
-      "sha256": "d8808127c8e7859d267844493117e500fef041fdd93ca7bc3e9b648226b47325"
+      "sha256": "bd7239e8d982e6fc162ed02c8db4d10399081fac1be1a5dcd37ff644d10188b8"
     },
     {
       "bytes": 184841,
@@ -21,9 +21,9 @@
       "sha256": "bcefb5ab93e0606fdb94bb0a4aadc0591b072935efa3602044928dc3ff338891"
     },
     {
-      "bytes": 270336,
+      "bytes": 268849,
       "file": "slides/1SAR-historical-fit.png",
-      "sha256": "1000282b0b67ffcc99a0ea3ea66d2b81dd13d5e89cff957c5463882865cb5209"
+      "sha256": "202d342d7a34088d5e5c247e0376ab7b7573dd7b715eb943bc68f86a2cd73ddf"
     },
     {
       "bytes": 151830,
@@ -36,24 +36,24 @@
       "sha256": "2f7923e5409990c7907194030bf39f1b116189f140a0037c57ec4c0f9bf8c901"
     },
     {
-      "bytes": 195350,
+      "bytes": 198630,
       "file": "slides/3ZOJ.png",
-      "sha256": "84f9ddcf22eca4c24fe47451caab46480f3039d0e1df73b2d76de7da9166be3a"
+      "sha256": "446b7a946af021a64c6bd46f83735d83c11555ed1217ef9033ecbc8b6feb7d08"
     },
     {
-      "bytes": 209467,
+      "bytes": 213615,
       "file": "slides/5KXV.png",
-      "sha256": "5f7777937cc214f73d159e342c80290479800146aec5fbebeb850afb43a9a6d6"
+      "sha256": "632bcb4a50e44c9a8b599d43ded7ce09273404b45cabfaf962e3023de7cb50d6"
     },
     {
-      "bytes": 220419,
+      "bytes": 225835,
       "file": "slides/5XS6.png",
-      "sha256": "b75304a4d544862267bcc2bd8221e480801a9e20c0cc92887812c010fe990bbd"
+      "sha256": "93e21dfc296415b0fe600d4ff92bade463f01f4eacb48a75725cfa18fa6661b4"
     },
     {
-      "bytes": 204131,
+      "bytes": 208549,
       "file": "slides/6F1O.png",
-      "sha256": "b09e36883a0dbb5ea8117481dc0f08178b28fa52c999f97c9c4b84ad6aef6040"
+      "sha256": "24168d3f18f8c0064bf4c908bbd9e7ce7ef2683827aeb505f24048f12634eff1"
     },
     {
       "bytes": 208891,
@@ -61,14 +61,14 @@
       "sha256": "aeb254e572f44f154483c37966bbd1c7838b3ca57cd59f8abe24f3f0ee2084be"
     },
     {
-      "bytes": 220257,
+      "bytes": 223713,
       "file": "slides/6ZWY.png",
-      "sha256": "e004fd083761cd4909406056e07ebd8196fc9c4f793519b71ee1c2d60b529cb0"
+      "sha256": "c00e72b100a827451694e817cead93310c98a9ecdb4ecbc9010324a36d70c9e3"
     },
     {
-      "bytes": 218926,
+      "bytes": 222597,
       "file": "slides/7OYN.png",
-      "sha256": "2fb67519f286b07f14d91ce979de982d201ad50a2a71f0df5564c21fd824853f"
+      "sha256": "7e44c048b1c33140a5dccc48db78e456e81d55756f5015222fdb6c2b39a2befe"
     },
     {
       "bytes": 191728,
@@ -86,12 +86,12 @@
       "sha256": "0b6da17a4c961344af33edcd1597df9639b869aa24accbd7ea379e1eb6612ca2"
     }
   ],
-  "input_sha256": "1ea39d3c2058dfec396a32e7cc0919748866026de3467d4a9f9c1b6e20c69fa6",
+  "input_sha256": "6c26e4bc14e05dd88593ddc7ff1f287db2aa57d2aacea4a5819ec591e605fa98",
   "renderers": [
     {
-      "bytes": 11003,
+      "bytes": 12024,
       "file": "scripts/adhoc/render_ten_case_deck_2026_12_14.py",
-      "sha256": "6673629b7503e6ad0ad2e276fba040cfced3b8f3504eaaf1ff59805e65d407f3"
+      "sha256": "395c02608b5adafe79e91f42d3874173a4342e8fba53c7c0ce66822760e14a9f"
     },
     {
       "bytes": 51462,
@@ -107,8 +107,8 @@
     "matplotlib": "3.11.2",
     "pdf_fonttype": 42,
     "pillow": "11.3.0",
-    "platform": "macOS-26.7.3-arm64-arm-64bit",
-    "python": "3.12.9",
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "python": "3.12.11",
     "zlib": "1.2.12"
   },
   "schema": "protstruct_ten_case_render_v1",
@@ -153,7 +153,7 @@
       "sha256": "bcefb5ab93e0606fdb94bb0a4aadc0591b072935efa3602044928dc3ff338891"
     },
     {
-      "bytes": 270336,
+      "bytes": 268849,
       "dimensions_px": [
         3328,
         1872
@@ -165,8 +165,8 @@
         "file": "data/coscientists/openscientist/slides_2026-12-12_rehearsal/rendered/figures/fig07.png",
         "sha256": "628ea31c61eacdb24ce815fa64dedabc6a834950f986cee35d309d0242411036"
       },
-      "input_sha256": "8e86fa5459d18d9c05450d31cb23fac9655e5c761d90cb52df95a7af66332db8",
-      "sha256": "1000282b0b67ffcc99a0ea3ea66d2b81dd13d5e89cff957c5463882865cb5209"
+      "input_sha256": "510570aa96d7d8113c82bd94c8bb3a44c648ea5ee9e422af85a43df07bc4623e",
+      "sha256": "202d342d7a34088d5e5c247e0376ab7b7573dd7b715eb943bc68f86a2cd73ddf"
     },
     {
       "bytes": 151830,
@@ -213,70 +213,70 @@
       "sha256": "2f7923e5409990c7907194030bf39f1b116189f140a0037c57ec4c0f9bf8c901"
     },
     {
-      "bytes": 209467,
+      "bytes": 213615,
       "dimensions_px": [
         3328,
         1872
       ],
       "file": "slides/5KXV.png",
       "id": "5KXV",
-      "input_sha256": "ed43d479400c4f00890c48025b80804c664d1235cc715d36ae0ebf6fc9d07e7b",
-      "sha256": "5f7777937cc214f73d159e342c80290479800146aec5fbebeb850afb43a9a6d6"
+      "input_sha256": "7247b52a2e2421dd988130ac243a83bec360369c6f95bdfbc512fd27a4598f4f",
+      "sha256": "632bcb4a50e44c9a8b599d43ded7ce09273404b45cabfaf962e3023de7cb50d6"
     },
     {
-      "bytes": 195350,
+      "bytes": 198630,
       "dimensions_px": [
         3328,
         1872
       ],
       "file": "slides/3ZOJ.png",
       "id": "3ZOJ",
-      "input_sha256": "b2233072caafa8296523f7648951c0045dc7c7e4164b339803e59f92714f7f5e",
-      "sha256": "84f9ddcf22eca4c24fe47451caab46480f3039d0e1df73b2d76de7da9166be3a"
+      "input_sha256": "45edeec464540e4336ca23bc281a8d557a27767542a7fff441cd9bd5828080b0",
+      "sha256": "446b7a946af021a64c6bd46f83735d83c11555ed1217ef9033ecbc8b6feb7d08"
     },
     {
-      "bytes": 220419,
+      "bytes": 225835,
       "dimensions_px": [
         3328,
         1872
       ],
       "file": "slides/5XS6.png",
       "id": "5XS6",
-      "input_sha256": "b80dda281f32bbda5e96448ae1f687e96724c8ddad4d96359fafc9112372ba4d",
-      "sha256": "b75304a4d544862267bcc2bd8221e480801a9e20c0cc92887812c010fe990bbd"
+      "input_sha256": "5df13fd00a11d8190cc8ce205d6faf19b394c2d6ec643f9b0dd958dab1e6e5ae",
+      "sha256": "93e21dfc296415b0fe600d4ff92bade463f01f4eacb48a75725cfa18fa6661b4"
     },
     {
-      "bytes": 204131,
+      "bytes": 208549,
       "dimensions_px": [
         3328,
         1872
       ],
       "file": "slides/6F1O.png",
       "id": "6F1O",
-      "input_sha256": "77417efbf281b866d887ed0934722bbfa8853c611256b04c3524f0809664ae36",
-      "sha256": "b09e36883a0dbb5ea8117481dc0f08178b28fa52c999f97c9c4b84ad6aef6040"
+      "input_sha256": "cfd3a837b8247c2b434ed6c1377180a3995b877e0ee3fc812a218e1cd1842dc8",
+      "sha256": "24168d3f18f8c0064bf4c908bbd9e7ce7ef2683827aeb505f24048f12634eff1"
     },
     {
-      "bytes": 220257,
+      "bytes": 223713,
       "dimensions_px": [
         3328,
         1872
       ],
       "file": "slides/6ZWY.png",
       "id": "6ZWY",
-      "input_sha256": "0cb441802a974ca097def4889812e696d09450c1f1588a63bb32beaac8ebfe36",
-      "sha256": "e004fd083761cd4909406056e07ebd8196fc9c4f793519b71ee1c2d60b529cb0"
+      "input_sha256": "8628a81a9b244ea3218984502c3dd92ebefff6d5baac59f44cfbaaa364765513",
+      "sha256": "c00e72b100a827451694e817cead93310c98a9ecdb4ecbc9010324a36d70c9e3"
     },
     {
-      "bytes": 218926,
+      "bytes": 222597,
       "dimensions_px": [
         3328,
         1872
       ],
       "file": "slides/7OYN.png",
       "id": "7OYN",
-      "input_sha256": "faa443ad5810180c7b316c414ce0d101200f221bf0288b4e9d0d0b7f5d4ccdf5",
-      "sha256": "2fb67519f286b07f14d91ce979de982d201ad50a2a71f0df5564c21fd824853f"
+      "input_sha256": "9bbfb071a528deb06bb33ac7e9ec3f5ddd0cf16abcdc866040cc717b2b1b670e",
+      "sha256": "7e44c048b1c33140a5dccc48db78e456e81d55756f5015222fdb6c2b39a2befe"
     },
     {
       "bytes": 343500,
@@ -286,7 +286,7 @@
       ],
       "file": "slides/comparison.png",
       "id": "comparison",
-      "input_sha256": "91a8d0d0e74232505f3f95c71ea5200e61b7fd01f945fcd7b6a262638367a02f",
+      "input_sha256": "c8cf7c75dc69b4a2488b676d178a63f523781b183f8a2b8276831e2134c0aa39",
       "sha256": "95328c4a0a44291c278b99566a66ff16ff356b93154abbb00354e24730d817f4"
     }
   ]

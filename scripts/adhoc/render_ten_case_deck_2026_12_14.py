@@ -141,6 +141,22 @@ def slide_receipt(slide: dict, path: Path, file_receipt: dict) -> dict:
     return expected
 
 
+def validate_runtime(runtime: Any) -> None:
+    """Check the producing environment's record independently of the verifying host."""
+    text_fields = {"python", "platform", "matplotlib", "pillow", "freetype", "zlib",
+                   "font_family", "font_sha256", "backend"}
+    if not isinstance(runtime, dict) or set(runtime) != text_fields | {"pdf_fonttype"}:
+        raise ValueError("Missing or unexpected runtime receipt fields")
+    for field in text_fields:
+        if not isinstance(runtime[field], str) or not runtime[field].strip():
+            raise ValueError(f"Invalid runtime field: {field}")
+    if not re.fullmatch(r"[0-9a-f]{64}", runtime["font_sha256"]):
+        raise ValueError("Invalid runtime font digest")
+    if (type(runtime["pdf_fonttype"]) is not int or runtime["pdf_fonttype"] != 42
+            or runtime["backend"] != "Agg" or runtime["font_family"] != "DejaVu Sans"):
+        raise ValueError("Unexpected runtime rendering configuration")
+
+
 def verify_export(slides: list[dict], output: Path) -> dict:
     """Check an export against the current authoring inputs without re-rendering."""
     validate_slides(slides)
@@ -157,6 +173,7 @@ def verify_export(slides: list[dict], output: Path) -> dict:
     if not found["slides"].is_dir() or not all(found[name].is_file() for name in expected - {"slides"}):
         raise ValueError("Unexpected file type in export")
     manifest = base.load_json(found["render_manifest.json"].read_bytes())
+    validate_runtime(manifest.get("runtime"))
     if (manifest["schema"] != "protstruct_ten_case_render_v1" or manifest["slide_ids"] != ids
             or manifest["slide_count"] != len(slides) or manifest["input_sha256"] != input_digest(slides)):
         raise ValueError("Rendered slide inputs or page order differ from the requested deck")

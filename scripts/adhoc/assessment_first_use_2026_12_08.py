@@ -11,12 +11,15 @@ from __future__ import annotations
 import argparse
 import copy
 import datetime as dt
+from enum import StrEnum
+import errno
 import hashlib
 import json
 import os
 from pathlib import Path
 import subprocess
 import sys
+from typing import BinaryIO
 
 import yaml
 
@@ -37,6 +40,18 @@ NMR_INPUT = REPO_ROOT / "data/pdb_mtz/1d3z.pdb"
 NMR_SHA256 = "21099cb88231455fdfab4095dddfadcc85cc4213e105cf5f9cfff2ca21993378"
 METRIC = "T17_nmr_ensemble_precision_rmsd"
 TOOL = "biotite ensemble"
+
+
+class ReplayRefusal(StrEnum):
+    """Fixed verification messages safe to include in public CI logs."""
+
+    PAIR = "own-input report does not reproduce from retained inputs/methods"
+    NMR = "NMR measurement does not reproduce from the retained input/method"
+    INPUT = "retained 1D3Z fixture differs from its source identity"
+    CHANGED_INPUT = "retained 1D3Z fixture changed during measurement"
+    QDS = "contract-4 QDS differs from its retained canonical bytes"
+    PINS = "source/context/emitter/output replay pins do not match"
+    WRONG_CONTEXT = "wrong-context negative unexpectedly emitted a QDS"
 
 
 def sha(path: Path) -> str:
@@ -81,10 +96,10 @@ def nmr_observation() -> dict:
     import biotite
 
     if sha(NMR_INPUT) != NMR_SHA256:
-        raise ValueError("retained 1D3Z fixture differs from its source identity")
+        raise ValueError(ReplayRefusal.INPUT)
     result = run_precision(NMR_INPUT)
     if sha(NMR_INPUT) != NMR_SHA256:
-        raise ValueError("retained 1D3Z fixture changed during measurement")
+        raise ValueError(ReplayRefusal.CHANGED_INPUT)
     return {"generated_at": dt.datetime.now(dt.timezone.utc).isoformat(),
             "input_path": NMR_INPUT.relative_to(REPO_ROOT).as_posix(),
             "input_sha256": NMR_SHA256, "subject_ref": f"pdb:sha256:{NMR_SHA256}",
@@ -191,12 +206,12 @@ def verify(output: Path) -> dict:
     pair = assess_pair.assess_manifest(EXAMPLE / "pair-manifest.json")
     saved_pair = json.loads((EXAMPLE / "pair-assessment.json").read_text())
     if without_timestamp(pair) != without_timestamp(saved_pair):
-        raise ValueError("own-input report does not reproduce from retained inputs/methods")
+        raise ValueError(ReplayRefusal.PAIR)
     write_json(output / "pair-assessment.json", pair)
     observation = nmr_observation()
     saved_observation = json.loads((EXAMPLE / "nmr-precision.json").read_text())
     if without_timestamp(observation) != without_timestamp(saved_observation):
-        raise ValueError("NMR measurement does not reproduce from the retained input/method")
+        raise ValueError(ReplayRefusal.NMR)
     write_json(output / "nmr-precision.json", observation)
     source = EXAMPLE / f"{EVAL_ID}.yaml"
     document = yaml.safe_load(source.read_text(encoding="utf-8"))
@@ -204,9 +219,9 @@ def verify(output: Path) -> dict:
                            emitter_contract_version="4", require_pinned_tool_snapshot=True)
     canonical = trust._canonical_qds_text(qds)
     if canonical != (EXAMPLE / f"{QDS_ID}.yaml").read_text(encoding="utf-8"):
-        raise ValueError("contract-4 QDS differs from its retained canonical bytes")
+        raise ValueError(ReplayRefusal.QDS)
     if document["qds_replay_pins"] != [replay_pin(document, qds)]:
-        raise ValueError("source/context/emitter/output replay pins do not match")
+        raise ValueError(ReplayRefusal.PINS)
     replay_archive = output / f"{QDS_ID}.yaml.source"
     replay_archive.write_text(canonical, encoding="utf-8")
     wrong = copy.deepcopy(document)
@@ -226,7 +241,7 @@ def verify(output: Path) -> dict:
                    "mutation": "Context requests a different model; measured subject and retained input remain unchanged."}
         write_json(wrong_dir / "refusal.json", refusal)
     else:
-        raise ValueError("wrong-context negative unexpectedly emitted a QDS")
+        raise ValueError(ReplayRefusal.WRONG_CONTEXT)
     receipt = {"status": "verified", "example": EXAMPLE.relative_to(REPO_ROOT).as_posix(),
                "emitter_contract_version": qds["emitter_contract_version"],
                "subject_ref": qds["subject_ref"], "source_evaluation_run_refs": qds["derived_from_evaluation_run_refs"],
@@ -237,6 +252,37 @@ def verify(output: Path) -> dict:
                "pair_manifest_sha256": pair["manifest_sha256"], "wrong_context_status": "refused"}
     write_json(output / "receipt.json", receipt)
     return receipt
+
+
+def _failure_cause(stderr: BinaryIO) -> str:
+    """Classify a bounded tail of the original stderr handle without copying free text."""
+    limit = 4096
+    try:
+        size = stderr.seek(0, os.SEEK_END)
+        if not size:
+            return "empty stderr"
+        stderr.seek(max(0, size - limit))
+        data = stderr.read(limit)
+    except OSError:
+        return "stderr unavailable"
+    if size > limit:
+        data = data.partition(b"\n")[2]  # Discard the potentially partial first line.
+    line = data.rstrip().rpartition(b"\n")[2].decode("utf-8", errors="replace")
+    kind, _, detail = line.partition(": ")
+    if kind == "first-use example refused":
+        for refusal in ReplayRefusal:
+            if detail == refusal:
+                return refusal.value
+    if kind in {"first-use example refused", "T05 diagnostic refused", "OSError",
+                "FileNotFoundError", "FileExistsError", "PermissionError", "NotADirectoryError"}:
+        for number, name in errno.errorcode.items():
+            if detail.startswith(f"[Errno {number}] "):
+                return name
+        return kind
+    if kind in {"ModuleNotFoundError", "ImportError", "ValueError", "KeyError", "TypeError",
+                "RuntimeError", "MemoryError", "AssertionError"}:
+        return kind
+    return "unrecognized stderr"
 
 
 def canary(output: Path) -> dict:
@@ -270,14 +316,16 @@ def canary(output: Path) -> dict:
         for name, argv in commands:
             stdout_path = output / f"{name}.stdout.json"
             stderr_path = output / f"{name}.stderr.txt"
-            with stdout_path.open("wb") as stdout, stderr_path.open("wb") as stderr:
+            with stdout_path.open("wb") as stdout, stderr_path.open("w+b") as stderr:
                 result = subprocess.run(argv, cwd=REPO_ROOT, env=environment,
                                         stdout=stdout, stderr=stderr, check=False)
+                cause = _failure_cause(stderr) if result.returncode else None
             receipt["commands"].append({"name": name, "argv": argv, "returncode": result.returncode,
                                          "stdout": stdout_path.name, "stderr": stderr_path.name})
             write_json(receipt_path, receipt)
             if result.returncode:
-                raise ValueError(f"canary {name} failed; retained stderr: {stderr_path}")
+                raise ValueError(f"canary {name} failed (returncode={result.returncode}, "
+                                 f"cause={cause}). Local stderr: {stderr_path.name}")
         retained = json.loads((output / "retained-assessment.json").read_text())
         case = retained["case_study_1sar"]
         if (retained["generated_at"] != "2026-10-18"

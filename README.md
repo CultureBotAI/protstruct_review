@@ -122,6 +122,13 @@ a newer failed lane cannot fall back to an older success. Artifacts retain produ
 attempt identities, timings and failure diagnostics. This layout makes no measured hosted-CI
 performance claim.
 
+For a first-use CLI failure, open `gate/primary-test_assess_pair/output.log` in the platform's
+remainder artifact. The exception gives the failed command, its return code and a recognized
+replay refusal, system error or exception category. Unknown messages stay private. The line
+marked `Expected refusal in regression test` exercises this reporting path on successful runs.
+For a local reproduction, the full stderr and `canary-receipt.json` remain under
+`.temp/first-use-canary-*/outputs/`.
+
 The standalone `scripts/validate.sh` default and `--quiet` modes remain complete. Its explicit
 `--ci-stage3-delegate` mode is partial, restricted to the identified CI remainder job, and requires
 the platform aggregate before it can establish equivalent coverage. Both green platform checks

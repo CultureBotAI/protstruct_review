@@ -9,6 +9,7 @@ import importlib.metadata
 import io
 import json
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -195,6 +196,57 @@ class FirstUseContractTests(unittest.TestCase):
         ):
             with self.assertRaisesRegex(ImportError, "broken installed"):
                 exact_biotite_canary(Path("unused"), "1.7.1")
+
+    def test_failure_cause_only_releases_known_messages_and_categories(self) -> None:
+        refusal = b"NMR measurement does not reproduce from the retained input/method"
+        prefix = b"first-use example refused: "
+        cases = (
+            (b"private\n" * 900 + prefix + refusal + b"\n", refusal.decode()),
+            (prefix + refusal + b" private", "first-use example refused"),
+            (b"T05 diagnostic refused: private", "T05 diagnostic refused"),
+            (b"Traceback\nModuleNotFoundError: private", "ModuleNotFoundError"),
+            (b"PermissionError: [Errno 13] private", "EACCES"),
+            (b"private: [Errno 17] private", "unrecognized stderr"),
+            (b"private\xff\x1b[31m", "unrecognized stderr"),
+            (b"private" * 5000, "unrecognized stderr"),
+            (b"", "empty stderr"),
+        )
+        for raw, expected in cases:
+            with self.subTest(expected=expected):
+                self.assertEqual(example._failure_cause(io.BytesIO(raw)), expected)
+
+    def test_failure_cause_bounds_reads_and_preserves_unavailable_stderr(self) -> None:
+        stream = io.BytesIO(b"x" * 10000)
+        with patch.object(stream, "read", wraps=stream.read) as read:
+            self.assertEqual(example._failure_cause(stream), "unrecognized stderr")
+            read.assert_called_once_with(4096)
+        with patch.object(stream, "read", side_effect=OSError("private")):
+            self.assertEqual(example._failure_cause(stream), "stderr unavailable")
+
+    def test_refused_child_reports_safe_cause_in_suite_log(self) -> None:
+        # Exercise the real --verify CLI without repeating the two unrelated replays.
+        run = subprocess.run
+
+        def refuse_existing_output(argv, **kwargs):
+            if "--verify" not in argv:
+                return subprocess.CompletedProcess(argv, 0)
+            Path(argv[-1]).mkdir()
+            return run(argv, **kwargs)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "private-canary-path"
+            with patch.object(example.subprocess, "run", side_effect=refuse_existing_output):
+                with self.assertRaises(ValueError) as caught:
+                    example.canary(output)
+            receipt = json.loads((output / "canary-receipt.json").read_text())
+            self.assertEqual(receipt["status"], "failed")
+            self.assertEqual(receipt["commands"][-1]["returncode"], 2)
+            self.assertIn("private-canary-path", (output / "contract4.stderr.txt").read_text())
+            self.assertEqual(receipt["reason"], str(caught.exception))
+            self.assertEqual(str(caught.exception),
+                             "canary contract4 failed (returncode=2, cause=EEXIST). Local stderr: contract4.stderr.txt")
+            # Make the expected, sanitized failure visible in both platforms' uploaded output.log.
+            print(f"Expected refusal in regression test: {caught.exception}")
 
     def test_documented_cli_canary_with_native_tools_unavailable(self) -> None:
         observation = json.loads((example.EXAMPLE / "nmr-precision.json").read_text())

@@ -4,11 +4,15 @@ from __future__ import annotations
 
 import contextlib
 import copy
+import errno
 import hashlib
 import importlib.metadata
 import io
 import json
+import os
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -195,6 +199,125 @@ class FirstUseContractTests(unittest.TestCase):
         ):
             with self.assertRaisesRegex(ImportError, "broken installed"):
                 exact_biotite_canary(Path("unused"), "1.7.1")
+
+    def test_failure_cause_only_releases_known_messages_and_categories(self) -> None:
+        refusal = b"NMR measurement does not reproduce from the retained input/method"
+        prefix = b"first-use example refused: "
+        cases = (
+            (b"private\n" * 900 + prefix + refusal + b"\n", refusal.decode()),
+            (prefix + refusal + b" private", "first-use example refused"),
+            (b"T05 diagnostic refused: private", "T05 diagnostic refused"),
+            (b"Traceback\nModuleNotFoundError: private", "ModuleNotFoundError"),
+            (b"PermissionError: [Errno 13] private", "EACCES"),
+            (b"private: [Errno 17] private", "unrecognized stderr"),
+            (b"private\xff\x1b[31m", "unrecognized stderr"),
+            (b"private" * 5000, "unrecognized stderr"),
+            (b"", "empty stderr"),
+        )
+        for raw, expected in cases:
+            with self.subTest(expected=expected):
+                self.assertEqual(example._failure_cause(io.BytesIO(raw)), expected)
+
+    def test_failure_cause_bounds_reads_and_preserves_unavailable_stderr(self) -> None:
+        stream = io.BytesIO(b"x" * 10000)
+        with patch.object(stream, "read", wraps=stream.read) as read:
+            self.assertEqual(example._failure_cause(stream), "unrecognized stderr")
+            read.assert_called_once_with(4096)
+        with patch.object(stream, "read", side_effect=OSError("private")):
+            self.assertEqual(example._failure_cause(stream), "stderr unavailable")
+
+    def test_biotite_structure_import_failure_has_a_safe_cause(self) -> None:
+        with patch.dict(sys.modules, {"biotite.structure": None}), self.assertRaises(SystemExit) as caught:
+            example.run_precision(example.NMR_INPUT)
+        # SystemExit with a string prints that message to stderr and exits with status 1.
+        self.assertIsInstance(caught.exception.code, str)
+        diagnostic = caught.exception.code.encode("utf-8")
+        self.assertEqual(example._failure_cause(io.BytesIO(diagnostic + b"\n")),
+                         "Biotite dependency import failed")
+        self.assertEqual(example._failure_cause(io.BytesIO(diagnostic + b" private")), "unrecognized stderr")
+
+    def test_child_failure_survives_receipt_write_error(self) -> None:
+        def fail_child(argv, *, stderr, **kwargs):
+            stderr.write(b"ImportError: synthetic-private-detail\n")
+            return subprocess.CompletedProcess(argv, 1)
+
+        with tempfile.TemporaryDirectory() as tmp, patch.object(
+            example.subprocess, "run", side_effect=fail_child,
+        ) as run, patch.object(
+            example, "write_json", side_effect=OSError(errno.ENOSPC, "private write error"),
+        ):
+            with self.assertRaises(ValueError) as caught:
+                example.canary(Path(tmp) / "outputs")
+            run.assert_called_once()
+            expected = ("canary retained-assessment failed (returncode=1, cause=ImportError). "
+                        "Local stderr: retained-assessment.stderr.txt. Could not save canary-receipt.json (ENOSPC).")
+            self.assertTrue(str(caught.exception) == expected, "lost child or receipt failure")
+
+    def test_receipt_write_error_after_success_still_stops_the_canary(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp, patch.object(
+            example.subprocess, "run", return_value=subprocess.CompletedProcess([], 0),
+        ) as run, patch.object(example, "write_json", side_effect=OSError(errno.ENOSPC, "no space")):
+            with self.assertRaises(OSError) as caught:
+                example.canary(Path(tmp) / "outputs")
+            self.assertEqual(caught.exception.errno, errno.ENOSPC)
+            run.assert_called_once()
+
+    def _exercise_refusal(self, run, marker: str = "private-canary-path") -> str:
+        # Exercise --verify without repeating the two unrelated replays.
+        def refuse_existing_output(argv, **kwargs):
+            if "--verify" not in argv:
+                return subprocess.CompletedProcess(argv, 0)
+            Path(argv[-1]).mkdir()
+            return run(argv, **kwargs)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / marker
+            with patch.object(example.subprocess, "run", side_effect=refuse_existing_output):
+                with self.assertRaises(ValueError) as caught:
+                    example.canary(output)
+            receipt = json.loads((output / "canary-receipt.json").read_text())
+            self.assertEqual(receipt["status"], "failed")
+            self.assertEqual(receipt["commands"][-1]["returncode"], 2)
+            # Never give unittest raw stderr or unexpected messages to format on failure.
+            with (output / "contract4.stderr.txt").open("rb") as stderr:
+                size = stderr.seek(0, os.SEEK_END)
+                stderr.seek(max(0, size - 4096))
+                has_marker = marker.encode("utf-8") in stderr.read(4096)
+            self.assertTrue(has_marker, "missing expected marker in local stderr")
+            message = str(caught.exception)
+            expected = "canary contract4 failed (returncode=2, cause=EEXIST). Local stderr: contract4.stderr.txt"
+            self.assertTrue(receipt["reason"] == message, "receipt and exception differ")
+            self.assertTrue(message == expected, "unexpected child failure summary")
+            return message
+
+    def test_refused_child_reports_safe_cause_in_suite_log(self) -> None:
+        message = self._exercise_refusal(subprocess.run)
+        print(f"Expected refusal in regression test: {message}")
+
+    def test_refusal_survives_inherited_interpreter_diagnostics(self) -> None:
+        for setting in ("PYTHONMALLOCSTATS", "PYTHONVERBOSE"):
+            with self.subTest(setting=setting), patch.dict(os.environ, {setting: "1"}):
+                self._exercise_refusal(subprocess.run)
+                self.assertEqual(os.environ[setting], "1")
+
+    def test_refusal_uses_utf8_under_ascii_parent(self) -> None:
+        # Exercise the same punctuation as the T17 diagnostic through a real child stderr stream.
+        marker = "private-canary-path—utf8"
+        with patch.dict(os.environ, {"PYTHONIOENCODING": "ascii"}):
+            self._exercise_refusal(subprocess.run, marker=marker)
+            self.assertEqual(os.environ["PYTHONIOENCODING"], "ascii")
+
+    def test_unexpected_stderr_stays_out_of_assertion_failures(self) -> None:
+        marker = "synthetic-private-detail"
+
+        def unexpected_error(argv, *, stderr, **kwargs):
+            stderr.write(marker.encode() * 500)
+            return subprocess.CompletedProcess(argv, 2)
+
+        with self.assertRaises(AssertionError) as caught:
+            self._exercise_refusal(unexpected_error)
+        self.assertTrue(marker not in str(caught.exception), "assertion disclosed raw child stderr")
+        self.assertTrue("missing expected marker" in str(caught.exception), "wrong assertion failed")
 
     def test_documented_cli_canary_with_native_tools_unavailable(self) -> None:
         observation = json.loads((example.EXAMPLE / "nmr-precision.json").read_text())

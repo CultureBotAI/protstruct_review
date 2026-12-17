@@ -47,6 +47,15 @@ class ReplayRefusal(StrEnum):
 
     PAIR = "own-input report does not reproduce from retained inputs/methods"
     NMR = "NMR measurement does not reproduce from the retained input/method"
+    NMR_STRUCTURE = "NMR replay differs in observation structure"
+    NMR_IDENTITY = "NMR replay differs in input identity"
+    NMR_METHOD = "NMR replay differs in method identity"
+    NMR_VERSION = "NMR replay differs in biotite_version"
+    NMR_RESULT = "NMR replay differs in result structure"
+    NMR_COUNTS = "NMR replay differs in result counts"
+    NMR_SUMMARY = "NMR replay differs in rounded RMSF summaries"
+    NMR_VECTOR = "NMR replay differs in rmsf_values type or length"
+    NMR_VALUES = "NMR replay differs in rmsf_values entries"
     INPUT = "retained 1D3Z fixture differs from its source identity"
     CHANGED_INPUT = "retained 1D3Z fixture changed during measurement"
     QDS = "contract-4 QDS differs from its retained canonical bytes"
@@ -200,6 +209,42 @@ def without_timestamp(value: dict) -> dict:
     return result
 
 
+def _check_nmr_replay(observation: dict, saved: dict) -> None:
+    """Keep exact equality authoritative. Report only the first known mismatch category."""
+    if not isinstance(observation, dict) or not isinstance(saved, dict):
+        raise ValueError(ReplayRefusal.NMR_STRUCTURE)
+    actual = without_timestamp(observation)
+    expected = without_timestamp(saved)
+    if actual == expected:
+        return
+
+    if actual.keys() != expected.keys():
+        raise ValueError(ReplayRefusal.NMR_STRUCTURE)
+    for fields, reason in (
+        (("input_path", "input_sha256", "subject_ref"), ReplayRefusal.NMR_IDENTITY),
+        (("method", "method_sha256"), ReplayRefusal.NMR_METHOD),
+        (("biotite_version",), ReplayRefusal.NMR_VERSION),
+    ):
+        if any(actual.get(key) != expected.get(key) for key in fields):
+            raise ValueError(reason)
+
+    result, retained = actual.get("result"), expected.get("result")
+    if not isinstance(result, dict) or not isinstance(retained, dict) or result.keys() != retained.keys():
+        raise ValueError(ReplayRefusal.NMR_RESULT)
+    if any(result.get(key) != retained.get(key) for key in ("n_models", "n_ca", "n_core")):
+        raise ValueError(ReplayRefusal.NMR_COUNTS)
+    summaries = ("core_rmsf", "whole_chain_rmsf", "min_rmsf", "max_rmsf")
+    if any(result.get(key) != retained.get(key) for key in summaries):
+        raise ValueError(ReplayRefusal.NMR_SUMMARY)
+    values, reference = result.get("rmsf_values"), retained.get("rmsf_values")
+    if values != reference:
+        if not isinstance(values, list) or not isinstance(reference, list) or len(values) != len(reference):
+            raise ValueError(ReplayRefusal.NMR_VECTOR)
+        raise ValueError(ReplayRefusal.NMR_VALUES)
+    # A future field outside the known groups must still fail without revealing its name.
+    raise ValueError(ReplayRefusal.NMR)
+
+
 def verify(output: Path) -> dict:
     """Replay sources without replacing them; persist the negative as well."""
     output.mkdir(parents=True, exist_ok=False)
@@ -210,8 +255,7 @@ def verify(output: Path) -> dict:
     write_json(output / "pair-assessment.json", pair)
     observation = nmr_observation()
     saved_observation = json.loads((EXAMPLE / "nmr-precision.json").read_text())
-    if without_timestamp(observation) != without_timestamp(saved_observation):
-        raise ValueError(ReplayRefusal.NMR)
+    _check_nmr_replay(observation, saved_observation)
     write_json(output / "nmr-precision.json", observation)
     source = EXAMPLE / f"{EVAL_ID}.yaml"
     document = yaml.safe_load(source.read_text(encoding="utf-8"))

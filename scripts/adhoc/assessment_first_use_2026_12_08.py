@@ -269,6 +269,9 @@ def _failure_cause(stderr: BinaryIO) -> str:
         data = data.partition(b"\n")[2]  # Discard the potentially partial first line.
     line = data.rstrip().rpartition(b"\n")[2].decode("utf-8", errors="replace")
     kind, _, detail = line.partition(": ")
+    # T17 reports a dependency import failure via SystemExit, without a traceback.
+    if kind == "t17_nmr_ensemble" and detail == "biotite not importable — install it (`pip install biotite`).":
+        return "Biotite dependency import failed"
     if kind == "first-use example refused":
         for refusal in ReplayRefusal:
             if detail == refusal:
@@ -291,6 +294,9 @@ def canary(output: Path) -> dict:
     output.mkdir(parents=True, exist_ok=False)
     unavailable = output / "native-tools-not-installed"
     environment = dict(os.environ)
+    # Interpreter shutdown traces can displace the refusal from the bounded stderr tail.
+    for setting in ("PYTHONVERBOSE", "PYTHONMALLOCSTATS"):
+        environment.pop(setting, None)
     environment.update(UV_OFFLINE="1", PATH=str(unavailable), PYTHONNOUSERSITE="1",
                        PYTHONDONTWRITEBYTECODE="1")
     native_keys = ("PROTSTRUCT_PHENIX_BIN", "PROTSTRUCT_CCP4_SETUP", "PROTSTRUCT_TMALIGN",
@@ -322,10 +328,10 @@ def canary(output: Path) -> dict:
                 cause = _failure_cause(stderr) if result.returncode else None
             receipt["commands"].append({"name": name, "argv": argv, "returncode": result.returncode,
                                          "stdout": stdout_path.name, "stderr": stderr_path.name})
-            write_json(receipt_path, receipt)
             if result.returncode:
                 raise ValueError(f"canary {name} failed (returncode={result.returncode}, "
                                  f"cause={cause}). Local stderr: {stderr_path.name}")
+            write_json(receipt_path, receipt)
         retained = json.loads((output / "retained-assessment.json").read_text())
         case = retained["case_study_1sar"]
         if (retained["generated_at"] != "2026-10-18"
@@ -392,7 +398,14 @@ def canary(output: Path) -> dict:
                        canonical_carrier_check={"status": "passed", "scope": ".", "violations": []})
     except (OSError, ValueError, KeyError, TypeError) as exc:
         receipt.update(status="failed", reason=str(exc))
-        write_json(receipt_path, receipt)
+        try:
+            write_json(receipt_path, receipt)
+        except OSError as write_error:
+            # A failed child already has a sanitized summary. Keep it if saving the receipt also fails.
+            if not receipt["commands"] or not receipt["commands"][-1]["returncode"]:
+                raise
+            code = errno.errorcode.get(write_error.errno, "OSError")
+            raise ValueError(f"{exc}. Could not save {receipt_path.name} ({code}).") from None
         raise
     write_json(receipt_path, receipt)
     return receipt

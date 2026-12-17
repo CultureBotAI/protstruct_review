@@ -126,8 +126,8 @@ For a first-use CLI failure, open `gate/primary-test_assess_pair/output.log` in 
 remainder artifact. The exception gives the failed command, its return code and a recognized
 replay refusal, system error or exception category. Unknown messages stay private. The line
 marked `Expected refusal in regression test` exercises this reporting path on successful runs.
-For a local reproduction, the full stderr and `canary-receipt.json` remain under
-`.temp/first-use-canary-*/outputs/`.
+Local test runs save stderr and `canary-receipt.json` under `.temp/first-use-canary-*/outputs/`.
+If the child fails and the receipt cannot be saved, the exception reports both failures.
 
 The standalone `scripts/validate.sh` default and `--quiet` modes remain complete. Its explicit
 `--ci-stage3-delegate` mode is partial, restricted to the identified CI remainder job, and requires

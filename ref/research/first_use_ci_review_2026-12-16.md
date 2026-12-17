@@ -30,3 +30,22 @@ for the expected refusal with step `contract4`, code `2` and cause `EEXIST`.
 The ordinary success test runs all three children in the locked Python 3.12
 environment. These checks establish how failures are reported. They cannot
 recover the original runner's stderr.
+
+## Follow-up review of the published revision
+
+The independent review found three more cases. The focused tests reproduced
+each one before the fix.
+
+- **#2041.** A Biotite structure import failure produces a fixed T17 exit
+  message. The classifier now recognizes that message and reports a dependency
+  import failure. The test forces the import to fail and checks that adding
+  private text makes the message ineligible.
+- **#2042.** Python's verbose and memory allocator diagnostics can push the
+  refusal out of the bounded stderr sample. The canary removes
+  `PYTHONVERBOSE` and `PYTHONMALLOCSTATS` from the child environment.
+  The controlled refusal runs with each setting enabled in the parent.
+- **#2043.** A receipt write could mask the child failure on a full disk.
+  The canary now constructs the failure summary before trying to save it.
+  An injected `ENOSPC` test checks that the summary retains the child error
+  and names the receipt write failure. A separate test checks that a write
+  error after a successful child still stops the canary.

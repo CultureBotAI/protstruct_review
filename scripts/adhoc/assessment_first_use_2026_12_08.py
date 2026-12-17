@@ -298,7 +298,7 @@ def canary(output: Path) -> dict:
     for setting in ("PYTHONVERBOSE", "PYTHONMALLOCSTATS"):
         environment.pop(setting, None)
     environment.update(UV_OFFLINE="1", PATH=str(unavailable), PYTHONNOUSERSITE="1",
-                       PYTHONDONTWRITEBYTECODE="1")
+                       PYTHONDONTWRITEBYTECODE="1", PYTHONIOENCODING="utf-8")
     native_keys = ("PROTSTRUCT_PHENIX_BIN", "PROTSTRUCT_CCP4_SETUP", "PROTSTRUCT_TMALIGN",
                    "PROTSTRUCT_DSSP", "PROTSTRUCT_GEMMI", "PROTSTRUCT_PROBE",
                    "PROTSTRUCT_REDUCE", "PROTSTRUCT_REDUCE_HET_DICT")

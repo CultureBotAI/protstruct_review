@@ -49,3 +49,8 @@ each one before the fix.
   An injected `ENOSPC` test checks that the summary retains the child error
   and names the receipt write failure. A separate test checks that a write
   error after a successful child still stops the canary.
+
+A second review found that an ASCII override in the parent escaped the
+em dash in the T17 message (#2044). The real refusal test reproduced the
+encoding mismatch using a marker with the same punctuation. The child now
+writes UTF-8, matching the classifier. The parent keeps its original setting.

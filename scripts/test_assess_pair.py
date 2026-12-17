@@ -262,7 +262,7 @@ class FirstUseContractTests(unittest.TestCase):
             self.assertEqual(caught.exception.errno, errno.ENOSPC)
             run.assert_called_once()
 
-    def _exercise_refusal(self, run) -> str:
+    def _exercise_refusal(self, run, marker: str = "private-canary-path") -> str:
         # Exercise --verify without repeating the two unrelated replays.
         def refuse_existing_output(argv, **kwargs):
             if "--verify" not in argv:
@@ -271,7 +271,7 @@ class FirstUseContractTests(unittest.TestCase):
             return run(argv, **kwargs)
 
         with tempfile.TemporaryDirectory() as tmp:
-            output = Path(tmp) / "private-canary-path"
+            output = Path(tmp) / marker
             with patch.object(example.subprocess, "run", side_effect=refuse_existing_output):
                 with self.assertRaises(ValueError) as caught:
                     example.canary(output)
@@ -282,7 +282,7 @@ class FirstUseContractTests(unittest.TestCase):
             with (output / "contract4.stderr.txt").open("rb") as stderr:
                 size = stderr.seek(0, os.SEEK_END)
                 stderr.seek(max(0, size - 4096))
-                has_marker = b"private-canary-path" in stderr.read(4096)
+                has_marker = marker.encode("utf-8") in stderr.read(4096)
             self.assertTrue(has_marker, "missing expected marker in local stderr")
             message = str(caught.exception)
             expected = "canary contract4 failed (returncode=2, cause=EEXIST). Local stderr: contract4.stderr.txt"
@@ -299,6 +299,13 @@ class FirstUseContractTests(unittest.TestCase):
             with self.subTest(setting=setting), patch.dict(os.environ, {setting: "1"}):
                 self._exercise_refusal(subprocess.run)
                 self.assertEqual(os.environ[setting], "1")
+
+    def test_refusal_uses_utf8_under_ascii_parent(self) -> None:
+        # Exercise the same punctuation as the T17 diagnostic through a real child stderr stream.
+        marker = "private-canary-path—utf8"
+        with patch.dict(os.environ, {"PYTHONIOENCODING": "ascii"}):
+            self._exercise_refusal(subprocess.run, marker=marker)
+            self.assertEqual(os.environ["PYTHONIOENCODING"], "ascii")
 
     def test_unexpected_stderr_stays_out_of_assertion_failures(self) -> None:
         marker = "synthetic-private-detail"

@@ -268,6 +268,11 @@ class GateFunctionIntegrationTests(unittest.TestCase):
             self.assertTrue(process["complete"])
             self.assertEqual(process["returncode"], 0)
 
+        # Both slots must launch before the first completion. Counting launchers
+        # or reading the configured limit alone also passes with a serial pool.
+        events = [line for line in result.stdout.splitlines()
+                  if line.startswith(("Starting test_phenix_", "Finished test_phenix_"))]
+        self.assertEqual(events[:2], ["Starting " + name for name in scheduling.OVERLAP_MODULES[:2]])
         self.assertEqual(result.stdout.count("Starting test_phenix_"), len(scheduling.OVERLAP_MODULES))
         self.assertEqual(result.stdout.count("Finished test_phenix_"), len(scheduling.OVERLAP_MODULES))
 
@@ -293,6 +298,23 @@ class GateFunctionIntegrationTests(unittest.TestCase):
         report = scheduling._read_success(root / ("primary-" + scheduling.MODULE))
         self.assertFalse(report["full_coverage"])
         self.assertEqual(report["identity"]["coverage_mode"], "delegated")
+
+        # Let the second slot fail while the first is still discovering its fixture.
+        bundle = scripts / (scheduling.MODULE + ".py")
+        bundle.write_text("import time\ntime.sleep(10)\n" + bundle.read_text())
+        early = scheduling.OVERLAP_MODULES[1]
+        (scripts / (early + ".py")).write_text("raise SystemExit(17)\n")
+        result = self.invoke("CI_STAGE3_DELEGATE=1\n" + loop, environment=environment)
+        self.assertNotEqual(result.returncode, 0)
+        root = self.timing_root()
+        self.assertFalse((root / ("primary-" + broken)).exists(), "queued work ran after a failure")
+        interrupted = json.loads((root / "overlap" / scheduling.MODULE / "process.json").read_text())
+        self.assertTrue(interrupted["cleanup"]["leader_reaped"])
+        timing = json.loads((root / "overlap/timing.json").read_text())
+        self.assertFalse(timing["success"])
+        self.assertEqual(timing["failed"], [early])
+        self.assertEqual(timing["interrupted"], [scheduling.MODULE])
+        self.assertEqual(timing["unstarted"], list(scheduling.OVERLAP_MODULES[2:]))
 
     def test_overlap_rejects_omissions_and_duplicates_before_launch(self):
         paths = [str(ROOT / "scripts" / (name + ".py")) for name in scheduling.OVERLAP_MODULES]

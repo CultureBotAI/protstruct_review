@@ -784,7 +784,7 @@ def _stop_inherited(process, binding):
         raise
 
 
-def _run_commands(jobs, workers, *, environment=None, progress=False):
+def _run_commands(jobs, workers, *, environment=None, progress=False, stop_on_failure=False):
     """Only these newly launched process groups are stopped on interruption."""
     if workers not in (1, 2):
         raise ValueError("workers must be one or two")
@@ -807,7 +807,7 @@ def _run_commands(jobs, workers, *, environment=None, progress=False):
         if pending_signal is not None:
             raise InterruptedError("received " + signal.Signals(pending_signal).name)
 
-    def finish(entry):
+    def finish(entry, *, interrupted=False):
         process, handle, started, directory, command, identity, custody = entry
         cleanup_error = None
         try:
@@ -842,6 +842,8 @@ def _run_commands(jobs, workers, *, environment=None, progress=False):
                   "wall_seconds": time.monotonic() - started,
                   "cancellation_signal": pending_signal, "cleanup": cleanup,
                   "cleanup_scope": cleanup_scope, "custody": custody, **log_evidence}
+        if interrupted:
+            record["stopped_after_failure"] = True
         _write_new(directory / "process.json", record)
         records.append(record)
         if progress:
@@ -852,6 +854,7 @@ def _run_commands(jobs, workers, *, environment=None, progress=False):
         if log_evidence["output_log_error"] is not None:
             raise ValueError("could not retain output-log integrity: " + log_evidence["output_log_error"])
 
+    abort_remaining = False
     try:
         # Handlers only record intent: Popen must return and enter active before
         # cancellation raises. They remain installed throughout group cleanup.
@@ -860,6 +863,14 @@ def _run_commands(jobs, workers, *, environment=None, progress=False):
             signal.signal(sig, request_termination)
         while pending or active:
             check_termination()
+            # Inspect all finished workers before filling a newly available slot.
+            completed = [entry for entry in active if entry[0].poll() is not None]
+            for entry in completed:
+                active.remove(entry)
+                finish(entry)
+            if stop_on_failure and any(entry[0].returncode != 0 for entry in completed):
+                abort_remaining = True
+                break
             while pending and len(active) < workers:
                 check_termination()
                 directory, command, identity = pending.pop(0)
@@ -901,10 +912,6 @@ def _run_commands(jobs, workers, *, environment=None, progress=False):
                     "complete": False, "cleanup_scope": cleanup_scope, "custody": custody,
                 })
                 check_termination()
-            completed = [entry for entry in active if entry[0].poll() is not None]
-            for entry in completed:
-                active.remove(entry)
-                finish(entry)
             if active:
                 time.sleep(0.05)
         check_termination()
@@ -913,7 +920,7 @@ def _run_commands(jobs, workers, *, environment=None, progress=False):
         try:
             for entry in active:
                 try:
-                    finish(entry)
+                    finish(entry, interrupted=abort_remaining)
                 except BaseException as error:
                     cleanup_error = error
         finally:
@@ -1247,10 +1254,15 @@ def _overlap(output, suites, metadata, *, delegate=False):
         command = [sys.executable, str(Path(__file__).resolve()), mode, *args]
         jobs.append((directory, command, identity))
 
-    records = _run_commands(jobs, 2, progress=True)
+    workers = 2
+    records = _run_commands(jobs, workers, progress=True, stop_on_failure=True)
     failures = []
+    interrupted = []
     for record in records:
         name = record["identity"]["suite"]
+        if record.get("stopped_after_failure"):
+            interrupted.append(name)
+            continue
         if not record["complete"] or record["returncode"] != 0:
             failures.append(name)
             print(f"Failed {name}. See {output / name / 'output.log'} and primary-{name}/", file=sys.stderr)
@@ -1260,12 +1272,17 @@ def _overlap(output, suites, metadata, *, delegate=False):
         _expect_output(report, target)
         if report["metadata"] != metadata:
             raise ValueError("parallel suite metadata differs: " + name)
-    if sorted(row["identity"]["suite"] for row in records) != sorted(OVERLAP_MODULES):
+    launched = [row["identity"]["suite"] for row in records]
+    if sorted(launched) != sorted(OVERLAP_MODULES[:len(records)]):
         raise ValueError("parallel execution lost or duplicated a suite")
+    unstarted = list(OVERLAP_MODULES[len(records):])
+    if (interrupted or unstarted) and not failures:
+        raise ValueError("incomplete parallel execution without a failed suite")
     _check_source_pins(metadata)
     if _source_digest(Path(__file__).resolve()) != metadata["helper_sha256"]:
         raise ValueError("helper changed during parallel execution")
-    timing = {"success": not failures, "failed": failures, "workers": 2,
+    timing = {"success": not failures, "failed": failures, "workers": workers,
+              "interrupted": interrupted, "unstarted": unstarted,
               "wall_seconds": time.monotonic() - started,
               "suite_seconds": {row["identity"]["suite"]: row["wall_seconds"] for row in records}}
     _write_new(output / "timing.json", timing)

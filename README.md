@@ -131,8 +131,9 @@ To compare with serial suite scheduling, prefix the validation command with
 `PROTSTRUCT_SUITE_WORKERS=1`. Both schedules require the same tests.
 
 The timing directory contains `overlap/timing.json` with elapsed time for the group and each
-launcher. The suite times overlap, so adding them overstates elapsed time. For a failed
-launcher, inspect `overlap/<suite>/output.log` and the corresponding `primary-<suite>/` directory.
+launcher. The suite times overlap, so adding them overstates elapsed time. If a launcher fails,
+the scheduler stops its peers and records interrupted and unstarted suites separately.
+Inspect `overlap/<suite>/output.log` and the corresponding `primary-<suite>/` directory.
 
 For a first-use CLI failure, open `gate/primary-test_assess_pair/output.log` in the platform's
 remainder artifact. The exception gives the failed command, its return code and a recognized

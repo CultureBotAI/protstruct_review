@@ -67,6 +67,24 @@ class TestCIScheduling(unittest.TestCase):
         )
         return report, output
 
+    def test_hosted_balance_preserves_discovery_order_and_local_class_ownership(self):
+        module, groups = scheduling.MODULE, scheduling.GROUPS
+        moves = scheduling.HOSTED_METHOD_GROUPS
+        ids = [f"{module}.{name}.test_new" for names in groups.values() for name in names]
+        ids = sorted([*ids, *moves])
+        local = scheduling._partitions(ids, module, groups)
+        hosted = scheduling._partitions(ids, module, groups, method_groups=moves)
+        self.assertEqual(len(moves), 2)
+        self.assertTrue(set(moves) <= set(local["B"]))
+        self.assertEqual(hosted["A"], sorted([*local["A"], *moves]))
+        self.assertEqual(hosted["B"], [item for item in local["B"] if item not in moves])
+        self.assertCountEqual([item for group in hosted.values() for item in group], ids)
+        self.assertNotEqual(scheduling._partition_digest(groups, None, {}),
+                            scheduling._partition_digest(groups, None, moves))
+        for wrong in ({"absent": "A"}, {ids[0]: "missing"}, {item: "A" for item in local["B"]}):
+            with self.assertRaises(ValueError):
+                scheduling._partitions(ids, module, groups, method_groups=wrong)
+
     def test_four_group_selection_and_delegation_keep_partial_coverage(self):
         groups = scheduling.GROUPS
         classes = [name for names in groups.values() for name in names]
@@ -333,6 +351,9 @@ class TestCIScheduling(unittest.TestCase):
                 methods = ("test_one", "test_two", "test_three") if name == scheduling.HELPER_CLASS else ("test_owned",)
                 for method in methods:
                     stage3_source += f"    def {method}(self): pass\n"
+        for identifier in scheduling.HOSTED_METHOD_GROUPS:
+            _, name, method = identifier.split(".")
+            stage3_source += f"{name}.{method} = lambda self: None\n"
         # A newly discovered method must join its real class's group.
         stage3_source += (
             f"{scheduling.GROUPS['A'][0]}.test_newly_discovered = lambda self: None\n"

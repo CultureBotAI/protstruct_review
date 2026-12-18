@@ -37,6 +37,12 @@ GROUPS = {
           "TestReadonlyCheckerInventoryAndSymlinkImmutability"],
     "D": ["TestStage3SourceCacheAndDependencyPins"],
 }
+# Hosted A has room to repeat one cold class setup. The local two-worker
+# schedule keeps this class intact. Unlisted methods stay with their class.
+HOSTED_METHOD_GROUPS = {
+    f"{MODULE}.TestStage3SourceContractAssemblies.test_aggregate_structural_source_bindings": "A",
+    f"{MODULE}.TestStage3SourceContractAssemblies.test_aggregate_retained_copy_type_and_headline_bindings": "A",
+}
 STAGE4_MODULES = {"plots": "test_phenix_stage4_plots", "bundle": "test_phenix_stage4_bundle"}
 # Start the portability check early alongside the local bundle (discovery only on CI).
 # Give the long render suites the next slots, then fill whichever slot becomes free.
@@ -396,7 +402,11 @@ def _validate_ids(ids, module):
         raise ValueError("duplicate test IDs")
 
 
-def _partitions(ids, module, groups):
+def _partition_digest(groups, canary_class, method_groups):
+    return _digest({"groups": groups, "canary_class": canary_class, "method_groups": method_groups})
+
+
+def _partitions(ids, module, groups, *, method_groups=None):
     _validate_ids(ids, module)
     classes = [name for names in groups.values() for name in names]
     if not groups or any(not names for names in groups.values()):
@@ -405,8 +415,17 @@ def _partitions(ids, module, groups):
         raise ValueError("duplicate class assignment")
     if set(classes) != {item.split(".")[1] for item in ids}:
         raise ValueError("class assignments omit discovered classes or contain unknown classes")
-    return {label: [item for item in ids if item.split(".")[1] in names]
-            for label, names in groups.items()}
+    overrides = method_groups or {}
+    if set(overrides) - set(ids) or set(overrides.values()) - set(groups):
+        raise ValueError("method assignment references an unknown test or group")
+    owners = {name: label for label, names in groups.items() for name in names}
+    assignments = {label: [] for label in groups}
+    for item in ids:
+        label = overrides.get(item, owners[item.split(".")[1]])
+        assignments[label].append(item)
+    if not all(assignments.values()):
+        raise ValueError("method assignment left an empty group")
+    return assignments
 
 
 class _RecordingResult(unittest.TextTestResult):
@@ -1029,10 +1048,11 @@ def _schedule(source, module, groups, output, metadata, *, workers=2,
     started = time.monotonic()
     mode = ("helper-canary" if canary_class is not None else
             "group" if selected_group is not None else "delegated" if delegate else "full")
+    overrides = HOSTED_METHOD_GROUPS if module == MODULE and mode in {"group", "delegated"} else {}
     identity = {
         "run_id": str(uuid.uuid4()), "source": str(source.resolve()), "module": module,
         "source_sha256": _source_digest(source),
-        "partition_sha256": _digest({"groups": groups, "canary_class": canary_class}),
+        "partition_sha256": _partition_digest(groups, canary_class, overrides),
         "coverage_mode": mode, "checkout_sha": metadata["checkout_sha"],
         "method_skip_policy": "allow" if allow_method_skips else "reject",
         "reported_pr_head_sha": metadata["reported_pr_head_sha"],
@@ -1050,7 +1070,7 @@ def _schedule(source, module, groups, output, metadata, *, workers=2,
         _run_commands([_job(output / "discovery", discovery)], 1)
         ids = _collect(output / "discovery", discovery,
                        custody_proof=custody_proof)["discovered_ids"]
-        assignments = _partitions(ids, module, groups)
+        assignments = _partitions(ids, module, groups, method_groups=overrides)
         if canary_class is not None:
             selected = [item for item in ids if item.split(".")[1] == canary_class]
             if len(selected) != 3:
@@ -1308,7 +1328,7 @@ def _verify_stage3(directory, current, *, group=None, delegated=False,
     mode = "delegated" if delegated else "group"
     if (identity.get("coverage_mode") != mode or identity.get("selected_group") != group
             or identity.get("method_skip_policy") != "reject"
-            or identity.get("partition_sha256") != _digest({"groups": GROUPS, "canary_class": None})
+            or identity.get("partition_sha256") != _partition_digest(GROUPS, None, HOSTED_METHOD_GROUPS)
             or report.get("full_coverage") is not False):
         raise ValueError("Stage 3 artifact is not the expected honest partial execution")
     original = Path(report["producer_output"])
@@ -1317,7 +1337,7 @@ def _verify_stage3(directory, current, *, group=None, delegated=False,
     ids = _collect(directory / "discovery", discovery, producer_metadata=metadata,
                    producer_directory=original / "discovery",
                    custody_proof=custody_proof)["discovered_ids"]
-    assignments = _partitions(ids, MODULE, GROUPS)
+    assignments = _partitions(ids, MODULE, GROUPS, method_groups=HOSTED_METHOD_GROUPS)
     expected = [] if delegated else assignments[group]
     if report.get("discovered_ids") != ids or report.get("assigned_ids") != expected:
         raise ValueError("Stage 3 summary inventory differs from child evidence")
@@ -1546,7 +1566,7 @@ def _aggregate(artifacts_root, output, metadata, platform_label):
         if not discovery["success"]:
             raise ValueError("aggregate fresh Stage 3 discovery failed")
         ids = discovery["discovered_ids"]
-        assignments = _partitions(ids, MODULE, GROUPS)
+        assignments = _partitions(ids, MODULE, GROUPS, method_groups=HOSTED_METHOD_GROUPS)
         seen = []
         invocation_ids = set()
         for group in GROUPS:

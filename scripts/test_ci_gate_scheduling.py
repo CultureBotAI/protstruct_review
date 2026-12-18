@@ -225,6 +225,9 @@ class GateFunctionIntegrationTests(unittest.TestCase):
         for names in scheduling.GROUPS.values():
             for name in names:
                 source += f"class {name}(unittest.TestCase):\n    def test_owned(self): pass\n"
+        for identifier in scheduling.HOSTED_METHOD_GROUPS:
+            _, name, method = identifier.split(".")
+            source += f"{name}.{method} = lambda self: None\n"
         (scripts / (scheduling.MODULE + ".py")).write_text(source)
         (scripts / "matplotlib.py").write_text("# owned optional dependency\n")
         for suite, module in scheduling.STAGE4_MODULES.items():

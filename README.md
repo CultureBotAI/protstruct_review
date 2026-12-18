@@ -124,7 +124,9 @@ performance claim.
 
 The full local gate and the CI remainder run seven long suites in two slots on the same
 machine. Each suite keeps its own process, log and primary receipt. The local Stage 3 bundle
-can also use two class workers inside its slot. CI still delegates those classes to jobs A–D.
+can also use two class workers inside its slot. Hosted CI delegates Stage 3 to jobs A–D.
+Job A takes two source-contract binding tests from B and builds its own fixture. Other methods
+stay with their class. The aggregate checks the assignments against fresh discovery.
 To compare with serial suite scheduling, prefix the validation command with
 `PROTSTRUCT_SUITE_WORKERS=1`. Both schedules require the same tests.
 

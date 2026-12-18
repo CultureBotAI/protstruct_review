@@ -20,6 +20,17 @@ at `c51f306` identified three cases. The regression tests reproduced each on tha
   difference was attributed to identical missing or null results. Those cases now receive
   the generic NMR refusal.
 
+The next review reproduced three further cases on `0dd47ff` in the same PR.
+
+- [2050](https://github.com/CultureBotAI/protstruct_review/issues/2050) — The decoder accepted
+  bare nonstandard constants in the timestamp. It now rejects them before excluding that field.
+- [2051](https://github.com/CultureBotAI/protstruct_review/issues/2051) — Deeply nested arrays
+  exhausted the call stack during a copy. The verifier now omits the timestamp with a shallow
+  copy and compares nested values iteratively.
+- [2052](https://github.com/CultureBotAI/protstruct_review/issues/2052) — Unequal scalars of
+  the same JSON type in place of a vector now receive the generic refusal. The vector diagnostic
+  distinguishes changes in type or length from changes in entries.
+
 The focused tests in [test_assess_pair.py](../../scripts/test_assess_pair.py) use synthetic
 differences and temporary copies. The adjacent floating-point value test proves that the
 verifier still rejects a one-step difference. It cannot explain the historical failure.

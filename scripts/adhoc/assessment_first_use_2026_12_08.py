@@ -204,14 +204,19 @@ def create() -> None:
 
 
 def without_timestamp(value: dict) -> dict:
-    result = copy.deepcopy(value)
-    result.pop("generated_at", None)
-    return result
+    # The comparators only read nested data.
+    return {key: item for key, item in value.items() if key != "generated_at"}
+
+
+def _reject_json_constant(_token: str) -> None:
+    # The standard decoder otherwise accepts bare NaN and infinities.
+    raise ValueError(ReplayRefusal.NMR_STRUCTURE)
 
 
 def _read_nmr_observation() -> dict:
     try:
-        saved = json.loads((EXAMPLE / "nmr-precision.json").read_text(encoding="utf-8"))
+        text = (EXAMPLE / "nmr-precision.json").read_text(encoding="utf-8")
+        saved = json.loads(text, parse_constant=_reject_json_constant)
     except (ValueError, RecursionError):
         # Decoder messages can include input bytes. Keep OS errors separately classifiable.
         raise ValueError(ReplayRefusal.NMR_STRUCTURE) from None
@@ -220,13 +225,29 @@ def _read_nmr_observation() -> dict:
     return saved
 
 
+def _same_json_type(left: object, right: object) -> bool:
+    """JSON numbers include integers and floats. Booleans form a separate type."""
+    return type(left) is type(right) or (type(left) in (int, float) and type(right) in (int, float))
+
+
 def _same_nmr_value(left: object, right: object) -> bool:
-    """Preserve exact numeric equality while distinguishing JSON booleans from 0 and 1."""
-    if isinstance(left, dict) and isinstance(right, dict):
-        return left.keys() == right.keys() and all(_same_nmr_value(v, right[k]) for k, v in left.items())
-    if isinstance(left, list) and isinstance(right, list):
-        return len(left) == len(right) and all(_same_nmr_value(a, b) for a, b in zip(left, right))
-    return isinstance(left, bool) == isinstance(right, bool) and left == right
+    """Compare numbers exactly and handle nested inputs without consuming the call stack."""
+    pending = [(left, right)]
+    while pending:
+        a, b = pending.pop()
+        if not _same_json_type(a, b):
+            return False
+        if isinstance(a, dict) and isinstance(b, dict):
+            if a.keys() != b.keys():
+                return False
+            pending.extend((value, b[key]) for key, value in a.items())
+        elif isinstance(a, list) and isinstance(b, list):
+            if len(a) != len(b):
+                return False
+            pending.extend(zip(a, b))
+        elif a != b:
+            return False
+    return True
 
 
 def _check_nmr_replay(observation: dict, saved: dict) -> None:
@@ -260,9 +281,12 @@ def _check_nmr_replay(observation: dict, saved: dict) -> None:
         raise ValueError(ReplayRefusal.NMR_SUMMARY)
     values, reference = result.get("rmsf_values"), retained.get("rmsf_values")
     if not _same_nmr_value(values, reference):
-        if not isinstance(values, list) or not isinstance(reference, list) or len(values) != len(reference):
+        if not _same_json_type(values, reference):
             raise ValueError(ReplayRefusal.NMR_VECTOR)
-        raise ValueError(ReplayRefusal.NMR_VALUES)
+        if isinstance(values, list) and isinstance(reference, list):
+            if len(values) != len(reference):
+                raise ValueError(ReplayRefusal.NMR_VECTOR)
+            raise ValueError(ReplayRefusal.NMR_VALUES)
     # A future field outside the known groups must still fail without revealing its name.
     raise ValueError(ReplayRefusal.NMR)
 

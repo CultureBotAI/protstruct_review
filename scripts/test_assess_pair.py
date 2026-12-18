@@ -262,7 +262,7 @@ class FirstUseContractTests(unittest.TestCase):
             argv = ["first-use", "--verify", "--output-dir", str(output)]
             with patch.object(example, "nmr_observation", return_value=actual), patch.object(
                 sys, "argv", argv,
-            ), contextlib.redirect_stderr(stderr):
+            ), contextlib.redirect_stderr(stderr), contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(example.main(), 2)
             self.assertFalse((output / "nmr-precision.json").exists())
         self.assertTrue(stderr.getvalue() == f"first-use example refused: {expected}\n", "unexpected CLI diagnostic")
@@ -273,10 +273,38 @@ class FirstUseContractTests(unittest.TestCase):
         actual = example._read_nmr_observation()
         with tempfile.TemporaryDirectory() as tmp:
             fixture = shutil.copytree(example.EXAMPLE, Path(tmp) / "example")
-            for index, invalid in enumerate((b"{", b"\xff")):
+            constants = [json.dumps(dict(actual, generated_at=value)).encode()
+                         for value in (math.nan, math.inf, -math.inf)]
+            for index, invalid in enumerate((b"{", b"\xff", *constants)):
                 with self.subTest(case=index), patch.object(example, "EXAMPLE", fixture):
                     (fixture / "nmr-precision.json").write_bytes(invalid)
                     self._verify_nmr_refusal(actual, "NMR replay differs in observation structure")
+
+    def test_deep_nmr_data_still_reports_the_differing_category(self) -> None:
+        actual = example._read_nmr_observation()
+        deep, other = 0, 1
+        for _ in range(600):
+            deep, other = [deep], [other]
+        with tempfile.TemporaryDirectory() as tmp:
+            fixture = shutil.copytree(example.EXAMPLE, Path(tmp) / "example")
+            (fixture / "nmr-precision.json").write_text(json.dumps(dict(actual, result=deep)), encoding="utf-8")
+            with patch.object(example, "EXAMPLE", fixture):
+                self._verify_nmr_refusal(actual, "NMR replay differs in result structure")
+        with self.assertRaises(ValueError) as caught:
+            example._check_nmr_replay(dict(actual, private=deep), dict(actual, private=other))
+        self.assertTrue(str(caught.exception) == example.ReplayRefusal.NMR, "lost deep unknown-field difference")
+
+    def test_nonvector_nmr_changes_do_not_imply_a_length_change(self) -> None:
+        for left, right, expected in (
+            ("ab", "cd", example.ReplayRefusal.NMR),
+            (0, 1.5, example.ReplayRefusal.NMR),
+            (0, False, example.ReplayRefusal.NMR_VECTOR),
+            ({}, [], example.ReplayRefusal.NMR_VECTOR),
+        ):
+            with self.subTest(category=expected):
+                with self.assertRaises(ValueError) as caught:
+                    example._check_nmr_replay({"result": {"rmsf_values": left}}, {"result": {"rmsf_values": right}})
+                self.assertTrue(str(caught.exception) == expected, "incorrect nonvector mismatch category")
 
     def test_nmr_replay_rejects_one_step_in_a_raw_value_through_cli(self) -> None:
         actual = example._read_nmr_observation()

@@ -38,6 +38,13 @@ GROUPS = {
     "D": ["TestStage3SourceCacheAndDependencyPins"],
 }
 STAGE4_MODULES = {"plots": "test_phenix_stage4_plots", "bundle": "test_phenix_stage4_bundle"}
+# Start the portability check early alongside the local bundle (discovery only on CI).
+# Give the long render suites the next slots, then fill whichever slot becomes free.
+OVERLAP_MODULES = (
+    MODULE, "test_phenix_stage3_00_retained_portability",
+    STAGE4_MODULES["bundle"], STAGE4_MODULES["plots"],
+    "test_phenix_stage3_rsleep", "test_phenix_stage3_human_packets", "test_phenix_stage3_dedup",
+)
 STAGE4_RENDER_IDS = {
     "plots": [
         "test_phenix_stage4_plots.TestPhenixStage4PlotsSlice1.test_12_d5b1_d5b2_d5b3_d5b4_matplotlib_svg_renderers_and_artists",
@@ -758,7 +765,7 @@ def _stop_inherited(process, binding):
         raise
 
 
-def _run_commands(jobs, workers, *, environment=None):
+def _run_commands(jobs, workers, *, environment=None, progress=False):
     """Only these newly launched process groups are stopped on interruption."""
     if workers not in (1, 2):
         raise ValueError("workers must be one or two")
@@ -818,6 +825,9 @@ def _run_commands(jobs, workers, *, environment=None):
                   "cleanup_scope": cleanup_scope, "custody": custody, **log_evidence}
         _write_new(directory / "process.json", record)
         records.append(record)
+        if progress:
+            print(f"Finished {identity['suite']} in {record['wall_seconds']:.1f}s "
+                  f"(exit {record['returncode']})", flush=True)
         if cleanup_error is not None:
             raise cleanup_error
         if log_evidence["output_log_error"] is not None:
@@ -834,6 +844,8 @@ def _run_commands(jobs, workers, *, environment=None):
             while pending and len(active) < workers:
                 check_termination()
                 directory, command, identity = pending.pop(0)
+                if progress:
+                    print(f"Starting {identity['suite']}", flush=True)
                 if inherited is not None:
                     _check_custody_proof(inherited)
                     if ("custody_sha256" in identity
@@ -1182,6 +1194,64 @@ def _suite(output, name, command, metadata, attempt_role, *, environment=None):
     return report
 
 
+def _overlap(output, suites, metadata, *, delegate=False):
+    """Run the same primary launchers in two slots. Each keeps its original output path."""
+    if delegate:
+        _require_ci(metadata, "remainder")
+    expected = [str(ROOT / "scripts" / (name + ".py")) for name in OVERLAP_MODULES]
+    if sorted(suites) != sorted(expected) or len(set(expected)) != len(expected):
+        raise ValueError("parallel discovery must cover each designated suite exactly once")
+    output = _fresh_output(output)
+    started = time.monotonic()
+    jobs = []
+    stage4 = {module: key for key, module in STAGE4_MODULES.items()}
+    for name, path in zip(OVERLAP_MODULES, expected):
+        target = output.parent / ("primary-" + name)
+        if not Path(path).is_file() or target.exists() or target.is_symlink():
+            raise ValueError("missing suite or occupied receipt path: " + name)
+        args = ["--output-dir", str(target), "--checkout-sha", metadata["checkout_sha"]]
+        if metadata["reported_pr_head_sha"]:
+            args.extend(["--pr-head-sha", metadata["reported_pr_head_sha"]])
+        if name == MODULE:
+            mode = "stage3"
+            args.extend(["--delegate"] if delegate else ["--workers", "2"])
+        elif name in stage4:
+            mode = "stage4"
+            args.extend(["--suite", stage4[name]])
+        else:
+            mode = "suite"
+            args.extend(["--name", name, "--attempt-role", "primary", "--", sys.executable, path])
+        directory = output / name
+        directory.mkdir()
+        identity = {"run_id": str(uuid.uuid4()), "suite": name, "mode": mode}
+        command = [sys.executable, str(Path(__file__).resolve()), mode, *args]
+        jobs.append((directory, command, identity))
+
+    records = _run_commands(jobs, 2, progress=True)
+    failures = []
+    for record in records:
+        name = record["identity"]["suite"]
+        if not record["complete"] or record["returncode"] != 0:
+            failures.append(name)
+            print(f"Failed {name}. See {output / name / 'output.log'} and primary-{name}/", file=sys.stderr)
+            continue
+        target = output.parent / ("primary-" + name)
+        report = _read_success(target)
+        _expect_output(report, target)
+        if report["metadata"] != metadata:
+            raise ValueError("parallel suite metadata differs: " + name)
+    if sorted(row["identity"]["suite"] for row in records) != sorted(OVERLAP_MODULES):
+        raise ValueError("parallel execution lost or duplicated a suite")
+    _check_source_pins(metadata)
+    if _source_digest(Path(__file__).resolve()) != metadata["helper_sha256"]:
+        raise ValueError("helper changed during parallel execution")
+    timing = {"success": not failures, "failed": failures, "workers": 2,
+              "wall_seconds": time.monotonic() - started,
+              "suite_seconds": {row["identity"]["suite"]: row["wall_seconds"] for row in records}}
+    _write_new(output / "timing.json", timing)
+    return timing
+
+
 def _read_success(directory):
     if directory.is_symlink() or not directory.is_dir():
         raise ValueError("missing regular artifact directory: " + str(directory))
@@ -1515,7 +1585,7 @@ def main(argv=None):
     subparsers = parser.add_subparsers(dest="mode", required=True)
     child = subparsers.add_parser("_child", help=argparse.SUPPRESS)
     child.add_argument("request", type=Path)
-    for mode in ("stage3", "stage4", "suite", "ci-remainder", "ci-aggregate"):
+    for mode in ("stage3", "stage4", "suite", "overlap", "ci-remainder", "ci-aggregate"):
         subparser = subparsers.add_parser(mode)
         subparser.add_argument("--output-dir", required=True, type=Path)
         subparser.add_argument("--checkout-sha")
@@ -1533,6 +1603,9 @@ def main(argv=None):
             subparser.add_argument("--name", required=True)
             subparser.add_argument("--attempt-role", choices=("primary", "diagnostic"), default="primary")
             subparser.add_argument("command", nargs=argparse.REMAINDER)
+        elif mode == "overlap":
+            subparser.add_argument("--delegate", action="store_true")
+            subparser.add_argument("suites", nargs="+")
         elif mode == "ci-aggregate":
             subparser.add_argument("--artifacts-root", required=True, type=Path)
             subparser.add_argument("--platform-label", required=True, choices=("ubuntu-latest", "macos-latest"))
@@ -1540,6 +1613,10 @@ def main(argv=None):
     if args.mode == "_child":
         return _child(args.request)
     metadata = _metadata(args.checkout_sha, args.pr_head_sha)
+    if args.mode == "overlap":
+        timing = _overlap(args.output_dir, args.suites, metadata, delegate=args.delegate)
+        print(json.dumps(timing))
+        return 0 if timing["success"] else 1
     if args.mode == "stage3":
         if args.delegate:
             _require_ci(metadata, "remainder")

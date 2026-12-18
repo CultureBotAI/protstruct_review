@@ -122,6 +122,16 @@ a newer failed lane cannot fall back to an older success. Artifacts retain produ
 attempt identities, timings and failure diagnostics. This layout makes no measured hosted-CI
 performance claim.
 
+The full local gate and the CI remainder run seven long suites in two slots on the same
+machine. Each suite keeps its own process, log and primary receipt. The local Stage 3 bundle
+can also use two class workers inside its slot. CI still delegates those classes to jobs A–D.
+To compare with serial suite scheduling, prefix the validation command with
+`PROTSTRUCT_SUITE_WORKERS=1`. Both schedules require the same tests.
+
+The timing directory contains `overlap/timing.json` with elapsed time for the group and each
+launcher. The suite times overlap, so adding them overstates elapsed time. For a failed
+launcher, inspect `overlap/<suite>/output.log` and the corresponding `primary-<suite>/` directory.
+
 For a first-use CLI failure, open `gate/primary-test_assess_pair/output.log` in the platform's
 remainder artifact. The exception gives the failed command, its return code and a recognized
 replay refusal, system error or exception category. Unknown messages stay private. The line

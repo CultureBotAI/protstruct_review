@@ -11,6 +11,7 @@ import io
 import json
 import math
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -202,7 +203,7 @@ class FirstUseContractTests(unittest.TestCase):
                 exact_biotite_canary(Path("unused"), "1.7.1")
 
     def test_nmr_replay_only_releases_fixed_categories(self) -> None:
-        saved = json.loads((example.EXAMPLE / "nmr-precision.json").read_text())
+        saved = example._read_nmr_observation()
         private = "synthetic-private-detail"
         example._check_nmr_replay(dict(saved, generated_at=private), saved)
         reason = example.ReplayRefusal
@@ -234,10 +235,27 @@ class FirstUseContractTests(unittest.TestCase):
             example._check_nmr_replay({**saved, private: 1}, {**saved, private: 2})
         self.assertTrue(str(caught.exception) == reason.NMR, "unexpected fallback refusal")
 
-    def test_nmr_replay_rejects_one_step_in_a_raw_value_through_cli(self) -> None:
-        actual = json.loads((example.EXAMPLE / "nmr-precision.json").read_text())
-        values = actual["result"]["rmsf_values"]
-        values[-1] = math.nextafter(values[-1], math.inf)
+    def test_nmr_replay_keeps_boolean_and_numeric_values_distinct(self) -> None:
+        reason = example.ReplayRefusal
+        for key, number, invalid, category in (
+            ("n_models", 1, True, reason.NMR_COUNTS),
+            ("min_rmsf", 0.0, False, reason.NMR_SUMMARY),
+            ("rmsf_values", [1.0], [True], reason.NMR_VALUES),
+        ):
+            with self.subTest(key=key):
+                with self.assertRaises(ValueError) as caught:
+                    example._check_nmr_replay({"result": {key: number}}, {"result": {key: invalid}})
+                self.assertTrue(str(caught.exception) == category, "incorrect numeric mismatch category")
+        example._check_nmr_replay({"result": {"min_rmsf": 0.0}}, {"result": {"min_rmsf": 0}})
+
+    def test_equal_malformed_results_do_not_mask_unknown_nmr_differences(self) -> None:
+        for shared in ({}, {"result": None}):
+            with self.subTest(has_result="result" in shared):
+                with self.assertRaises(ValueError) as caught:
+                    example._check_nmr_replay(dict(shared, private=1), dict(shared, private=2))
+                self.assertTrue(str(caught.exception) == example.ReplayRefusal.NMR, "misclassified unknown field")
+
+    def _verify_nmr_refusal(self, actual: dict, expected: str) -> None:
         stderr = io.StringIO()
         with tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp) / "outputs"
@@ -247,10 +265,25 @@ class FirstUseContractTests(unittest.TestCase):
             ), contextlib.redirect_stderr(stderr):
                 self.assertEqual(example.main(), 2)
             self.assertFalse((output / "nmr-precision.json").exists())
-        expected = "NMR replay differs in rmsf_values entries"
         self.assertTrue(stderr.getvalue() == f"first-use example refused: {expected}\n", "unexpected CLI diagnostic")
         cause = example._failure_cause(io.BytesIO(stderr.getvalue().encode()))
-        self.assertTrue(cause == expected, "lost the raw RMSF mismatch category")
+        self.assertTrue(cause == expected, "lost NMR mismatch category")
+
+    def test_malformed_nmr_text_has_a_fixed_cli_refusal(self) -> None:
+        actual = example._read_nmr_observation()
+        with tempfile.TemporaryDirectory() as tmp:
+            fixture = shutil.copytree(example.EXAMPLE, Path(tmp) / "example")
+            for index, invalid in enumerate((b"{", b"\xff")):
+                with self.subTest(case=index), patch.object(example, "EXAMPLE", fixture):
+                    (fixture / "nmr-precision.json").write_bytes(invalid)
+                    self._verify_nmr_refusal(actual, "NMR replay differs in observation structure")
+
+    def test_nmr_replay_rejects_one_step_in_a_raw_value_through_cli(self) -> None:
+        actual = example._read_nmr_observation()
+        values = actual["result"]["rmsf_values"]
+        values[-1] = math.nextafter(values[-1], math.inf)
+        expected = "NMR replay differs in rmsf_values entries"
+        self._verify_nmr_refusal(actual, expected)
         print(f"Expected refusal in regression test: {expected}")
 
     def test_failure_cause_only_releases_known_messages_and_categories(self) -> None:
@@ -373,7 +406,7 @@ class FirstUseContractTests(unittest.TestCase):
         self.assertTrue("missing expected marker" in str(caught.exception), "wrong assertion failed")
 
     def test_documented_cli_canary_with_native_tools_unavailable(self) -> None:
-        observation = json.loads((example.EXAMPLE / "nmr-precision.json").read_text())
+        observation = example._read_nmr_observation()
         evidence_root = example.REPO_ROOT / ".temp"
         evidence_root.mkdir(exist_ok=True)
         # Retain command output on success and failure for normal CI/local review.
@@ -414,7 +447,7 @@ class FirstUseContractTests(unittest.TestCase):
         run = document["evaluation_runs"][0]
         measurement = run["measurements"][0]
         owner = run["nmr_ensemble_qualities"][0]
-        observation = json.loads((example.EXAMPLE / "nmr-precision.json").read_text())
+        observation = example._read_nmr_observation()
         self.assertEqual(measurement["scope_selector"], owner["id"])
         self.assertEqual(owner["subject_ref"], measurement["subject_ref"])
         self.assertEqual(owner["structure_ref"], "1d3z")

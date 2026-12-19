@@ -124,8 +124,17 @@ performance claim.
 
 For a first-use CLI failure, open `gate/primary-test_assess_pair/output.log` in the platform's
 remainder artifact. The exception gives the failed command, its return code and a recognized
-replay refusal, system error or exception category. Unknown messages stay private. The line
-marked `Expected refusal in regression test` exercises this reporting path on successful runs.
+replay refusal, system error or exception category. Unknown messages stay private. Lines
+marked `Expected refusal in regression test` exercise this reporting path on successful runs.
+
+NMR replay ignores only `generated_at` and compares all numbers exactly. For example, `1` and
+`1.0` compare equal, while `true` differs from both. Invalid UTF-8 or malformed JSON produces
+an observation structure refusal. For differences in parsed observations, the log reports
+the first recognized category in this order — observation structure, input
+identity, method identity, Biotite version, result structure, counts, rounded RMSF summaries
+or the type, length or entries of `rmsf_values`. A difference outside these categories still
+fails with a generic NMR refusal. The diagnostic omits values and unrecognized field names.
+
 Local test runs save stderr and `canary-receipt.json` under `.temp/first-use-canary-*/outputs/`.
 If the child fails and the receipt cannot be saved, the exception reports both failures.
 

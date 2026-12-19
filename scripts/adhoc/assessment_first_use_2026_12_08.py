@@ -47,6 +47,15 @@ class ReplayRefusal(StrEnum):
 
     PAIR = "own-input report does not reproduce from retained inputs/methods"
     NMR = "NMR measurement does not reproduce from the retained input/method"
+    NMR_STRUCTURE = "NMR replay differs in observation structure"
+    NMR_IDENTITY = "NMR replay differs in input identity"
+    NMR_METHOD = "NMR replay differs in method identity"
+    NMR_VERSION = "NMR replay differs in biotite_version"
+    NMR_RESULT = "NMR replay differs in result structure"
+    NMR_COUNTS = "NMR replay differs in result counts"
+    NMR_SUMMARY = "NMR replay differs in rounded RMSF summaries"
+    NMR_VECTOR = "NMR replay differs in rmsf_values type or length"
+    NMR_VALUES = "NMR replay differs in rmsf_values entries"
     INPUT = "retained 1D3Z fixture differs from its source identity"
     CHANGED_INPUT = "retained 1D3Z fixture changed during measurement"
     QDS = "contract-4 QDS differs from its retained canonical bytes"
@@ -195,9 +204,97 @@ def create() -> None:
 
 
 def without_timestamp(value: dict) -> dict:
-    result = copy.deepcopy(value)
+    # The comparators only read nested data.
+    result = copy.copy(value)
     result.pop("generated_at", None)
     return result
+
+
+def _reject_json_constant(_token: str) -> None:
+    # The standard decoder otherwise accepts bare NaN and infinities.
+    raise ValueError(ReplayRefusal.NMR_STRUCTURE)
+
+
+def _read_nmr_observation() -> dict:
+    try:
+        text = (EXAMPLE / "nmr-precision.json").read_text(encoding="utf-8")
+        saved = json.loads(text, parse_constant=_reject_json_constant)
+    except (ValueError, RecursionError):
+        # Decoder messages can include input bytes. Keep OS errors separately classifiable.
+        raise ValueError(ReplayRefusal.NMR_STRUCTURE) from None
+    if not isinstance(saved, dict):
+        raise ValueError(ReplayRefusal.NMR_STRUCTURE)
+    return saved
+
+
+def _same_json_type(left: object, right: object) -> bool:
+    """JSON numbers include integers and floats. Booleans form a separate type."""
+    return type(left) is type(right) or (type(left) in (int, float) and type(right) in (int, float))
+
+
+def _same_nmr_value(left: object, right: object) -> bool:
+    """Compare numbers exactly and handle nested inputs without consuming the call stack."""
+    pending = [(left, right)]
+    while pending:
+        a, b = pending.pop()
+        if not _same_json_type(a, b):
+            return False
+        if isinstance(a, dict) and isinstance(b, dict):
+            if a.keys() != b.keys():
+                return False
+            pending.extend((value, b[key]) for key, value in a.items())
+        elif isinstance(a, list) and isinstance(b, list):
+            if len(a) != len(b):
+                return False
+            pending.extend(zip(a, b))
+        elif a != b:
+            return False
+    return True
+
+
+def _check_nmr_replay(observation: dict, saved: dict) -> None:
+    """Keep exact equality authoritative. Report only the first known mismatch category."""
+    if not isinstance(observation, dict) or not isinstance(saved, dict):
+        raise ValueError(ReplayRefusal.NMR_STRUCTURE)
+    actual = without_timestamp(observation)
+    expected = without_timestamp(saved)
+    if _same_nmr_value(actual, expected):
+        return
+
+    if actual.keys() != expected.keys():
+        raise ValueError(ReplayRefusal.NMR_STRUCTURE)
+    for fields, reason in (
+        (("input_path", "input_sha256", "subject_ref"), ReplayRefusal.NMR_IDENTITY),
+        (("method", "method_sha256"), ReplayRefusal.NMR_METHOD),
+        (("biotite_version",), ReplayRefusal.NMR_VERSION),
+    ):
+        if any(not _same_nmr_value(actual.get(key), expected.get(key)) for key in fields):
+            raise ValueError(reason)
+
+    result, retained = actual.get("result"), expected.get("result")
+    if _same_nmr_value(result, retained):
+        raise ValueError(ReplayRefusal.NMR)
+    if not _same_json_type(result, retained):
+        raise ValueError(ReplayRefusal.NMR_RESULT)
+    if not isinstance(result, dict) or not isinstance(retained, dict):
+        raise ValueError(ReplayRefusal.NMR)
+    if result.keys() != retained.keys():
+        raise ValueError(ReplayRefusal.NMR_RESULT)
+    if any(not _same_nmr_value(result.get(key), retained.get(key)) for key in ("n_models", "n_ca", "n_core")):
+        raise ValueError(ReplayRefusal.NMR_COUNTS)
+    summaries = ("core_rmsf", "whole_chain_rmsf", "min_rmsf", "max_rmsf")
+    if any(not _same_nmr_value(result.get(key), retained.get(key)) for key in summaries):
+        raise ValueError(ReplayRefusal.NMR_SUMMARY)
+    values, reference = result.get("rmsf_values"), retained.get("rmsf_values")
+    if not _same_nmr_value(values, reference):
+        if not _same_json_type(values, reference):
+            raise ValueError(ReplayRefusal.NMR_VECTOR)
+        if isinstance(values, list) and isinstance(reference, list):
+            if len(values) != len(reference):
+                raise ValueError(ReplayRefusal.NMR_VECTOR)
+            raise ValueError(ReplayRefusal.NMR_VALUES)
+    # A future field outside the known groups must still fail without revealing its name.
+    raise ValueError(ReplayRefusal.NMR)
 
 
 def verify(output: Path) -> dict:
@@ -209,9 +306,8 @@ def verify(output: Path) -> dict:
         raise ValueError(ReplayRefusal.PAIR)
     write_json(output / "pair-assessment.json", pair)
     observation = nmr_observation()
-    saved_observation = json.loads((EXAMPLE / "nmr-precision.json").read_text())
-    if without_timestamp(observation) != without_timestamp(saved_observation):
-        raise ValueError(ReplayRefusal.NMR)
+    saved_observation = _read_nmr_observation()
+    _check_nmr_replay(observation, saved_observation)
     write_json(output / "nmr-precision.json", observation)
     source = EXAMPLE / f"{EVAL_ID}.yaml"
     document = yaml.safe_load(source.read_text(encoding="utf-8"))
@@ -366,7 +462,7 @@ def canary(output: Path) -> dict:
         replay_archive = output / "contract4" / f"{QDS_ID}.yaml.source"
         qds = yaml.safe_load(replay_archive.read_text())["quality_data_sheets"][0]
         scalar = qds["nmr_validation_summary"]["nmr_ensemble_precision_rmsd"]
-        observation = json.loads((EXAMPLE / "nmr-precision.json").read_text())
+        observation = _read_nmr_observation()
         if (qds["emitter_contract_version"] != "4" or qds["subject_ref"] != f"pdb:sha256:{NMR_SHA256}"
                 or scalar["pass_status"] != "informational" or not scalar["source_measurement_ref"]
                 or scalar["value_numeric"] != observation["result"]["core_rmsf"]

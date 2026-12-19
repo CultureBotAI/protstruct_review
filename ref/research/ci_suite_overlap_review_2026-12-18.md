@@ -46,3 +46,12 @@ AGY Gemini Neon reviewed `7af0ce2` at xhigh. The review raised five issues.
 - [2068](https://github.com/CultureBotAI/protstruct_review/issues/2068) identified gaps
   in the fixture. The failing suite waits until discovery has installed its TERM
   handler. The test checks the child's PID, signal and reaping record.
+
+The next read-only pass on `cc4a219` found two more cleanup cases.
+[2069](https://github.com/CultureBotAI/protstruct_review/issues/2069) reproduced a lost
+child record on external cancellation. The longer grace period now applies whenever a
+live suite launcher must shut down, including on signals and exceptions.
+[2070](https://github.com/CultureBotAI/protstruct_review/issues/2070) covered a group
+that disappears between the probe and the signal. The scheduler records a group signal
+after the call succeeds, checks the leader again and validates successful exits even
+if cancellation began during shutdown.

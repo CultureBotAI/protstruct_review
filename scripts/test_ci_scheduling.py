@@ -1275,6 +1275,60 @@ def test_one(self): pass""",
             with self.subTest(alias=name), self.assertRaises(FileExistsError):
                 scheduling._schedule(source, "owned_ci_fixture", {"A": ["TestOwned"]}, alias, self.metadata)
 
+    @unittest.skipUnless(os.name == "posix", "POSIX launcher cancellation")
+    def test_external_signal_allows_launcher_to_reap_resistant_child(self):
+        launcher = self.root / "launcher"
+        launcher.mkdir()
+        output = self.root / "suite"
+        ready = self.root / "ready"
+        worker = self.root / "worker.py"
+        worker.write_text(
+            "import os, signal, time\nfrom pathlib import Path\n"
+            "signal.signal(signal.SIGTERM, signal.SIG_IGN)\n"
+            f"Path({str(ready)!r}).write_text(str(os.getpid()))\n"
+            "time.sleep(25)\n"
+        )
+        command = [
+            sys.executable, str(_ADHOC / "ci_scheduling.py"), "suite",
+            "--name", "test_signal", "--output-dir", str(output), "--", sys.executable, str(worker),
+        ]
+        write = scheduling._write_new
+
+        def cancel(path, record):
+            write(path, record)
+            if path == launcher / "process-started.json":
+                deadline = time.monotonic() + 8
+                while not ready.exists() and time.monotonic() < deadline:
+                    time.sleep(0.01)
+                self.assertTrue(ready.exists())
+                self.assertTrue(callable(signal.getsignal(signal.SIGTERM)))
+                signal.raise_signal(signal.SIGTERM)
+
+        with mock.patch.object(scheduling, "_write_new", cancel):
+            with self.assertRaisesRegex(InterruptedError, "SIGTERM"):
+                scheduling._run_commands([(launcher, command, {"suite": "test_signal"})],
+                                         2, suite_launchers=True)
+        parent = json.loads((launcher / "process.json").read_text())
+        self.assertEqual(parent["cancellation_signal"], signal.SIGTERM)
+        self.assertNotIn("stopped_after_failure", parent)
+        child = json.loads((output / "process.json").read_text())
+        self.assertEqual(child["pid"], int(ready.read_text()))
+        self.assertTrue(child["cleanup"]["leader_reaped"])
+        self.assertEqual(child["returncode"], -signal.SIGKILL)
+
+    @unittest.skipUnless(os.name == "posix", "POSIX process group signalling")
+    def test_group_signal_distinguishes_missing_group_and_exited_leader(self):
+        for missing in (True, False):
+            with self.subTest(missing=missing):
+                process = mock.Mock(pid=123)
+                process.poll.return_value = None if missing else 19
+                error = ProcessLookupError() if missing else None
+                with mock.patch.object(scheduling, "_group_exists", side_effect=[True] + [False] * 6), \
+                        mock.patch.object(os, "killpg", side_effect=error):
+                    record = scheduling._stop_owned(process, term_grace=0.1)
+                self.assertEqual(record["signals"], [] if missing else ["SIGTERM"])
+                self.assertFalse(record.get("leader_running_at_signal"))
+
     def test_fail_fast_preserves_peer_exit_during_first_receipt(self):
         # Release the peer after polling, while the first failure is being recorded.
         for status in (0, 19):
@@ -1313,7 +1367,7 @@ def test_one(self): pass""",
 
                 with mock.patch.object(subprocess, "Popen", launch), \
                         mock.patch.object(scheduling, "_write_new", release):
-                    records = scheduling._run_commands(jobs, 2, stop_on_failure=True)
+                    records = scheduling._run_commands(jobs, 2, suite_launchers=True)
                 self.assertEqual([row["returncode"] for row in records], [13, status])
                 self.assertEqual(records[1]["cleanup"]["signals"], [])
                 self.assertNotIn("stopped_after_failure", records[1])

@@ -711,7 +711,9 @@ def _stop_owned(process, *, term_grace):
         if os.name != "posix":
             if process.poll() is None:
                 process.terminate()
-                record["signals"].append("terminate")
+                if process.returncode is None:
+                    record["signals"].append("terminate")
+                    record["leader_running_at_signal"] = True
                 try:
                     process.wait(timeout=term_grace)
                 except subprocess.TimeoutExpired:
@@ -724,14 +726,17 @@ def _stop_owned(process, *, term_grace):
         pgid = process.pid  # Popen created this fresh session and process group.
 
         def send(sig):
-            record["signals"].append(signal.Signals(sig).name)
+            running = process.poll() is None
             try:
                 os.killpg(pgid, sig)
             except ProcessLookupError:
-                pass
+                return
             except PermissionError:
                 if process.poll() is None or _group_exists(pgid):
                     raise
+                return
+            record["signals"].append(signal.Signals(sig).name)
+            record.setdefault("leader_running_at_signal", running)
 
         process.poll()  # Reap the leader before probing a possibly zombie-only group.
         if _group_exists(pgid):
@@ -769,7 +774,9 @@ def _stop_inherited(process, binding, *, term_grace):
     try:
         if process.poll() is None:
             process.terminate()
-            record["signals"].append("terminate")
+            if process.returncode is None:
+                record["signals"].append("terminate")
+                record["leader_running_at_signal"] = True
             try:
                 process.wait(timeout=term_grace)
             except subprocess.TimeoutExpired:
@@ -784,8 +791,8 @@ def _stop_inherited(process, binding, *, term_grace):
         raise
 
 
-def _run_commands(jobs, workers, *, environment=None, progress=False, stop_on_failure=False):
-    """Only these newly launched process groups are stopped on interruption."""
+def _run_commands(jobs, workers, *, environment=None, progress=False, suite_launchers=False):
+    """Run commands under one custodian. Suite launchers fail fast and reap nested workers."""
     if workers not in (1, 2):
         raise ValueError("workers must be one or two")
     active = []
@@ -812,10 +819,10 @@ def _run_commands(jobs, workers, *, environment=None, progress=False, stop_on_fa
         cleanup_error = None
         # A peer can finish while we record the first failure. Signals sent to
         # residual descendants alone must not reclassify a completed launcher.
-        cancelling = interrupted and process.poll() is None
+        live = process.poll() is None
         term_grace = _TERM_GRACE_SECONDS
-        if cancelling:
-            # A launcher can reap up to two Stage 3 workers in sequence. Allow
+        if suite_launchers and live:
+            # On any teardown a launcher can reap two Stage 3 workers in sequence. Allow
             # each its TERM and reap windows, plus time to record the result.
             term_grace = 2 * (_TERM_GRACE_SECONDS + _GROUP_VERIFY_SECONDS) + _GROUP_VERIFY_SECONDS
         try:
@@ -850,7 +857,8 @@ def _run_commands(jobs, workers, *, environment=None, progress=False, stop_on_fa
                   "wall_seconds": time.monotonic() - started,
                   "cancellation_signal": pending_signal, "cleanup": cleanup,
                   "cleanup_scope": cleanup_scope, "custody": custody, **log_evidence}
-        if cancelling and cleanup.get("signals"):
+        if (interrupted and live and cleanup.get("leader_running_at_signal")
+                and process.returncode not in (None, 0)):
             record["stopped_after_failure"] = True
         _write_new(directory / "process.json", record)
         records.append(record)
@@ -876,7 +884,7 @@ def _run_commands(jobs, workers, *, environment=None, progress=False, stop_on_fa
             for entry in completed:
                 active.remove(entry)
                 finish(entry)
-            if stop_on_failure and any(entry[0].returncode != 0 for entry in completed):
+            if suite_launchers and any(entry[0].returncode != 0 for entry in completed):
                 abort_remaining = True
                 break
             while pending and len(active) < workers:
@@ -1263,7 +1271,7 @@ def _overlap(output, suites, metadata, *, delegate=False):
         jobs.append((directory, command, identity))
 
     workers = 2
-    records = _run_commands(jobs, workers, progress=True, stop_on_failure=True)
+    records = _run_commands(jobs, workers, progress=True, suite_launchers=True)
     failures = []
     interrupted = []
     for record in records:

@@ -1275,6 +1275,49 @@ def test_one(self): pass""",
             with self.subTest(alias=name), self.assertRaises(FileExistsError):
                 scheduling._schedule(source, "owned_ci_fixture", {"A": ["TestOwned"]}, alias, self.metadata)
 
+    def test_fail_fast_preserves_peer_exit_during_first_receipt(self):
+        # Release the peer after polling, while the first failure is being recorded.
+        for status in (0, 19):
+            with self.subTest(status=status):
+                first = self.root / f"failure-{status}"
+                peer = self.root / f"peer-{status}"
+                first.mkdir()
+                peer.mkdir()
+                ready = peer / "release"
+                worker = peer / "worker.py"
+                worker.write_text(
+                    "import time\nfrom pathlib import Path\n"
+                    "deadline = time.monotonic() + 5\n"
+                    f"while not Path({str(ready)!r}).exists():\n"
+                    "    if time.monotonic() > deadline: raise RuntimeError('peer never released')\n"
+                    "    time.sleep(0.01)\n"
+                    f"raise SystemExit({status})\n"
+                )
+                jobs = [
+                    (first, [sys.executable, "-c", "raise SystemExit(13)"], {"suite": "first"}),
+                    (peer, [sys.executable, str(worker)], {"suite": "peer"}),
+                ]
+                write = scheduling._write_new
+                popen = subprocess.Popen
+                children = []
+
+                def launch(*args, **kwargs):
+                    children.append(popen(*args, **kwargs))
+                    return children[-1]
+
+                def release(path, record):
+                    write(path, record)
+                    if path == first / "process.json":
+                        ready.touch()
+                        children[1].wait(timeout=5)
+
+                with mock.patch.object(subprocess, "Popen", launch), \
+                        mock.patch.object(scheduling, "_write_new", release):
+                    records = scheduling._run_commands(jobs, 2, stop_on_failure=True)
+                self.assertEqual([row["returncode"] for row in records], [13, status])
+                self.assertEqual(records[1]["cleanup"]["signals"], [])
+                self.assertNotIn("stopped_after_failure", records[1])
+
     def test_thin_suite_records_exact_command_exit_and_diagnostic_role(self):
         command = [sys.executable, "-c", "print('owned suite output'); raise SystemExit(7)"]
         captured = io.StringIO()

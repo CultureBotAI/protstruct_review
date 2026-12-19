@@ -703,7 +703,7 @@ def _group_exists(pgid):
         return True  # Unqueryable is not evidence of absence.
 
 
-def _stop_owned(process):
+def _stop_owned(process, *, term_grace):
     record = {"process_group": process.pid if os.name == "posix" else None,
               "status": "unresolved", "group_absent_verified": False,
               "leader_reaped": False, "signals": [], "error": None}
@@ -713,7 +713,7 @@ def _stop_owned(process):
                 process.terminate()
                 record["signals"].append("terminate")
                 try:
-                    process.wait(timeout=_TERM_GRACE_SECONDS)
+                    process.wait(timeout=term_grace)
                 except subprocess.TimeoutExpired:
                     process.kill()
                     record["signals"].append("kill")
@@ -736,7 +736,7 @@ def _stop_owned(process):
         process.poll()  # Reap the leader before probing a possibly zombie-only group.
         if _group_exists(pgid):
             send(signal.SIGTERM)
-            deadline = time.monotonic() + _TERM_GRACE_SECONDS
+            deadline = time.monotonic() + term_grace
             while _group_exists(pgid) and time.monotonic() < deadline:
                 process.poll()
                 time.sleep(min(0.02, max(0.0, deadline - time.monotonic())))
@@ -761,7 +761,7 @@ def _stop_owned(process):
         raise
 
 
-def _stop_inherited(process, binding):
+def _stop_inherited(process, binding, *, term_grace):
     """Reap only this direct child; its ancestor alone may signal the group."""
     record = {"process_group": binding["process_group"],
               "status": "unresolved", "group_absent_verified": False,
@@ -771,7 +771,7 @@ def _stop_inherited(process, binding):
             process.terminate()
             record["signals"].append("terminate")
             try:
-                process.wait(timeout=_TERM_GRACE_SECONDS)
+                process.wait(timeout=term_grace)
             except subprocess.TimeoutExpired:
                 process.kill()
                 record["signals"].append("kill")
@@ -810,9 +810,17 @@ def _run_commands(jobs, workers, *, environment=None, progress=False, stop_on_fa
     def finish(entry, *, interrupted=False):
         process, handle, started, directory, command, identity, custody = entry
         cleanup_error = None
+        # A peer can finish while we record the first failure. Signals sent to
+        # residual descendants alone must not reclassify a completed launcher.
+        cancelling = interrupted and process.poll() is None
+        term_grace = _TERM_GRACE_SECONDS
+        if cancelling:
+            # A launcher can reap up to two Stage 3 workers in sequence. Allow
+            # each its TERM and reap windows, plus time to record the result.
+            term_grace = 2 * (_TERM_GRACE_SECONDS + _GROUP_VERIFY_SECONDS) + _GROUP_VERIFY_SECONDS
         try:
-            cleanup = (_stop_owned(process) if inherited is None
-                       else _stop_inherited(process, custody))
+            cleanup = (_stop_owned(process, term_grace=term_grace) if inherited is None
+                       else _stop_inherited(process, custody, term_grace=term_grace))
         except BaseException as error:
             cleanup = getattr(error, "cleanup_record", {"status": "unresolved", "error": repr(error)})
             cleanup_error = error
@@ -842,7 +850,7 @@ def _run_commands(jobs, workers, *, environment=None, progress=False, stop_on_fa
                   "wall_seconds": time.monotonic() - started,
                   "cancellation_signal": pending_signal, "cleanup": cleanup,
                   "cleanup_scope": cleanup_scope, "custody": custody, **log_evidence}
-        if interrupted:
+        if cancelling and cleanup.get("signals"):
             record["stopped_after_failure"] = True
         _write_new(directory / "process.json", record)
         records.append(record)

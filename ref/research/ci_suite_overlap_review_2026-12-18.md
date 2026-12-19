@@ -23,3 +23,26 @@ near the end of the queue. The full validation run checks the real suites. For p
 comparisons, time the complete command on the same tree with and without
 `PROTSTRUCT_SUITE_WORKERS=1`. Compare the inventories and terminal outcomes before
 interpreting elapsed times. Runner acquisition and retries add separate delays on GitHub.
+
+## Follow-up review, 2026-12-19
+
+AGY Gemini Neon reviewed `7af0ce2` at xhigh. The review raised five issues.
+
+- [2064](https://github.com/CultureBotAI/protstruct_review/issues/2064) questioned whether
+  the parallel launcher kept the pull request head. The parser reads
+  `PROTSTRUCT_CI_PR_HEAD_SHA` for every public mode. All 143 primary and diagnostic
+  summaries on each hosted platform carried the correct head. The fixture now checks
+  the value in serial, parallel and delegated runs.
+- [2065](https://github.com/CultureBotAI/protstruct_review/issues/2065) reproduced a lost
+  discovery record when a peer failed and discovery ignored TERM. Equal deadlines let
+  the parent kill the launcher before it could reap the child. The parent now allows
+  time for the launcher to stop and reap up to two children in sequence.
+- [2066](https://github.com/CultureBotAI/protstruct_review/issues/2066) reproduced a
+  misclassified exit while the scheduler recorded another failure. The scheduler
+  counts a peer as interrupted only when cleanup signals a live launcher.
+- [2067](https://github.com/CultureBotAI/protstruct_review/issues/2067) covers a partial
+  checkout. An explicit inventory check reports missing suites before Bash 3.2
+  expands an empty array under `nounset`.
+- [2068](https://github.com/CultureBotAI/protstruct_review/issues/2068) identified gaps
+  in the fixture. The failing suite waits until discovery has installed its TERM
+  handler. The test checks the child's PID, signal and reaping record.

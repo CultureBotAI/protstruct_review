@@ -391,6 +391,7 @@ for _suite in "${REPO_ROOT}"/scripts/test_*.py; do
 done
 [[ "${_discovered_test_count}" -gt 0 ]] || fail "test suite discovery was empty"
 if [[ "${PROTSTRUCT_SUITE_WORKERS:-2}" == "2" ]]; then
+  [[ "${#_slow_suites[@]}" -gt 0 ]] || fail "parallel discovery found no designated suites"
   if ! run_slow_suites "${_slow_suites[@]}"; then
     fail "parallel suites (see ${TEST_TIMINGS_DIR}/overlap)"
   fi

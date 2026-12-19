@@ -67,6 +67,24 @@ class TestCIScheduling(unittest.TestCase):
         )
         return report, output
 
+    def test_hosted_balance_preserves_discovery_order_and_local_class_ownership(self):
+        module, groups = scheduling.MODULE, scheduling.GROUPS
+        moves = scheduling.HOSTED_METHOD_GROUPS
+        ids = [f"{module}.{name}.test_new" for names in groups.values() for name in names]
+        ids = sorted([*ids, *moves])
+        local = scheduling._partitions(ids, module, groups)
+        hosted = scheduling._partitions(ids, module, groups, method_groups=moves)
+        self.assertEqual(len(moves), 2)
+        self.assertTrue(set(moves) <= set(local["B"]))
+        self.assertEqual(hosted["A"], sorted([*local["A"], *moves]))
+        self.assertEqual(hosted["B"], [item for item in local["B"] if item not in moves])
+        self.assertCountEqual([item for group in hosted.values() for item in group], ids)
+        self.assertNotEqual(scheduling._partition_digest(groups, None, {}),
+                            scheduling._partition_digest(groups, None, moves))
+        for wrong in ({"absent": "A"}, {ids[0]: "missing"}, {item: "A" for item in local["B"]}):
+            with self.assertRaises(ValueError):
+                scheduling._partitions(ids, module, groups, method_groups=wrong)
+
     def test_four_group_selection_and_delegation_keep_partial_coverage(self):
         groups = scheduling.GROUPS
         classes = [name for names in groups.values() for name in names]
@@ -333,6 +351,9 @@ class TestCIScheduling(unittest.TestCase):
                 methods = ("test_one", "test_two", "test_three") if name == scheduling.HELPER_CLASS else ("test_owned",)
                 for method in methods:
                     stage3_source += f"    def {method}(self): pass\n"
+        for identifier in scheduling.HOSTED_METHOD_GROUPS:
+            _, name, method = identifier.split(".")
+            stage3_source += f"{name}.{method} = lambda self: None\n"
         # A newly discovered method must join its real class's group.
         stage3_source += (
             f"{scheduling.GROUPS['A'][0]}.test_newly_discovered = lambda self: None\n"
@@ -1253,6 +1274,103 @@ def test_one(self): pass""",
             alias.symlink_to(target, target_is_directory=True)
             with self.subTest(alias=name), self.assertRaises(FileExistsError):
                 scheduling._schedule(source, "owned_ci_fixture", {"A": ["TestOwned"]}, alias, self.metadata)
+
+    @unittest.skipUnless(os.name == "posix", "POSIX launcher cancellation")
+    def test_external_signal_allows_launcher_to_reap_resistant_child(self):
+        launcher = self.root / "launcher"
+        launcher.mkdir()
+        output = self.root / "suite"
+        ready = self.root / "ready"
+        worker = self.root / "worker.py"
+        worker.write_text(
+            "import os, signal, time\nfrom pathlib import Path\n"
+            "signal.signal(signal.SIGTERM, signal.SIG_IGN)\n"
+            f"Path({str(ready)!r}).write_text(str(os.getpid()))\n"
+            "time.sleep(25)\n"
+        )
+        command = [
+            sys.executable, str(_ADHOC / "ci_scheduling.py"), "suite",
+            "--name", "test_signal", "--output-dir", str(output), "--", sys.executable, str(worker),
+        ]
+        write = scheduling._write_new
+
+        def cancel(path, record):
+            write(path, record)
+            if path == launcher / "process-started.json":
+                deadline = time.monotonic() + 8
+                while not ready.exists() and time.monotonic() < deadline:
+                    time.sleep(0.01)
+                self.assertTrue(ready.exists())
+                self.assertTrue(callable(signal.getsignal(signal.SIGTERM)))
+                signal.raise_signal(signal.SIGTERM)
+
+        with mock.patch.object(scheduling, "_write_new", cancel):
+            with self.assertRaisesRegex(InterruptedError, "SIGTERM"):
+                scheduling._run_commands([(launcher, command, {"suite": "test_signal"})],
+                                         2, suite_launchers=True)
+        parent = json.loads((launcher / "process.json").read_text())
+        self.assertEqual(parent["cancellation_signal"], signal.SIGTERM)
+        self.assertNotIn("stopped_after_failure", parent)
+        child = json.loads((output / "process.json").read_text())
+        self.assertEqual(child["pid"], int(ready.read_text()))
+        self.assertTrue(child["cleanup"]["leader_reaped"])
+        self.assertEqual(child["returncode"], -signal.SIGKILL)
+
+    @unittest.skipUnless(os.name == "posix", "POSIX process group signalling")
+    def test_group_signal_distinguishes_missing_group_and_exited_leader(self):
+        for missing in (True, False):
+            with self.subTest(missing=missing):
+                process = mock.Mock(pid=123)
+                process.poll.return_value = None if missing else 19
+                error = ProcessLookupError() if missing else None
+                with mock.patch.object(scheduling, "_group_exists", side_effect=[True] + [False] * 6), \
+                        mock.patch.object(os, "killpg", side_effect=error):
+                    record = scheduling._stop_owned(process, term_grace=0.1)
+                self.assertEqual(record["signals"], [] if missing else ["SIGTERM"])
+                self.assertFalse(record.get("leader_running_at_signal"))
+
+    def test_fail_fast_preserves_peer_exit_during_first_receipt(self):
+        # Release the peer after polling, while the first failure is being recorded.
+        for status in (0, 19):
+            with self.subTest(status=status):
+                first = self.root / f"failure-{status}"
+                peer = self.root / f"peer-{status}"
+                first.mkdir()
+                peer.mkdir()
+                ready = peer / "release"
+                worker = peer / "worker.py"
+                worker.write_text(
+                    "import time\nfrom pathlib import Path\n"
+                    "deadline = time.monotonic() + 5\n"
+                    f"while not Path({str(ready)!r}).exists():\n"
+                    "    if time.monotonic() > deadline: raise RuntimeError('peer never released')\n"
+                    "    time.sleep(0.01)\n"
+                    f"raise SystemExit({status})\n"
+                )
+                jobs = [
+                    (first, [sys.executable, "-c", "raise SystemExit(13)"], {"suite": "first"}),
+                    (peer, [sys.executable, str(worker)], {"suite": "peer"}),
+                ]
+                write = scheduling._write_new
+                popen = subprocess.Popen
+                children = []
+
+                def launch(*args, **kwargs):
+                    children.append(popen(*args, **kwargs))
+                    return children[-1]
+
+                def release(path, record):
+                    write(path, record)
+                    if path == first / "process.json":
+                        ready.touch()
+                        children[1].wait(timeout=5)
+
+                with mock.patch.object(subprocess, "Popen", launch), \
+                        mock.patch.object(scheduling, "_write_new", release):
+                    records = scheduling._run_commands(jobs, 2, suite_launchers=True)
+                self.assertEqual([row["returncode"] for row in records], [13, status])
+                self.assertEqual(records[1]["cleanup"]["signals"], [])
+                self.assertNotIn("stopped_after_failure", records[1])
 
     def test_thin_suite_records_exact_command_exit_and_diagnostic_role(self):
         command = [sys.executable, "-c", "print('owned suite output'); raise SystemExit(7)"]

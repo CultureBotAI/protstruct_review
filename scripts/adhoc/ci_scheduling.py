@@ -37,7 +37,20 @@ GROUPS = {
           "TestReadonlyCheckerInventoryAndSymlinkImmutability"],
     "D": ["TestStage3SourceCacheAndDependencyPins"],
 }
+# Hosted A has room to repeat one cold class setup. The local two-worker
+# schedule keeps this class intact. Unlisted methods stay with their class.
+HOSTED_METHOD_GROUPS = {
+    f"{MODULE}.TestStage3SourceContractAssemblies.test_aggregate_structural_source_bindings": "A",
+    f"{MODULE}.TestStage3SourceContractAssemblies.test_aggregate_retained_copy_type_and_headline_bindings": "A",
+}
 STAGE4_MODULES = {"plots": "test_phenix_stage4_plots", "bundle": "test_phenix_stage4_bundle"}
+# Start the portability check early alongside the local bundle (discovery only on CI).
+# Give the long render suites the next slots, then fill whichever slot becomes free.
+OVERLAP_MODULES = (
+    MODULE, "test_phenix_stage3_00_retained_portability",
+    STAGE4_MODULES["bundle"], STAGE4_MODULES["plots"],
+    "test_phenix_stage3_rsleep", "test_phenix_stage3_human_packets", "test_phenix_stage3_dedup",
+)
 STAGE4_RENDER_IDS = {
     "plots": [
         "test_phenix_stage4_plots.TestPhenixStage4PlotsSlice1.test_12_d5b1_d5b2_d5b3_d5b4_matplotlib_svg_renderers_and_artists",
@@ -389,7 +402,11 @@ def _validate_ids(ids, module):
         raise ValueError("duplicate test IDs")
 
 
-def _partitions(ids, module, groups):
+def _partition_digest(groups, canary_class, method_groups):
+    return _digest({"groups": groups, "canary_class": canary_class, "method_groups": method_groups})
+
+
+def _partitions(ids, module, groups, *, method_groups=None):
     _validate_ids(ids, module)
     classes = [name for names in groups.values() for name in names]
     if not groups or any(not names for names in groups.values()):
@@ -398,8 +415,17 @@ def _partitions(ids, module, groups):
         raise ValueError("duplicate class assignment")
     if set(classes) != {item.split(".")[1] for item in ids}:
         raise ValueError("class assignments omit discovered classes or contain unknown classes")
-    return {label: [item for item in ids if item.split(".")[1] in names]
-            for label, names in groups.items()}
+    overrides = method_groups or {}
+    if set(overrides) - set(ids) or set(overrides.values()) - set(groups):
+        raise ValueError("method assignment references an unknown test or group")
+    owners = {name: label for label, names in groups.items() for name in names}
+    assignments = {label: [] for label in groups}
+    for item in ids:
+        label = overrides.get(item, owners[item.split(".")[1]])
+        assignments[label].append(item)
+    if not all(assignments.values()):
+        raise ValueError("method assignment left an empty group")
+    return assignments
 
 
 class _RecordingResult(unittest.TextTestResult):
@@ -677,7 +703,7 @@ def _group_exists(pgid):
         return True  # Unqueryable is not evidence of absence.
 
 
-def _stop_owned(process):
+def _stop_owned(process, *, term_grace):
     record = {"process_group": process.pid if os.name == "posix" else None,
               "status": "unresolved", "group_absent_verified": False,
               "leader_reaped": False, "signals": [], "error": None}
@@ -685,9 +711,11 @@ def _stop_owned(process):
         if os.name != "posix":
             if process.poll() is None:
                 process.terminate()
-                record["signals"].append("terminate")
+                if process.returncode is None:
+                    record["signals"].append("terminate")
+                    record["leader_running_at_signal"] = True
                 try:
-                    process.wait(timeout=_TERM_GRACE_SECONDS)
+                    process.wait(timeout=term_grace)
                 except subprocess.TimeoutExpired:
                     process.kill()
                     record["signals"].append("kill")
@@ -698,19 +726,22 @@ def _stop_owned(process):
         pgid = process.pid  # Popen created this fresh session and process group.
 
         def send(sig):
-            record["signals"].append(signal.Signals(sig).name)
+            running = process.poll() is None
             try:
                 os.killpg(pgid, sig)
             except ProcessLookupError:
-                pass
+                return
             except PermissionError:
                 if process.poll() is None or _group_exists(pgid):
                     raise
+                return
+            record["signals"].append(signal.Signals(sig).name)
+            record.setdefault("leader_running_at_signal", running)
 
         process.poll()  # Reap the leader before probing a possibly zombie-only group.
         if _group_exists(pgid):
             send(signal.SIGTERM)
-            deadline = time.monotonic() + _TERM_GRACE_SECONDS
+            deadline = time.monotonic() + term_grace
             while _group_exists(pgid) and time.monotonic() < deadline:
                 process.poll()
                 time.sleep(min(0.02, max(0.0, deadline - time.monotonic())))
@@ -735,7 +766,7 @@ def _stop_owned(process):
         raise
 
 
-def _stop_inherited(process, binding):
+def _stop_inherited(process, binding, *, term_grace):
     """Reap only this direct child; its ancestor alone may signal the group."""
     record = {"process_group": binding["process_group"],
               "status": "unresolved", "group_absent_verified": False,
@@ -743,9 +774,11 @@ def _stop_inherited(process, binding):
     try:
         if process.poll() is None:
             process.terminate()
-            record["signals"].append("terminate")
+            if process.returncode is None:
+                record["signals"].append("terminate")
+                record["leader_running_at_signal"] = True
             try:
-                process.wait(timeout=_TERM_GRACE_SECONDS)
+                process.wait(timeout=term_grace)
             except subprocess.TimeoutExpired:
                 process.kill()
                 record["signals"].append("kill")
@@ -758,8 +791,8 @@ def _stop_inherited(process, binding):
         raise
 
 
-def _run_commands(jobs, workers, *, environment=None):
-    """Only these newly launched process groups are stopped on interruption."""
+def _run_commands(jobs, workers, *, environment=None, progress=False, suite_launchers=False):
+    """Run commands under one custodian. Suite launchers fail fast and reap nested workers."""
     if workers not in (1, 2):
         raise ValueError("workers must be one or two")
     active = []
@@ -781,12 +814,20 @@ def _run_commands(jobs, workers, *, environment=None):
         if pending_signal is not None:
             raise InterruptedError("received " + signal.Signals(pending_signal).name)
 
-    def finish(entry):
+    def finish(entry, *, interrupted=False):
         process, handle, started, directory, command, identity, custody = entry
         cleanup_error = None
+        # A peer can finish while we record the first failure. Signals sent to
+        # residual descendants alone must not reclassify a completed launcher.
+        live = process.poll() is None
+        term_grace = _TERM_GRACE_SECONDS
+        if suite_launchers and live:
+            # On any teardown a launcher can reap two Stage 3 workers in sequence. Allow
+            # each its TERM and reap windows, plus time to record the result.
+            term_grace = 2 * (_TERM_GRACE_SECONDS + _GROUP_VERIFY_SECONDS) + _GROUP_VERIFY_SECONDS
         try:
-            cleanup = (_stop_owned(process) if inherited is None
-                       else _stop_inherited(process, custody))
+            cleanup = (_stop_owned(process, term_grace=term_grace) if inherited is None
+                       else _stop_inherited(process, custody, term_grace=term_grace))
         except BaseException as error:
             cleanup = getattr(error, "cleanup_record", {"status": "unresolved", "error": repr(error)})
             cleanup_error = error
@@ -816,13 +857,20 @@ def _run_commands(jobs, workers, *, environment=None):
                   "wall_seconds": time.monotonic() - started,
                   "cancellation_signal": pending_signal, "cleanup": cleanup,
                   "cleanup_scope": cleanup_scope, "custody": custody, **log_evidence}
+        if (interrupted and live and cleanup.get("leader_running_at_signal")
+                and process.returncode not in (None, 0)):
+            record["stopped_after_failure"] = True
         _write_new(directory / "process.json", record)
         records.append(record)
+        if progress:
+            print(f"Finished {identity['suite']} in {record['wall_seconds']:.1f}s "
+                  f"(exit {record['returncode']})", flush=True)
         if cleanup_error is not None:
             raise cleanup_error
         if log_evidence["output_log_error"] is not None:
             raise ValueError("could not retain output-log integrity: " + log_evidence["output_log_error"])
 
+    abort_remaining = False
     try:
         # Handlers only record intent: Popen must return and enter active before
         # cancellation raises. They remain installed throughout group cleanup.
@@ -831,9 +879,19 @@ def _run_commands(jobs, workers, *, environment=None):
             signal.signal(sig, request_termination)
         while pending or active:
             check_termination()
+            # Inspect all finished workers before filling a newly available slot.
+            completed = [entry for entry in active if entry[0].poll() is not None]
+            for entry in completed:
+                active.remove(entry)
+                finish(entry)
+            if suite_launchers and any(entry[0].returncode != 0 for entry in completed):
+                abort_remaining = True
+                break
             while pending and len(active) < workers:
                 check_termination()
                 directory, command, identity = pending.pop(0)
+                if progress:
+                    print(f"Starting {identity['suite']}", flush=True)
                 if inherited is not None:
                     _check_custody_proof(inherited)
                     if ("custody_sha256" in identity
@@ -870,10 +928,6 @@ def _run_commands(jobs, workers, *, environment=None):
                     "complete": False, "cleanup_scope": cleanup_scope, "custody": custody,
                 })
                 check_termination()
-            completed = [entry for entry in active if entry[0].poll() is not None]
-            for entry in completed:
-                active.remove(entry)
-                finish(entry)
             if active:
                 time.sleep(0.05)
         check_termination()
@@ -882,7 +936,7 @@ def _run_commands(jobs, workers, *, environment=None):
         try:
             for entry in active:
                 try:
-                    finish(entry)
+                    finish(entry, interrupted=abort_remaining)
                 except BaseException as error:
                     cleanup_error = error
         finally:
@@ -1017,10 +1071,11 @@ def _schedule(source, module, groups, output, metadata, *, workers=2,
     started = time.monotonic()
     mode = ("helper-canary" if canary_class is not None else
             "group" if selected_group is not None else "delegated" if delegate else "full")
+    overrides = HOSTED_METHOD_GROUPS if module == MODULE and mode in {"group", "delegated"} else {}
     identity = {
         "run_id": str(uuid.uuid4()), "source": str(source.resolve()), "module": module,
         "source_sha256": _source_digest(source),
-        "partition_sha256": _digest({"groups": groups, "canary_class": canary_class}),
+        "partition_sha256": _partition_digest(groups, canary_class, overrides),
         "coverage_mode": mode, "checkout_sha": metadata["checkout_sha"],
         "method_skip_policy": "allow" if allow_method_skips else "reject",
         "reported_pr_head_sha": metadata["reported_pr_head_sha"],
@@ -1038,7 +1093,7 @@ def _schedule(source, module, groups, output, metadata, *, workers=2,
         _run_commands([_job(output / "discovery", discovery)], 1)
         ids = _collect(output / "discovery", discovery,
                        custody_proof=custody_proof)["discovered_ids"]
-        assignments = _partitions(ids, module, groups)
+        assignments = _partitions(ids, module, groups, method_groups=overrides)
         if canary_class is not None:
             selected = [item for item in ids if item.split(".")[1] == canary_class]
             if len(selected) != 3:
@@ -1182,6 +1237,74 @@ def _suite(output, name, command, metadata, attempt_role, *, environment=None):
     return report
 
 
+def _overlap(output, suites, metadata, *, delegate=False):
+    """Run the same primary launchers in two slots. Each keeps its original output path."""
+    if delegate:
+        _require_ci(metadata, "remainder")
+    expected = [str(ROOT / "scripts" / (name + ".py")) for name in OVERLAP_MODULES]
+    if sorted(suites) != sorted(expected) or len(set(expected)) != len(expected):
+        raise ValueError("parallel discovery must cover each designated suite exactly once")
+    output = _fresh_output(output)
+    started = time.monotonic()
+    jobs = []
+    stage4 = {module: key for key, module in STAGE4_MODULES.items()}
+    for name, path in zip(OVERLAP_MODULES, expected):
+        target = output.parent / ("primary-" + name)
+        if not Path(path).is_file() or target.exists() or target.is_symlink():
+            raise ValueError("missing suite or occupied receipt path: " + name)
+        args = ["--output-dir", str(target), "--checkout-sha", metadata["checkout_sha"]]
+        if metadata["reported_pr_head_sha"]:
+            args.extend(["--pr-head-sha", metadata["reported_pr_head_sha"]])
+        if name == MODULE:
+            mode = "stage3"
+            args.extend(["--delegate"] if delegate else ["--workers", "2"])
+        elif name in stage4:
+            mode = "stage4"
+            args.extend(["--suite", stage4[name]])
+        else:
+            mode = "suite"
+            args.extend(["--name", name, "--attempt-role", "primary", "--", sys.executable, path])
+        directory = output / name
+        directory.mkdir()
+        identity = {"run_id": str(uuid.uuid4()), "suite": name, "mode": mode}
+        command = [sys.executable, str(Path(__file__).resolve()), mode, *args]
+        jobs.append((directory, command, identity))
+
+    workers = 2
+    records = _run_commands(jobs, workers, progress=True, suite_launchers=True)
+    failures = []
+    interrupted = []
+    for record in records:
+        name = record["identity"]["suite"]
+        if record.get("stopped_after_failure"):
+            interrupted.append(name)
+            continue
+        if not record["complete"] or record["returncode"] != 0:
+            failures.append(name)
+            print(f"Failed {name}. See {output / name / 'output.log'} and primary-{name}/", file=sys.stderr)
+            continue
+        target = output.parent / ("primary-" + name)
+        report = _read_success(target)
+        _expect_output(report, target)
+        if report["metadata"] != metadata:
+            raise ValueError("parallel suite metadata differs: " + name)
+    launched = [row["identity"]["suite"] for row in records]
+    if sorted(launched) != sorted(OVERLAP_MODULES[:len(records)]):
+        raise ValueError("parallel execution lost or duplicated a suite")
+    unstarted = list(OVERLAP_MODULES[len(records):])
+    if (interrupted or unstarted) and not failures:
+        raise ValueError("incomplete parallel execution without a failed suite")
+    _check_source_pins(metadata)
+    if _source_digest(Path(__file__).resolve()) != metadata["helper_sha256"]:
+        raise ValueError("helper changed during parallel execution")
+    timing = {"success": not failures, "failed": failures, "workers": workers,
+              "interrupted": interrupted, "unstarted": unstarted,
+              "wall_seconds": time.monotonic() - started,
+              "suite_seconds": {row["identity"]["suite"]: row["wall_seconds"] for row in records}}
+    _write_new(output / "timing.json", timing)
+    return timing
+
+
 def _read_success(directory):
     if directory.is_symlink() or not directory.is_dir():
         raise ValueError("missing regular artifact directory: " + str(directory))
@@ -1238,7 +1361,7 @@ def _verify_stage3(directory, current, *, group=None, delegated=False,
     mode = "delegated" if delegated else "group"
     if (identity.get("coverage_mode") != mode or identity.get("selected_group") != group
             or identity.get("method_skip_policy") != "reject"
-            or identity.get("partition_sha256") != _digest({"groups": GROUPS, "canary_class": None})
+            or identity.get("partition_sha256") != _partition_digest(GROUPS, None, HOSTED_METHOD_GROUPS)
             or report.get("full_coverage") is not False):
         raise ValueError("Stage 3 artifact is not the expected honest partial execution")
     original = Path(report["producer_output"])
@@ -1247,7 +1370,7 @@ def _verify_stage3(directory, current, *, group=None, delegated=False,
     ids = _collect(directory / "discovery", discovery, producer_metadata=metadata,
                    producer_directory=original / "discovery",
                    custody_proof=custody_proof)["discovered_ids"]
-    assignments = _partitions(ids, MODULE, GROUPS)
+    assignments = _partitions(ids, MODULE, GROUPS, method_groups=HOSTED_METHOD_GROUPS)
     expected = [] if delegated else assignments[group]
     if report.get("discovered_ids") != ids or report.get("assigned_ids") != expected:
         raise ValueError("Stage 3 summary inventory differs from child evidence")
@@ -1476,7 +1599,7 @@ def _aggregate(artifacts_root, output, metadata, platform_label):
         if not discovery["success"]:
             raise ValueError("aggregate fresh Stage 3 discovery failed")
         ids = discovery["discovered_ids"]
-        assignments = _partitions(ids, MODULE, GROUPS)
+        assignments = _partitions(ids, MODULE, GROUPS, method_groups=HOSTED_METHOD_GROUPS)
         seen = []
         invocation_ids = set()
         for group in GROUPS:
@@ -1515,7 +1638,7 @@ def main(argv=None):
     subparsers = parser.add_subparsers(dest="mode", required=True)
     child = subparsers.add_parser("_child", help=argparse.SUPPRESS)
     child.add_argument("request", type=Path)
-    for mode in ("stage3", "stage4", "suite", "ci-remainder", "ci-aggregate"):
+    for mode in ("stage3", "stage4", "suite", "overlap", "ci-remainder", "ci-aggregate"):
         subparser = subparsers.add_parser(mode)
         subparser.add_argument("--output-dir", required=True, type=Path)
         subparser.add_argument("--checkout-sha")
@@ -1533,6 +1656,9 @@ def main(argv=None):
             subparser.add_argument("--name", required=True)
             subparser.add_argument("--attempt-role", choices=("primary", "diagnostic"), default="primary")
             subparser.add_argument("command", nargs=argparse.REMAINDER)
+        elif mode == "overlap":
+            subparser.add_argument("--delegate", action="store_true")
+            subparser.add_argument("suites", nargs="+")
         elif mode == "ci-aggregate":
             subparser.add_argument("--artifacts-root", required=True, type=Path)
             subparser.add_argument("--platform-label", required=True, choices=("ubuntu-latest", "macos-latest"))
@@ -1540,6 +1666,10 @@ def main(argv=None):
     if args.mode == "_child":
         return _child(args.request)
     metadata = _metadata(args.checkout_sha, args.pr_head_sha)
+    if args.mode == "overlap":
+        timing = _overlap(args.output_dir, args.suites, metadata, delegate=args.delegate)
+        print(json.dumps(timing))
+        return 0 if timing["success"] else 1
     if args.mode == "stage3":
         if args.delegate:
             _require_ci(metadata, "remainder")

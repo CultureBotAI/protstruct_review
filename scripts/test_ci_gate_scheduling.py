@@ -14,10 +14,13 @@ import os
 from pathlib import Path
 import re
 import shlex
+import signal
 import subprocess
 import sys
 import tempfile
 import unittest
+
+from adhoc import ci_scheduling as scheduling
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -211,6 +214,153 @@ class GateFunctionIntegrationTests(unittest.TestCase):
 
     def timing_root(self):
         return Path((self.root / "timing-root.txt").read_text().strip())
+
+    def test_empty_parallel_inventory_has_a_diagnostic(self):
+        for path in (self.root / "scripts").glob("test_phenix_*.py"):
+            path.rename(path.with_suffix(".disabled"))
+        gate = GATE.read_text()
+        loop = gate[gate.index("_discovered_test_count=0"):gate.index("# 5. Published-view drift.")]
+        # Use the system Bash, including Bash 3.2 on macOS.
+        result = self.invoke(loop, environment={"PROTSTRUCT_SUITE_WORKERS": "2", "PATH": "/bin:/usr/bin"})
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("parallel discovery found no designated suites", result.stderr)
+
+    def test_slow_suite_inventory_and_cleanup_with_real_launchers(self):
+        # Exercise the exact discovery loop and wrappers in a disposable, tiny checkout.
+        scripts = self.root / "scripts"
+        (scripts / "adhoc/ci_scheduling.py").write_bytes((ROOT / "scripts/adhoc/ci_scheduling.py").read_bytes())
+        (scripts / "validate.sh").write_bytes(GATE.read_bytes())
+        for name in (*scheduling.OVERLAP_MODULES, "test_slides_2026_11_06", "test_alpha"):
+            (scripts / (name + ".py")).write_text("print('ordinary suite')\n")
+        source = "import unittest\n"
+        for names in scheduling.GROUPS.values():
+            for name in names:
+                source += f"class {name}(unittest.TestCase):\n    def test_owned(self): pass\n"
+        for identifier in scheduling.HOSTED_METHOD_GROUPS:
+            _, name, method = identifier.split(".")
+            source += f"{name}.{method} = lambda self: None\n"
+        (scripts / (scheduling.MODULE + ".py")).write_text(source)
+        (scripts / "matplotlib.py").write_text("# owned optional dependency\n")
+        for suite, module in scheduling.STAGE4_MODULES.items():
+            ids = scheduling.STAGE4_RENDER_IDS[suite]
+            source = f"import unittest\nclass {ids[0].split('.')[1]}(unittest.TestCase):\n"
+            for item in ids:
+                source += f"    def {item.split('.')[-1]}(self): pass\n"
+            (scripts / (module + ".py")).write_text(source)
+
+        gate = GATE.read_text()
+        loop = gate[gate.index("_discovered_test_count=0"):gate.index("# 5. Published-view drift.")]
+        # The fixture uses the real checkout's read-only rev-parse, never a fake commit.
+        pr_head = "a" * 40
+        environment = {
+            "PROTSTRUCT_CI_PR_HEAD_SHA": pr_head,
+            "GIT_DIR": subprocess.check_output(
+                ["git", "rev-parse", "--absolute-git-dir"], cwd=ROOT, text=True,
+            ).strip(),
+            "PROTSTRUCT_STAGE4_RENDER_REQUIRED": "1",
+            "PROTSTRUCT_SUITE_WORKERS": "2",
+        }
+        result = self.invoke(loop, environment=environment)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        root = self.timing_root()
+        timing = json.loads((root / "overlap/timing.json").read_text())
+        self.assertTrue(timing["success"])
+        self.assertEqual(timing["workers"], 2)
+        self.assertCountEqual(timing["suite_seconds"], scheduling.OVERLAP_MODULES)
+        self.assertEqual({p.name for p in root.glob("primary-*")},
+                         {"primary-" + path.stem for path in scripts.glob("test_*.py")})
+        for name in scheduling.OVERLAP_MODULES:
+            report = scheduling._read_success(root / ("primary-" + name))
+            self.assertEqual(report["metadata"]["reported_pr_head_sha"], pr_head)
+            if name == scheduling.MODULE:
+                self.assertTrue(report["full_coverage"])
+            elif name in scheduling.STAGE4_MODULES.values():
+                self.assertEqual(report["render_coverage"], "required-complete")
+            else:
+                self.assertEqual(report["returncode"], 0)
+            process = json.loads((root / "overlap" / name / "process.json").read_text())
+            self.assertTrue(process["complete"])
+            self.assertEqual(process["returncode"], 0)
+
+        # Both slots must launch before the first completion. Counting launchers
+        # or reading the configured limit alone also passes with a serial pool.
+        events = [line for line in result.stdout.splitlines()
+                  if line.startswith(("Starting test_phenix_", "Finished test_phenix_"))]
+        self.assertEqual(events[:2], ["Starting " + name for name in scheduling.OVERLAP_MODULES[:2]])
+        self.assertEqual(result.stdout.count("Starting test_phenix_"), len(scheduling.OVERLAP_MODULES))
+        self.assertEqual(result.stdout.count("Finished test_phenix_"), len(scheduling.OVERLAP_MODULES))
+
+        serial = self.invoke(loop, environment=dict(environment, PROTSTRUCT_SUITE_WORKERS="1"))
+        self.assertEqual(serial.returncode, 0, serial.stdout + serial.stderr)
+        serial_root = self.timing_root()
+        self.assertFalse((serial_root / "overlap").exists())
+        self.assertEqual({p.name for p in serial_root.glob("primary-*")},
+                         {p.name for p in root.glob("primary-*")})
+
+        for name in scheduling.OVERLAP_MODULES:
+            report = scheduling._read_success(serial_root / ("primary-" + name))
+            self.assertEqual(report["metadata"]["reported_pr_head_sha"], pr_head)
+
+        # A worker failure must fail the whole gate, including in delegated CI.
+        broken = "test_phenix_stage3_dedup"
+        (scripts / (broken + ".py")).write_text("raise SystemExit(13)\n")
+        environment.update(GITHUB_ACTIONS="true", GITHUB_JOB="remainder", GITHUB_RUN_ID="15",
+                           GITHUB_RUN_ATTEMPT="1", GITHUB_WORKFLOW="owned", GITHUB_EVENT_NAME="pull_request")
+        result = self.invoke("CI_STAGE3_DELEGATE=1\n" + loop, environment=environment)
+        self.assertNotEqual(result.returncode, 0)
+        root = self.timing_root()
+        timing = json.loads((root / "overlap/timing.json").read_text())
+        self.assertFalse(timing["success"])
+        self.assertEqual(timing["failed"], [broken])
+        self.assertIn(broken, result.stderr)
+        report = scheduling._read_success(root / ("primary-" + scheduling.MODULE))
+        self.assertEqual(report["metadata"]["reported_pr_head_sha"], pr_head)
+        self.assertFalse(report["full_coverage"])
+        self.assertEqual(report["identity"]["coverage_mode"], "delegated")
+
+        # Let the second slot fail while the first is still discovering its fixture.
+        bundle = scripts / (scheduling.MODULE + ".py")
+        bundle.write_text(
+            "import os, signal, time\nfrom pathlib import Path\n"
+            "signal.signal(signal.SIGTERM, signal.SIG_IGN)\n"
+            "Path(__file__).with_name('ready').write_text(str(os.getpid()))\n"
+            "time.sleep(25)\n" + bundle.read_text()
+        )
+        early = scheduling.OVERLAP_MODULES[1]
+        (scripts / (early + ".py")).write_text(
+            "import time\nfrom pathlib import Path\n"
+            "deadline = time.monotonic() + 8\n"
+            "while not Path(__file__).with_name('ready').exists():\n"
+            "    if time.monotonic() > deadline: raise RuntimeError('discovery never started')\n"
+            "    time.sleep(0.01)\n"
+            "raise SystemExit(17)\n"
+        )
+        result = self.invoke("CI_STAGE3_DELEGATE=1\n" + loop, environment=environment)
+        self.assertNotEqual(result.returncode, 0)
+        root = self.timing_root()
+        self.assertFalse((root / ("primary-" + broken)).exists(), "queued work ran after a failure")
+        interrupted = json.loads((root / "overlap" / scheduling.MODULE / "process.json").read_text())
+        self.assertTrue(interrupted["cleanup"]["leader_reaped"])
+        discovery = root / ("primary-" + scheduling.MODULE) / "discovery"
+        child = json.loads((discovery / "process.json").read_text())
+        self.assertEqual(child["pid"], int((scripts / "ready").read_text()))
+        self.assertEqual(child["cleanup_scope"], "inherited_group")
+        self.assertTrue(child["cleanup"]["leader_reaped"])
+        self.assertIn("kill", child["cleanup"]["signals"])
+        self.assertEqual(child["returncode"], -signal.SIGKILL)
+        self.assertTrue(interrupted["stopped_after_failure"])
+        timing = json.loads((root / "overlap/timing.json").read_text())
+        self.assertFalse(timing["success"])
+        self.assertEqual(timing["failed"], [early])
+        self.assertEqual(timing["interrupted"], [scheduling.MODULE])
+        self.assertEqual(timing["unstarted"], list(scheduling.OVERLAP_MODULES[2:]))
+
+    def test_overlap_rejects_omissions_and_duplicates_before_launch(self):
+        paths = [str(ROOT / "scripts" / (name + ".py")) for name in scheduling.OVERLAP_MODULES]
+        for items in (paths[:-1], paths + [paths[0]], [*paths[:-1], paths[0]]):
+            with self.assertRaisesRegex(ValueError, "exactly once"):
+                scheduling._overlap(self.root / "unused", items, {})
+        self.assertFalse((self.root / "unused").exists())
 
     def test_full_stage3_and_thin_exact_argv_roles(self):
         result = self.invoke(

@@ -32,7 +32,7 @@ fail() {
 
 # BEGIN CI TEST SCHEDULING FUNCTIONS
 # These functions are also exercised with an owned tiny scheduler fixture. The
-# standalone gate remains complete; only Stage 3's execution schedule changes.
+# standalone gate remains complete, including when large suites overlap.
 admit_ci_stage3_delegation() {
   if [[ "${GITHUB_ACTIONS:-}" != "true" || "${GITHUB_JOB:-}" != "remainder" ||
         ! "${GITHUB_RUN_ID:-}" =~ ^[1-9][0-9]*$ ||
@@ -137,6 +137,15 @@ run_test() {
     command+=(-- "${PYTHON}" "${suite}")
   fi
   "${command[@]}"
+}
+run_slow_suites() {
+  local -a command
+  command=("${PYTHON}" "${TEST_TIMING_HELPER}" overlap --output-dir "${TEST_TIMINGS_DIR}/overlap")
+  if [[ "${CI_STAGE3_DELEGATE:-0}" == "1" ]]; then
+    admit_ci_stage3_delegation
+    command+=(--delegate)
+  fi
+  "${command[@]}" -- "$@"
 }
 # END CI TEST SCHEDULING FUNCTIONS
 
@@ -353,6 +362,11 @@ fi
 #     guard that does not guard. Discovery cannot go stale the same way; the suites
 #     above keep their named invocations so their failure messages stay specific.
 _discovered_test_count=0
+_slow_suites=()
+case "${PROTSTRUCT_SUITE_WORKERS:-2}" in
+  1|2) ;;
+  *) fail "PROTSTRUCT_SUITE_WORKERS must be 1 or 2" ;;
+esac
 for _suite in "${REPO_ROOT}"/scripts/test_*.py; do
   [[ -f "${_suite}" ]] || fail "test suite discovery produced no readable suite"
   _discovered_test_count=$((_discovered_test_count + 1))
@@ -362,11 +376,26 @@ for _suite in "${REPO_ROOT}"/scripts/test_*.py; do
     test_guards.py|test_record_tools.py|test_onesar_rerun.py|test_summary_coverage.py| \
     test_selection_deltas.py|test_driver_thresholds.py) continue ;;
   esac
+  if [[ "${PROTSTRUCT_SUITE_WORKERS:-2}" == "2" ]]; then
+    case "${_suite##*/}" in
+      test_phenix_stage3_bundle.py|test_phenix_stage3_rsleep.py|test_phenix_stage3_human_packets.py|\
+      test_phenix_stage3_00_retained_portability.py|test_phenix_stage3_dedup.py|\
+      test_phenix_stage4_bundle.py|test_phenix_stage4_plots.py)
+        _slow_suites+=("${_suite}")
+        continue ;;
+    esac
+  fi
   if ! run_test "${_suite}"; then
     fail "$(basename "${_suite}" .py)"
   fi
 done
 [[ "${_discovered_test_count}" -gt 0 ]] || fail "test suite discovery was empty"
+if [[ "${PROTSTRUCT_SUITE_WORKERS:-2}" == "2" ]]; then
+  [[ "${#_slow_suites[@]}" -gt 0 ]] || fail "parallel discovery found no designated suites"
+  if ! run_slow_suites "${_slow_suites[@]}"; then
+    fail "parallel suites (see ${TEST_TIMINGS_DIR}/overlap)"
+  fi
+fi
 
 # 5. Published-view drift. ref/tasks_and_evaluations.{tsv,md} are views of
 #    ref/catalog.yaml. Nothing else here compares them, so a task added to the

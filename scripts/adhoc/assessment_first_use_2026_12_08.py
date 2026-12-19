@@ -205,7 +205,9 @@ def create() -> None:
 
 def without_timestamp(value: dict) -> dict:
     # The comparators only read nested data.
-    return {key: item for key, item in value.items() if key != "generated_at"}
+    result = copy.copy(value)
+    result.pop("generated_at", None)
+    return result
 
 
 def _reject_json_constant(_token: str) -> None:

@@ -44,6 +44,18 @@ A read-only review by Claude Fable 5.2 at `xhigh` on 2026-12-18 covered the diff
   cover excessive decoder depth, a top-level list and a missing file. Removing the depth
   handler from an isolated copy reproduced an uncaught recursion error.
 
+The follow-up review at `7ce46cb` confirmed the nine fixes. It also prompted three
+additional checks.
+
+- [2060](https://github.com/CultureBotAI/protstruct_review/issues/2060) — The deep JSON
+  control first verifies that the decoder raises a recursion error, separately from the
+  refusal of a decoded list.
+- [2061](https://github.com/CultureBotAI/protstruct_review/issues/2061) — The in-memory
+  comparison now exercises equal and unequal values beyond the Python recursion limit.
+- [2062](https://github.com/CultureBotAI/protstruct_review/issues/2062) — A shallow copy
+  followed by the existing timestamp removal keeps the original pair diagnostic for a
+  malformed list. The mapping comprehension produced an unrecognized attribute error.
+
 The focused tests in [test_assess_pair.py](../../scripts/test_assess_pair.py) use synthetic
 differences and temporary copies. The adjacent floating-point value test proves that the
 verifier still rejects a one-step difference. It cannot explain the historical failure.

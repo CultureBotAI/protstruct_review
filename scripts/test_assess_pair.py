@@ -202,6 +202,11 @@ class FirstUseContractTests(unittest.TestCase):
             with self.assertRaisesRegex(ImportError, "broken installed"):
                 exact_biotite_canary(Path("unused"), "1.7.1")
 
+    def test_timestamp_removal_preserves_the_pair_list_error_category(self) -> None:
+        with self.assertRaises(TypeError):
+            example.without_timestamp([])
+        self.assertEqual(example._failure_cause(io.BytesIO(b"TypeError: private")), "TypeError")
+
     def test_nmr_replay_only_releases_fixed_categories(self) -> None:
         saved = example._read_nmr_observation()
         private = "synthetic-private-detail"
@@ -290,7 +295,11 @@ class FirstUseContractTests(unittest.TestCase):
             fixture = shutil.copytree(example.EXAMPLE, Path(tmp) / "example")
             constants = [json.dumps(dict(actual, generated_at=value)).encode()
                          for value in (math.nan, math.inf, -math.inf)]
-            too_deep = b"[" * 10000 + b"]" * 10000
+            depth = max(10000, sys.getrecursionlimit() + 1)
+            too_deep = b"[" * depth + b"]" * depth
+            # A decoded list would also trigger the structure message.
+            with self.assertRaises(RecursionError):
+                json.loads(too_deep)
             for index, invalid in enumerate((b"{", b"\xff", b"[]", too_deep, *constants)):
                 with self.subTest(case=index), patch.object(example, "EXAMPLE", fixture):
                     (fixture / "nmr-precision.json").write_bytes(invalid)
@@ -309,6 +318,10 @@ class FirstUseContractTests(unittest.TestCase):
             (fixture / "nmr-precision.json").write_text(json.dumps(dict(actual, result=deep)), encoding="utf-8")
             with patch.object(example, "EXAMPLE", fixture):
                 self._verify_nmr_refusal(actual, "NMR replay differs in result structure")
+        # Keep the decoded control within the codec limit. Compare deeper values in memory.
+        for _ in range(sys.getrecursionlimit() + 1):
+            deep, other = [deep], [other]
+        example._check_nmr_replay(dict(actual, private=deep), dict(actual, private=deep))
         with self.assertRaises(ValueError) as caught:
             example._check_nmr_replay(dict(actual, private=deep), dict(actual, private=other))
         self.assertTrue(str(caught.exception) == example.ReplayRefusal.NMR, "lost deep unknown-field difference")

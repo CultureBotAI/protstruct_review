@@ -272,7 +272,11 @@ def _check_nmr_replay(observation: dict, saved: dict) -> None:
     result, retained = actual.get("result"), expected.get("result")
     if _same_nmr_value(result, retained):
         raise ValueError(ReplayRefusal.NMR)
-    if not isinstance(result, dict) or not isinstance(retained, dict) or result.keys() != retained.keys():
+    if not _same_json_type(result, retained):
+        raise ValueError(ReplayRefusal.NMR_RESULT)
+    if not isinstance(result, dict) or not isinstance(retained, dict):
+        raise ValueError(ReplayRefusal.NMR)
+    if result.keys() != retained.keys():
         raise ValueError(ReplayRefusal.NMR_RESULT)
     if any(not _same_nmr_value(result.get(key), retained.get(key)) for key in ("n_models", "n_ca", "n_core")):
         raise ValueError(ReplayRefusal.NMR_COUNTS)

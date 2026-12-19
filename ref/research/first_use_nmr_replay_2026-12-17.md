@@ -31,6 +31,19 @@ The next review reproduced three further cases on `0dd47ff` in the same PR.
   the same JSON type in place of a vector now receive the generic refusal. The vector diagnostic
   distinguishes changes in type or length from changes in entries.
 
+A read-only review by Claude Fable 5.2 at `xhigh` on 2026-12-18 covered the diff through
+`153b4d7`. It identified one inaccurate label and two test gaps.
+
+- [2057](https://github.com/CultureBotAI/protstruct_review/issues/2057) — Unequal lists,
+  strings or numbers supplied as both results now receive a generic refusal when their
+  JSON types match. A type change or a change to object keys still identifies structure.
+- [2058](https://github.com/CultureBotAI/protstruct_review/issues/2058) — Tests now cover
+  the retained field inventory and the priority of neighboring diagnostic categories.
+  An isolated mutation misspelling the count field `n_ca` failed the new check.
+- [2059](https://github.com/CultureBotAI/protstruct_review/issues/2059) — CLI checks now
+  cover excessive decoder depth, a top-level list and a missing file. Removing the depth
+  handler from an isolated copy reproduced an uncaught recursion error.
+
 The focused tests in [test_assess_pair.py](../../scripts/test_assess_pair.py) use synthetic
 differences and temporary copies. The adjacent floating-point value test proves that the
 verifier still rejects a one-step difference. It cannot explain the historical failure.

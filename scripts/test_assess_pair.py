@@ -208,19 +208,33 @@ class FirstUseContractTests(unittest.TestCase):
         example._check_nmr_replay(dict(saved, generated_at=private), saved)
         reason = example.ReplayRefusal
         result = saved["result"]
+        identity_fields = {"input_path", "input_sha256", "subject_ref"}
+        method_fields = {"method", "method_sha256"}
+        counts = {"n_core", "n_models", "n_ca"}
+        summaries = {"core_rmsf", "whole_chain_rmsf", "min_rmsf", "max_rmsf"}
+        fields = identity_fields | method_fields | {"generated_at", "biotite_version", "result"}
+        self.assertTrue(set(saved) == fields, "review NMR observation field coverage")
+        self.assertTrue(set(result) == counts | summaries | {"rmsf_values"}, "review NMR result field coverage")
         cases = (
             (None, reason.NMR_STRUCTURE),
             ({**saved, private: private}, reason.NMR_STRUCTURE),
-            (dict(saved, subject_ref=private), reason.NMR_IDENTITY),
-            (dict(saved, method_sha256=private), reason.NMR_METHOD),
+            *((dict(saved, **{key: private}), reason.NMR_IDENTITY) for key in sorted(identity_fields)),
+            *((dict(saved, **{key: private}), reason.NMR_METHOD) for key in sorted(method_fields)),
             (dict(saved, biotite_version=private), reason.NMR_VERSION),
             (dict(saved, result=None), reason.NMR_RESULT),
             (dict(saved, result={**result, private: private}), reason.NMR_RESULT),
-            (dict(saved, result=dict(result, n_core=-1)), reason.NMR_COUNTS),
-            (dict(saved, result=dict(result, max_rmsf=-1)), reason.NMR_SUMMARY),
+            *((dict(saved, result={**result, key: -1}), reason.NMR_COUNTS) for key in sorted(counts)),
+            *((dict(saved, result={**result, key: -1}), reason.NMR_SUMMARY) for key in sorted(summaries)),
             (dict(saved, result=dict(result, rmsf_values=private)), reason.NMR_VECTOR),
             (dict(saved, result=dict(result, rmsf_values=[])), reason.NMR_VECTOR),
-            (dict(saved, method=private, result=None), reason.NMR_METHOD),
+            # Each earlier category must win over the next one in the documented order.
+            ({**saved, private: private, "input_path": private}, reason.NMR_STRUCTURE),
+            (dict(saved, input_path=private, method=private), reason.NMR_IDENTITY),
+            (dict(saved, method=private, biotite_version=private), reason.NMR_METHOD),
+            (dict(saved, biotite_version=private, result=None), reason.NMR_VERSION),
+            (dict(saved, result={**result, private: private, "n_core": -1}), reason.NMR_RESULT),
+            (dict(saved, result=dict(result, n_core=-1, min_rmsf=-1)), reason.NMR_COUNTS),
+            (dict(saved, result=dict(result, min_rmsf=-1, rmsf_values=[])), reason.NMR_SUMMARY),
         )
         for actual, expected in cases:
             with self.subTest(category=expected):
@@ -265,7 +279,8 @@ class FirstUseContractTests(unittest.TestCase):
             ), contextlib.redirect_stderr(stderr), contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(example.main(), 2)
             self.assertFalse((output / "nmr-precision.json").exists())
-        self.assertTrue(stderr.getvalue() == f"first-use example refused: {expected}\n", "unexpected CLI diagnostic")
+        if expected != "ENOENT":
+            self.assertTrue(stderr.getvalue() == f"first-use example refused: {expected}\n", "unexpected CLI diagnostic")
         cause = example._failure_cause(io.BytesIO(stderr.getvalue().encode()))
         self.assertTrue(cause == expected, "lost NMR mismatch category")
 
@@ -275,10 +290,14 @@ class FirstUseContractTests(unittest.TestCase):
             fixture = shutil.copytree(example.EXAMPLE, Path(tmp) / "example")
             constants = [json.dumps(dict(actual, generated_at=value)).encode()
                          for value in (math.nan, math.inf, -math.inf)]
-            for index, invalid in enumerate((b"{", b"\xff", *constants)):
+            too_deep = b"[" * 10000 + b"]" * 10000
+            for index, invalid in enumerate((b"{", b"\xff", b"[]", too_deep, *constants)):
                 with self.subTest(case=index), patch.object(example, "EXAMPLE", fixture):
                     (fixture / "nmr-precision.json").write_bytes(invalid)
                     self._verify_nmr_refusal(actual, "NMR replay differs in observation structure")
+            (fixture / "nmr-precision.json").rename(fixture / "missing.json")
+            with patch.object(example, "EXAMPLE", fixture):
+                self._verify_nmr_refusal(actual, "ENOENT")
 
     def test_deep_nmr_data_still_reports_the_differing_category(self) -> None:
         actual = example._read_nmr_observation()
@@ -293,6 +312,20 @@ class FirstUseContractTests(unittest.TestCase):
         with self.assertRaises(ValueError) as caught:
             example._check_nmr_replay(dict(actual, private=deep), dict(actual, private=other))
         self.assertTrue(str(caught.exception) == example.ReplayRefusal.NMR, "lost deep unknown-field difference")
+
+    def test_malformed_results_only_report_known_structure_changes(self) -> None:
+        reason = example.ReplayRefusal
+        for left, right, expected in (
+            ([0], [1], reason.NMR),
+            ("ab", "cd", reason.NMR),
+            (0, 1.0, reason.NMR),
+            (None, [], reason.NMR_RESULT),
+            ({}, {"extra": None}, reason.NMR_RESULT),
+        ):
+            with self.subTest(category=expected):
+                with self.assertRaises(ValueError) as caught:
+                    example._check_nmr_replay({"result": left}, {"result": right})
+                self.assertTrue(str(caught.exception) == expected, "incorrect malformed result category")
 
     def test_nonvector_nmr_changes_do_not_imply_a_length_change(self) -> None:
         for left, right, expected in (

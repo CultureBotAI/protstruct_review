@@ -1,0 +1,1278 @@
+{
+  "scope": "Raw development input groups only. No qualification or partition assignment.",
+  "gemmi_version": "0.7.5",
+  "sources": {
+    "inventory": {
+      "path": "ref/research/data/development_control_readouts_2026-12-19/inventory.json",
+      "sha256": "873ef20548d41396e7ccfb53c7c1419adba73baf4f41e5922f37ea4b9bfecad6"
+    },
+    "enrollment": {
+      "path": "ref/research/data/negative_control_round2_enrolled.json",
+      "sha256": "02fc974da9d1f8a2d8fb3c496c13196c200b31d182f1b7323cb25dcc59cbe7da"
+    },
+    "migration": {
+      "path": "ref/research/data/negative_control_round6_hygiene.json",
+      "sha256": "603ac6d7891c8013942a1bbf368a6960a85bc94edfddcfee5e373584e1d4264f"
+    },
+    "remediation": {
+      "path": "ref/research/data/negative_control_round7_attribution.json",
+      "sha256": "a20011dad62934728ee034b249ea9783ce7cb425c6cebe96291f41b2a6d18b64"
+    },
+    "patch": {
+      "path": "ref/research/data/negative_control_round8_closeout.json",
+      "sha256": "dbb2e8b9455d91cf441af3ad99f7310cd952cef6fcf6c3e80507fb1f95578fc4"
+    }
+  },
+  "readiness": {
+    "execution_ready_input_bundle": false,
+    "development_frozen": false,
+    "held_out_enrolled": false,
+    "frozen_result_free": false,
+    "execution_authorized": false,
+    "outcomes_included": false,
+    "selected_identifier": null,
+    "actual_outcomes": [],
+    "pass_criterion_bindings": [],
+    "refmac_followup": "held"
+  },
+  "counts": {
+    "enrollment_exact": 7,
+    "round8_post_write": 11,
+    "round6_post_migration": 3,
+    "round7_post_write": 1
+  },
+  "controls": [
+    {
+      "pdb_id": "4M7G",
+      "enrollment_pointer": "/entries/0",
+      "enrollment_d_min_angstrom": 0.79,
+      "model_sha256": "e94b951321c791fef757e407640e4e3c1d36e605b8ec19761de2157075bf2b31",
+      "enrollment_mtz_sha256": "f6824a5b756b807d236bdcdfa75c1a8babf7c157fd9634c4a166fc96ce1c336b",
+      "observed_mtz_sha256": "f6824a5b756b807d236bdcdfa75c1a8babf7c157fd9634c4a166fc96ce1c336b",
+      "matches_enrollment": true,
+      "latest_matching_record": "round6_post_migration",
+      "migration_pointer": "/migration/0",
+      "patch_pointer": null,
+      "pre_migration_link_proven": false,
+      "shared_restraint_binding": null,
+      "free_value": null,
+      "work_free_sleep_partition": null,
+      "evaluator_results": [],
+      "execution_ready": false,
+      "selected_columns": [
+        {
+          "index_zero_based": 4,
+          "label": "FOBS",
+          "type": "F",
+          "dataset_id": 1
+        },
+        {
+          "index_zero_based": 5,
+          "label": "SIGFOBS",
+          "type": "Q",
+          "dataset_id": 1
+        },
+        {
+          "index_zero_based": 3,
+          "label": "R-free-flags",
+          "type": "I",
+          "dataset_id": 1
+        }
+      ],
+      "raw_rows": 234158,
+      "unique_hkls": 234158,
+      "raw_groups": [
+        {
+          "raw_code": 0,
+          "rows": 11721,
+          "hkl_multiset_sha256": "17e424b6f52c3a02c9247c712f6e25f776190360171a7a6f36cb8f1e8418b877",
+          "finite_f_and_sigma": 10885,
+          "zero_f": 0
+        },
+        {
+          "raw_code": 1,
+          "rows": 222437,
+          "hkl_multiset_sha256": "b57401e3fd5633e2918ac67029a947285d7c9ca6aba9c4896cd836f827984a4c",
+          "finite_f_and_sigma": 206591,
+          "zero_f": 0
+        }
+      ]
+    },
+    {
+      "pdb_id": "7R2H",
+      "enrollment_pointer": "/entries/1",
+      "enrollment_d_min_angstrom": 0.79,
+      "model_sha256": "a166df0a2539dd441cc9382e0dd229fdc2236dacf336fb319b2e41d23c74e783",
+      "enrollment_mtz_sha256": "ecf8fa25e60626644672631ec37caa3e477ac5f6d4b8705eeafbde4f99197aa7",
+      "observed_mtz_sha256": "c4e84836698ce14e6d89af49f77416ae59f6c274c433d90cbb048df20ff1804e",
+      "matches_enrollment": false,
+      "latest_matching_record": "round8_post_write",
+      "migration_pointer": "/migration/1",
+      "patch_pointer": "/i2_authorized_writes/events/7",
+      "pre_migration_link_proven": false,
+      "shared_restraint_binding": null,
+      "free_value": null,
+      "work_free_sleep_partition": null,
+      "evaluator_results": [],
+      "execution_ready": false,
+      "selected_columns": [
+        {
+          "index_zero_based": 5,
+          "label": "FOBS",
+          "type": "F",
+          "dataset_id": 0
+        },
+        {
+          "index_zero_based": 6,
+          "label": "SIGFOBS",
+          "type": "Q",
+          "dataset_id": 0
+        },
+        {
+          "index_zero_based": 3,
+          "label": "R-free-flags",
+          "type": "I",
+          "dataset_id": 0
+        }
+      ],
+      "raw_rows": 159899,
+      "unique_hkls": 159899,
+      "raw_groups": [
+        {
+          "raw_code": 0,
+          "rows": 8080,
+          "hkl_multiset_sha256": "aade85cf2fc8ff26511f03e61cec76dec14843110052a2e6d6d045ee3cfe6439",
+          "finite_f_and_sigma": 7538,
+          "zero_f": 0
+        },
+        {
+          "raw_code": 1,
+          "rows": 151819,
+          "hkl_multiset_sha256": "d8641b586c848653f3881191cd704248b20b7986ea9c7c47f405775a6d226de6",
+          "finite_f_and_sigma": 141648,
+          "zero_f": 0
+        }
+      ]
+    },
+    {
+      "pdb_id": "2VXN",
+      "enrollment_pointer": "/entries/2",
+      "enrollment_d_min_angstrom": 0.82,
+      "model_sha256": "63cd65e6b6c11aa4d96c30cd01e3352e5c1cec0137db4888524ff8bf3ba7519f",
+      "enrollment_mtz_sha256": "1ce4b08130d6183b9aab0fa85d4abbc0e3b0a7195aeba1be8262715ee76e227f",
+      "observed_mtz_sha256": "1ce4b08130d6183b9aab0fa85d4abbc0e3b0a7195aeba1be8262715ee76e227f",
+      "matches_enrollment": true,
+      "latest_matching_record": "round6_post_migration",
+      "migration_pointer": "/migration/2",
+      "patch_pointer": null,
+      "pre_migration_link_proven": false,
+      "shared_restraint_binding": null,
+      "free_value": null,
+      "work_free_sleep_partition": null,
+      "evaluator_results": [],
+      "execution_ready": false,
+      "selected_columns": [
+        {
+          "index_zero_based": 4,
+          "label": "FOBS",
+          "type": "F",
+          "dataset_id": 1
+        },
+        {
+          "index_zero_based": 5,
+          "label": "SIGFOBS",
+          "type": "Q",
+          "dataset_id": 1
+        },
+        {
+          "index_zero_based": 3,
+          "label": "R-free-flags",
+          "type": "I",
+          "dataset_id": 1
+        }
+      ],
+      "raw_rows": 223327,
+      "unique_hkls": 223327,
+      "raw_groups": [
+        {
+          "raw_code": 0,
+          "rows": 11167,
+          "hkl_multiset_sha256": "db0be6ab217877b56fb4e729836562451ee6235bf70b8fa6c23e56aa8e1b7020",
+          "finite_f_and_sigma": 11167,
+          "zero_f": 0
+        },
+        {
+          "raw_code": 1,
+          "rows": 212160,
+          "hkl_multiset_sha256": "b240269129d16a817d13096a0a27d58ec234fd4f7839384d0e419dd003462747",
+          "finite_f_and_sigma": 212160,
+          "zero_f": 0
+        }
+      ]
+    },
+    {
+      "pdb_id": "7ATV",
+      "enrollment_pointer": "/entries/3",
+      "enrollment_d_min_angstrom": 0.96,
+      "model_sha256": "2059afd7eb1004c18460ac66501cb822bffa098a11d87fc5be6cbacfc718e9f9",
+      "enrollment_mtz_sha256": "915590b23c0279deb17a0b38d41ff915e4b90d9e353149d9a0f8f5bacbc8efd9",
+      "observed_mtz_sha256": "eec43eb3722db7717a35a7b78ad1569e288072dac4d217a4da990d27c92ce0a8",
+      "matches_enrollment": false,
+      "latest_matching_record": "round8_post_write",
+      "migration_pointer": "/migration/3",
+      "patch_pointer": "/i2_authorized_writes/events/6",
+      "pre_migration_link_proven": false,
+      "shared_restraint_binding": null,
+      "free_value": null,
+      "work_free_sleep_partition": null,
+      "evaluator_results": [],
+      "execution_ready": false,
+      "selected_columns": [
+        {
+          "index_zero_based": 5,
+          "label": "FOBS",
+          "type": "F",
+          "dataset_id": 0
+        },
+        {
+          "index_zero_based": 6,
+          "label": "SIGFOBS",
+          "type": "Q",
+          "dataset_id": 0
+        },
+        {
+          "index_zero_based": 3,
+          "label": "R-free-flags",
+          "type": "I",
+          "dataset_id": 0
+        }
+      ],
+      "raw_rows": 232006,
+      "unique_hkls": 232006,
+      "raw_groups": [
+        {
+          "raw_code": 0,
+          "rows": 2356,
+          "hkl_multiset_sha256": "8531e9cfe5dc01c7d153e8877f1fa3340a09a5e82bfebbbba5a9c9d5e57e1ae6",
+          "finite_f_and_sigma": 1931,
+          "zero_f": 0
+        },
+        {
+          "raw_code": 1,
+          "rows": 229650,
+          "hkl_multiset_sha256": "0d78b474ca38bd96bda74719ae71f414bfaf6d35def09fb372fe30003c036456",
+          "finite_f_and_sigma": 187904,
+          "zero_f": 0
+        }
+      ]
+    },
+    {
+      "pdb_id": "6Q01",
+      "enrollment_pointer": "/entries/4",
+      "enrollment_d_min_angstrom": 0.85,
+      "model_sha256": "2fa8a027a1678ce20690b88f686635d351362d9652563917fbc9a5b4607cf85b",
+      "enrollment_mtz_sha256": "5ea2d59285ed96bd9e4153b38a7d3c4183f7554c793930f892765d6d1d889b7c",
+      "observed_mtz_sha256": "4eb2de8b3e0e9c005e61b6ced6dd57474d0ac9ac6b8f861bccc8933affd0623c",
+      "matches_enrollment": false,
+      "latest_matching_record": "round8_post_write",
+      "migration_pointer": "/migration/4",
+      "patch_pointer": "/i2_authorized_writes/events/3",
+      "pre_migration_link_proven": false,
+      "shared_restraint_binding": null,
+      "free_value": null,
+      "work_free_sleep_partition": null,
+      "evaluator_results": [],
+      "execution_ready": false,
+      "selected_columns": [
+        {
+          "index_zero_based": 5,
+          "label": "FOBS",
+          "type": "F",
+          "dataset_id": 0
+        },
+        {
+          "index_zero_based": 6,
+          "label": "SIGFOBS",
+          "type": "Q",
+          "dataset_id": 0
+        },
+        {
+          "index_zero_based": 3,
+          "label": "R-free-flags",
+          "type": "I",
+          "dataset_id": 0
+        }
+      ],
+      "raw_rows": 250848,
+      "unique_hkls": 250848,
+      "raw_groups": [
+        {
+          "raw_code": 0,
+          "rows": 12565,
+          "hkl_multiset_sha256": "f93e6db7c6fdb399361f47952ea1c229773eba2086cd818071efd6e59bc7f317",
+          "finite_f_and_sigma": 10271,
+          "zero_f": 0
+        },
+        {
+          "raw_code": 1,
+          "rows": 238283,
+          "hkl_multiset_sha256": "b7c54e59d9e63c28201cc47ae4ba2c2b4f8f4fed5a6e5e92d4c1976147b4be44",
+          "finite_f_and_sigma": 195150,
+          "zero_f": 0
+        }
+      ]
+    },
+    {
+      "pdb_id": "6ZWY",
+      "enrollment_pointer": "/entries/5",
+      "enrollment_d_min_angstrom": 1.0,
+      "model_sha256": "1edcb8619d3c951a90b22c29a078517314a09f205ab38c75f1ceeb85ef0fcb82",
+      "enrollment_mtz_sha256": "26aadabbe0a095864e61729905ae262fb92ec093129c5e3d851653185cfb7196",
+      "observed_mtz_sha256": "d270095289c6b8308670ed07525fd30364ca0d00c3826be2b5f60a9d59cdee5a",
+      "matches_enrollment": false,
+      "latest_matching_record": "round8_post_write",
+      "migration_pointer": "/migration/5",
+      "patch_pointer": "/i2_authorized_writes/events/5",
+      "pre_migration_link_proven": false,
+      "shared_restraint_binding": null,
+      "free_value": null,
+      "work_free_sleep_partition": null,
+      "evaluator_results": [],
+      "execution_ready": false,
+      "selected_columns": [
+        {
+          "index_zero_based": 5,
+          "label": "FOBS",
+          "type": "F",
+          "dataset_id": 0
+        },
+        {
+          "index_zero_based": 6,
+          "label": "SIGFOBS",
+          "type": "Q",
+          "dataset_id": 0
+        },
+        {
+          "index_zero_based": 3,
+          "label": "R-free-flags",
+          "type": "I",
+          "dataset_id": 0
+        }
+      ],
+      "raw_rows": 256287,
+      "unique_hkls": 256287,
+      "raw_groups": [
+        {
+          "raw_code": 0,
+          "rows": 12584,
+          "hkl_multiset_sha256": "dee62410eadbc8c51455f4482de1cf2b54648952ff997c1ba9dd1f8a5aa2a590",
+          "finite_f_and_sigma": 7188,
+          "zero_f": 0
+        },
+        {
+          "raw_code": 1,
+          "rows": 243703,
+          "hkl_multiset_sha256": "2b27b0299f92adf9fa0d3dfcd52deb9754767b104d1feabe7f42313d135126e0",
+          "finite_f_and_sigma": 139208,
+          "zero_f": 0
+        }
+      ]
+    },
+    {
+      "pdb_id": "5XS6",
+      "enrollment_pointer": "/entries/6",
+      "enrollment_d_min_angstrom": 0.87,
+      "model_sha256": "18a0aba6813a2b9c2fd489086628c3f321760376e858c3424c5bec2f6e765239",
+      "enrollment_mtz_sha256": "bd2d6923a19763ccae607ae4783a46b89b52b49fbb282d849b479b9aa9c7d3b4",
+      "observed_mtz_sha256": "9a9b7247826fff85c0baa893af0a75b741ddff4966b1f24fed414adc5c6a93a3",
+      "matches_enrollment": false,
+      "latest_matching_record": "round6_post_migration",
+      "migration_pointer": "/migration/6",
+      "patch_pointer": null,
+      "pre_migration_link_proven": false,
+      "shared_restraint_binding": null,
+      "free_value": null,
+      "work_free_sleep_partition": null,
+      "evaluator_results": [],
+      "execution_ready": false,
+      "selected_columns": [
+        {
+          "index_zero_based": 5,
+          "label": "FOBS",
+          "type": "F",
+          "dataset_id": 1
+        },
+        {
+          "index_zero_based": 6,
+          "label": "SIGFOBS",
+          "type": "Q",
+          "dataset_id": 1
+        },
+        {
+          "index_zero_based": 3,
+          "label": "R-free-flags",
+          "type": "I",
+          "dataset_id": 1
+        }
+      ],
+      "raw_rows": 745320,
+      "unique_hkls": 745320,
+      "raw_groups": [
+        {
+          "raw_code": 0,
+          "rows": 37285,
+          "hkl_multiset_sha256": "80b6a75fed58827cfaafc13238ad6724d0d50000e9be183c69aa03a9b3ef3ea1",
+          "finite_f_and_sigma": 28563,
+          "zero_f": 0
+        },
+        {
+          "raw_code": 1,
+          "rows": 708035,
+          "hkl_multiset_sha256": "47595ba0701163bded5b3e8072862aeed59050b2dd8fb12edd0b7a7a5d2e04b1",
+          "finite_f_and_sigma": 541865,
+          "zero_f": 0
+        }
+      ]
+    },
+    {
+      "pdb_id": "8ERE",
+      "enrollment_pointer": "/entries/7",
+      "enrollment_d_min_angstrom": 0.87,
+      "model_sha256": "9ecfb9999f6e5228052dc298145f17839a9e681f53fc6ca6b24a2074f38d9423",
+      "enrollment_mtz_sha256": "35f5f3e12c555f25b8ed416a354f79f9f7f9eb410cb9faa0850ece24bdd80e52",
+      "observed_mtz_sha256": "35f5f3e12c555f25b8ed416a354f79f9f7f9eb410cb9faa0850ece24bdd80e52",
+      "matches_enrollment": true,
+      "latest_matching_record": "round6_post_migration",
+      "migration_pointer": "/migration/7",
+      "patch_pointer": null,
+      "pre_migration_link_proven": false,
+      "shared_restraint_binding": null,
+      "free_value": null,
+      "work_free_sleep_partition": null,
+      "evaluator_results": [],
+      "execution_ready": false,
+      "selected_columns": [
+        {
+          "index_zero_based": 5,
+          "label": "FOBS",
+          "type": "F",
+          "dataset_id": 1
+        },
+        {
+          "index_zero_based": 6,
+          "label": "SIGFOBS",
+          "type": "Q",
+          "dataset_id": 1
+        },
+        {
+          "index_zero_based": 3,
+          "label": "R-free-flags",
+          "type": "I",
+          "dataset_id": 1
+        }
+      ],
+      "raw_rows": 91320,
+      "unique_hkls": 91320,
+      "raw_groups": [
+        {
+          "raw_code": 0,
+          "rows": 4505,
+          "hkl_multiset_sha256": "ce5f75093953205768b400e21dfd26fddb576e71dc0c7d7e729008b703669b9d",
+          "finite_f_and_sigma": 4179,
+          "zero_f": 0
+        },
+        {
+          "raw_code": 1,
+          "rows": 86815,
+          "hkl_multiset_sha256": "ab74e4235af22d05bbcd30150bb54d360bf4a60f9962b30a31eb24c0185d68d0",
+          "finite_f_and_sigma": 80640,
+          "zero_f": 0
+        }
+      ]
+    },
+    {
+      "pdb_id": "3ZOJ",
+      "enrollment_pointer": "/entries/8",
+      "enrollment_d_min_angstrom": 0.88,
+      "model_sha256": "5c7b8268d6852b7499cc75695bb5a1fda71fb83386d8721c87fb66748e64b750",
+      "enrollment_mtz_sha256": "aa1eccad676599bd047c44c2bdc612b899a4080cdc9942e15b1217bb7b5f1316",
+      "observed_mtz_sha256": "f44408607b7e41a8b3c5942ef114b362097e4d808b0945bcaa115b452cfd4e88",
+      "matches_enrollment": false,
+      "latest_matching_record": "round8_post_write",
+      "migration_pointer": "/migration/8",
+      "patch_pointer": "/i2_authorized_writes/events/0",
+      "pre_migration_link_proven": false,
+      "shared_restraint_binding": null,
+      "free_value": null,
+      "work_free_sleep_partition": null,
+      "evaluator_results": [],
+      "execution_ready": false,
+      "selected_columns": [
+        {
+          "index_zero_based": 4,
+          "label": "FOBS",
+          "type": "F",
+          "dataset_id": 0
+        },
+        {
+          "index_zero_based": 5,
+          "label": "SIGFOBS",
+          "type": "Q",
+          "dataset_id": 0
+        },
+        {
+          "index_zero_based": 3,
+          "label": "R-free-flags",
+          "type": "I",
+          "dataset_id": 0
+        }
+      ],
+      "raw_rows": 252059,
+      "unique_hkls": 252059,
+      "raw_groups": [
+        {
+          "raw_code": 0,
+          "rows": 2384,
+          "hkl_multiset_sha256": "2aa6fe3e4b60725428fd08f5e39a8ce6040ba452473fc7f75d799a538b1881b1",
+          "finite_f_and_sigma": 2381,
+          "zero_f": 0
+        },
+        {
+          "raw_code": 1,
+          "rows": 249675,
+          "hkl_multiset_sha256": "8d6ab050fe941b3b42c6db72099c9eef480963afa6dc83dc43eef32d4e088e6a",
+          "finite_f_and_sigma": 249442,
+          "zero_f": 0
+        }
+      ]
+    },
+    {
+      "pdb_id": "9YGW",
+      "enrollment_pointer": "/entries/9",
+      "enrollment_d_min_angstrom": 0.88,
+      "model_sha256": "e56874e596758d862c2e2f6137921e4c4d18c1093fe81a6c3fe9e7a385f16c71",
+      "enrollment_mtz_sha256": "b05e4cb06ca7399d526b55d6324c61b8486762a818b9c265f054dea80f54a3d3",
+      "observed_mtz_sha256": "f097f00b834f2c8ed2383438df3fcfce59cda0b341cc91b2bbf806ac441a9705",
+      "matches_enrollment": false,
+      "latest_matching_record": "round6_post_migration",
+      "migration_pointer": "/migration/9",
+      "patch_pointer": null,
+      "pre_migration_link_proven": false,
+      "shared_restraint_binding": null,
+      "free_value": null,
+      "work_free_sleep_partition": null,
+      "evaluator_results": [],
+      "execution_ready": false,
+      "selected_columns": [
+        {
+          "index_zero_based": 5,
+          "label": "FOBS",
+          "type": "F",
+          "dataset_id": 1
+        },
+        {
+          "index_zero_based": 6,
+          "label": "SIGFOBS",
+          "type": "Q",
+          "dataset_id": 1
+        },
+        {
+          "index_zero_based": 3,
+          "label": "R-free-flags",
+          "type": "I",
+          "dataset_id": 1
+        }
+      ],
+      "raw_rows": 269978,
+      "unique_hkls": 269978,
+      "raw_groups": [
+        {
+          "raw_code": 0,
+          "rows": 8029,
+          "hkl_multiset_sha256": "d4d485f72ec45e688961e00331966651424075ad17cf310c4c7c0c0823939d48",
+          "finite_f_and_sigma": 8006,
+          "zero_f": 0
+        },
+        {
+          "raw_code": 1,
+          "rows": 261949,
+          "hkl_multiset_sha256": "9e26b0136368641630f384216b2a3aa87ed2afa9405b68043db56a5a40373b83",
+          "finite_f_and_sigma": 261211,
+          "zero_f": 0
+        }
+      ]
+    },
+    {
+      "pdb_id": "9P25",
+      "enrollment_pointer": "/entries/10",
+      "enrollment_d_min_angstrom": 0.89,
+      "model_sha256": "63b30af0f3e24146f06fe3ede114003ac0a55b14ef7e396d00df928f28577437",
+      "enrollment_mtz_sha256": "dc49e65682f7250baa4c832f90c249fb61b6b452b13f8d9f70ad649314e97a58",
+      "observed_mtz_sha256": "28e14bf932322d3c73e12554fb760de04db8b9fe175fcd9bee9f52dbc78d71a7",
+      "matches_enrollment": false,
+      "latest_matching_record": "round8_post_write",
+      "migration_pointer": "/migration/10",
+      "patch_pointer": "/i2_authorized_writes/events/9",
+      "pre_migration_link_proven": false,
+      "shared_restraint_binding": null,
+      "free_value": null,
+      "work_free_sleep_partition": null,
+      "evaluator_results": [],
+      "execution_ready": false,
+      "selected_columns": [
+        {
+          "index_zero_based": 5,
+          "label": "FOBS",
+          "type": "F",
+          "dataset_id": 0
+        },
+        {
+          "index_zero_based": 6,
+          "label": "SIGFOBS",
+          "type": "Q",
+          "dataset_id": 0
+        },
+        {
+          "index_zero_based": 3,
+          "label": "R-free-flags",
+          "type": "I",
+          "dataset_id": 0
+        }
+      ],
+      "raw_rows": 298546,
+      "unique_hkls": 298546,
+      "raw_groups": [
+        {
+          "raw_code": 0,
+          "rows": 2038,
+          "hkl_multiset_sha256": "4c0bbdfc53bde0d24c553b6a8745e21c6224ac6a5ae5eb97076cba096232995d",
+          "finite_f_and_sigma": 2000,
+          "zero_f": 0
+        },
+        {
+          "raw_code": 1,
+          "rows": 296508,
+          "hkl_multiset_sha256": "a2e400aac96b21da013cc3ceb18963d10e469b3c3f7ca6ed1afc7c4fab4b9cb9",
+          "finite_f_and_sigma": 291018,
+          "zero_f": 0
+        }
+      ]
+    },
+    {
+      "pdb_id": "8R5K",
+      "enrollment_pointer": "/entries/11",
+      "enrollment_d_min_angstrom": 0.89,
+      "model_sha256": "89b06927f2fd2cb0d8506277d6cc7b9dfd2a804cfbccf95fe31bc4fef75dcf2c",
+      "enrollment_mtz_sha256": "ac8966b6b6bcf8e1450366fbb20a5f48f56019ed740a08d9f1c34a4ff4c022a6",
+      "observed_mtz_sha256": "1f72255b54b6ece04779dae7303a5b8a92880061e5378548358011f369965cad",
+      "matches_enrollment": false,
+      "latest_matching_record": "round7_post_write",
+      "migration_pointer": "/migration/11",
+      "patch_pointer": "/h4_8r5k_authorized_write",
+      "pre_migration_link_proven": false,
+      "shared_restraint_binding": null,
+      "free_value": null,
+      "work_free_sleep_partition": null,
+      "evaluator_results": [],
+      "execution_ready": false,
+      "selected_columns": [
+        {
+          "index_zero_based": 5,
+          "label": "FOBS",
+          "type": "F",
+          "dataset_id": 0
+        },
+        {
+          "index_zero_based": 6,
+          "label": "SIGFOBS",
+          "type": "Q",
+          "dataset_id": 0
+        },
+        {
+          "index_zero_based": 3,
+          "label": "R-free-flags",
+          "type": "I",
+          "dataset_id": 0
+        }
+      ],
+      "raw_rows": 101731,
+      "unique_hkls": 101731,
+      "raw_groups": [
+        {
+          "raw_code": 0,
+          "rows": 5078,
+          "hkl_multiset_sha256": "04692cc24a961f859108134a0a21e247ab48f13771549ab0ff1d0497f2df3210",
+          "finite_f_and_sigma": 5078,
+          "zero_f": 0
+        },
+        {
+          "raw_code": 1,
+          "rows": 96653,
+          "hkl_multiset_sha256": "ee0d33fb35e8e0e994c5d24ff6e7efc7cf8b9775a2ca853c780a7486c2efcb62",
+          "finite_f_and_sigma": 96653,
+          "zero_f": 0
+        }
+      ]
+    },
+    {
+      "pdb_id": "7TVL",
+      "enrollment_pointer": "/entries/12",
+      "enrollment_d_min_angstrom": 0.89,
+      "model_sha256": "e288d4c5472d172e53f05aa0296e7bb50d9d4d4c0c3ef8000de338600a7c1d55",
+      "enrollment_mtz_sha256": "2e453c18154ccef983c4dd09805bf578bcbde67becdec6774ffe3f9d064d31b1",
+      "observed_mtz_sha256": "2e453c18154ccef983c4dd09805bf578bcbde67becdec6774ffe3f9d064d31b1",
+      "matches_enrollment": true,
+      "latest_matching_record": "round6_post_migration",
+      "migration_pointer": "/migration/12",
+      "patch_pointer": null,
+      "pre_migration_link_proven": false,
+      "shared_restraint_binding": null,
+      "free_value": null,
+      "work_free_sleep_partition": null,
+      "evaluator_results": [],
+      "execution_ready": false,
+      "selected_columns": [
+        {
+          "index_zero_based": 5,
+          "label": "FOBS",
+          "type": "F",
+          "dataset_id": 1
+        },
+        {
+          "index_zero_based": 6,
+          "label": "SIGFOBS",
+          "type": "Q",
+          "dataset_id": 1
+        },
+        {
+          "index_zero_based": 3,
+          "label": "R-free-flags",
+          "type": "I",
+          "dataset_id": 1
+        }
+      ],
+      "raw_rows": 176185,
+      "unique_hkls": 176185,
+      "raw_groups": [
+        {
+          "raw_code": 0,
+          "rows": 8641,
+          "hkl_multiset_sha256": "e01c30eb9923b2a54e91031af0f3826daec63485ec5b640f263130513e937b48",
+          "finite_f_and_sigma": 8555,
+          "zero_f": 0
+        },
+        {
+          "raw_code": 1,
+          "rows": 167544,
+          "hkl_multiset_sha256": "ed3aa922435e47fa8b1d5ce32509f65289f100828ba3e4ae21e209b4c190b8e3",
+          "finite_f_and_sigma": 165885,
+          "zero_f": 0
+        }
+      ]
+    },
+    {
+      "pdb_id": "8QXQ",
+      "enrollment_pointer": "/entries/13",
+      "enrollment_d_min_angstrom": 0.94,
+      "model_sha256": "864bc500d73a49e49f0539139348646d8b2e2abfc86a89d0fedf56bf3d7c38ed",
+      "enrollment_mtz_sha256": "e193f767ad16111a3ef53f62fd0936afb47f4d17059c2a4313d8f1575ce6d58e",
+      "observed_mtz_sha256": "e193f767ad16111a3ef53f62fd0936afb47f4d17059c2a4313d8f1575ce6d58e",
+      "matches_enrollment": true,
+      "latest_matching_record": "round6_post_migration",
+      "migration_pointer": "/migration/13",
+      "patch_pointer": null,
+      "pre_migration_link_proven": false,
+      "shared_restraint_binding": null,
+      "free_value": null,
+      "work_free_sleep_partition": null,
+      "evaluator_results": [],
+      "execution_ready": false,
+      "selected_columns": [
+        {
+          "index_zero_based": 5,
+          "label": "FOBS",
+          "type": "F",
+          "dataset_id": 1
+        },
+        {
+          "index_zero_based": 6,
+          "label": "SIGFOBS",
+          "type": "Q",
+          "dataset_id": 1
+        },
+        {
+          "index_zero_based": 3,
+          "label": "R-free-flags",
+          "type": "I",
+          "dataset_id": 1
+        }
+      ],
+      "raw_rows": 211278,
+      "unique_hkls": 211278,
+      "raw_groups": [
+        {
+          "raw_code": 0,
+          "rows": 3181,
+          "hkl_multiset_sha256": "c2be9c6bab4d94121a13155924ff45539a175ec35d514ab4ad89c3412059df16",
+          "finite_f_and_sigma": 3181,
+          "zero_f": 0
+        },
+        {
+          "raw_code": 1,
+          "rows": 208097,
+          "hkl_multiset_sha256": "957a48982f456980ba1ce2425b86b19648e128ce293259fd20cb8ae6a32e682d",
+          "finite_f_and_sigma": 208097,
+          "zero_f": 0
+        }
+      ]
+    },
+    {
+      "pdb_id": "6F1O",
+      "enrollment_pointer": "/entries/14",
+      "enrollment_d_min_angstrom": 0.96,
+      "model_sha256": "cad2051362b564e16fde6317a7957cd2ce0d97c3967aa80860b10492be8246f3",
+      "enrollment_mtz_sha256": "ee54ad7457be949fbed0c1c0ec3ef973c04ed5f11dee132e2d2c205878b86f48",
+      "observed_mtz_sha256": "712fb348692e9b91602ee3cba743cfbfac2a0324bc9a27c6c4c3399ae18f2711",
+      "matches_enrollment": false,
+      "latest_matching_record": "round8_post_write",
+      "migration_pointer": "/migration/14",
+      "patch_pointer": "/i2_authorized_writes/events/2",
+      "pre_migration_link_proven": false,
+      "shared_restraint_binding": null,
+      "free_value": null,
+      "work_free_sleep_partition": null,
+      "evaluator_results": [],
+      "execution_ready": false,
+      "selected_columns": [
+        {
+          "index_zero_based": 5,
+          "label": "FOBS",
+          "type": "F",
+          "dataset_id": 0
+        },
+        {
+          "index_zero_based": 6,
+          "label": "SIGFOBS",
+          "type": "Q",
+          "dataset_id": 0
+        },
+        {
+          "index_zero_based": 3,
+          "label": "R-free-flags",
+          "type": "I",
+          "dataset_id": 0
+        }
+      ],
+      "raw_rows": 76639,
+      "unique_hkls": 76639,
+      "raw_groups": [
+        {
+          "raw_code": 0,
+          "rows": 3839,
+          "hkl_multiset_sha256": "c04376e301316e86b3376d244259c58acc69989ce5b72ee4bb5e221cc77b5088",
+          "finite_f_and_sigma": 3810,
+          "zero_f": 0
+        },
+        {
+          "raw_code": 1,
+          "rows": 72800,
+          "hkl_multiset_sha256": "74e02e28284bedc7569bad1955027a6754f4e3a2922c97ac0c7ae548c6b960db",
+          "finite_f_and_sigma": 72265,
+          "zero_f": 0
+        }
+      ]
+    },
+    {
+      "pdb_id": "7TWR",
+      "enrollment_pointer": "/entries/15",
+      "enrollment_d_min_angstrom": 0.9,
+      "model_sha256": "f3e1d1d078b88c13c24b40dad39b1f31029b67d25c9e3bff04e48af23b090223",
+      "enrollment_mtz_sha256": "35b3aa7ee2cae8a07dcb692bf549bd326cc0f7e55cd3f519e6b7a79087c8c204",
+      "observed_mtz_sha256": "e53baa5484d05e1814a8c6ba1d2723aee2c9b7ca1b48210466b077a2bbbffa93",
+      "matches_enrollment": false,
+      "latest_matching_record": "round8_post_write",
+      "migration_pointer": "/migration/15",
+      "patch_pointer": "/i2_authorized_writes/events/8",
+      "pre_migration_link_proven": false,
+      "shared_restraint_binding": null,
+      "free_value": null,
+      "work_free_sleep_partition": null,
+      "evaluator_results": [],
+      "execution_ready": false,
+      "selected_columns": [
+        {
+          "index_zero_based": 5,
+          "label": "FOBS",
+          "type": "F",
+          "dataset_id": 0
+        },
+        {
+          "index_zero_based": 6,
+          "label": "SIGFOBS",
+          "type": "Q",
+          "dataset_id": 0
+        },
+        {
+          "index_zero_based": 3,
+          "label": "R-free-flags",
+          "type": "I",
+          "dataset_id": 0
+        }
+      ],
+      "raw_rows": 228265,
+      "unique_hkls": 228265,
+      "raw_groups": [
+        {
+          "raw_code": 0,
+          "rows": 11097,
+          "hkl_multiset_sha256": "125894bcfc1963621f248fa6e0d1cc6c99d02d7e126bef85060987f9e3ee6ddf",
+          "finite_f_and_sigma": 11040,
+          "zero_f": 0
+        },
+        {
+          "raw_code": 1,
+          "rows": 217168,
+          "hkl_multiset_sha256": "14f626a2fe363cc7e1835f43981a7ea9bed68f4ba2471e4e3ada8da3020632ff",
+          "finite_f_and_sigma": 216055,
+          "zero_f": 0
+        }
+      ]
+    },
+    {
+      "pdb_id": "6XVM",
+      "enrollment_pointer": "/entries/16",
+      "enrollment_d_min_angstrom": 0.9,
+      "model_sha256": "d5b7a11630f05a3c38e306cc8a16596e45189ab527f2b2af52b71c351fc289c0",
+      "enrollment_mtz_sha256": "22f1553ce956a8005e6fc8080796a81891dfac8852bbda4d394c9f90ffb8dd1c",
+      "observed_mtz_sha256": "74f4c53c0e402fc6ea51fab570f00103915ed46a54a258ca66e76508ddeff713",
+      "matches_enrollment": false,
+      "latest_matching_record": "round8_post_write",
+      "migration_pointer": "/migration/16",
+      "patch_pointer": "/i2_authorized_writes/events/4",
+      "pre_migration_link_proven": false,
+      "shared_restraint_binding": null,
+      "free_value": null,
+      "work_free_sleep_partition": null,
+      "evaluator_results": [],
+      "execution_ready": false,
+      "selected_columns": [
+        {
+          "index_zero_based": 5,
+          "label": "FOBS",
+          "type": "F",
+          "dataset_id": 0
+        },
+        {
+          "index_zero_based": 6,
+          "label": "SIGFOBS",
+          "type": "Q",
+          "dataset_id": 0
+        },
+        {
+          "index_zero_based": 3,
+          "label": "R-free-flags",
+          "type": "I",
+          "dataset_id": 0
+        }
+      ],
+      "raw_rows": 141452,
+      "unique_hkls": 141452,
+      "raw_groups": [
+        {
+          "raw_code": 0,
+          "rows": 6962,
+          "hkl_multiset_sha256": "d3c700e0028124cd2b6e6bed72e43026466e7df926c30dedc43e431417492c2c",
+          "finite_f_and_sigma": 6431,
+          "zero_f": 0
+        },
+        {
+          "raw_code": 1,
+          "rows": 134490,
+          "hkl_multiset_sha256": "050ac3a9a5fefe4b33a2f588feee30ce4260ee0e51d7a9c7306b812303d24108",
+          "finite_f_and_sigma": 124227,
+          "zero_f": 0
+        }
+      ]
+    },
+    {
+      "pdb_id": "9TEU",
+      "enrollment_pointer": "/entries/17",
+      "enrollment_d_min_angstrom": 0.9,
+      "model_sha256": "ae8cd7f299d7c9adc9fbc9be3ec3b73686da18c5d492c0918ab0f02191d1d646",
+      "enrollment_mtz_sha256": "f8cd3dd344a8337fd610ebe753c0286552af9a1fc766776742c288aa34dd504e",
+      "observed_mtz_sha256": "f8cd3dd344a8337fd610ebe753c0286552af9a1fc766776742c288aa34dd504e",
+      "matches_enrollment": true,
+      "latest_matching_record": "round6_post_migration",
+      "migration_pointer": "/migration/17",
+      "patch_pointer": null,
+      "pre_migration_link_proven": false,
+      "shared_restraint_binding": null,
+      "free_value": null,
+      "work_free_sleep_partition": null,
+      "evaluator_results": [],
+      "execution_ready": false,
+      "selected_columns": [
+        {
+          "index_zero_based": 5,
+          "label": "FOBS",
+          "type": "F",
+          "dataset_id": 1
+        },
+        {
+          "index_zero_based": 6,
+          "label": "SIGFOBS",
+          "type": "Q",
+          "dataset_id": 1
+        },
+        {
+          "index_zero_based": 3,
+          "label": "R-free-flags",
+          "type": "I",
+          "dataset_id": 1
+        }
+      ],
+      "raw_rows": 79628,
+      "unique_hkls": 79628,
+      "raw_groups": [
+        {
+          "raw_code": 0,
+          "rows": 3829,
+          "hkl_multiset_sha256": "c37e97d6f30428d4ee6c755ab1d684398ed8344cbd3abaacc9a5ee029f8455c4",
+          "finite_f_and_sigma": 3828,
+          "zero_f": 0
+        },
+        {
+          "raw_code": 1,
+          "rows": 75799,
+          "hkl_multiset_sha256": "44870aaabcace463f445cf7727fdadccb8b0a13f708c55126ad7d49a793fd11e",
+          "finite_f_and_sigma": 75787,
+          "zero_f": 0
+        }
+      ]
+    },
+    {
+      "pdb_id": "5R32",
+      "enrollment_pointer": "/entries/18",
+      "enrollment_d_min_angstrom": 0.9,
+      "model_sha256": "269f36c4005cdda4aa6f01182f53503868fc0f1dde7fa7c84266d8190b6c0670",
+      "enrollment_mtz_sha256": "818d0efe22ced6a75deb6f8bede56f0eb880ea8559d44ea912e47f1da9020107",
+      "observed_mtz_sha256": "2c768aa7746ce984f8ece5635f2b4fbe4716a0b3661fb6d7f85d41a1b5b14f03",
+      "matches_enrollment": false,
+      "latest_matching_record": "round8_post_write",
+      "migration_pointer": "/migration/18",
+      "patch_pointer": "/i2_authorized_writes/events/1",
+      "pre_migration_link_proven": false,
+      "shared_restraint_binding": null,
+      "free_value": null,
+      "work_free_sleep_partition": null,
+      "evaluator_results": [],
+      "execution_ready": false,
+      "selected_columns": [
+        {
+          "index_zero_based": 5,
+          "label": "FOBS",
+          "type": "F",
+          "dataset_id": 0
+        },
+        {
+          "index_zero_based": 6,
+          "label": "SIGFOBS",
+          "type": "Q",
+          "dataset_id": 0
+        },
+        {
+          "index_zero_based": 3,
+          "label": "R-free-flags",
+          "type": "I",
+          "dataset_id": 0
+        }
+      ],
+      "raw_rows": 237444,
+      "unique_hkls": 237444,
+      "raw_groups": [
+        {
+          "raw_code": 0,
+          "rows": 2494,
+          "hkl_multiset_sha256": "f419425134e2eb6f88349f90d1805ff23b80b77dc892ba1c0c7ae94eda1e89bc",
+          "finite_f_and_sigma": 2116,
+          "zero_f": 0
+        },
+        {
+          "raw_code": 1,
+          "rows": 234950,
+          "hkl_multiset_sha256": "79e372d5aabb3b8d48e1bf5bfd83b7499d5cc05fd2f1cac12612c668e493778d",
+          "finite_f_and_sigma": 199357,
+          "zero_f": 0
+        }
+      ]
+    },
+    {
+      "pdb_id": "5KXV",
+      "enrollment_pointer": "/entries/19",
+      "enrollment_d_min_angstrom": 0.98,
+      "model_sha256": "fd0ef7d5265a8037c94143677517c9cbffc0bcc2ddc6273c79d16d56fba7855e",
+      "enrollment_mtz_sha256": "c35df96ef84bcec4efb69884a615342c07e54bff4b44b61e862f1ce732a5ea47",
+      "observed_mtz_sha256": "c35df96ef84bcec4efb69884a615342c07e54bff4b44b61e862f1ce732a5ea47",
+      "matches_enrollment": true,
+      "latest_matching_record": "round6_post_migration",
+      "migration_pointer": "/migration/19",
+      "patch_pointer": null,
+      "pre_migration_link_proven": false,
+      "shared_restraint_binding": null,
+      "free_value": null,
+      "work_free_sleep_partition": null,
+      "evaluator_results": [],
+      "execution_ready": false,
+      "selected_columns": [
+        {
+          "index_zero_based": 4,
+          "label": "FOBS",
+          "type": "F",
+          "dataset_id": 1
+        },
+        {
+          "index_zero_based": 5,
+          "label": "SIGFOBS",
+          "type": "Q",
+          "dataset_id": 1
+        },
+        {
+          "index_zero_based": 3,
+          "label": "R-free-flags",
+          "type": "I",
+          "dataset_id": 1
+        }
+      ],
+      "raw_rows": 142026,
+      "unique_hkls": 142026,
+      "raw_groups": [
+        {
+          "raw_code": 0,
+          "rows": 6979,
+          "hkl_multiset_sha256": "160297f9f7ea90a6a14130f28cc592b785728e0bc5d332d9aae21a2171ec7a8e",
+          "finite_f_and_sigma": 6943,
+          "zero_f": 0
+        },
+        {
+          "raw_code": 1,
+          "rows": 135047,
+          "hkl_multiset_sha256": "b903f42e2b66153c1041e82e181cec589cc87886cdec68a0e12adc2c3cdccd99",
+          "finite_f_and_sigma": 134377,
+          "zero_f": 0
+        }
+      ]
+    },
+    {
+      "pdb_id": "7OYN",
+      "enrollment_pointer": "/entries/20",
+      "enrollment_d_min_angstrom": 0.98,
+      "model_sha256": "f2a6948b0a7b56f7d2dac5fdb18ef251a2fd5c4f88a0ed04816f791b82f477a9",
+      "enrollment_mtz_sha256": "68a95fc98f1bbab94cdbc561360b7f3cfd40f7381c78f93fc90be97714dd1450",
+      "observed_mtz_sha256": "8809cac8fefe21166e94f60b7a6204669f8fc2664f23ba721075ca446c65b4e1",
+      "matches_enrollment": false,
+      "latest_matching_record": "round6_post_migration",
+      "migration_pointer": "/migration/20",
+      "patch_pointer": null,
+      "pre_migration_link_proven": false,
+      "shared_restraint_binding": null,
+      "free_value": null,
+      "work_free_sleep_partition": null,
+      "evaluator_results": [],
+      "execution_ready": false,
+      "selected_columns": [
+        {
+          "index_zero_based": 5,
+          "label": "FOBS",
+          "type": "F",
+          "dataset_id": 1
+        },
+        {
+          "index_zero_based": 6,
+          "label": "SIGFOBS",
+          "type": "Q",
+          "dataset_id": 1
+        },
+        {
+          "index_zero_based": 3,
+          "label": "R-free-flags",
+          "type": "I",
+          "dataset_id": 1
+        }
+      ],
+      "raw_rows": 119042,
+      "unique_hkls": 119042,
+      "raw_groups": [
+        {
+          "raw_code": 0,
+          "rows": 2381,
+          "hkl_multiset_sha256": "46fabc847e33ffed2939738860b6ee0dec1f770b19538a7fe810e84c4ebd30e9",
+          "finite_f_and_sigma": 2381,
+          "zero_f": 0
+        },
+        {
+          "raw_code": 1,
+          "rows": 116661,
+          "hkl_multiset_sha256": "48a760e39414ac77b7e0ae8e46c5bc868d172cc4e8f5f7122f4ef346ee6f8f66",
+          "finite_f_and_sigma": 116661,
+          "zero_f": 0
+        }
+      ]
+    },
+    {
+      "pdb_id": "9TXE",
+      "enrollment_pointer": "/entries/21",
+      "enrollment_d_min_angstrom": 0.95,
+      "model_sha256": "a599a7216f99165eecee94d99cc91d31a90cbbb3fd49aacd80f6db118fb4300c",
+      "enrollment_mtz_sha256": "f66f968f2b045130998f0e76042794d5ce7cdd686b8a418bab0b29faa1b40742",
+      "observed_mtz_sha256": "d1b0e7c3d674738008da78eb6428fb3d27cb0d582fa9a072c9f309f2412b4a04",
+      "matches_enrollment": false,
+      "latest_matching_record": "round8_post_write",
+      "migration_pointer": "/migration/21",
+      "patch_pointer": "/i2_authorized_writes/events/10",
+      "pre_migration_link_proven": false,
+      "shared_restraint_binding": null,
+      "free_value": null,
+      "work_free_sleep_partition": null,
+      "evaluator_results": [],
+      "execution_ready": false,
+      "selected_columns": [
+        {
+          "index_zero_based": 5,
+          "label": "FOBS",
+          "type": "F",
+          "dataset_id": 0
+        },
+        {
+          "index_zero_based": 6,
+          "label": "SIGFOBS",
+          "type": "Q",
+          "dataset_id": 0
+        },
+        {
+          "index_zero_based": 3,
+          "label": "R-free-flags",
+          "type": "I",
+          "dataset_id": 0
+        }
+      ],
+      "raw_rows": 66728,
+      "unique_hkls": 66728,
+      "raw_groups": [
+        {
+          "raw_code": 0,
+          "rows": 1975,
+          "hkl_multiset_sha256": "383f8ee0eb756255829dd02eaa666244921f76128b853c6611ecba533b83fef2",
+          "finite_f_and_sigma": 1776,
+          "zero_f": 0
+        },
+        {
+          "raw_code": 1,
+          "rows": 64753,
+          "hkl_multiset_sha256": "77c4fd19ff2cd151d80d87b2ffb7038907f38a36470fc7b81905337b7935469c",
+          "finite_f_and_sigma": 58123,
+          "zero_f": 0
+        }
+      ]
+    }
+  ]
+}

@@ -110,18 +110,21 @@ def _run(settings):
 
 def _conditions():
     yield "default", {}
-    if sys.platform != "linux" or platform.machine() != "x86_64":
+    if __package__:
+        from . import assessment_first_use_2026_12_08 as example
+    else:
+        import assessment_first_use_2026_12_08 as example
+
+    flags = example._common_cpu_flags()
+    if not flags:
         return
-    flags = set.intersection(*(set(line.split(":", 1)[1].split())
-                               for line in Path("/proc/cpuinfo").read_text().splitlines()
-                               if line.startswith("flags")))
     yield "one_thread", {"OPENBLAS_NUM_THREADS": "1"}
     if "sse4_2" in flags:
         yield "nehalem", {"OPENBLAS_CORETYPE": "Nehalem"}
-    if {"avx2", "fma", "bmi2"}.issubset(flags):
+    if example._HASWELL_FLAGS.issubset(flags):
         yield "haswell", {"OPENBLAS_CORETYPE": "Haswell"}
-    if {"avx512f", "avx512vl", "avx512dq", "avx512bw", "avx512cd"}.issubset(flags):
-        yield "skylakex", {"OPENBLAS_CORETYPE": "SkylakeX"}
+        if {"avx512f", "avx512vl", "avx512dq", "avx512bw", "avx512cd"}.issubset(flags):
+            yield "skylakex", {"OPENBLAS_CORETYPE": "SkylakeX"}
     if "avx" in flags:
         yield "numpy_no_avx", {"NPY_DISABLE_CPU_FEATURES": "AVX,FMA3,AVX2,AVX512F"}
     yield "repeat_default", {}

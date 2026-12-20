@@ -385,25 +385,34 @@ def _failure_cause(stderr: BinaryIO) -> str:
     return "unrecognized stderr"
 
 
-def _replay_core() -> str | None:
-    """Select the verified #2063 kernel only on compatible Linux x86-64 hosts."""
+_HASWELL_FLAGS = frozenset({"avx", "avx2", "fma", "bmi1", "bmi2", "sse4_2"})
+
+
+def _common_cpu_flags() -> set[str]:
+    """Return only features confirmed for every Linux x86-64 processor."""
     if sys.platform != "linux" or platform.machine() != "x86_64":
-        return None
+        return set()
     try:
         cpuinfo = Path("/proc/cpuinfo").read_text(encoding="ascii")
     except (OSError, UnicodeError):
-        return None
+        return set()
     # Require support on every listed processor. No inference from model names.
-    required = {"avx", "avx2", "fma", "bmi1", "bmi2", "sse4_2"}
+    features = []
     processors = [block for block in cpuinfo.split("\n\n") if block.strip()]
     if not processors:
-        return None
+        return set()
     for block in processors:
         flags = [line.partition(":")[2].split() for line in block.splitlines()
                  if line.partition(":")[0].strip() == "flags"]
-        if len(flags) != 1 or not required.issubset(flags[0]):
-            return None
-    return "Haswell"
+        if len(flags) != 1:
+            return set()
+        features.append(set(flags[0]))
+    return set.intersection(*features)
+
+
+def _replay_core() -> str | None:
+    """Select the verified #2063 kernel only on compatible Linux x86-64 hosts."""
+    return "Haswell" if _HASWELL_FLAGS.issubset(_common_cpu_flags()) else None
 
 
 def canary(output: Path) -> dict:

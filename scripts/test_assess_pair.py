@@ -499,6 +499,16 @@ class FirstUseContractTests(unittest.TestCase):
                 self.assertIsNone(example._replay_core())
             read.assert_not_called()
 
+    def test_replay_diagnostic_respects_all_processor_guard(self) -> None:
+        from adhoc import ubuntu_replay_2063 as probe
+
+        for flags in (set(), {"avx2", "fma", "bmi2"}, set(example._HASWELL_FLAGS)):
+            with self.subTest(flags=flags), patch.object(example, "_common_cpu_flags", return_value=flags):
+                settings = dict(probe._conditions())
+                self.assertEqual("haswell" in settings, example._replay_core() == "Haswell")
+                if not flags:
+                    self.assertEqual(settings, {"default": {}})
+
     def test_replay_core_is_private_to_contract4_process(self) -> None:
         for core in ("Haswell", None):
             with self.subTest(core=core), patch.dict(os.environ, OPENBLAS_CORETYPE="Nehalem"), patch.object(

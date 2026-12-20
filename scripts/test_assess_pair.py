@@ -479,6 +479,43 @@ class FirstUseContractTests(unittest.TestCase):
         self.assertTrue(marker not in str(caught.exception), "assertion disclosed raw child stderr")
         self.assertTrue("missing expected marker" in str(caught.exception), "wrong assertion failed")
 
+    def test_replay_core_requires_supported_linux_processors(self) -> None:
+        supported = "processor : 0\nflags : avx avx2 fma bmi1 bmi2 sse4_2"
+        with patch.object(example.sys, "platform", "linux"), patch.object(
+            example.platform, "machine", return_value="x86_64",
+        ), patch.object(Path, "read_text") as read:
+            read.return_value = supported + "\n\n" + supported
+            self.assertEqual(example._replay_core(), "Haswell")
+            for problem in ("", "processor : 0", supported.replace("avx2", "avx2x"),
+                            supported + "\n\n" + supported.replace("fma", "")):
+                read.return_value = problem
+                self.assertIsNone(example._replay_core())
+            read.side_effect = OSError("unavailable")
+            self.assertIsNone(example._replay_core())
+            read.reset_mock()
+            with patch.object(example.platform, "machine", return_value="aarch64"):
+                self.assertIsNone(example._replay_core())
+            with patch.object(example.sys, "platform", "darwin"):
+                self.assertIsNone(example._replay_core())
+            read.assert_not_called()
+
+    def test_replay_core_is_private_to_contract4_process(self) -> None:
+        for core in ("Haswell", None):
+            with self.subTest(core=core), patch.dict(os.environ, OPENBLAS_CORETYPE="Nehalem"), patch.object(
+                example, "_replay_core", return_value=core,
+            ), patch.object(example.subprocess, "run") as run:
+                run.side_effect = [subprocess.CompletedProcess([], status) for status in (0, 0, 2)]
+                temp = tempfile.TemporaryDirectory()
+                self.addCleanup(temp.cleanup)
+                root = Path(temp.name) / "output"
+                with self.assertRaisesRegex(ValueError, "canary contract4 failed"):
+                    example.canary(root)
+                self.assertEqual([c.kwargs["env"]["OPENBLAS_CORETYPE"] for c in run.call_args_list],
+                                 ["Nehalem", "Nehalem", core or "Nehalem"])
+                self.assertEqual(os.environ["OPENBLAS_CORETYPE"], "Nehalem")
+                receipt = json.loads((root / "canary-receipt.json").read_text())
+                self.assertEqual(receipt.get("replay_openblas_core_requested"), core)
+
     def test_documented_cli_canary_with_native_tools_unavailable(self) -> None:
         observation = example._read_nmr_observation()
         evidence_root = example.REPO_ROOT / ".temp"

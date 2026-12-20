@@ -17,6 +17,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import platform
 import subprocess
 import sys
 from typing import BinaryIO
@@ -384,6 +385,36 @@ def _failure_cause(stderr: BinaryIO) -> str:
     return "unrecognized stderr"
 
 
+_HASWELL_FLAGS = frozenset({"avx", "avx2", "fma", "bmi1", "bmi2", "sse4_2"})
+
+
+def _common_cpu_flags() -> set[str]:
+    """Return only features confirmed for every Linux x86-64 processor."""
+    if sys.platform != "linux" or platform.machine() != "x86_64":
+        return set()
+    try:
+        cpuinfo = Path("/proc/cpuinfo").read_text(encoding="ascii")
+    except (OSError, UnicodeError):
+        return set()
+    # Require support on every listed processor. No inference from model names.
+    features = []
+    processors = [block for block in cpuinfo.split("\n\n") if block.strip()]
+    if not processors:
+        return set()
+    for block in processors:
+        flags = [line.partition(":")[2].split() for line in block.splitlines()
+                 if line.partition(":")[0].strip() == "flags"]
+        if len(flags) != 1:
+            return set()
+        features.append(set(flags[0]))
+    return set.intersection(*features)
+
+
+def _replay_core() -> str | None:
+    """Select the verified #2063 kernel only on compatible Linux x86-64 hosts."""
+    return "Haswell" if _HASWELL_FLAGS.issubset(_common_cpu_flags()) else None
+
+
 def canary(output: Path) -> dict:
     """Exercise the documented CLI paths in the current installed environment."""
     output = output.resolve()
@@ -419,7 +450,15 @@ def canary(output: Path) -> dict:
             stdout_path = output / f"{name}.stdout.json"
             stderr_path = output / f"{name}.stderr.txt"
             with stdout_path.open("wb") as stdout, stderr_path.open("w+b") as stderr:
-                result = subprocess.run(argv, cwd=REPO_ROOT, env=environment,
+                child_env = environment
+                if name == "contract4":
+                    # The numerical library reads this setting at import. Keep it
+                    # local to the exact replay, including when the parent differs.
+                    core = _replay_core()
+                    if core is not None:
+                        child_env = {**environment, "OPENBLAS_CORETYPE": core}
+                        receipt["replay_openblas_core_requested"] = core
+                result = subprocess.run(argv, cwd=REPO_ROOT, env=child_env,
                                         stdout=stdout, stderr=stderr, check=False)
                 cause = _failure_cause(stderr) if result.returncode else None
             receipt["commands"].append({"name": name, "argv": argv, "returncode": result.returncode,

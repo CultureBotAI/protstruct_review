@@ -23,6 +23,7 @@ _SCRIPTS_DIR = Path(__file__).resolve().parent
 if str(_SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS_DIR))
 
+from adhoc import stage4_closeout  # noqa: E402
 import phenix_stage4_plots as plots_mod  # noqa: E402
 from phenix_stage2_profiles import (  # noqa: E402
     factorial_cells,
@@ -343,6 +344,9 @@ def _drawable_tick_labels(axis: Any) -> list[Any]:
 
 class TestPhenixStage4PlotsSlice1(unittest.TestCase):
     """Verify the Task 5471 declarative U14 registry and P6-1 input/draw-spec contracts."""
+
+    # Fixed independently of the generated schedule, including the separators (#1819).
+    FIRST_FACTORIAL_CELL = "T1__H_off__sol_off__T1_adp_tls_level_a_unresolved__wt_fixed"
 
     def _assert_governance_invariants(self, receipt: dict[str, Any]) -> None:
         self.assertEqual(receipt["registration_status"], REGISTRATION_STATUS)
@@ -9932,6 +9936,28 @@ class TestPhenixStage4PlotsSlice1(unittest.TestCase):
         )
         self._assert_governance_invariants(p62_spec)
         self.assertEqual(p62_spec["schema"], STAGE4_P62_DRAW_SPEC_SCHEMA)
+        # Compare model/dataset identity independently at every projection.
+        pair_inputs = (endpoint_records, pair_declarations, p62_input, p62_spec)
+        self.assertEqual(stage4_closeout.verify_pairs(*pair_inputs), len(pair_declarations))
+        tier_pair = next(
+            row for channel in p62_spec["metric_channel_panels"]
+            for tier in channel["tier_subpanels"] for row in tier["paired_records"]
+        )
+        for role, row in (
+            ("raw", endpoint_records[0]),
+            ("normalized", p62_input["endpoint_records"][0]),
+            ("pair", p62_input["paired_profile_records"][0]),
+            ("tier", tier_pair),
+        ):
+            self.assertEqual(row["model_num"], 1)
+            for field, replacement in (
+                ("model_num", True), ("model_num", 1.0), ("model_num", 2),
+                ("dataset_id", "other-dataset"),
+            ):
+                with self.subTest(role=role, field=field, replacement=replacement):
+                    with unittest.mock.patch.dict(row, {field: replacement}):
+                        with self.assertRaisesRegex(ValueError, "model_num|identity|identities"):
+                            stage4_closeout.verify_pairs(*pair_inputs)
         self.assertEqual(
             p62_spec["render_entrypoint_name"],
             "render_p62_multimetric_before_after_profiles_svg",
@@ -15457,10 +15483,10 @@ class TestPhenixStage4PlotsSlice1(unittest.TestCase):
         fac_records = _build_factorial_target_records()
         sens_records = _build_sensitivity_target_records()
 
-        # Optional homogeneous admitted panel bound to cell T1__H_off__sol_off__T1_adp_tls_level_a_unresolved__wt_fixed:
         first_fac_cell_id = str(
             fac_records[0]["cell_observations"][0]["cell_id"]
         )
+        self.assertEqual(first_fac_cell_id, self.FIRST_FACTORIAL_CELL)
         cells_fac_panel = build_owned_synthetic_scheduled_cells(
             targets_48,
             evaluator_id="phenix_model_vs_data_wk1995",
@@ -20389,6 +20415,116 @@ class TestPhenixStage4PlotsSlice1(unittest.TestCase):
                 expected_source_context=p63_zero_s1_48_ctx,
             )
 
+    def _check_export_controls(self, exports, figure, svg, provenance):
+        """Transient paint mutations must fail even when the returned state is restored."""
+        from io import BytesIO
+        from matplotlib.figure import Figure
+        from matplotlib.path import Path as MarkerPath
+        from matplotlib.patheffects import Stroke
+        from matplotlib.transforms import Affine2D, Bbox, IdentityTransform
+        import xml.etree.ElementTree as ET
+
+        with self.assertRaisesRegex(ValueError, "returned Figure"):
+            stage4_closeout.verify_export(exports, Figure(), svg, provenance)
+        for change in ("desc namespace", "point namespace", "comment", "instruction", "doctype"):
+            with self.subTest(change=change):
+                if change == "desc namespace":
+                    changed = svg.replace("<desc ", '<desc xmlns="" ', 1)
+                elif change == "point namespace":
+                    changed = svg.replace('<g id="p63_target_main_points__',
+                                          '<g xmlns="" id="p63_target_main_points__', 1)
+                elif change == "comment":
+                    changed = svg + "<!--unexpected-->"
+                elif change == "instruction":
+                    changed = svg.replace("</svg>", "<?test x?></svg>")
+                else:
+                    changed = svg.replace("<svg ", "<!DOCTYPE svg><svg ", 1)
+                self.assertNotEqual(changed, svg)
+                with self.assertRaisesRegex(ValueError, "Published SVG"):
+                    stage4_closeout.verify_export(exports, figure, changed, provenance)
+        for change in ("layer", "attribute", "child", "tail", "origin"):
+            with self.subTest(change=change):
+                root = ET.fromstring(svg)
+                if change == "layer":
+                    ET.SubElement(root, "{http://www.w3.org/2000/svg}g")
+                elif change == "attribute":
+                    root[0].set("extra", "unexpected")
+                elif change == "child":
+                    ET.SubElement(root[0], "{http://www.w3.org/2000/svg}g")
+                elif change == "tail":
+                    root[0].tail = "unexpected"
+                else:
+                    payload = json.loads(provenance)
+                    payload["synthetic_origin"] = "unexpected"
+                    root[0].text = canonical_json_bytes(payload).decode("utf-8")
+                with self.assertRaisesRegex(ValueError, "Published SVG"):
+                    stage4_closeout.verify_export(exports, figure, ET.tostring(root), provenance)
+
+        small = Figure(figsize=(2, 2), dpi=120)
+        axis = small.subplots()
+        marker = axis.scatter([0.5], [0.5])
+        marker.set_gid("p63_target_main_points__test")
+        marker.set_transform(Affine2D())
+        label = axis.annotate("test", (0.5, 0.5))
+        label.set_gid("p63_target_main_label__test")
+        original = marker.get_transform()
+        order = marker.get_zorder()
+        offsets = marker.get_offsets().copy()
+        draw = small.draw
+        with stage4_closeout.observe_export() as tiny:
+            small.savefig(BytesIO(), format="svg")
+        self.assertEqual(len(tiny), 1)
+
+        def paint(renderer):
+            try:
+                if change == "marker":
+                    marker.set_transform(Affine2D().translate(12, 0))
+                elif change == "scale":
+                    marker.set_transform(Affine2D().scale(0.5))
+                elif change == "effect":
+                    marker.set_path_effects([Stroke(offset=(12, 0))])
+                elif change == "order":
+                    marker.set_zorder(order - 2)
+                elif change == "move":
+                    marker.set_offsets([[0.51, 0.5]])
+                elif change == "hide":
+                    marker.set_visible(False)
+                elif change == "label":
+                    label.xy = (0.51, 0.5)
+                elif change == "box":
+                    label.set_clip_box(Bbox.from_bounds(0, 0, 1, 1))
+                else:
+                    label.set_clip_path(MarkerPath.unit_circle(), IdentityTransform())
+                return draw(renderer)
+            finally:
+                marker.set_transform(original)
+                marker.set_zorder(order)
+                marker.set_path_effects([])
+                marker.set_offsets(offsets)
+                marker.set_visible(True)
+                label.xy = (0.5, 0.5)
+                label.set_clip_box(None)
+                label.set_clip_path(None)
+
+        for change, error in (
+            ("marker", "marker transform"), ("scale", "marker transform"),
+            ("effect", "unexpected drawing effect"), ("order", "paint state"),
+            ("box", "annotation clipping"), ("path", "annotation clipping"),
+            ("move", "paint state"), ("hide", "hidden|paint state"), ("label", "paint state"),
+        ):
+            with self.subTest(change=change):
+                with unittest.mock.patch.object(small, "draw", paint):
+                    with self.assertRaisesRegex(ValueError, error), stage4_closeout.observe_export():
+                        small.savefig(BytesIO(), format="svg")
+                self.assertIs(marker.get_transform(), original)
+                self.assertEqual(marker.get_zorder(), order)
+                self.assertFalse(marker.get_path_effects())
+                self.assertEqual(marker.get_offsets().tolist(), offsets.tolist())
+                self.assertTrue(marker.get_visible())
+                self.assertEqual(label.xy, (0.5, 0.5))
+                self.assertIsNone(label.get_clip_box())
+                self.assertIsNone(label.get_clip_path())
+
     def test_12_d5b1_d5b2_d5b3_d5b4_matplotlib_svg_renderers_and_artists(
         self,
     ) -> None:
@@ -22764,6 +22900,7 @@ class TestPhenixStage4PlotsSlice1(unittest.TestCase):
         first_fac_cell_id = str(
             fac_records[0]["cell_observations"][0]["cell_id"]
         )
+        self.assertEqual(first_fac_cell_id, self.FIRST_FACTORIAL_CELL)
         cells_fac_panel = build_owned_synthetic_scheduled_cells(
             targets_48,
             evaluator_id="phenix_model_vs_data_wk1995",
@@ -28880,15 +29017,35 @@ class TestPhenixStage4PlotsSlice1(unittest.TestCase):
             )
 
             p63_svg_path = tmp_path / "p63_bound.svg"
-            p63_svg_1, fig_p63_bound, p63_spec_out = (
-                render_p63_factorial_and_s1_s4_parameter_contrasts_svg(
-                    p63_input,
-                    expected_source_context=p63_ctx,
-                    panel=panel_fac,
-                    output_svg_path=p63_svg_path,
-                    return_figure=True,
+            with stage4_closeout.observe_export() as exports:
+                p63_svg_1, fig_p63_bound, p63_spec_out = (
+                    render_p63_factorial_and_s1_s4_parameter_contrasts_svg(
+                        p63_input,
+                        expected_source_context=p63_ctx,
+                        panel=panel_fac,
+                        output_svg_path=p63_svg_path,
+                        return_figure=True,
+                    )
                 )
+            expected_provenance = canonical_json_bytes({
+                "schema": p63_spec["schema"],
+                "family_id": "P6-3",
+                "fixture_id": p63_input["fixture_id"],
+                "synthetic": True,
+                "synthetic_origin": p63_spec["synthetic_origin"],
+                "watermark_text": SYNTHETIC_WATERMARK_TEXT,
+                "bound_input_receipt_sha256": p63_input["input_receipt_sha256"],
+                "draw_spec_sha256": p63_spec["draw_spec_sha256"],
+                "figure_contracts_sha256": figure_contracts()["figure_contracts_sha256"],
+                "source_pins": p63_spec["source_pins"],
+            }).decode("utf-8")
+            stage4_closeout.verify_export(exports, fig_p63_bound, p63_svg_1, expected_provenance)
+            stage4_closeout.verify_redraw(
+                exports, fig_p63_bound,
+                plots_mod._stage4_mpl_rc_params("P6-3", p63_input["fixture_id"]),
+                plots_mod.PLOT_BACKGROUND_HEX, p63_input["fixture_id"],
             )
+            self._check_export_controls(exports, fig_p63_bound, p63_svg_1, expected_provenance)
             p63_svg_2 = (
                 render_p63_factorial_and_s1_s4_parameter_contrasts_svg(
                     p63_input,
@@ -29231,6 +29388,10 @@ class TestPhenixStage4PlotsSlice1(unittest.TestCase):
                         f"p63_target_interaction_label__{iid_s}__{t_pt['target_id']}",
                     )
                     self.assertIsNotNone(t_lbl_art)
+                    self.assertEqual(
+                        float(t_lbl_art.xy[0]),
+                        float(CANONICAL_TIER_IDS.index(str(t_pt["tier_id"]))),
+                    )
                     self.assertAlmostEqual(
                         float(t_lbl_art.xy[1]), exp_val_i, places=12
                     )
@@ -29240,6 +29401,10 @@ class TestPhenixStage4PlotsSlice1(unittest.TestCase):
                         f"p63_tier_interaction_label__{iid_s}__{tier_pt['tier_id']}",
                     )
                     self.assertIsNotNone(tier_lbl_art)
+                    self.assertEqual(
+                        float(tier_lbl_art.xy[0]),
+                        float(CANONICAL_TIER_IDS.index(str(tier_pt["tier_id"]))),
+                    )
                     self.assertAlmostEqual(
                         float(tier_lbl_art.xy[1]), exp_val_i, places=12
                     )

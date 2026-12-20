@@ -1,0 +1,46 @@
+name: Diagnose exact replay 2063
+
+on:
+  push:
+    branches: [fix/2063-ubuntu-replay]
+    paths:
+      - .github/workflows/diagnose-2063.yml
+      - scripts/adhoc/ubuntu_replay_2063.py
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Install uv
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
+        with:
+          version: "0.6.13"
+          enable-cache: true
+      - name: Prepare the same locked environment as the Ubuntu remainder
+        run: uv sync --locked --extra benchmark --extra slides
+      - name: Verify the baseline receipt before the controlled comparison
+        run: |
+          uv run --locked --extra benchmark --extra slides -- python scripts/adhoc/ubuntu_replay_2063.py --output "$RUNNER_TEMP/baseline.json"
+          jq -e '(.records | length == 1) and (.records[0] | .condition == "default" and (.exact == .instrumented_exact) and (.same_as_default | all))' "$RUNNER_TEMP/baseline.json"
+          cat "$RUNNER_TEMP/baseline.json"
+      - name: Compare supported dispatch options on this worker
+        run: |
+          uv run --locked --extra benchmark --extra slides -- python scripts/adhoc/ubuntu_replay_2063.py --compare --output "$RUNNER_TEMP/controls.json"
+          jq -e '.records | length > 2' "$RUNNER_TEMP/controls.json"
+          cat "$RUNNER_TEMP/controls.json"
+      - name: Preserve bounded comparisons
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: replay-2063-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/baseline.json
+            ${{ runner.temp }}/controls.json
+          if-no-files-found: error

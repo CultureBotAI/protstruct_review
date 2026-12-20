@@ -13,7 +13,7 @@ publication evidence, host integration and beta user trial. The [issue ledger](#
 the wider queue and its dependencies.
 
 The December 11 snapshot at [`add4cea53`](https://github.com/CultureBotAI/protstruct_review/commit/add4cea53e38124e5edc572cfd4e3be523e1723f) included 349 comments across 37 open issues and no open PRs at 18:11 UTC.
-retained on M5 in `.temp/plan-reconciliation-20261211/ci-hotspots-1809/`.
+The raw lists and comment pages from December 11 remain on M5 in `.temp/plan-reconciliation-20261211/ci-hotspots-1809/`.
 Two issues, #1047 and #1048, each gained two comments since the December 7 review. They describe the
 input and qualification work subsequently merged in PRs #1939 and #1944.
 
@@ -369,6 +369,10 @@ They concern synthetic fixtures and local quality checks. The prospective study 
 - [#1821](https://github.com/CultureBotAI/protstruct_review/issues/1821), [#1823](https://github.com/CultureBotAI/protstruct_review/issues/1823) and [#1826](https://github.com/CultureBotAI/protstruct_review/issues/1826) cover Boolean output, source hashes and label layout.
 - [#1828](https://github.com/CultureBotAI/protstruct_review/issues/1828), [#1829](https://github.com/CultureBotAI/protstruct_review/issues/1829) and [#1830](https://github.com/CultureBotAI/protstruct_review/issues/1830) cover SVG binding, unpublished figures and decimal display. [#2073](https://github.com/CultureBotAI/protstruct_review/issues/2073) checks paint-time marker transforms and annotation clipping.
 - [#1831](https://github.com/CultureBotAI/protstruct_review/issues/1831) covers the choice of a pair when a metric occurs more than once.
+
+The subsequent review of [PR #2074](https://github.com/CultureBotAI/protstruct_review/pull/2074) added checks for
+point placement during export ([#2075](https://github.com/CultureBotAI/protstruct_review/issues/2075)), the complete provenance element ([#2076](https://github.com/CultureBotAI/protstruct_review/issues/2076))
+and equivalent marker transforms ([#2077](https://github.com/CultureBotAI/protstruct_review/issues/2077)). [#2078](https://github.com/CultureBotAI/protstruct_review/issues/2078) clarified the archive reference above.
 
 The following issues concern specific measurement or engineering routes. Priority is relative to the route that uses the result.
 

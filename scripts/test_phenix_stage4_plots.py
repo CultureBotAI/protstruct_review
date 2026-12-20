@@ -20415,31 +20415,60 @@ class TestPhenixStage4PlotsSlice1(unittest.TestCase):
                 expected_source_context=p63_zero_s1_48_ctx,
             )
 
-    def _check_export_controls(self, exports, figure, svg):
+    def _check_export_controls(self, exports, figure, svg, provenance):
         """Transient paint mutations must fail even when the returned state is restored."""
         from io import BytesIO
         from matplotlib.figure import Figure
         from matplotlib.path import Path as MarkerPath
         from matplotlib.transforms import Affine2D, Bbox, IdentityTransform
+        import xml.etree.ElementTree as ET
 
         with self.assertRaisesRegex(ValueError, "returned Figure"):
-            stage4_closeout.verify_export(exports, Figure(), svg)
-        with self.assertRaisesRegex(ValueError, "Published SVG"):
-            stage4_closeout.verify_export(exports, figure, svg.replace("</svg>", "<g/></svg>"))
+            stage4_closeout.verify_export(exports, Figure(), svg, provenance)
+        for change in ("layer", "attribute", "child", "tail", "origin"):
+            with self.subTest(change=change):
+                root = ET.fromstring(svg)
+                if change == "layer":
+                    ET.SubElement(root, "{http://www.w3.org/2000/svg}g")
+                elif change == "attribute":
+                    root[0].set("extra", "unexpected")
+                elif change == "child":
+                    ET.SubElement(root[0], "{http://www.w3.org/2000/svg}g")
+                elif change == "tail":
+                    root[0].tail = "unexpected"
+                else:
+                    payload = json.loads(provenance)
+                    payload["synthetic_origin"] = "unexpected"
+                    root[0].text = canonical_json_bytes(payload).decode("utf-8")
+                with self.assertRaisesRegex(ValueError, "Published SVG"):
+                    stage4_closeout.verify_export(exports, figure, ET.tostring(root), provenance)
 
         small = Figure(figsize=(2, 2), dpi=120)
         axis = small.subplots()
         marker = axis.scatter([0.5], [0.5])
         marker.set_gid("p63_target_main_points__test")
+        marker.set_transform(Affine2D())
         label = axis.annotate("test", (0.5, 0.5))
         label.set_gid("p63_target_main_label__test")
         original = marker.get_transform()
+        offsets = marker.get_offsets().copy()
         draw = small.draw
+        with stage4_closeout.observe_export() as tiny:
+            small.savefig(BytesIO(), format="svg")
+        self.assertEqual(len(tiny), 1)
 
         def paint(renderer):
             try:
                 if change == "marker":
                     marker.set_transform(Affine2D().translate(12, 0))
+                elif change == "scale":
+                    marker.set_transform(Affine2D().scale(0.5))
+                elif change == "move":
+                    marker.set_offsets([[0.51, 0.5]])
+                elif change == "hide":
+                    marker.set_visible(False)
+                elif change == "label":
+                    label.xy = (0.51, 0.5)
                 elif change == "box":
                     label.set_clip_box(Bbox.from_bounds(0, 0, 1, 1))
                 else:
@@ -20447,16 +20476,25 @@ class TestPhenixStage4PlotsSlice1(unittest.TestCase):
                 return draw(renderer)
             finally:
                 marker.set_transform(original)
+                marker.set_offsets(offsets)
+                marker.set_visible(True)
+                label.xy = (0.5, 0.5)
                 label.set_clip_box(None)
                 label.set_clip_path(None)
 
-        for change in ("marker", "box", "path"):
+        for change, error in (
+            ("marker", "marker transform"), ("scale", "marker transform"),
+            ("box", "annotation clipping"), ("path", "annotation clipping"),
+            ("move", "paint state"), ("hide", "hidden|paint state"), ("label", "paint state"),
+        ):
             with self.subTest(change=change):
-                error = "marker transform" if change == "marker" else "annotation clipping"
                 with unittest.mock.patch.object(small, "draw", paint):
                     with self.assertRaisesRegex(ValueError, error), stage4_closeout.observe_export():
                         small.savefig(BytesIO(), format="svg")
                 self.assertIs(marker.get_transform(), original)
+                self.assertEqual(marker.get_offsets().tolist(), offsets.tolist())
+                self.assertTrue(marker.get_visible())
+                self.assertEqual(label.xy, (0.5, 0.5))
                 self.assertIsNone(label.get_clip_box())
                 self.assertIsNone(label.get_clip_path())
 
@@ -28962,8 +29000,20 @@ class TestPhenixStage4PlotsSlice1(unittest.TestCase):
                         return_figure=True,
                     )
                 )
-            stage4_closeout.verify_export(exports, fig_p63_bound, p63_svg_1)
-            self._check_export_controls(exports, fig_p63_bound, p63_svg_1)
+            expected_provenance = canonical_json_bytes({
+                "schema": p63_spec["schema"],
+                "family_id": "P6-3",
+                "fixture_id": p63_input["fixture_id"],
+                "synthetic": True,
+                "synthetic_origin": p63_spec["synthetic_origin"],
+                "watermark_text": SYNTHETIC_WATERMARK_TEXT,
+                "bound_input_receipt_sha256": p63_input["input_receipt_sha256"],
+                "draw_spec_sha256": p63_spec["draw_spec_sha256"],
+                "figure_contracts_sha256": figure_contracts()["figure_contracts_sha256"],
+                "source_pins": p63_spec["source_pins"],
+            }).decode("utf-8")
+            stage4_closeout.verify_export(exports, fig_p63_bound, p63_svg_1, expected_provenance)
+            self._check_export_controls(exports, fig_p63_bound, p63_svg_1, expected_provenance)
             p63_svg_2 = (
                 render_p63_factorial_and_s1_s4_parameter_contrasts_svg(
                     p63_input,

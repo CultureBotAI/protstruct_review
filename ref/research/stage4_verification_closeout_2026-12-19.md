@@ -28,10 +28,14 @@ value compare equal to an integer. Check normalized endpoints, paired rows and t
 against the declarations. Test model and dataset substitutions separately.
 
 **For the bound SVG**, observe the save of the Figure returned by the renderer. Compare
-the serialized tree with the published tree after accounting for the separately checked
-provenance element. Check the scatter marker transform and the annotation clip box and
-path while drawing. Inspecting the returned Figure alone misses changes restored before
-return. Preserve the existing point, label, geometry, provenance and file checks.
+the complete published tree with the original export plus the expected provenance element.
+The follow-up review of PR #2074 identified three ways to strengthen this check.
+[#2075](https://github.com/CultureBotAI/protstruct_review/issues/2075) compares frozen point and label state before, during and after the save.
+The fixture checks independently verify the returned coordinates. [#2076](https://github.com/CultureBotAI/protstruct_review/issues/2076) verifies the
+entire provenance element, including its attributes, payload and any unexpected child or tail.
+[#2077](https://github.com/CultureBotAI/protstruct_review/issues/2077) accepts affine identity matrices and rejects shifts and rescaling.
+The negative controls restore the changed artists before returning. A test that inspects
+only the returned Figure would miss those changes.
 
 ## Evidence by issue
 

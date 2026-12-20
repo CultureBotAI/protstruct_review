@@ -62,13 +62,71 @@ def verify_pairs(endpoints, declarations, payload, spec):
     return len(pairs)
 
 
+def _paint_state(artist):
+    """Freeze the owned point or label in data space, independent of SVG DPI."""
+    from matplotlib.collections import PathCollection
+    from matplotlib.colors import to_rgba
+    from matplotlib.transforms import Bbox, TransformedBbox
+    import numpy as np
+
+    axis = artist.axes
+    figure = axis.get_figure()
+    if not (artist.get_visible() and axis.get_visible() and figure.get_visible()):
+        raise ValueError("P6-3 artist hidden during export")
+    common = (
+        id(artist), artist.get_gid(), artist.get_visible(), artist.get_alpha(),
+        axis.get_gid(), tuple(axis.get_position().bounds), tuple(figure.get_size_inches()),
+        axis.get_xlim(), axis.get_ylim(), axis.get_xscale(), axis.get_yscale(),
+        artist.get_clip_on(),
+    )
+    if isinstance(artist, PathCollection):
+        transform = artist.get_transform()
+        if not transform.is_affine or not np.array_equal(transform.get_matrix(), np.eye(3)):
+            raise ValueError("P6-3 marker transform changed during export")
+        box = artist.get_clip_box()
+        expected = TransformedBbox(Bbox.unit(), axis.patch.get_transform())
+        if (not artist.get_clip_on() or artist.get_clip_path() is not None or box is None
+                or not np.array_equal(box.extents, expected.extents)):
+            raise ValueError("P6-3 point clipping changed during export")
+        offsets = artist.get_offsets()
+        if artist.get_offset_transform() is not axis.transData or np.ma.is_masked(offsets):
+            raise ValueError("P6-3 point placement changed during export")
+        return common + (
+            tuple(map(tuple, offsets)), tuple(artist.get_sizes()),
+            tuple(map(tuple, artist.get_facecolors())), tuple(map(tuple, artist.get_edgecolors())),
+            tuple((tuple(map(tuple, p.vertices)), None if p.codes is None else tuple(p.codes))
+                  for p in artist.get_paths()),
+        )
+    if (artist.get_clip_box() is not None or artist.get_clip_path() is not None
+            or artist.get_annotation_clip() is not None):
+        raise ValueError("P6-3 annotation clipping changed during export")
+    return common + (
+        tuple(artist.xy), artist.xycoords, artist.anncoords, tuple(artist.get_position()),
+        artist.get_text(), to_rgba(artist.get_color()), artist.get_fontsize(),
+        tuple(artist.get_fontfamily()), artist.get_fontweight(), artist.get_rotation(),
+        artist.get_horizontalalignment(), artist.get_verticalalignment(),
+    )
+
+
+def _inventory(figure):
+    from matplotlib.collections import PathCollection
+    from matplotlib.text import Annotation
+
+    markers = [a for ax in figure.axes for a in ax.collections if isinstance(a, PathCollection)
+               and (a.get_gid() or "").startswith("p63_") and "_points__" in a.get_gid()]
+    labels = [a for ax in figure.axes for a in ax.texts if isinstance(a, Annotation)
+              and (a.get_gid() or "").startswith("p63_") and "_label__" in a.get_gid()]
+    if not markers or not labels:
+        raise ValueError("Missing P6-3 artists")
+    return Counter(map(_paint_state, markers + labels))
+
+
 @contextmanager
 def observe_export():
     """Observe the single bound P6-3 SVG save, including transient artist state."""
     from matplotlib.collections import PathCollection
     from matplotlib.figure import Figure
     from matplotlib.text import Annotation, Text
-    from matplotlib.transforms import IdentityTransform
 
     save = Figure.savefig
     draw_points = PathCollection.draw
@@ -77,31 +135,27 @@ def observe_export():
 
     @wraps(save)
     def capture(figure, stream, *args, **kwargs):
-        painted = []
+        expected = _inventory(figure)
+        painted = Counter()
 
         @wraps(draw_points)
         def points(artist, renderer):
             gid = artist.get_gid() or ""
             if gid.startswith("p63_") and "_points__" in gid:
-                # Scatter positions use the offset transform. The marker itself
-                # must stay at the origin, independently of the SVG save DPI.
-                if type(artist.get_transform()) is not IdentityTransform:
-                    raise ValueError("P6-3 marker transform changed during export")
-                painted.append(artist)
+                painted[_paint_state(artist)] += 1
             return draw_points(artist, renderer)
 
         @wraps(draw_text)
         def text(artist, renderer):
             gid = artist.get_gid() or ""
             if isinstance(artist, Annotation) and gid.startswith("p63_") and "_label__" in gid:
-                if (artist.get_clip_box() is not None or artist.get_clip_path() is not None
-                        or artist.get_annotation_clip() is not None):
-                    raise ValueError("P6-3 annotation clipping changed during export")
-                painted.append(artist)
+                painted[_paint_state(artist)] += 1
             return draw_text(artist, renderer)
 
         with patch.object(PathCollection, "draw", points), patch.object(Text, "draw", text):
             result = save(figure, stream, *args, **kwargs)
+        if painted != expected:
+            raise ValueError("P6-3 paint state changed during export")
         exports.append((figure, stream.getvalue(), painted))
         return result
 
@@ -109,29 +163,19 @@ def observe_export():
         yield exports
 
 
-def verify_export(exports, figure, published):
-    """Bind the emitted SVG tree to the Figure whose artists the caller checks."""
-    from matplotlib.collections import PathCollection
-    from matplotlib.text import Annotation
-
+def verify_export(exports, figure, published, expected_provenance):
+    """Bind every element of the published SVG to the checked Figure and fixture."""
     if len(exports) != 1 or exports[0][0] is not figure:
         raise ValueError("Expected one export of the returned Figure")
     _, raw, painted = exports[0]
-    markers = [a for ax in figure.axes for a in ax.collections if isinstance(a, PathCollection)
-               and (a.get_gid() or "").startswith("p63_") and "_points__" in a.get_gid()]
-    labels = [a for ax in figure.axes for a in ax.texts if isinstance(a, Annotation)
-              and (a.get_gid() or "").startswith("p63_") and "_label__" in a.get_gid()]
-    if not markers or not labels or Counter(painted) != Counter(markers + labels):
+    if painted != _inventory(figure):
         raise ValueError("Exported P6-3 artist inventory differs from the returned Figure")
-    # The caller checks the provenance payload independently. Only this one
-    # inserted element may differ from Matplotlib's original output.
-    emitted = ET.fromstring(published)
-    if (emitted[0].tag != "{http://www.w3.org/2000/svg}desc"
-            or emitted[0].get("id") != "stage4_provenance_binding"):
-        raise ValueError("Missing SVG provenance")
-    emitted.remove(emitted[0])
-    if ET.tostring(emitted) != ET.tostring(ET.fromstring(raw)):
-        raise ValueError("Published SVG differs from the observed export")
+    expected = ET.fromstring(raw)
+    desc = ET.Element("{http://www.w3.org/2000/svg}desc", id="stage4_provenance_binding")
+    desc.text = expected_provenance
+    expected.insert(0, desc)
+    if ET.tostring(ET.fromstring(published)) != ET.tostring(expected):
+        raise ValueError("Published SVG differs from the observed export or expected provenance")
 
 
 if __name__ == "__main__":

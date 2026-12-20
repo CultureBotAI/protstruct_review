@@ -80,7 +80,7 @@ def _paint_state(artist):
         id(artist), artist.get_gid(), artist.get_visible(), artist.get_alpha(),
         axis.get_gid(), tuple(axis.get_position().bounds), tuple(figure.get_size_inches()),
         axis.get_xlim(), axis.get_ylim(), axis.get_xscale(), axis.get_yscale(),
-        artist.get_clip_on(),
+        artist.get_clip_on(), artist.get_zorder(), axis.get_zorder(),
     )
     if isinstance(artist, PathCollection):
         transform = artist.get_transform()
@@ -205,6 +205,21 @@ def verify_export(exports, figure, published, expected_provenance):
     expected.insert(0, desc)
     if _tree(_svg_root(published)) != _tree(expected):
         raise ValueError("Published SVG differs from the observed export or expected provenance")
+
+
+def verify_redraw(exports, figure, style, background, fixture_id):
+    """Check what the returned Figure paints outside the renderer's save call."""
+    from io import BytesIO
+    import matplotlib as mpl
+    from matplotlib.figure import Figure
+
+    stream = BytesIO()
+    with mpl.rc_context(style):
+        Figure.savefig(figure, stream, format="svg", facecolor=background, edgecolor="none",
+                       metadata={"Date": None, "Creator": "protstruct_review.phenix_stage4_plots",
+                                 "Title": f"P6-3:{fixture_id}"})
+    if _tree(_svg_root(stream.getvalue(), original=True)) != _tree(_svg_root(exports[0][1], original=True)):
+        raise ValueError("Returned P6-3 Figure paints a different SVG")
 
 
 if __name__ == "__main__":

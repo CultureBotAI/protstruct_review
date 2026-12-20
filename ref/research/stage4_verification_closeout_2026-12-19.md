@@ -39,6 +39,10 @@ only the returned Figure would miss those changes.
 The final checks also preserve XML namespaces, reject unexpected document nodes
 ([#2079](https://github.com/CultureBotAI/protstruct_review/issues/2079)) and refuse temporary path
 effects such as an offset stroke ([#2080](https://github.com/CultureBotAI/protstruct_review/issues/2080)).
+Compare drawing order at save time and render the returned Figure again to catch
+changes visible only in the original export ([#2081](https://github.com/CultureBotAI/protstruct_review/issues/2081)).
+Both coordinates of each interaction label must match the expected tier and value
+([#2082](https://github.com/CultureBotAI/protstruct_review/issues/2082)).
 
 ## Evidence by issue
 

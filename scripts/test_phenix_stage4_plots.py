@@ -20468,6 +20468,7 @@ class TestPhenixStage4PlotsSlice1(unittest.TestCase):
         label = axis.annotate("test", (0.5, 0.5))
         label.set_gid("p63_target_main_label__test")
         original = marker.get_transform()
+        order = marker.get_zorder()
         offsets = marker.get_offsets().copy()
         draw = small.draw
         with stage4_closeout.observe_export() as tiny:
@@ -20482,6 +20483,8 @@ class TestPhenixStage4PlotsSlice1(unittest.TestCase):
                     marker.set_transform(Affine2D().scale(0.5))
                 elif change == "effect":
                     marker.set_path_effects([Stroke(offset=(12, 0))])
+                elif change == "order":
+                    marker.set_zorder(order - 2)
                 elif change == "move":
                     marker.set_offsets([[0.51, 0.5]])
                 elif change == "hide":
@@ -20495,6 +20498,7 @@ class TestPhenixStage4PlotsSlice1(unittest.TestCase):
                 return draw(renderer)
             finally:
                 marker.set_transform(original)
+                marker.set_zorder(order)
                 marker.set_path_effects([])
                 marker.set_offsets(offsets)
                 marker.set_visible(True)
@@ -20504,7 +20508,7 @@ class TestPhenixStage4PlotsSlice1(unittest.TestCase):
 
         for change, error in (
             ("marker", "marker transform"), ("scale", "marker transform"),
-            ("effect", "unexpected drawing effect"),
+            ("effect", "unexpected drawing effect"), ("order", "paint state"),
             ("box", "annotation clipping"), ("path", "annotation clipping"),
             ("move", "paint state"), ("hide", "hidden|paint state"), ("label", "paint state"),
         ):
@@ -20513,6 +20517,7 @@ class TestPhenixStage4PlotsSlice1(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, error), stage4_closeout.observe_export():
                         small.savefig(BytesIO(), format="svg")
                 self.assertIs(marker.get_transform(), original)
+                self.assertEqual(marker.get_zorder(), order)
                 self.assertFalse(marker.get_path_effects())
                 self.assertEqual(marker.get_offsets().tolist(), offsets.tolist())
                 self.assertTrue(marker.get_visible())
@@ -29035,6 +29040,11 @@ class TestPhenixStage4PlotsSlice1(unittest.TestCase):
                 "source_pins": p63_spec["source_pins"],
             }).decode("utf-8")
             stage4_closeout.verify_export(exports, fig_p63_bound, p63_svg_1, expected_provenance)
+            stage4_closeout.verify_redraw(
+                exports, fig_p63_bound,
+                plots_mod._stage4_mpl_rc_params("P6-3", p63_input["fixture_id"]),
+                plots_mod.PLOT_BACKGROUND_HEX, p63_input["fixture_id"],
+            )
             self._check_export_controls(exports, fig_p63_bound, p63_svg_1, expected_provenance)
             p63_svg_2 = (
                 render_p63_factorial_and_s1_s4_parameter_contrasts_svg(
@@ -29378,6 +29388,10 @@ class TestPhenixStage4PlotsSlice1(unittest.TestCase):
                         f"p63_target_interaction_label__{iid_s}__{t_pt['target_id']}",
                     )
                     self.assertIsNotNone(t_lbl_art)
+                    self.assertEqual(
+                        float(t_lbl_art.xy[0]),
+                        float(CANONICAL_TIER_IDS.index(str(t_pt["tier_id"]))),
+                    )
                     self.assertAlmostEqual(
                         float(t_lbl_art.xy[1]), exp_val_i, places=12
                     )
@@ -29387,6 +29401,10 @@ class TestPhenixStage4PlotsSlice1(unittest.TestCase):
                         f"p63_tier_interaction_label__{iid_s}__{tier_pt['tier_id']}",
                     )
                     self.assertIsNotNone(tier_lbl_art)
+                    self.assertEqual(
+                        float(tier_lbl_art.xy[0]),
+                        float(CANONICAL_TIER_IDS.index(str(tier_pt["tier_id"]))),
+                    )
                     self.assertAlmostEqual(
                         float(tier_lbl_art.xy[1]), exp_val_i, places=12
                     )

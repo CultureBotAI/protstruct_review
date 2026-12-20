@@ -20420,11 +20420,28 @@ class TestPhenixStage4PlotsSlice1(unittest.TestCase):
         from io import BytesIO
         from matplotlib.figure import Figure
         from matplotlib.path import Path as MarkerPath
+        from matplotlib.patheffects import Stroke
         from matplotlib.transforms import Affine2D, Bbox, IdentityTransform
         import xml.etree.ElementTree as ET
 
         with self.assertRaisesRegex(ValueError, "returned Figure"):
             stage4_closeout.verify_export(exports, Figure(), svg, provenance)
+        for change in ("desc namespace", "point namespace", "comment", "instruction", "doctype"):
+            with self.subTest(change=change):
+                if change == "desc namespace":
+                    changed = svg.replace("<desc ", '<desc xmlns="" ', 1)
+                elif change == "point namespace":
+                    changed = svg.replace('<g id="p63_target_main_points__',
+                                          '<g xmlns="" id="p63_target_main_points__', 1)
+                elif change == "comment":
+                    changed = svg + "<!--unexpected-->"
+                elif change == "instruction":
+                    changed = svg.replace("</svg>", "<?test x?></svg>")
+                else:
+                    changed = svg.replace("<svg ", "<!DOCTYPE svg><svg ", 1)
+                self.assertNotEqual(changed, svg)
+                with self.assertRaisesRegex(ValueError, "Published SVG"):
+                    stage4_closeout.verify_export(exports, figure, changed, provenance)
         for change in ("layer", "attribute", "child", "tail", "origin"):
             with self.subTest(change=change):
                 root = ET.fromstring(svg)
@@ -20463,6 +20480,8 @@ class TestPhenixStage4PlotsSlice1(unittest.TestCase):
                     marker.set_transform(Affine2D().translate(12, 0))
                 elif change == "scale":
                     marker.set_transform(Affine2D().scale(0.5))
+                elif change == "effect":
+                    marker.set_path_effects([Stroke(offset=(12, 0))])
                 elif change == "move":
                     marker.set_offsets([[0.51, 0.5]])
                 elif change == "hide":
@@ -20476,6 +20495,7 @@ class TestPhenixStage4PlotsSlice1(unittest.TestCase):
                 return draw(renderer)
             finally:
                 marker.set_transform(original)
+                marker.set_path_effects([])
                 marker.set_offsets(offsets)
                 marker.set_visible(True)
                 label.xy = (0.5, 0.5)
@@ -20484,6 +20504,7 @@ class TestPhenixStage4PlotsSlice1(unittest.TestCase):
 
         for change, error in (
             ("marker", "marker transform"), ("scale", "marker transform"),
+            ("effect", "unexpected drawing effect"),
             ("box", "annotation clipping"), ("path", "annotation clipping"),
             ("move", "paint state"), ("hide", "hidden|paint state"), ("label", "paint state"),
         ):
@@ -20492,6 +20513,7 @@ class TestPhenixStage4PlotsSlice1(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, error), stage4_closeout.observe_export():
                         small.savefig(BytesIO(), format="svg")
                 self.assertIs(marker.get_transform(), original)
+                self.assertFalse(marker.get_path_effects())
                 self.assertEqual(marker.get_offsets().tolist(), offsets.tolist())
                 self.assertTrue(marker.get_visible())
                 self.assertEqual(label.xy, (0.5, 0.5))

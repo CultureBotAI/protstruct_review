@@ -69,6 +69,9 @@ def _paint_state(artist):
     from matplotlib.transforms import Bbox, TransformedBbox
     import numpy as np
 
+    if (artist.get_path_effects() or artist.get_agg_filter() is not None
+            or artist.get_sketch_params() is not None or artist.get_rasterized()):
+        raise ValueError("P6-3 unexpected drawing effect during export")
     axis = artist.axes
     figure = axis.get_figure()
     if not (artist.get_visible() and axis.get_visible() and figure.get_visible()):
@@ -163,6 +166,32 @@ def observe_export():
         yield exports
 
 
+def _svg_root(svg, *, original=False):
+    """Admit only the known declarations, with Matplotlib's DTD on raw input."""
+    text = svg.decode("utf-8") if isinstance(svg, bytes) else svg
+    if original:
+        text = text.removeprefix('<?xml version="1.0" encoding="utf-8" standalone="no"?>').lstrip()
+        text = text.removeprefix(
+            '<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"\n'
+            '  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">'
+        )
+    else:
+        text = text.removeprefix("<?xml version='1.0' encoding='utf-8'?>")
+    # Neither document in this fixture uses comments, processing instructions,
+    # CDATA, or entity declarations. A default parser would discard some of them.
+    if "<!" in text or "<?" in text:
+        raise ValueError("Published SVG or observed export has unexpected document nodes")
+    root = ET.fromstring(text)
+    if root.tag != "{http://www.w3.org/2000/svg}svg":
+        raise ValueError("Published SVG or observed export has an unexpected root")
+    return root
+
+
+def _tree(node):
+    # Preserve namespace identity even when the default namespace is rebound.
+    return node.tag, node.attrib, node.text, node.tail, tuple(map(_tree, node))
+
+
 def verify_export(exports, figure, published, expected_provenance):
     """Bind every element of the published SVG to the checked Figure and fixture."""
     if len(exports) != 1 or exports[0][0] is not figure:
@@ -170,11 +199,11 @@ def verify_export(exports, figure, published, expected_provenance):
     _, raw, painted = exports[0]
     if painted != _inventory(figure):
         raise ValueError("Exported P6-3 artist inventory differs from the returned Figure")
-    expected = ET.fromstring(raw)
+    expected = _svg_root(raw, original=True)
     desc = ET.Element("{http://www.w3.org/2000/svg}desc", id="stage4_provenance_binding")
     desc.text = expected_provenance
     expected.insert(0, desc)
-    if ET.tostring(ET.fromstring(published)) != ET.tostring(expected):
+    if _tree(_svg_root(published)) != _tree(expected):
         raise ValueError("Published SVG differs from the observed export or expected provenance")
 
 

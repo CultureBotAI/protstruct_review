@@ -36,6 +36,9 @@ entire provenance element, including its attributes, payload and any unexpected 
 [#2077](https://github.com/CultureBotAI/protstruct_review/issues/2077) accepts affine identity matrices and rejects shifts and rescaling.
 The negative controls restore the changed artists before returning. A test that inspects
 only the returned Figure would miss those changes.
+The final checks also preserve XML namespaces, reject unexpected document nodes
+([#2079](https://github.com/CultureBotAI/protstruct_review/issues/2079)) and refuse temporary path
+effects such as an offset stroke ([#2080](https://github.com/CultureBotAI/protstruct_review/issues/2080)).
 
 ## Evidence by issue
 

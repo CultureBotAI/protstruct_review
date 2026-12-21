@@ -66,7 +66,7 @@ Check the element field in PDB columns 77–78. Version 0.1.0b1 requires
 uppercase symbols. A mixed-case ion such as `Ca` can stop the entire
 assessment. Keep the input bytes, manifest and `failure.json` together.
 A refusal leaves displacement unknown. Zero would imply a measurement.
-The [1SAR walkthrough](research/reporting_trial_2026-12-20.md) shows both
+The [1SAR walkthrough](https://github.com/CultureBotAI/protstruct_review/blob/af215db15731378cebb791e3eef28cd88b9d4bc2/ref/research/reporting_trial_2026-12-20.md) shows both
 a supported pair and a refusal. For a supported pair, report the shared
 atom count and list additions and removals separately.
 

@@ -12526,6 +12526,14 @@ def _validate_p62_readout_context_and_channel(
                 raise ValueError(
                     f"{context}.readout_context.symmetric_mapping_and_headline_contract must be a mapping."
                 )
+            # Preserve the Stage 4 field path before Stage 3 mapping replay.
+            validate_strict_int(
+                raw_ref_inv.get("bound_model_num"),
+                field_name=(
+                    f"{context}.readout_context.reference_sequence_inventory.bound_model_num"
+                ),
+                min_value=1,
+            )
             verified_t16_map = (
                 verify_t16_symmetric_mapping_and_headline_contract(
                     raw_map_contract,
@@ -12626,13 +12634,6 @@ def _validate_p62_readout_context_and_channel(
                     f"{cand_bound_mnum!r} does not match "
                     f"{context}.model_num {model_num!r}."
                 )
-            validate_strict_int(
-                raw_ref_inv.get("bound_model_num"),
-                field_name=(
-                    f"{context}.readout_context.reference_sequence_inventory.bound_model_num"
-                ),
-                min_value=1,
-            )
             ref_parent_sha = validate_sha256(
                 verified_t16_map.get("reference_parent_model_sha256"),
                 field_name=(

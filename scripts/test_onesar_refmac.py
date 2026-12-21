@@ -10623,6 +10623,82 @@ class TestRefmacCollectorFirstSlice(unittest.TestCase):
             reopened_snapshots.append(snap_payload)
         return reopened_snapshots
 
+    def test_reserved_json_symlink_survives_collector_fallback(self) -> None:
+        """A child can occupy a reserved name before the first write (#1044)."""
+        def _capture_success_runner(
+            xyzin: Path,
+            hklin: Path,
+            xyzout: Path,
+            hklout: Path,
+            log_path: Path,
+            keywords: str,
+            *,
+            cwd: Path,
+            timeout: float,
+            xml_output: Path,
+            executable: Path,
+            env: Mapping[str, str],
+            ccp4: bool,
+        ) -> subprocess.CompletedProcess[str]:
+            self._write_capture_success_outputs(
+                xyzin, hklin, xyzout, hklout, log_path
+            )
+            collision.symlink_to(sentinel)
+            argv = [
+                str(executable),
+                "XYZIN",
+                str(xyzin),
+                "HKLIN",
+                str(hklin),
+                "XYZOUT",
+                str(xyzout),
+                "HKLOUT",
+                str(hklout),
+                "XMLOUT",
+                str(xml_output),
+            ]
+            return subprocess.CompletedProcess(
+                args=argv,
+                returncode=0,
+                stdout=SYNTHETIC_SINGLE_CYCLE_NCYC0_LOG,
+                stderr="",
+            )
+
+        original = onesar_refmac._atomic_write_new_json_file
+        for leaf in ("refmac_diagnostics.json", "refmac_operation_manifest.json"):
+            with self.subTest(reserved=leaf):
+                case = f"reserved_link_{os.getpid()}_{leaf}"
+                collision = self.repo_root / "runs" / case / "refmac" / leaf
+                sentinel = self.repo_root / f"{leaf}.sentinel"
+                sentinel.write_bytes(b"preserve this target")
+                receipts: dict[str, dict[str, Any]] = {}
+
+                def record(*args: Any, **kwargs: Any) -> dict[str, Any]:
+                    receipt = original(*args, **kwargs)
+                    receipts[receipt["path"]] = receipt
+                    return receipt
+
+                with (
+                    patch.object(subprocess, "run", side_effect=AssertionError("native call")),
+                    patch.object(onesar_refmac, "_atomic_write_new_json_file", side_effect=record),
+                    self.assertRaises(onesar_refmac.RefmacCollectorError) as cm,
+                ):
+                    self._run_with_fake_ccp4(case, _capture_success_runner)
+                failure = cm.exception
+                self.assertIs(failure.publication_pair_complete, True)
+                self.assertEqual(collision.readlink(), sentinel)
+                self.assertEqual(sentinel.read_bytes(), b"preserve this target")
+                self.assertNotIn(collision, (failure.diagnostics_path, failure.manifest_path))
+                diag_ref = receipts[str(failure.diagnostics_path)]
+                man_ref = receipts[str(failure.manifest_path)]
+                diag = self._reopen_and_verify_json_artifact(diag_ref)
+                manifest = self._reopen_and_verify_json_artifact(man_ref)
+                self.assertEqual(diag, failure.diagnostics_payload)
+                self.assertEqual(manifest, failure.manifest_payload)
+                self.assertEqual(manifest["diagnostics_json"], diag_ref)
+                for saved in (diag, manifest):
+                    self._assert_all_scientific_admission_flags_false(saved)
+
     def test_late_publication_first_d0_and_m0_child_write_failures(
         self,
     ) -> None:
@@ -26664,10 +26740,15 @@ class TestRefmacCollectorFirstSlice(unittest.TestCase):
                         events.append("collision")
                     return real_link(src, dst, *args, **kwargs)
 
+                receipts: dict[str, dict[str, Any]] = {}
+
                 def tracked_atomic(*args: Any, **kwargs: Any) -> dict[str, Any]:
                     depth.append(True)
                     try:
-                        return orig_atomic(*args, **kwargs)
+                        receipt = orig_atomic(*args, **kwargs)
+                        # Keep the writer's live receipt through parent enrichment.
+                        receipts[receipt["path"]] = receipt
+                        return receipt
                     finally:
                         depth.pop()
 
@@ -26735,6 +26816,34 @@ class TestRefmacCollectorFirstSlice(unittest.TestCase):
                     with self.assertRaises(OSError) as fd_cm:
                         real_fstat(fd)
                     self.assertEqual(fd_cm.exception.errno, errno.EBADF)
+
+                if case in {"d0_replace", "m0_replace", "writer_read_close"}:
+                    self.assertIsNotNone(caught)
+                    assert caught is not None
+                    self.assertIs(caught.publication_pair_complete, True)
+                    diag_ref = receipts[str(caught.diagnostics_path)]
+                    manifest_ref = receipts[str(caught.manifest_path)]
+                    diagnostics = self._reopen_and_verify_json_artifact(diag_ref)
+                    manifest = self._reopen_and_verify_json_artifact(manifest_ref)
+                    self.assertEqual(diagnostics, caught.diagnostics_payload)
+                    self.assertEqual(manifest, caught.manifest_payload)
+                    self.assertEqual(manifest["diagnostics_json"], diag_ref)
+                    self.assertEqual(
+                        manifest["paths"]["diagnostics_json_path"], diag_ref["path"]
+                    )
+                    self.assertEqual(
+                        manifest["paths"]["manifest_json_path"], manifest_ref["path"]
+                    )
+                    for saved in (diagnostics, manifest):
+                        self._assert_all_scientific_admission_flags_false(saved)
+                        failure = saved["child_dir_persistence_failures"][0]
+                        if case == "writer_read_close":
+                            self.assertEqual(failure["cleanup_close_errno"], errno.EACCES)
+                        else:
+                            self.assertEqual(
+                                failure["published_receipt"]["sha256"],
+                                hashlib.sha256(parked.read_bytes()).hexdigest(),
+                            )
 
                 if case == "healthy":
                     self.assertIsNone(caught)

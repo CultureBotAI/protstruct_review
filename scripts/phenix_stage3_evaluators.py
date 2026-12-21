@@ -7947,6 +7947,7 @@ def derive_t16_chain_sequence_inventory(
                 else validate_strict_int(
                     bound_model_num,
                     field_name="bound_model_num",
+                    min_value=1,
                 )
             )
 
@@ -8324,6 +8325,7 @@ def verify_t16_chain_sequence_inventory_record(
         bound_model_num=validate_strict_int(
             record.get("bound_model_num"),
             field_name="record.bound_model_num",
+            min_value=1,
         ),
         multi_model_handling_policy=validate_non_empty_str(
             record.get("multi_model_handling_policy"),

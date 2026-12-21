@@ -1,0 +1,130 @@
+{
+  "mode": "automated_walkthrough",
+  "pairs": {
+    "given-A": {
+      "added": 23,
+      "ca": 192,
+      "ca_fitted_A": 0.0529,
+      "ca_raw_A": 0.0534,
+      "coverage": {
+        "ca_superposition": "available",
+        "coordinate_displacement": "available",
+        "experimental_fit": "unavailable_no_experimental_data",
+        "geometry_validation": "unavailable_not_measured",
+        "independent_cross_tool_agreement": "unavailable_no_second_implementation",
+        "inventory": "available",
+        "quality_or_improvement_verdict": "unavailable_no_criterion_evaluated"
+      },
+      "final": "60abf86dfec3b9b441e9a7ecfc373066312a890d9a6d2e6d63e4cc8b85931e8a",
+      "heavy": 1597,
+      "heavy_raw_A": 0.298,
+      "manifest_sha256": "e6ad34109c2e3d4fe745100f39ac2ed04a88a1e3d4eb0178de1e131a9ca51a38",
+      "removed": 3,
+      "start": "4f70ed7a2e0de7aadff8af9784ba9c196871d0886b7b47ec8db289bab417bac8",
+      "status": "informational"
+    },
+    "given-B": {
+      "final": "5d01ce3645d1295a42f620987785fd8368441418e82a0b6d6992d7f79500c110",
+      "manifest_sha256": "1c154bc6acb5b9d7b97c512450a4b7bd6fa03eb509fdc2e1e1c57002f17dac99",
+      "reason": "start: an explicit uppercase element is required",
+      "start": "f8f58a4ae739d0601106876aaf17fb3f605c9f7f486d339193f1e5dbb5d5db4e",
+      "status": "refused"
+    },
+    "initial-report": {
+      "added": 102,
+      "ca": 192,
+      "ca_fitted_A": 0.3713,
+      "ca_raw_A": 0.3748,
+      "coverage": {
+        "ca_superposition": "available",
+        "coordinate_displacement": "available",
+        "experimental_fit": "unavailable_no_experimental_data",
+        "geometry_validation": "unavailable_not_measured",
+        "independent_cross_tool_agreement": "unavailable_no_second_implementation",
+        "inventory": "available",
+        "quality_or_improvement_verdict": "unavailable_no_criterion_evaluated"
+      },
+      "final": "4f70ed7a2e0de7aadff8af9784ba9c196871d0886b7b47ec8db289bab417bac8",
+      "heavy": 1498,
+      "heavy_raw_A": 0.7516,
+      "manifest_sha256": "d5f57fbe9b122a1c0bb2b7d30def3b8b6da760e298862ff2bd93299ad122651e",
+      "removed": 0,
+      "start": "6b34c5d0dec6647df20eae9021ff7d511d6dedc03b4349c0b634d8e5b1f869e4",
+      "status": "informational"
+    },
+    "pair-report": {
+      "final": "25c140b46e18a1d1ec211d985868894f227c827ea0c76f7187d41e1f75c03733",
+      "manifest_sha256": "f901b639fcda86f0ac1078358be3f4cc3c4dbf3398597a53aa572c1e9630aa3d",
+      "reason": "start: an explicit uppercase element is required",
+      "start": "103925823ec7dc7c0a9dfdffe733a8254936a3612fbdbaa486c21cd00370512c",
+      "status": "refused"
+    },
+    "reader-A": {
+      "added": 23,
+      "ca": 192,
+      "ca_fitted_A": 0.0529,
+      "ca_raw_A": 0.0534,
+      "coverage": {
+        "ca_superposition": "available",
+        "coordinate_displacement": "available",
+        "experimental_fit": "unavailable_no_experimental_data",
+        "geometry_validation": "unavailable_not_measured",
+        "independent_cross_tool_agreement": "unavailable_no_second_implementation",
+        "inventory": "available",
+        "quality_or_improvement_verdict": "unavailable_no_criterion_evaluated"
+      },
+      "final": "60abf86dfec3b9b441e9a7ecfc373066312a890d9a6d2e6d63e4cc8b85931e8a",
+      "heavy": 1597,
+      "heavy_raw_A": 0.298,
+      "manifest_sha256": "569314f1677deebd161eed570d36cd232f73871b7afe30fb9aaab6da7221f02c",
+      "removed": 3,
+      "start": "4f70ed7a2e0de7aadff8af9784ba9c196871d0886b7b47ec8db289bab417bac8",
+      "status": "informational"
+    }
+  },
+  "sessions": {
+    "failure": {
+      "host_build": "2.0-5936",
+      "langchain_core": "0.3.86",
+      "reloaded_history": {
+        "coverage": {
+          "datasets": "unavailable_no_experimental_data",
+          "experimental_fit": "unavailable_not_measured",
+          "independent_cross_tool_agreement": "unavailable_no_second_implementation",
+          "pair": "unavailable",
+          "pair_unavailable_reason": "failed_job_no_admitted_final",
+          "quality_or_improvement_verdict": "unavailable_no_criterion_evaluated"
+        },
+        "descriptor_sha256": "aa0a1e7b5075f32073db14364d5967077cb0e7e8dc11e06d567c3169169c4b16",
+        "import_id": "owned-failed",
+        "job_ref": "fixture:owned-failed",
+        "pair_manifest_sha256": null,
+        "report_without_timestamps_sha256": "19d9c98dba802d792654e0efa1c98b7d5f3e8cd0e0385bbcb78ce5f5495ab6b4",
+        "source_kind": "owned_synthetic_v1",
+        "verdict": "informational"
+      },
+      "session_source_sha256": "e6406a943742935fc38aba321df76b7edd1bfd7b7607a641e6921510440bf62c"
+    },
+    "retained": {
+      "host_build": "2.0-5936",
+      "langchain_core": "0.3.86",
+      "reloaded_history": {
+        "coverage": {
+          "agent_host_interoperability": "unavailable_no_agent_client_executed",
+          "pair": "available",
+          "pair_unavailable_reason": null,
+          "quality_or_improvement_verdict": "unavailable_no_criterion_evaluated"
+        },
+        "descriptor_sha256": "d3b2373643596fa8d1645b0c31422b3138c8de9975737db9154d8b53b65ec144",
+        "import_id": "onesar-installed-reporting-pilot-2026-12-09-attempt01",
+        "job_ref": "retained:sha256:9b162742515fe2bebcd32021105d1d276eea6eb5cc129fa27f13a0e85be7ac1d#phenix-refine",
+        "pair_manifest_sha256": "59c66c2fe1b71200c9718b8e444c72d2d8b50a919b3ed59851a3b0dcce431d04",
+        "report_without_timestamps_sha256": "78e336058e7993b4b52cd297cd63c406a5858ae3419567e62f5114ed060db578",
+        "source_kind": "phenix_refine_capture_v1",
+        "verdict": "informational"
+      },
+      "session_source_sha256": "e6406a943742935fc38aba321df76b7edd1bfd7b7607a641e6921510440bf62c"
+    }
+  },
+  "wheel_sha256": "fbb7a7656c62d784492f82adf0f9de7c6612eb3f309253190829be69afe5fc80"
+}

@@ -16,8 +16,11 @@ replay the START T05 diagnostic offline, follow a complete current EVAL → QDS 
 compare your own supported PDB pair. These routes produce informational evidence without
 requiring PHENIX or CCP4; each report states its measurement coverage and unavailable evidence.
 
-The [ten-protein presentation](data/coscientists/openscientist/slides_2026-12-14_ten_cases/README.md)
-walks through 1SAR and compares nine other examples using archived measurements and speaker notes.
+The [ten-protein presentation](data/coscientists/openscientist/slides_2026-12-20_ten_proteins/README.md)
+follows 1SAR and compares nine other examples. Download the
+[PowerPoint](data/coscientists/openscientist/slides_2026-12-20_ten_proteins/presentation.pptx),
+[PDF](data/coscientists/openscientist/slides_2026-12-20_ten_proteins/presentation.pdf) or
+[claim-by-claim evidence table](data/coscientists/openscientist/slides_2026-12-20_ten_proteins/claims.csv).
 
 ## Setup
 

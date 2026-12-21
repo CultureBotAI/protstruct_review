@@ -13401,37 +13401,32 @@ class TestPhenixStage4PlotsSlice1(unittest.TestCase):
             with self.subTest(
                 t16_nonpositive_reference_bound_model_num=bad_ref_mnum
             ):
-                bad_mnum_ref_inv = derive_t16_chain_sequence_inventory(
-                    model_role="reference",
-                    declared_chain_sequences={
-                        "A": ["ALA", "GLY"],
-                        "B": ["ALA", "GLY"],
-                    },
-                    observed_protein_chains=["A", "B"],
-                    bound_model_num=bad_ref_mnum,
-                    expected_model_sha256=t16_ref_model_sha,
-                    require_byte_verified_completeness=False,
-                )
-                bad_mnum_before = _make_t16_endpoint_mapping_fields(
-                    pisa_before_model_sha,
-                    ref_inv=bad_mnum_ref_inv,
-                )
-                bad_mnum_after = _make_t16_endpoint_mapping_fields(
-                    pisa_after_model_sha,
-                    ref_inv=bad_mnum_ref_inv,
-                )
+                # #2091. Stage 3 cannot construct this invalid selector anymore.
+                # Change only the selector and the dependent receipts on both
+                # copies of the valid PISA reference. Keep both candidates intact.
                 bad_mnum_eps = copy.deepcopy(endpoint_records)
+                changed = []
                 for ep in bad_mnum_eps:
-                    if ep["endpoint_id"] == "pair_t16_pisa_bsa_before":
-                        ep["readout_context"][
-                            "reference_sequence_inventory"
-                        ] = copy.deepcopy(bad_mnum_ref_inv)
-                        ep["readout_context"].update(bad_mnum_before)
-                    elif ep["endpoint_id"] == "pair_t16_pisa_bsa_after":
-                        ep["readout_context"][
-                            "reference_sequence_inventory"
-                        ] = copy.deepcopy(bad_mnum_ref_inv)
-                        ep["readout_context"].update(bad_mnum_after)
+                    if ep["endpoint_id"] not in {
+                        "pair_t16_pisa_bsa_before", "pair_t16_pisa_bsa_after"
+                    }:
+                        continue
+                    rc = ep["readout_context"]
+                    inv = dict(rc["reference_sequence_inventory"])
+                    inv["bound_model_num"] = bad_ref_mnum
+                    inv = _rehash_receipt(inv, "inventory_receipt_sha256")
+                    rc["reference_sequence_inventory"] = inv
+                    mapping = dict(rc["symmetric_mapping_and_headline_contract"])
+                    mapping["reference_sequence_inventory_sha256"] = inv[
+                        "inventory_receipt_sha256"
+                    ]
+                    rc["symmetric_mapping_and_headline_contract"] = _rehash_receipt(
+                        mapping, "mapping_contract_receipt_sha256"
+                    )
+                    changed.append(ep["endpoint_id"])
+                self.assertCountEqual(
+                    changed, ["pair_t16_pisa_bsa_before", "pair_t16_pisa_bsa_after"]
+                )
                 with self.assertRaisesRegex(
                     ValueError,
                     rf"readout_context\.reference_sequence_inventory\.bound_model_num must be >= 1, got {bad_ref_mnum}",

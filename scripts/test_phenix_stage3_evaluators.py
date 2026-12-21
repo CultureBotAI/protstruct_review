@@ -5891,6 +5891,43 @@ class T05AndCovalentGeometryEvaluatorsTest(unittest.TestCase):
             canonical_json_sha256(stage2_readout),
         )
 
+    def test_attested_t16_requires_positive_model_selector(self) -> None:
+        inputs = dict(
+            model_role="reference",
+            declared_chain_sequences={"A": ["ALA", "GLY"]},
+            observed_protein_chains=["A"],
+            expected_model_sha256="a" * 64,
+            require_byte_verified_completeness=False,
+        )
+        for value in (None, 1, 2):
+            with self.subTest(selector=value):
+                record = derive_t16_chain_sequence_inventory(
+                    bound_model_num=value, **inputs
+                )
+                self.assertEqual(record["bound_model_num"], value or 1)
+                self.assertIs(record["parent_bytes_verified"], False)
+                self.assertIs(record["source_completeness_verified"], False)
+                self.assertEqual(
+                    verify_t16_chain_sequence_inventory_record(
+                        record, model_bytes=None, require_byte_verified_completeness=False
+                    ),
+                    record,
+                )
+        for value in (0, -1, True, False, 1.0, "1"):
+            with self.subTest(rejected_selector=value):
+                with self.assertRaisesRegex(ValueError, "bound_model_num"):
+                    derive_t16_chain_sequence_inventory(bound_model_num=value, **inputs)
+                # Exercise the selector check on an internally consistent receipt.
+                invalid = dict(record, bound_model_num=value)
+                del invalid["inventory_receipt_sha256"]
+                invalid["inventory_receipt_sha256"] = canonical_json_sha256(invalid)
+                with self.assertRaisesRegex(ValueError, r"record\.bound_model_num"):
+                    verify_t16_chain_sequence_inventory_record(
+                        invalid,
+                        model_bytes=None,
+                        require_byte_verified_completeness=False,
+                    )
+
     def test_16_t16_raw_parser_water_collision_biotite_membership_altloc_and_hydrogen_case_guards(
         self,
     ) -> None:

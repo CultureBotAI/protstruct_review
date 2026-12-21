@@ -1,0 +1,2181 @@
+{
+  "source_sha256": "d9a0c2924c4e01d754a478e2bed0dd9d58ff108371f4d8e44e9295bf546abd15",
+  "gemmi_version": "0.7.5",
+  "totals": {
+    "at_or_above_0.90": 11,
+    "atom_heavy": 48011,
+    "atom_heavy_anisou": 47966,
+    "below_0.90": 11,
+    "enrollment_exact": 7,
+    "finite_nonpositive_sigma": 2,
+    "h_d": 27763,
+    "h_d_anisou": 2151,
+    "het_other_heavy": 548,
+    "het_other_heavy_anisou": 534,
+    "models_with_altloc": 22,
+    "negative_f": 0,
+    "nonfinite_pair": 470594,
+    "positive_f": 4123570,
+    "round6_post_migration": 3,
+    "round7_post_write": 1,
+    "round8_post_write": 11,
+    "water_heavy": 8838,
+    "water_heavy_anisou": 7088,
+    "zero_f": 0
+  },
+  "controls": [
+    {
+      "pdb_id": "4M7G",
+      "model_sha256": "e94b951321c791fef757e407640e4e3c1d36e605b8ec19761de2157075bf2b31",
+      "mtz_sha256": "f6824a5b756b807d236bdcdfa75c1a8babf7c157fd9634c4a166fc96ce1c336b",
+      "mtz_identity": "enrollment_exact",
+      "enrollment_d_min_angstrom": 0.79,
+      "water_policy_review": "below_0.90",
+      "coordinate_records": {
+        "records": 4072,
+        "populations": {
+          "atom_heavy": {
+            "rows": 1891,
+            "anisou": 1891,
+            "altloc": 547,
+            "key_sha256": "8137fb6e98d2301aaa57b2111679b0bf55c5f230bb947437d4f9d32d0c4ef62f"
+          },
+          "water_heavy": {
+            "rows": 353,
+            "anisou": 353,
+            "altloc": 0,
+            "key_sha256": "c462d987251af31b84faa6ab382eb99b8eb429a5c9256490e869ef98559168a4"
+          },
+          "het_other_heavy": {
+            "rows": 0,
+            "anisou": 0,
+            "altloc": 0,
+            "key_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "h_d": {
+            "rows": 1828,
+            "anisou": 0,
+            "altloc": 573,
+            "key_sha256": "97955cf8597e249f3dae3c48568692469649a96076f594aea0c1372f85677506"
+          }
+        },
+        "other_heavy_by_resname": {}
+      },
+      "reflections": [
+        {
+          "raw_code": 0,
+          "buckets": {
+            "nonfinite_pair": {
+              "rows": 836,
+              "sha256": "a3cbf7eb8ab3865b184901f18296125e03d21c0f7d7cc21ac5e25ba3d3551f03"
+            },
+            "finite_nonpositive_sigma": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "negative_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "zero_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "positive_f": {
+              "rows": 10885,
+              "sha256": "18c0d69b7cde988d846460a107d905c69fcae13dd3884678d937df91c6f18a6b"
+            }
+          }
+        },
+        {
+          "raw_code": 1,
+          "buckets": {
+            "nonfinite_pair": {
+              "rows": 15846,
+              "sha256": "5a261a4f33f9e164550c039d63329b6f0c5543fc41b9e4f63e69e4af5b6ea821"
+            },
+            "finite_nonpositive_sigma": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "negative_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "zero_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "positive_f": {
+              "rows": 206591,
+              "sha256": "b0a3ba323697fbcbceeaaa6ab3016577cbda0437a48e5e10aeac369223135bee"
+            }
+          }
+        }
+      ],
+      "free_value": null,
+      "assigned_partition": null,
+      "restraint_binding": null,
+      "profile_selection": null,
+      "execution_ready": false
+    },
+    {
+      "pdb_id": "7R2H",
+      "model_sha256": "a166df0a2539dd441cc9382e0dd229fdc2236dacf336fb319b2e41d23c74e783",
+      "mtz_sha256": "c4e84836698ce14e6d89af49f77416ae59f6c274c433d90cbb048df20ff1804e",
+      "mtz_identity": "round8_post_write",
+      "enrollment_d_min_angstrom": 0.79,
+      "water_policy_review": "below_0.90",
+      "coordinate_records": {
+        "records": 2850,
+        "populations": {
+          "atom_heavy": {
+            "rows": 1258,
+            "anisou": 1258,
+            "altloc": 36,
+            "key_sha256": "e80f5d412d57bffb92ed94d29ca7cfe1313639ec808362f4cd6e66ccbcf0c9d1"
+          },
+          "water_heavy": {
+            "rows": 335,
+            "anisou": 0,
+            "altloc": 0,
+            "key_sha256": "7e374a2aeaa5c7e71d9ffa231b80a2375d18bff504515a3419ccee745d68f931"
+          },
+          "het_other_heavy": {
+            "rows": 4,
+            "anisou": 0,
+            "altloc": 0,
+            "key_sha256": "4cf38d86a40321863860ef93e4488b0b799a9e196874ea0104706aa64da023ee"
+          },
+          "h_d": {
+            "rows": 1253,
+            "anisou": 0,
+            "altloc": 36,
+            "key_sha256": "81cc00fae7d5bdf29018a070f32bd1c7344fe5984585e6b7969e8b6c106f3b3a"
+          }
+        },
+        "other_heavy_by_resname": {
+          "DMS": 4
+        }
+      },
+      "reflections": [
+        {
+          "raw_code": 0,
+          "buckets": {
+            "nonfinite_pair": {
+              "rows": 542,
+              "sha256": "af54acd4cbbca027e5440353120acf8204adbb60824e8a8b1d19a5b5d1e3eb3e"
+            },
+            "finite_nonpositive_sigma": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "negative_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "zero_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "positive_f": {
+              "rows": 7538,
+              "sha256": "6613a926d7bd7a981133b7361313680839aedca201429d491c6bf9da0a167961"
+            }
+          }
+        },
+        {
+          "raw_code": 1,
+          "buckets": {
+            "nonfinite_pair": {
+              "rows": 10171,
+              "sha256": "5d36705f30bd28a4b20f3a9c5661588b85395a1f900601bfb0b45ef9843eec10"
+            },
+            "finite_nonpositive_sigma": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "negative_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "zero_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "positive_f": {
+              "rows": 141648,
+              "sha256": "f52bd393397975f4060b810282a55e2007100a46ea876863b6c383b723cf2a98"
+            }
+          }
+        }
+      ],
+      "free_value": null,
+      "assigned_partition": null,
+      "restraint_binding": null,
+      "profile_selection": null,
+      "execution_ready": false
+    },
+    {
+      "pdb_id": "2VXN",
+      "model_sha256": "63cd65e6b6c11aa4d96c30cd01e3352e5c1cec0137db4888524ff8bf3ba7519f",
+      "mtz_sha256": "1ce4b08130d6183b9aab0fa85d4abbc0e3b0a7195aeba1be8262715ee76e227f",
+      "mtz_identity": "enrollment_exact",
+      "enrollment_d_min_angstrom": 0.82,
+      "water_policy_review": "below_0.90",
+      "coordinate_records": {
+        "records": 2511,
+        "populations": {
+          "atom_heavy": {
+            "rows": 2030,
+            "anisou": 2030,
+            "altloc": 260,
+            "key_sha256": "80e96797b490c3239f77a8c313ca6f9af86cf28f575a4b486a8ecda561c6631c"
+          },
+          "water_heavy": {
+            "rows": 419,
+            "anisou": 419,
+            "altloc": 0,
+            "key_sha256": "aa42b45f4aa559de801a3378d41bf8354915c462cf1cef8600ff5de3e0752c20"
+          },
+          "het_other_heavy": {
+            "rows": 62,
+            "anisou": 62,
+            "altloc": 28,
+            "key_sha256": "33a240e9dc5af60c2fbb66bb37389ab098dc3dd89d2b321baec31bc793faabe7"
+          },
+          "h_d": {
+            "rows": 0,
+            "anisou": 0,
+            "altloc": 0,
+            "key_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "other_heavy_by_resname": {
+          "ACT": 4,
+          "GOL": 30,
+          "PGA": 18,
+          "PGH": 10
+        }
+      },
+      "reflections": [
+        {
+          "raw_code": 0,
+          "buckets": {
+            "nonfinite_pair": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "finite_nonpositive_sigma": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "negative_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "zero_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "positive_f": {
+              "rows": 11167,
+              "sha256": "db0be6ab217877b56fb4e729836562451ee6235bf70b8fa6c23e56aa8e1b7020"
+            }
+          }
+        },
+        {
+          "raw_code": 1,
+          "buckets": {
+            "nonfinite_pair": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "finite_nonpositive_sigma": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "negative_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "zero_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "positive_f": {
+              "rows": 212160,
+              "sha256": "b240269129d16a817d13096a0a27d58ec234fd4f7839384d0e419dd003462747"
+            }
+          }
+        }
+      ],
+      "free_value": null,
+      "assigned_partition": null,
+      "restraint_binding": null,
+      "profile_selection": null,
+      "execution_ready": false
+    },
+    {
+      "pdb_id": "7ATV",
+      "model_sha256": "2059afd7eb1004c18460ac66501cb822bffa098a11d87fc5be6cbacfc718e9f9",
+      "mtz_sha256": "eec43eb3722db7717a35a7b78ad1569e288072dac4d217a4da990d27c92ce0a8",
+      "mtz_identity": "round8_post_write",
+      "enrollment_d_min_angstrom": 0.96,
+      "water_policy_review": "at_or_above_0.90",
+      "coordinate_records": {
+        "records": 6633,
+        "populations": {
+          "atom_heavy": {
+            "rows": 3059,
+            "anisou": 3059,
+            "altloc": 582,
+            "key_sha256": "f4c0983361013aabf6f4f7fa9e594484ed04e80c758caf8f6203926b9a0236a0"
+          },
+          "water_heavy": {
+            "rows": 451,
+            "anisou": 451,
+            "altloc": 31,
+            "key_sha256": "04ea1b76cdc20db2614645b31dcdf3336a8b81dc1d8b925aa6a6548d1198439e"
+          },
+          "het_other_heavy": {
+            "rows": 40,
+            "anisou": 40,
+            "altloc": 0,
+            "key_sha256": "4d0fa90d8454de2af816245380d1e2bafa7069e27b51884379296b6a316a8245"
+          },
+          "h_d": {
+            "rows": 3083,
+            "anisou": 0,
+            "altloc": 628,
+            "key_sha256": "85b2dae9f51c33890139f95af0052524b33fb8e7282939b4ec7e8b3d1605a5da"
+          }
+        },
+        "other_heavy_by_resname": {
+          "CL": 1,
+          "EDO": 4,
+          "RXE": 35
+        }
+      },
+      "reflections": [
+        {
+          "raw_code": 0,
+          "buckets": {
+            "nonfinite_pair": {
+              "rows": 425,
+              "sha256": "2ad13ba1dccc03a2def1bb6faf27a6464eeec2adcdf80440e4d84765634cfbb3"
+            },
+            "finite_nonpositive_sigma": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "negative_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "zero_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "positive_f": {
+              "rows": 1931,
+              "sha256": "4134a823f9b16d727528d539afc859f58a9992abe5ab5b7a24e749f813b7b281"
+            }
+          }
+        },
+        {
+          "raw_code": 1,
+          "buckets": {
+            "nonfinite_pair": {
+              "rows": 41746,
+              "sha256": "eaf90cdb9e3cd5c8bb773d7bf4935c4bd8d7e83425e7de5a0f900cfc1b699ce5"
+            },
+            "finite_nonpositive_sigma": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "negative_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "zero_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "positive_f": {
+              "rows": 187904,
+              "sha256": "66df0a47fd3c64c5a7d5819ae91eacaf47d2677e597f8b26b03d2b7cc8cecd28"
+            }
+          }
+        }
+      ],
+      "free_value": null,
+      "assigned_partition": null,
+      "restraint_binding": null,
+      "profile_selection": null,
+      "execution_ready": false
+    },
+    {
+      "pdb_id": "6Q01",
+      "model_sha256": "2fa8a027a1678ce20690b88f686635d351362d9652563917fbc9a5b4607cf85b",
+      "mtz_sha256": "4eb2de8b3e0e9c005e61b6ced6dd57474d0ac9ac6b8f861bccc8933affd0623c",
+      "mtz_identity": "round8_post_write",
+      "enrollment_d_min_angstrom": 0.85,
+      "water_policy_review": "below_0.90",
+      "coordinate_records": {
+        "records": 4859,
+        "populations": {
+          "atom_heavy": {
+            "rows": 2400,
+            "anisou": 2400,
+            "altloc": 1029,
+            "key_sha256": "60aa68b9ae1ea7753810f444f78377eeb14ba83ee81d49e4b8bdeb1b5186811f"
+          },
+          "water_heavy": {
+            "rows": 744,
+            "anisou": 743,
+            "altloc": 397,
+            "key_sha256": "fd1129ea7857a2f36aa9676b4464531ad4a9d37069cbde373266ff80f8e6cd3c"
+          },
+          "het_other_heavy": {
+            "rows": 18,
+            "anisou": 18,
+            "altloc": 17,
+            "key_sha256": "d8ec3d22df7bc250a7930f4977e1b103cd5cca61a7c6d196e3ec2ee16419ef7d"
+          },
+          "h_d": {
+            "rows": 1697,
+            "anisou": 0,
+            "altloc": 537,
+            "key_sha256": "f01cbe7f6bd292d3c129951217bd1160f4402e4afeb1e951235eae9bab559226"
+          }
+        },
+        "other_heavy_by_resname": {
+          "BEZ": 9,
+          "EDO": 4,
+          "K": 3,
+          "MG": 2
+        }
+      },
+      "reflections": [
+        {
+          "raw_code": 0,
+          "buckets": {
+            "nonfinite_pair": {
+              "rows": 2294,
+              "sha256": "a87644638999322195c0acf2b419181d5fec1fd73f498debdf9cfdfc7ce5f5af"
+            },
+            "finite_nonpositive_sigma": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "negative_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "zero_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "positive_f": {
+              "rows": 10271,
+              "sha256": "c515eb8f03b57b662f5c2b9b3f148df67f9e45024ec2ab84ed2e548aa4683b85"
+            }
+          }
+        },
+        {
+          "raw_code": 1,
+          "buckets": {
+            "nonfinite_pair": {
+              "rows": 43133,
+              "sha256": "a82c06f67845a6a0959f5bad9e68a6fc2790e8d1178a2b3f045ce1b524bbe380"
+            },
+            "finite_nonpositive_sigma": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "negative_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "zero_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "positive_f": {
+              "rows": 195150,
+              "sha256": "11712e13b5eaa149c9f5b471472dde9afbd9f75e0d54c79602345ad0aa7fb6c9"
+            }
+          }
+        }
+      ],
+      "free_value": null,
+      "assigned_partition": null,
+      "restraint_binding": null,
+      "profile_selection": null,
+      "execution_ready": false
+    },
+    {
+      "pdb_id": "6ZWY",
+      "model_sha256": "1edcb8619d3c951a90b22c29a078517314a09f205ab38c75f1ceeb85ef0fcb82",
+      "mtz_sha256": "d270095289c6b8308670ed07525fd30364ca0d00c3826be2b5f60a9d59cdee5a",
+      "mtz_identity": "round8_post_write",
+      "enrollment_d_min_angstrom": 1.0,
+      "water_policy_review": "at_or_above_0.90",
+      "coordinate_records": {
+        "records": 2547,
+        "populations": {
+          "atom_heavy": {
+            "rows": 2186,
+            "anisou": 2186,
+            "altloc": 452,
+            "key_sha256": "b6d656668a2e5b953c194026824229689359089553c4a6c91ad0567450b4d255"
+          },
+          "water_heavy": {
+            "rows": 307,
+            "anisou": 307,
+            "altloc": 16,
+            "key_sha256": "8a71150289af0a47858331201e27f3efa6cde76fb60a391004184dc0da441dc8"
+          },
+          "het_other_heavy": {
+            "rows": 54,
+            "anisou": 54,
+            "altloc": 18,
+            "key_sha256": "5b83cde7f1c39588411114dabe6a104c942a5b299cbd72754df0889e93b3ac33"
+          },
+          "h_d": {
+            "rows": 0,
+            "anisou": 0,
+            "altloc": 0,
+            "key_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "other_heavy_by_resname": {
+          "CSS": 7,
+          "GOL": 18,
+          "PRO": 8,
+          "U5P": 21
+        }
+      },
+      "reflections": [
+        {
+          "raw_code": 0,
+          "buckets": {
+            "nonfinite_pair": {
+              "rows": 5396,
+              "sha256": "5216ef755f712ee948508ecc8d7d549c8fe0e3fc42a03c95679f3744721948ab"
+            },
+            "finite_nonpositive_sigma": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "negative_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "zero_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "positive_f": {
+              "rows": 7188,
+              "sha256": "2902039beb966b849b969a6dc2da75be59d76417680ba1e5af0d4341a4797f10"
+            }
+          }
+        },
+        {
+          "raw_code": 1,
+          "buckets": {
+            "nonfinite_pair": {
+              "rows": 104495,
+              "sha256": "3e4a26317233781f161b2a16ef681fd53f503238a4d6e096835ef467aff73141"
+            },
+            "finite_nonpositive_sigma": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "negative_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "zero_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "positive_f": {
+              "rows": 139208,
+              "sha256": "ec8e2fc262c2190607e667d0c98b0c5e09382c1c6e594359cc4e87804b175874"
+            }
+          }
+        }
+      ],
+      "free_value": null,
+      "assigned_partition": null,
+      "restraint_binding": null,
+      "profile_selection": null,
+      "execution_ready": false
+    },
+    {
+      "pdb_id": "5XS6",
+      "model_sha256": "18a0aba6813a2b9c2fd489086628c3f321760376e858c3424c5bec2f6e765239",
+      "mtz_sha256": "9a9b7247826fff85c0baa893af0a75b741ddff4966b1f24fed414adc5c6a93a3",
+      "mtz_identity": "round6_post_migration",
+      "enrollment_d_min_angstrom": 0.87,
+      "water_policy_review": "below_0.90",
+      "coordinate_records": {
+        "records": 6074,
+        "populations": {
+          "atom_heavy": {
+            "rows": 5203,
+            "anisou": 5203,
+            "altloc": 146,
+            "key_sha256": "5d4628c9a59efdaf6f88d40b735f583df0763e4413813b3594cd985a66b8bd3e"
+          },
+          "water_heavy": {
+            "rows": 823,
+            "anisou": 0,
+            "altloc": 0,
+            "key_sha256": "437372a255e8c93778d168a75226fda4f82ae156e0bcf1d230e4f1af3503dfb8"
+          },
+          "het_other_heavy": {
+            "rows": 48,
+            "anisou": 48,
+            "altloc": 0,
+            "key_sha256": "450ff91ad96da4c047999b9d572f2d7ffd18acd12179839dc8817da543b2bf42"
+          },
+          "h_d": {
+            "rows": 0,
+            "anisou": 0,
+            "altloc": 0,
+            "key_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "other_heavy_by_resname": {
+          "CA": 1,
+          "PEG": 21,
+          "TPP": 26
+        }
+      },
+      "reflections": [
+        {
+          "raw_code": 0,
+          "buckets": {
+            "nonfinite_pair": {
+              "rows": 8722,
+              "sha256": "238c0ca3b451524c2662c3f43511620597a973ffbd95c087fee8b8d4617d7e3a"
+            },
+            "finite_nonpositive_sigma": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "negative_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "zero_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "positive_f": {
+              "rows": 28563,
+              "sha256": "c1ed448bee1019d715cd5aa6063c04c48f91f1c7e1896d6f35272cb93b75258b"
+            }
+          }
+        },
+        {
+          "raw_code": 1,
+          "buckets": {
+            "nonfinite_pair": {
+              "rows": 166170,
+              "sha256": "8d661d6b635e792cc1f8bfad9e7099d21aa31bb935a974aa9dce9c8d0baee602"
+            },
+            "finite_nonpositive_sigma": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "negative_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "zero_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "positive_f": {
+              "rows": 541865,
+              "sha256": "82507b8d4dd9dc637566ab85c5e847b7f17420a6867ba022e5e6dd243496777f"
+            }
+          }
+        }
+      ],
+      "free_value": null,
+      "assigned_partition": null,
+      "restraint_binding": null,
+      "profile_selection": null,
+      "execution_ready": false
+    },
+    {
+      "pdb_id": "8ERE",
+      "model_sha256": "9ecfb9999f6e5228052dc298145f17839a9e681f53fc6ca6b24a2074f38d9423",
+      "mtz_sha256": "35f5f3e12c555f25b8ed416a354f79f9f7f9eb410cb9faa0850ece24bdd80e52",
+      "mtz_identity": "enrollment_exact",
+      "enrollment_d_min_angstrom": 0.87,
+      "water_policy_review": "below_0.90",
+      "coordinate_records": {
+        "records": 2331,
+        "populations": {
+          "atom_heavy": {
+            "rows": 1081,
+            "anisou": 1081,
+            "altloc": 161,
+            "key_sha256": "36716987f288bcf06e80b42891beebf2897e68b2eb2168aa2d5d0beef1d48d4c"
+          },
+          "water_heavy": {
+            "rows": 159,
+            "anisou": 159,
+            "altloc": 9,
+            "key_sha256": "b767efb94dda5e79ce0c4f909b2b8e6bac5337738951a2c5582c8b185229e72d"
+          },
+          "het_other_heavy": {
+            "rows": 0,
+            "anisou": 0,
+            "altloc": 0,
+            "key_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "h_d": {
+            "rows": 1091,
+            "anisou": 0,
+            "altloc": 201,
+            "key_sha256": "10d7642e32f7186b389828478c50b4c4184847a6866444c315906634a14a17ef"
+          }
+        },
+        "other_heavy_by_resname": {}
+      },
+      "reflections": [
+        {
+          "raw_code": 0,
+          "buckets": {
+            "nonfinite_pair": {
+              "rows": 326,
+              "sha256": "2befd9a7e8b02395fef0d19b1e17d8173f7fae4b4744f1745fa287435a610bfc"
+            },
+            "finite_nonpositive_sigma": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "negative_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "zero_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "positive_f": {
+              "rows": 4179,
+              "sha256": "b26708a2a1d2025702bfd245b5ae3553b719f1501f01005263ad4e3f81c32407"
+            }
+          }
+        },
+        {
+          "raw_code": 1,
+          "buckets": {
+            "nonfinite_pair": {
+              "rows": 6175,
+              "sha256": "f923ad8bfea3e5e5f7684add7475cab8ba06387e1219d78bf2186fa9ddfeb827"
+            },
+            "finite_nonpositive_sigma": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "negative_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "zero_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "positive_f": {
+              "rows": 80640,
+              "sha256": "0160ac060deaa06378371d646dafd8c21f85078c841f1ac1e65c3531a9cf55c1"
+            }
+          }
+        }
+      ],
+      "free_value": null,
+      "assigned_partition": null,
+      "restraint_binding": null,
+      "profile_selection": null,
+      "execution_ready": false
+    },
+    {
+      "pdb_id": "3ZOJ",
+      "model_sha256": "5c7b8268d6852b7499cc75695bb5a1fda71fb83386d8721c87fb66748e64b750",
+      "mtz_sha256": "f44408607b7e41a8b3c5942ef114b362097e4d808b0945bcaa115b452cfd4e88",
+      "mtz_identity": "round8_post_write",
+      "enrollment_d_min_angstrom": 0.88,
+      "water_policy_review": "below_0.90",
+      "coordinate_records": {
+        "records": 4553,
+        "populations": {
+          "atom_heavy": {
+            "rows": 2102,
+            "anisou": 2102,
+            "altloc": 202,
+            "key_sha256": "117e5ed260e334b7ec378ba34166cdb599631bda13bb2567852c385057e39a33"
+          },
+          "water_heavy": {
+            "rows": 212,
+            "anisou": 211,
+            "altloc": 0,
+            "key_sha256": "a117d9985df66c894efa544ce94e250591935eb1be55c1bce1f3a25a0f7a57e4"
+          },
+          "het_other_heavy": {
+            "rows": 63,
+            "anisou": 62,
+            "altloc": 0,
+            "key_sha256": "36c3991a2c9db16157cecbd08365305f319a69f85acc19a41899dfd8baad871d"
+          },
+          "h_d": {
+            "rows": 2176,
+            "anisou": 2151,
+            "altloc": 214,
+            "key_sha256": "78057a843bfc04abeb8af9728c21cbd99cbb4fe0bfa6483d8d4d6ed9a814ad12"
+          }
+        },
+        "other_heavy_by_resname": {
+          "BOG": 60,
+          "CL": 3
+        }
+      },
+      "reflections": [
+        {
+          "raw_code": 0,
+          "buckets": {
+            "nonfinite_pair": {
+              "rows": 3,
+              "sha256": "69da53896103dee1cbf7d7c26bbb3a7f797c72349ec3a4019c2198dc3ac9df7d"
+            },
+            "finite_nonpositive_sigma": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "negative_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "zero_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "positive_f": {
+              "rows": 2381,
+              "sha256": "0500a1ee61cb2ee58c555b2f11faa939b1ad9b2fb7035d83c1b2c01316cff15d"
+            }
+          }
+        },
+        {
+          "raw_code": 1,
+          "buckets": {
+            "nonfinite_pair": {
+              "rows": 233,
+              "sha256": "a1808dfdeac24014f2a23ab4b80dec16f505a9b80a017ea6e0c0c094a27ff0c1"
+            },
+            "finite_nonpositive_sigma": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "negative_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "zero_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "positive_f": {
+              "rows": 249442,
+              "sha256": "f911f764e29fdfad29064a3fc33329369fc99eae7e516b6ff8181940d2f46498"
+            }
+          }
+        }
+      ],
+      "free_value": null,
+      "assigned_partition": null,
+      "restraint_binding": null,
+      "profile_selection": null,
+      "execution_ready": false
+    },
+    {
+      "pdb_id": "9YGW",
+      "model_sha256": "e56874e596758d862c2e2f6137921e4c4d18c1093fe81a6c3fe9e7a385f16c71",
+      "mtz_sha256": "f097f00b834f2c8ed2383438df3fcfce59cda0b341cc91b2bbf806ac441a9705",
+      "mtz_identity": "round6_post_migration",
+      "enrollment_d_min_angstrom": 0.88,
+      "water_policy_review": "below_0.90",
+      "coordinate_records": {
+        "records": 7498,
+        "populations": {
+          "atom_heavy": {
+            "rows": 3331,
+            "anisou": 3331,
+            "altloc": 870,
+            "key_sha256": "aebaa1d3023371db25ea970d7827db05de943883ede13de3013e04091492599c"
+          },
+          "water_heavy": {
+            "rows": 642,
+            "anisou": 642,
+            "altloc": 198,
+            "key_sha256": "f0eb0f8f2348e586bbfb770fe58eb6d4f18c430d95fc9d585fc33b3e9fbd7783"
+          },
+          "het_other_heavy": {
+            "rows": 18,
+            "anisou": 18,
+            "altloc": 14,
+            "key_sha256": "7e3b75e0e382a173a10e8ddac3f26c0e2054c53a623be1bb281b70e787355b6f"
+          },
+          "h_d": {
+            "rows": 3507,
+            "anisou": 0,
+            "altloc": 1058,
+            "key_sha256": "11432ce2507a526b0ebee2104b371f2518d98be9e5d43c62e7da6ca6f855db98"
+          }
+        },
+        "other_heavy_by_resname": {
+          "CL": 2,
+          "CSO": 14,
+          "MG": 2
+        }
+      },
+      "reflections": [
+        {
+          "raw_code": 0,
+          "buckets": {
+            "nonfinite_pair": {
+              "rows": 23,
+              "sha256": "80856d4ac182e5883ee27e37eacd544b582c98e3d69a218b5deb705ade466ecf"
+            },
+            "finite_nonpositive_sigma": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "negative_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "zero_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "positive_f": {
+              "rows": 8006,
+              "sha256": "a7259ef3603ba65257f2a7f09c263a8f8f14f4018227db9553082b2a2beaa6da"
+            }
+          }
+        },
+        {
+          "raw_code": 1,
+          "buckets": {
+            "nonfinite_pair": {
+              "rows": 738,
+              "sha256": "ffd16c8c74a5900ad8ef7ff19854171bd08b68c8a68f019355d363b2e6a1a561"
+            },
+            "finite_nonpositive_sigma": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "negative_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "zero_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "positive_f": {
+              "rows": 261211,
+              "sha256": "461fd9d758d7cad9823123907b43489d56ab0e027d728fd3735ff8112e460940"
+            }
+          }
+        }
+      ],
+      "free_value": null,
+      "assigned_partition": null,
+      "restraint_binding": null,
+      "profile_selection": null,
+      "execution_ready": false
+    },
+    {
+      "pdb_id": "9P25",
+      "model_sha256": "63b30af0f3e24146f06fe3ede114003ac0a55b14ef7e396d00df928f28577437",
+      "mtz_sha256": "28e14bf932322d3c73e12554fb760de04db8b9fe175fcd9bee9f52dbc78d71a7",
+      "mtz_identity": "round8_post_write",
+      "enrollment_d_min_angstrom": 0.89,
+      "water_policy_review": "below_0.90",
+      "coordinate_records": {
+        "records": 3758,
+        "populations": {
+          "atom_heavy": {
+            "rows": 3157,
+            "anisou": 3124,
+            "altloc": 52,
+            "key_sha256": "5bfbebb67276ed11262ec763f354500f1b34bc76ec726300264ba00a661a296f"
+          },
+          "water_heavy": {
+            "rows": 564,
+            "anisou": 0,
+            "altloc": 0,
+            "key_sha256": "1dd4767b22c635db622aad95799ee09a7e6cbca796833a6fe06e915a5caeeb9e"
+          },
+          "het_other_heavy": {
+            "rows": 37,
+            "anisou": 28,
+            "altloc": 0,
+            "key_sha256": "14afd72e7fd95eb024834111b69315e95e067fe9bc5f0e295619941458866ca9"
+          },
+          "h_d": {
+            "rows": 0,
+            "anisou": 0,
+            "altloc": 0,
+            "key_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "other_heavy_by_resname": {
+          "AE3": 9,
+          "CL": 2,
+          "P4G": 11,
+          "PEG": 7,
+          "TRS": 8
+        }
+      },
+      "reflections": [
+        {
+          "raw_code": 0,
+          "buckets": {
+            "nonfinite_pair": {
+              "rows": 38,
+              "sha256": "cdb4eff447785776449aaef73f6b914675069735e2d13c011c47b5e856cfd1ff"
+            },
+            "finite_nonpositive_sigma": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "negative_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "zero_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "positive_f": {
+              "rows": 2000,
+              "sha256": "94154bc17dc2df4cc84528bc09762e6d83de40383c899e1774e4e4e8593cf3ac"
+            }
+          }
+        },
+        {
+          "raw_code": 1,
+          "buckets": {
+            "nonfinite_pair": {
+              "rows": 5490,
+              "sha256": "b3e89d0f7bdf540b6084c0e72d82d6d12d5cc5ce51cc4bc5950a0d04ab274157"
+            },
+            "finite_nonpositive_sigma": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "negative_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "zero_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "positive_f": {
+              "rows": 291018,
+              "sha256": "8eb3cc43ec424a06e26fabccf63b6ce8f77ca7d2f56e6265241893778595692e"
+            }
+          }
+        }
+      ],
+      "free_value": null,
+      "assigned_partition": null,
+      "restraint_binding": null,
+      "profile_selection": null,
+      "execution_ready": false
+    },
+    {
+      "pdb_id": "8R5K",
+      "model_sha256": "89b06927f2fd2cb0d8506277d6cc7b9dfd2a804cfbccf95fe31bc4fef75dcf2c",
+      "mtz_sha256": "1f72255b54b6ece04779dae7303a5b8a92880061e5378548358011f369965cad",
+      "mtz_identity": "round7_post_write",
+      "enrollment_d_min_angstrom": 0.89,
+      "water_policy_review": "below_0.90",
+      "coordinate_records": {
+        "records": 1355,
+        "populations": {
+          "atom_heavy": {
+            "rows": 1094,
+            "anisou": 1094,
+            "altloc": 224,
+            "key_sha256": "a4725a019980c9885b71ea5a17703cbb4c7a45389105931d116a97d965d38b90"
+          },
+          "water_heavy": {
+            "rows": 213,
+            "anisou": 213,
+            "altloc": 9,
+            "key_sha256": "ac00942faafa525b3237f2fcc40cc5b33cdfb1c3068431a1f564f769d3255ba6"
+          },
+          "het_other_heavy": {
+            "rows": 48,
+            "anisou": 48,
+            "altloc": 0,
+            "key_sha256": "5d145352e07ca47b7f63636d72e093485f2dffbddd9f21ce5ca31adeb0fb1a79"
+          },
+          "h_d": {
+            "rows": 0,
+            "anisou": 0,
+            "altloc": 0,
+            "key_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "other_heavy_by_resname": {
+          "Y6Z": 48
+        }
+      },
+      "reflections": [
+        {
+          "raw_code": 0,
+          "buckets": {
+            "nonfinite_pair": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "finite_nonpositive_sigma": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "negative_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "zero_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "positive_f": {
+              "rows": 5078,
+              "sha256": "04692cc24a961f859108134a0a21e247ab48f13771549ab0ff1d0497f2df3210"
+            }
+          }
+        },
+        {
+          "raw_code": 1,
+          "buckets": {
+            "nonfinite_pair": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "finite_nonpositive_sigma": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "negative_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "zero_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "positive_f": {
+              "rows": 96653,
+              "sha256": "ee0d33fb35e8e0e994c5d24ff6e7efc7cf8b9775a2ca853c780a7486c2efcb62"
+            }
+          }
+        }
+      ],
+      "free_value": null,
+      "assigned_partition": null,
+      "restraint_binding": null,
+      "profile_selection": null,
+      "execution_ready": false
+    },
+    {
+      "pdb_id": "7TVL",
+      "model_sha256": "e288d4c5472d172e53f05aa0296e7bb50d9d4d4c0c3ef8000de338600a7c1d55",
+      "mtz_sha256": "2e453c18154ccef983c4dd09805bf578bcbde67becdec6774ffe3f9d064d31b1",
+      "mtz_identity": "enrollment_exact",
+      "enrollment_d_min_angstrom": 0.89,
+      "water_policy_review": "below_0.90",
+      "coordinate_records": {
+        "records": 2238,
+        "populations": {
+          "atom_heavy": {
+            "rows": 1811,
+            "anisou": 1811,
+            "altloc": 194,
+            "key_sha256": "4cc89023b077ff3cfbb3bc80243e17d60ccc0267aac389da796c46d8cb8259f6"
+          },
+          "water_heavy": {
+            "rows": 398,
+            "anisou": 398,
+            "altloc": 16,
+            "key_sha256": "8357ff8472ce5280b9943bd808694abaafed818516e13817187e24868c1f159d"
+          },
+          "het_other_heavy": {
+            "rows": 29,
+            "anisou": 29,
+            "altloc": 12,
+            "key_sha256": "a891c8732da798c20a4b4bfd19056fb08ac520259d6fc47c5522c59309f1b2fd"
+          },
+          "h_d": {
+            "rows": 0,
+            "anisou": 0,
+            "altloc": 0,
+            "key_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "other_heavy_by_resname": {
+          "GOL": 24,
+          "SO4": 5
+        }
+      },
+      "reflections": [
+        {
+          "raw_code": 0,
+          "buckets": {
+            "nonfinite_pair": {
+              "rows": 86,
+              "sha256": "b085532c778929ae27d65390818f6d0eead5f34c9804e721c904a528dff6cbfa"
+            },
+            "finite_nonpositive_sigma": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "negative_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "zero_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "positive_f": {
+              "rows": 8555,
+              "sha256": "6c967e698ca9de0d6fdacffd40853fe52f37b88deeaec441be68d771c7d972e8"
+            }
+          }
+        },
+        {
+          "raw_code": 1,
+          "buckets": {
+            "nonfinite_pair": {
+              "rows": 1659,
+              "sha256": "5fd92da653009c434a3c97a7f355d45ac6d9efd3c16ba90715750a2cd06979df"
+            },
+            "finite_nonpositive_sigma": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "negative_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "zero_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "positive_f": {
+              "rows": 165885,
+              "sha256": "8942644bac5ff37efc7f720f88fc036e2c7ee23e6556637a282773d481c2da9a"
+            }
+          }
+        }
+      ],
+      "free_value": null,
+      "assigned_partition": null,
+      "restraint_binding": null,
+      "profile_selection": null,
+      "execution_ready": false
+    },
+    {
+      "pdb_id": "8QXQ",
+      "model_sha256": "864bc500d73a49e49f0539139348646d8b2e2abfc86a89d0fedf56bf3d7c38ed",
+      "mtz_sha256": "e193f767ad16111a3ef53f62fd0936afb47f4d17059c2a4313d8f1575ce6d58e",
+      "mtz_identity": "enrollment_exact",
+      "enrollment_d_min_angstrom": 0.94,
+      "water_policy_review": "at_or_above_0.90",
+      "coordinate_records": {
+        "records": 6051,
+        "populations": {
+          "atom_heavy": {
+            "rows": 2745,
+            "anisou": 2745,
+            "altloc": 573,
+            "key_sha256": "742ff53bbc011d386d189ca50e84bcb90f0b0f71fb29ca7f53367d2b28ca10f8"
+          },
+          "water_heavy": {
+            "rows": 451,
+            "anisou": 451,
+            "altloc": 28,
+            "key_sha256": "98b3776c3f115949407bb6b09034a9e03ddfde1a7999178387a12439caa9d3b9"
+          },
+          "het_other_heavy": {
+            "rows": 66,
+            "anisou": 66,
+            "altloc": 38,
+            "key_sha256": "fdf288cf7b9a6667e7f92310b0aa58e044bc3d80fc9e8a5d544edaf6999b0e87"
+          },
+          "h_d": {
+            "rows": 2789,
+            "anisou": 0,
+            "altloc": 690,
+            "key_sha256": "a716601c350f9721f31fe49de3c7207e0adf62817185971c3602b146ef584e05"
+          }
+        },
+        "other_heavy_by_resname": {
+          "CL": 2,
+          "SAH": 26,
+          "X8Q": 38
+        }
+      },
+      "reflections": [
+        {
+          "raw_code": 0,
+          "buckets": {
+            "nonfinite_pair": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "finite_nonpositive_sigma": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "negative_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "zero_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "positive_f": {
+              "rows": 3181,
+              "sha256": "c2be9c6bab4d94121a13155924ff45539a175ec35d514ab4ad89c3412059df16"
+            }
+          }
+        },
+        {
+          "raw_code": 1,
+          "buckets": {
+            "nonfinite_pair": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "finite_nonpositive_sigma": {
+              "rows": 2,
+              "sha256": "996188062366c2075032abe466542a498b1c8b7ace5e4b12ca2cf925606c1901"
+            },
+            "negative_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "zero_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "positive_f": {
+              "rows": 208095,
+              "sha256": "75e66264918d3496a50b7a858cdaa348a5f06932be8048c08779e7c5b4c12b60"
+            }
+          }
+        }
+      ],
+      "free_value": null,
+      "assigned_partition": null,
+      "restraint_binding": null,
+      "profile_selection": null,
+      "execution_ready": false
+    },
+    {
+      "pdb_id": "6F1O",
+      "model_sha256": "cad2051362b564e16fde6317a7957cd2ce0d97c3967aa80860b10492be8246f3",
+      "mtz_sha256": "712fb348692e9b91602ee3cba743cfbfac2a0324bc9a27c6c4c3399ae18f2711",
+      "mtz_identity": "round8_post_write",
+      "enrollment_d_min_angstrom": 0.96,
+      "water_policy_review": "at_or_above_0.90",
+      "coordinate_records": {
+        "records": 2197,
+        "populations": {
+          "atom_heavy": {
+            "rows": 1029,
+            "anisou": 1029,
+            "altloc": 96,
+            "key_sha256": "74f085405ed746bd602645b5088202a64f475cb575dbdf13405332392ddeb73f"
+          },
+          "water_heavy": {
+            "rows": 171,
+            "anisou": 171,
+            "altloc": 2,
+            "key_sha256": "d8553cad32e4a0da6ed8d61f87ee68852ada513831144af4456e8851db8d497f"
+          },
+          "het_other_heavy": {
+            "rows": 6,
+            "anisou": 6,
+            "altloc": 0,
+            "key_sha256": "d9d0a12a78c1b4ee7621552fb1130d2be19f780ace9c4fb16563194e676d95be"
+          },
+          "h_d": {
+            "rows": 991,
+            "anisou": 0,
+            "altloc": 112,
+            "key_sha256": "35678024eddc7a94c4c4dbf77b3b6559a77e95eb7dbd8f787a9dbdc727d5457a"
+          }
+        },
+        "other_heavy_by_resname": {
+          "CL": 1,
+          "PO4": 5
+        }
+      },
+      "reflections": [
+        {
+          "raw_code": 0,
+          "buckets": {
+            "nonfinite_pair": {
+              "rows": 29,
+              "sha256": "c0468fa4b5ae4cc478691ee913c80ae32c05ef5161d9a60a548cf36b8b8f9c30"
+            },
+            "finite_nonpositive_sigma": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "negative_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "zero_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "positive_f": {
+              "rows": 3810,
+              "sha256": "3af8ba0b4fddf6e830173e02d3a74f45ccd30d2fbeb9cf7c735c2fc77ab6b1c8"
+            }
+          }
+        },
+        {
+          "raw_code": 1,
+          "buckets": {
+            "nonfinite_pair": {
+              "rows": 535,
+              "sha256": "392d591ac819380a4064a18d205192b8d6b9dc1620e162f699a5d5938ede75bf"
+            },
+            "finite_nonpositive_sigma": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "negative_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "zero_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "positive_f": {
+              "rows": 72265,
+              "sha256": "50381fafe6e1a7094060da6a8fa525e4b770923764d650d19e68467845a8c3c5"
+            }
+          }
+        }
+      ],
+      "free_value": null,
+      "assigned_partition": null,
+      "restraint_binding": null,
+      "profile_selection": null,
+      "execution_ready": false
+    },
+    {
+      "pdb_id": "7TWR",
+      "model_sha256": "f3e1d1d078b88c13c24b40dad39b1f31029b67d25c9e3bff04e48af23b090223",
+      "mtz_sha256": "e53baa5484d05e1814a8c6ba1d2723aee2c9b7ca1b48210466b077a2bbbffa93",
+      "mtz_identity": "round8_post_write",
+      "enrollment_d_min_angstrom": 0.9,
+      "water_policy_review": "at_or_above_0.90",
+      "coordinate_records": {
+        "records": 6503,
+        "populations": {
+          "atom_heavy": {
+            "rows": 2837,
+            "anisou": 2837,
+            "altloc": 573,
+            "key_sha256": "9bc4052070d822418c5f5f5cd9bf888b975de762a3e185fc11b4bb05a6eadde3"
+          },
+          "water_heavy": {
+            "rows": 753,
+            "anisou": 753,
+            "altloc": 83,
+            "key_sha256": "ec37095fc76fb3978c95969ab325ba0d2291d544b72cfd2dc2872cc5c1276d28"
+          },
+          "het_other_heavy": {
+            "rows": 4,
+            "anisou": 4,
+            "altloc": 0,
+            "key_sha256": "c19657a865617a5d9681b63a85305fcc4f68f102d5b72b6bdb881c472403ac99"
+          },
+          "h_d": {
+            "rows": 2909,
+            "anisou": 0,
+            "altloc": 662,
+            "key_sha256": "677066229cd3a6d0e0512c01c6b7536265d561c04eb6499c1f737119f76c33f2"
+          }
+        },
+        "other_heavy_by_resname": {
+          "ACT": 4
+        }
+      },
+      "reflections": [
+        {
+          "raw_code": 0,
+          "buckets": {
+            "nonfinite_pair": {
+              "rows": 57,
+              "sha256": "c60a22eef75983bc6430276543aba5d67328e365eba083a127ca95f4eebbc46d"
+            },
+            "finite_nonpositive_sigma": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "negative_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "zero_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "positive_f": {
+              "rows": 11040,
+              "sha256": "52107ef5f0b250dcb998e87f754f58582e4d489deec8ee83383babab240d0907"
+            }
+          }
+        },
+        {
+          "raw_code": 1,
+          "buckets": {
+            "nonfinite_pair": {
+              "rows": 1113,
+              "sha256": "d48c8c99ae66a041e0d76d5aef251df2503d68a9d6286807dfb1548083cfde86"
+            },
+            "finite_nonpositive_sigma": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "negative_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "zero_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "positive_f": {
+              "rows": 216055,
+              "sha256": "a0981924dfbb93d3ca2794685cfcaff6c7c9ebcec64040e721380b16d8c7a59b"
+            }
+          }
+        }
+      ],
+      "free_value": null,
+      "assigned_partition": null,
+      "restraint_binding": null,
+      "profile_selection": null,
+      "execution_ready": false
+    },
+    {
+      "pdb_id": "6XVM",
+      "model_sha256": "d5b7a11630f05a3c38e306cc8a16596e45189ab527f2b2af52b71c351fc289c0",
+      "mtz_sha256": "74f4c53c0e402fc6ea51fab570f00103915ed46a54a258ca66e76508ddeff713",
+      "mtz_identity": "round8_post_write",
+      "enrollment_d_min_angstrom": 0.9,
+      "water_policy_review": "at_or_above_0.90",
+      "coordinate_records": {
+        "records": 4146,
+        "populations": {
+          "atom_heavy": {
+            "rows": 1960,
+            "anisou": 1956,
+            "altloc": 144,
+            "key_sha256": "80b6a4a3334ac625f98f566b849c651f14faa3ce48a022def8b97dc3747cb2bc"
+          },
+          "water_heavy": {
+            "rows": 337,
+            "anisou": 337,
+            "altloc": 6,
+            "key_sha256": "0ebd1ac513ae8320b690034784f462f05df04a4b0df3676c644e18846b9932c6"
+          },
+          "het_other_heavy": {
+            "rows": 12,
+            "anisou": 12,
+            "altloc": 0,
+            "key_sha256": "c87f51c23ad90a479c4ae8a33986fa6bf62c7e4d62e0bd05bc6b566077dfce92"
+          },
+          "h_d": {
+            "rows": 1837,
+            "anisou": 0,
+            "altloc": 138,
+            "key_sha256": "52adc1c1df1a3bf1f5292cb0140d39a343b7eba7f8046c2d87097bcb67e61ed8"
+          }
+        },
+        "other_heavy_by_resname": {
+          "GOL": 12
+        }
+      },
+      "reflections": [
+        {
+          "raw_code": 0,
+          "buckets": {
+            "nonfinite_pair": {
+              "rows": 531,
+              "sha256": "df48cf8cd34171859d363fa6d2d26f2ff79862e82027906c542f94852b66a25a"
+            },
+            "finite_nonpositive_sigma": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "negative_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "zero_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "positive_f": {
+              "rows": 6431,
+              "sha256": "0f3711381b09b4b2b44aba6c65bb7951ebd69e1639c35700cb21b3f150fb3481"
+            }
+          }
+        },
+        {
+          "raw_code": 1,
+          "buckets": {
+            "nonfinite_pair": {
+              "rows": 10263,
+              "sha256": "5cdc86b50cc3dc874d3c24b52053da58a8744f758ed54beaebd023c70465dbc5"
+            },
+            "finite_nonpositive_sigma": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "negative_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "zero_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "positive_f": {
+              "rows": 124227,
+              "sha256": "d790006a880750fcef37279134a1fb4b02c92d9c927fbbf5e344f85ca47404ee"
+            }
+          }
+        }
+      ],
+      "free_value": null,
+      "assigned_partition": null,
+      "restraint_binding": null,
+      "profile_selection": null,
+      "execution_ready": false
+    },
+    {
+      "pdb_id": "9TEU",
+      "model_sha256": "ae8cd7f299d7c9adc9fbc9be3ec3b73686da18c5d492c0918ab0f02191d1d646",
+      "mtz_sha256": "f8cd3dd344a8337fd610ebe753c0286552af9a1fc766776742c288aa34dd504e",
+      "mtz_identity": "enrollment_exact",
+      "enrollment_d_min_angstrom": 0.9,
+      "water_policy_review": "at_or_above_0.90",
+      "coordinate_records": {
+        "records": 1341,
+        "populations": {
+          "atom_heavy": {
+            "rows": 1115,
+            "anisou": 1107,
+            "altloc": 182,
+            "key_sha256": "dbaabeba1f8d80ace57ec47ac658f9f7cf8089926b95fb0ee92a4200da0e0394"
+          },
+          "water_heavy": {
+            "rows": 226,
+            "anisou": 200,
+            "altloc": 13,
+            "key_sha256": "1bd8a6850dad387eeee72f78c33bafbc9fbf7031f75b5f4801108e2ba354e701"
+          },
+          "het_other_heavy": {
+            "rows": 0,
+            "anisou": 0,
+            "altloc": 0,
+            "key_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "h_d": {
+            "rows": 0,
+            "anisou": 0,
+            "altloc": 0,
+            "key_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "other_heavy_by_resname": {}
+      },
+      "reflections": [
+        {
+          "raw_code": 0,
+          "buckets": {
+            "nonfinite_pair": {
+              "rows": 1,
+              "sha256": "64aa520416dfa85526813e323e80143399c6e49355989daa283db8e9e1df162f"
+            },
+            "finite_nonpositive_sigma": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "negative_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "zero_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "positive_f": {
+              "rows": 3828,
+              "sha256": "262007a9f8c6e1ab44b413840615807937c4fbc957712876c6e909946bde40db"
+            }
+          }
+        },
+        {
+          "raw_code": 1,
+          "buckets": {
+            "nonfinite_pair": {
+              "rows": 12,
+              "sha256": "cb10f762036dfb66374652c671f8ab12944b71ed9febacd5d3133bb32f7d3722"
+            },
+            "finite_nonpositive_sigma": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "negative_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "zero_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "positive_f": {
+              "rows": 75787,
+              "sha256": "dbfe7ee13160a797a534c05faa2be346dfc991ab4e0720da34e8e634561be23e"
+            }
+          }
+        }
+      ],
+      "free_value": null,
+      "assigned_partition": null,
+      "restraint_binding": null,
+      "profile_selection": null,
+      "execution_ready": false
+    },
+    {
+      "pdb_id": "5R32",
+      "model_sha256": "269f36c4005cdda4aa6f01182f53503868fc0f1dde7fa7c84266d8190b6c0670",
+      "mtz_sha256": "2c768aa7746ce984f8ece5635f2b4fbe4716a0b3661fb6d7f85d41a1b5b14f03",
+      "mtz_identity": "round8_post_write",
+      "enrollment_d_min_angstrom": 0.9,
+      "water_policy_review": "at_or_above_0.90",
+      "coordinate_records": {
+        "records": 5161,
+        "populations": {
+          "atom_heavy": {
+            "rows": 2462,
+            "anisou": 2462,
+            "altloc": 186,
+            "key_sha256": "e1207547759f3b7faa51f24dc8bd8a81faab0f9575010c38b10c75cfd35fd20a"
+          },
+          "water_heavy": {
+            "rows": 358,
+            "anisou": 358,
+            "altloc": 0,
+            "key_sha256": "d1fd561d38df667d2a5f5a049aa4b149b46ed83e3f3a792c10a3bd14e553d2da"
+          },
+          "het_other_heavy": {
+            "rows": 0,
+            "anisou": 0,
+            "altloc": 0,
+            "key_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "h_d": {
+            "rows": 2341,
+            "anisou": 0,
+            "altloc": 250,
+            "key_sha256": "c46ac4afc006a84bba5e04bbb3a6d05799045ebc4b0f1673efedfa737e8a5392"
+          }
+        },
+        "other_heavy_by_resname": {}
+      },
+      "reflections": [
+        {
+          "raw_code": 0,
+          "buckets": {
+            "nonfinite_pair": {
+              "rows": 378,
+              "sha256": "ee32a872d755eba4bb35206bbf3c480c4597e3fc0ea38d0977033e89c3eab32d"
+            },
+            "finite_nonpositive_sigma": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "negative_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "zero_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "positive_f": {
+              "rows": 2116,
+              "sha256": "484ef991ccc3cbe0c4ffc9688ab132fb44b17cd5a5290f8a368e22633050c48b"
+            }
+          }
+        },
+        {
+          "raw_code": 1,
+          "buckets": {
+            "nonfinite_pair": {
+              "rows": 35593,
+              "sha256": "1137a7f87938b5bc55395a7e24728090dea5b488ecf43ee0c006a394a9f18afc"
+            },
+            "finite_nonpositive_sigma": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "negative_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "zero_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "positive_f": {
+              "rows": 199357,
+              "sha256": "6aa87c6ce329b9dde6ee9169a2cec00bfab399f0adc82010d6c30abb89d4ae39"
+            }
+          }
+        }
+      ],
+      "free_value": null,
+      "assigned_partition": null,
+      "restraint_binding": null,
+      "profile_selection": null,
+      "execution_ready": false
+    },
+    {
+      "pdb_id": "5KXV",
+      "model_sha256": "fd0ef7d5265a8037c94143677517c9cbffc0bcc2ddc6273c79d16d56fba7855e",
+      "mtz_sha256": "c35df96ef84bcec4efb69884a615342c07e54bff4b44b61e862f1ce732a5ea47",
+      "mtz_identity": "enrollment_exact",
+      "enrollment_d_min_angstrom": 0.98,
+      "water_policy_review": "at_or_above_0.90",
+      "coordinate_records": {
+        "records": 5092,
+        "populations": {
+          "atom_heavy": {
+            "rows": 2345,
+            "anisou": 2345,
+            "altloc": 614,
+            "key_sha256": "cc4a49f34030bb8d7bf3ac0bc92f82691b91d81a2798ce7f15d220c53e8b50ba"
+          },
+          "water_heavy": {
+            "rows": 468,
+            "anisou": 468,
+            "altloc": 68,
+            "key_sha256": "30c676bec08c31c1d5815d0eaa69fcabd9c4dba1abc96d269a743cbccfc42b94"
+          },
+          "het_other_heavy": {
+            "rows": 18,
+            "anisou": 18,
+            "altloc": 0,
+            "key_sha256": "23c325bfaedd2046d9fe10860331fa7f5a55ca703a86ead4e4831cbefa17dbe2"
+          },
+          "h_d": {
+            "rows": 2261,
+            "anisou": 0,
+            "altloc": 618,
+            "key_sha256": "d5cad0478abb3f3474c86e494231247b5e0cb631075e700ca9b7c2a14fd49e08"
+          }
+        },
+        "other_heavy_by_resname": {
+          "CA": 2,
+          "GOL": 12,
+          "NO3": 4
+        }
+      },
+      "reflections": [
+        {
+          "raw_code": 0,
+          "buckets": {
+            "nonfinite_pair": {
+              "rows": 36,
+              "sha256": "ded3c761cc29cc2b3601a5f6ff61698a7a1ebf0f23da8ecfbd4adad903c92062"
+            },
+            "finite_nonpositive_sigma": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "negative_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "zero_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "positive_f": {
+              "rows": 6943,
+              "sha256": "e089b2ababe7a5cab6bc80652250fe32390197793072bbc4605e7c7e3e659366"
+            }
+          }
+        },
+        {
+          "raw_code": 1,
+          "buckets": {
+            "nonfinite_pair": {
+              "rows": 670,
+              "sha256": "6bc42118aa7d95eacd6bdf6e8e439e5a10381ae1319af56880d425ba0735a4ff"
+            },
+            "finite_nonpositive_sigma": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "negative_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "zero_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "positive_f": {
+              "rows": 134377,
+              "sha256": "150c7404858632f2d4d51b3cee83ac38959ac8c9dedb01d52d62de4eb7f143b9"
+            }
+          }
+        }
+      ],
+      "free_value": null,
+      "assigned_partition": null,
+      "restraint_binding": null,
+      "profile_selection": null,
+      "execution_ready": false
+    },
+    {
+      "pdb_id": "7OYN",
+      "model_sha256": "f2a6948b0a7b56f7d2dac5fdb18ef251a2fd5c4f88a0ed04816f791b82f477a9",
+      "mtz_sha256": "8809cac8fefe21166e94f60b7a6204669f8fc2664f23ba721075ca446c65b4e1",
+      "mtz_identity": "round6_post_migration",
+      "enrollment_d_min_angstrom": 0.98,
+      "water_policy_review": "at_or_above_0.90",
+      "coordinate_records": {
+        "records": 2519,
+        "populations": {
+          "atom_heavy": {
+            "rows": 2138,
+            "anisou": 2138,
+            "altloc": 212,
+            "key_sha256": "148e9e6587bbc9f3a64572a5fa02709e554688aa66fdb934dd56d9f0d3c9548a"
+          },
+          "water_heavy": {
+            "rows": 364,
+            "anisou": 364,
+            "altloc": 48,
+            "key_sha256": "47c56f22254b709bebe2899d66a080fe30665363fba7fc1bdb2c1c42b6172cd2"
+          },
+          "het_other_heavy": {
+            "rows": 17,
+            "anisou": 17,
+            "altloc": 0,
+            "key_sha256": "c039d9dfb5696aad35d0ade568477d7e2a75cd6d62bfe9d9ba468d97514c5e49"
+          },
+          "h_d": {
+            "rows": 0,
+            "anisou": 0,
+            "altloc": 0,
+            "key_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "other_heavy_by_resname": {
+          "65T": 16,
+          "ZN": 1
+        }
+      },
+      "reflections": [
+        {
+          "raw_code": 0,
+          "buckets": {
+            "nonfinite_pair": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "finite_nonpositive_sigma": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "negative_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "zero_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "positive_f": {
+              "rows": 2381,
+              "sha256": "46fabc847e33ffed2939738860b6ee0dec1f770b19538a7fe810e84c4ebd30e9"
+            }
+          }
+        },
+        {
+          "raw_code": 1,
+          "buckets": {
+            "nonfinite_pair": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "finite_nonpositive_sigma": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "negative_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "zero_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "positive_f": {
+              "rows": 116661,
+              "sha256": "48a760e39414ac77b7e0ae8e46c5bc868d172cc4e8f5f7122f4ef346ee6f8f66"
+            }
+          }
+        }
+      ],
+      "free_value": null,
+      "assigned_partition": null,
+      "restraint_binding": null,
+      "profile_selection": null,
+      "execution_ready": false
+    },
+    {
+      "pdb_id": "9TXE",
+      "model_sha256": "a599a7216f99165eecee94d99cc91d31a90cbbb3fd49aacd80f6db118fb4300c",
+      "mtz_sha256": "d1b0e7c3d674738008da78eb6428fb3d27cb0d582fa9a072c9f309f2412b4a04",
+      "mtz_identity": "round8_post_write",
+      "enrollment_d_min_angstrom": 0.95,
+      "water_policy_review": "at_or_above_0.90",
+      "coordinate_records": {
+        "records": 871,
+        "populations": {
+          "atom_heavy": {
+            "rows": 777,
+            "anisou": 777,
+            "altloc": 40,
+            "key_sha256": "12eb3fa585cbff0ce17f9481fe1f1ed1a23de319cdf56669fb340b24ad1573ed"
+          },
+          "water_heavy": {
+            "rows": 90,
+            "anisou": 90,
+            "altloc": 0,
+            "key_sha256": "4ab4ffaae8202d5dd9550aa6aee222682c5c9105f4b740fd5fbddfedfde4d7bb"
+          },
+          "het_other_heavy": {
+            "rows": 4,
+            "anisou": 4,
+            "altloc": 0,
+            "key_sha256": "09f00e593b3a37eacbf76dbf630306ae4efcbd1b014070d5cea2eb9c0bf23bcc"
+          },
+          "h_d": {
+            "rows": 0,
+            "anisou": 0,
+            "altloc": 0,
+            "key_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "other_heavy_by_resname": {
+          "FES": 4
+        }
+      },
+      "reflections": [
+        {
+          "raw_code": 0,
+          "buckets": {
+            "nonfinite_pair": {
+              "rows": 199,
+              "sha256": "a7fd8ac714d3d6fefee041c83e47278de05ea945ca7e7836fa6be697fe194796"
+            },
+            "finite_nonpositive_sigma": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "negative_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "zero_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "positive_f": {
+              "rows": 1776,
+              "sha256": "564719bbd8c0ff21d9cc774152f82338882556bd93ee5a45ab8c647d49d18c23"
+            }
+          }
+        },
+        {
+          "raw_code": 1,
+          "buckets": {
+            "nonfinite_pair": {
+              "rows": 6630,
+              "sha256": "8b1a35d7a6d3d28ac9d424e602e2b841f033f381487bfa13c511e1ba75bdbf85"
+            },
+            "finite_nonpositive_sigma": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "negative_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "zero_f": {
+              "rows": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "positive_f": {
+              "rows": 58123,
+              "sha256": "66bfd1c78471851bdfdc84d7bd7ae7a9912c89eadcdfb8515de46507d5561b88"
+            }
+          }
+        }
+      ],
+      "free_value": null,
+      "assigned_partition": null,
+      "restraint_binding": null,
+      "profile_selection": null,
+      "execution_ready": false
+    }
+  ]
+}

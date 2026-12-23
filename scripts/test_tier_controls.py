@@ -98,6 +98,14 @@ _refln.pdbx_r_free_flag
         for bad in ("1 0 0 9 1 o 1 1 1 1", "0 1 0 9 1 o 1 1 1 0", "0 1 0 9 1 o 2 1 1 1"):
             with self.assertRaises(ValueError):
                 prep.observations(gemmi.cif.read_string(template.replace("0 1 0 9 1 o 1 1 1 1", bad)).sole_block())
+        # #2106: a consistent set of unidentified rows is still unidentified.
+        for null in ("?", "."):
+            for position in (0, 1, 2, None):
+                ids = " ".join(null if position in (i, None) else "1" for i in range(3))
+                data = template.replace(" 1 1 1 ", f" {ids} ")
+                with self.subTest(null=null, position=position):
+                    with self.assertRaisesRegex(ValueError, "one identified reflection dataset"):
+                        prep.observations(gemmi.cif.read_string(data).sole_block())
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "6QX0.cif"
             path.write_text(template)

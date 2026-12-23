@@ -178,6 +178,45 @@ _LIGAND_CIF_ENTRY_ALLOWED_KEYS: frozenset[str] = frozenset(
 _TOKEN_SPLIT_RE = re.compile(r"[^A-Za-z0-9]+")
 
 
+# #1047/#1048. Keep the archived Stage 2 inventory reproducible. Reserve every
+# additional accession inspected, including the two discrepancy controls.
+# Each tuple binds model CIF, diffraction CIF and any local observation MTZ.
+SUPPLEMENTAL_DEVELOPMENT_INPUTS = {
+    "3G7M": (
+        "7a59a8d59d10f13a9133b6fd4e40fa54c9b270a5fd558c0e0bb9f2aec79169a3",
+        "11ca8075850d5470d730a93014fd4515dbcf3360719ef472de787781a8b01db5",
+    ),
+    "6LE5": (
+        "802dcd14ec43dddcdaf20ffb2b47c6bac7c11e583e575705c86e3e0b500744c6",
+        "d53a6334fc2018c771165fd60ee409986ad4df1bac19e6e3e177464b686897a7",
+        "ca6cc4c97d51c891506fb8c1f3e2fc936cc8f422c8480080d55ffa7d38b23196",
+    ),
+    "6QX0": (
+        "aceae82bbe11372ed819db63f51d901c5e0518a13400f9327d8828e26cabe980",
+        "ec0ce72324d4f270bb24a2fa5921122c117c1ae906f7f3e07729f48cae95d79c",
+        "5e1d7b2973e047359ce43bcb1f52821e951da9c14bdb6df21fa86789567ca209",
+    ),
+    "6TPW": (
+        "747e517decd9a7d69c05a13c4bdff73ee4c37c948f6531f0b9a4f8451d13ea90",
+        "d1df0d80d562fb30366733442c7e8d51ef8019931aee1db85eeb6c7247bbb9b1",
+        "d338dadb71dc76c1392d2ae10e98d6b9ec8263b8efbcefc434a063f0154cc16f",
+    ),
+}
+
+
+def reject_supplemental_control(*, accession: str, target_id: str) -> None:
+    tokens = {accession.upper(), *_TOKEN_SPLIT_RE.split(target_id.upper())}
+    conflict = tokens.intersection(SUPPLEMENTAL_DEVELOPMENT_INPUTS)
+    if conflict:
+        raise ValueError(f"Reserved development accession {sorted(conflict)}")
+
+
+def reject_supplemental_digest(digest: str) -> None:
+    for accession, hashes in SUPPLEMENTAL_DEVELOPMENT_INPUTS.items():
+        if digest in hashes:
+            raise ValueError(f"Reserved development artifact for {accession}")
+
+
 def _reject_extra_kwargs(extra_kwargs: Mapping[str, Any], *, context: str) -> None:
     if not extra_kwargs:
         return
@@ -727,6 +766,7 @@ def _check_not_excluded_accession_or_target(
     target_id: str,
     excluded_set: set[str],
 ) -> None:
+    reject_supplemental_control(accession=normalized_accession, target_id=target_id)
     if normalized_accession in excluded_set:
         raise ValueError(
             f"Accession {normalized_accession!r} is excluded by the 23-accession "
@@ -752,6 +792,7 @@ def _check_not_excluded_hash(
     artifact_label: str,
     dev_exclusions_receipt: Mapping[str, Any],
 ) -> None:
+    reject_supplemental_digest(sha256_hex)
     hash_index = dev_exclusions_receipt["artifact_hash_index"]
     mmcif_set = set(dev_exclusions_receipt["round2_structural_mmcif_sha256s"])
     if sha256_hex in mmcif_set and "ligand" in artifact_label:

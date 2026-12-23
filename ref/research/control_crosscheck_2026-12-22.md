@@ -27,9 +27,11 @@ development comparison.
 | 5XS6 | 0.87 | 0.902339 | 112, 0, 0 | 823 | Isotropic |
 | 5R32 | 0.90 | 0.899523 | −5, 46, 47 | 358 | Compare both alternatives |
 
-The 5XS6 and 5R32 MTZ files come from the Round 6 and Round 8 writes,
-respectively. These observations cannot attribute the difference to a
-particular processing step. For 5R32, rounding to two decimals hides the
+The 5XS6 MTZ matches the [Round 6 migration record](data/negative_control_round6_hygiene.json).
+That migration dropped no columns for 5XS6. The [Round 5 notes](../../data/agents/round5/5XS6/decisions.md)
+already report 0.902 Å and 570,428 observations. The 5R32 file matches
+the [Round 8 write](data/negative_control_round8_closeout.json).
+These observations cannot attribute either difference to a particular step. For 5R32, rounding to two decimals hides the
 boundary crossing. Keep both enrollment and observed values and identify the
 actual reflection selection and effective resolution in the native run
 before assigning either treatment. Keep all water conformers in the input
@@ -44,7 +46,12 @@ H, K, L membership per raw code with the earlier Gemmi census. For each of
 the 4,123,570 retained rows we derived the spacing from the reciprocal
 metric of the header cell and checked it against Gemmi's spacing at the
 same row. The relative numerical tolerance was one part per million.
-The minimum describes those input rows only. Native evaluators can exclude
+The reader requires a merged file with missing values encoded as NaN,
+matching global and dataset cells and the recorded column identities.
+The record gives the cell lengths in Å, angles in degrees and the number
+of spacings tied with the minimum within a relative tolerance of 10⁻¹².
+For ties we report the lexicographically first H, K, L. The minimum
+describes those input rows only. Native evaluators can exclude
 additional rows.
 
 ## What each flag code can establish
@@ -87,8 +94,12 @@ comprise 3,960 secondary conformers and 18 records with unresolved ties.
 The full identity includes model number, author chain, residue number,
 insertion code, residue name, atom name and alternate label. Each membership
 hash covers the sorted keys serialized as compact ASCII JSON arrays.
-The non-polymer component counts identify candidates for restraint review.
-The structural CIF supplies no shared restraint binding.
+For restraint review, check both non-polymer components and modified
+polymer residues. The PDB files contain 37 heavy-atom HETATM records
+in the polymer entities, comprising 7 CSS records in 6ZWY, 14 CSO in
+9YGW and 16 65T in 7OYN. This accounts for the difference between
+548 non-water HETATM records and 511 non-polymer records. The structural
+CIF supplies no shared restraint binding.
 
 The [Stage 3 reader](../../scripts/phenix_stage3_evaluators.py) checked the
 PDB bytes separately. Sixteen models yielded complete matching primary
@@ -118,9 +129,9 @@ to keep the following decisions separate.
 
 1. The retained controls cover Tier 1 and [1SAR](1sar_input_qualification_2026-12-08.md)
    supplies a separate Tier 3 case. Four-tier qualification requires an
-   amendment selecting independent Tier 2 and Tier 4 development material
-   and extending the exclusions before any held-out access. Pending that
-   choice, limit empirical input claims to the observed cases.
+   separate Tier 2 and Tier 4 development controls, as the owner chose
+   on December 23. Extend the exclusions before any held-out access.
+   Limit empirical input claims to the observed cases.
 2. Resolve the water boundary and the atom and restraint mappings above
    before freezing target-specific selections. Verify the native effective
    parameters on a single eligible development input before scaling up.
@@ -145,9 +156,15 @@ reader=scripts/adhoc/control_crosscheck_2026_12_22.py
 mkdir -p .temp
 uv run --locked --extra benchmark -- python "$reader" --cache "$cache" --plan
 uv run --locked --extra benchmark -- python "$reader" --cache "$cache" --case 9YGW --output .temp/check-9ygw.json
-uv run --locked --extra benchmark -- python "$reader" --cache "$cache" --output .temp/control-crosscheck.json
+uv run --locked --extra benchmark -- python "$reader" --cache "$cache" --output .temp/control-crosscheck.json \
+    --compare ref/research/data/control_crosscheck_2026-12-22.json
 uv run --locked --extra benchmark -- python scripts/test_control_crosscheck.py
 ```
+
+The comparison checks the new file against the archived result. Only
+the minimum spacing (relative tolerance 10⁻¹²) and the maximum relative
+spacing error (absolute tolerance 10⁻¹²) may differ. All memberships,
+counts, digests and other fields must match exactly.
 
 The [offline tests](../../scripts/test_control_crosscheck.py) check the
 saved identities and population arithmetic and exercise controlled PDB,

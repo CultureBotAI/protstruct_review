@@ -176,6 +176,7 @@
             }
           }
         },
+        "polymer_hetatm_components": {},
         "nonpolymer_components": {}
       },
       "reflections": {
@@ -196,11 +197,40 @@
           }
         ],
         "minimum_spacing_angstrom": 0.8080033474448645,
+        "cell_a_b_c_alpha_beta_gamma": [
+          46.958,
+          61.249,
+          74.149,
+          90.0,
+          90.0,
+          90.0
+        ],
+        "selected_columns": [
+          {
+            "index_zero_based": 4,
+            "label": "FOBS",
+            "type": "F",
+            "dataset_id": 1
+          },
+          {
+            "index_zero_based": 5,
+            "label": "SIGFOBS",
+            "type": "Q",
+            "dataset_id": 1
+          },
+          {
+            "index_zero_based": 3,
+            "label": "R-free-flags",
+            "type": "I",
+            "dataset_id": 1
+          }
+        ],
         "limiting_hkl": [
           20,
           71,
           6
         ],
+        "limiting_hkl_count": 1,
         "tier_at_minimum": "T1",
         "below_0_90_at_minimum": true,
         "max_relative_d_error": 5.950560033607388e-08
@@ -288,6 +318,7 @@
             }
           }
         },
+        "polymer_hetatm_components": {},
         "nonpolymer_components": {
           "DMS": 4
         }
@@ -310,11 +341,40 @@
           }
         ],
         "minimum_spacing_angstrom": 0.789201103771208,
+        "cell_a_b_c_alpha_beta_gamma": [
+          57.348,
+          57.348,
+          87.562,
+          90.0,
+          90.0,
+          90.0
+        ],
+        "selected_columns": [
+          {
+            "index_zero_based": 5,
+            "label": "FOBS",
+            "type": "F",
+            "dataset_id": 0
+          },
+          {
+            "index_zero_based": 6,
+            "label": "SIGFOBS",
+            "type": "Q",
+            "dataset_id": 0
+          },
+          {
+            "index_zero_based": 3,
+            "label": "R-free-flags",
+            "type": "I",
+            "dataset_id": 0
+          }
+        ],
         "limiting_hkl": [
           45,
           21,
           81
         ],
+        "limiting_hkl_count": 1,
         "tier_at_minimum": "T1",
         "below_0_90_at_minimum": true,
         "max_relative_d_error": 5.934156088738263e-08
@@ -402,6 +462,7 @@
             }
           }
         },
+        "polymer_hetatm_components": {},
         "nonpolymer_components": {
           "ACT": 4,
           "GOL": 30,
@@ -427,11 +488,40 @@
           }
         ],
         "minimum_spacing_angstrom": 0.8199989489724913,
+        "cell_a_b_c_alpha_beta_gamma": [
+          98.36,
+          50.65,
+          58.66,
+          90.0,
+          117.56,
+          90.0
+        ],
+        "selected_columns": [
+          {
+            "index_zero_based": 4,
+            "label": "FOBS",
+            "type": "F",
+            "dataset_id": 1
+          },
+          {
+            "index_zero_based": 5,
+            "label": "SIGFOBS",
+            "type": "Q",
+            "dataset_id": 1
+          },
+          {
+            "index_zero_based": 3,
+            "label": "R-free-flags",
+            "type": "I",
+            "dataset_id": 1
+          }
+        ],
         "limiting_hkl": [
           -102,
           32,
           34
         ],
+        "limiting_hkl_count": 1,
         "tier_at_minimum": "T1",
         "below_0_90_at_minimum": true,
         "max_relative_d_error": 5.952546877630027e-08
@@ -519,6 +609,7 @@
             }
           }
         },
+        "polymer_hetatm_components": {},
         "nonpolymer_components": {
           "CL": 1,
           "EDO": 4,
@@ -543,11 +634,40 @@
           }
         ],
         "minimum_spacing_angstrom": 0.9800048235395336,
+        "cell_a_b_c_alpha_beta_gamma": [
+          46.783,
+          47.56,
+          50.998,
+          66.804,
+          88.959,
+          88.745
+        ],
+        "selected_columns": [
+          {
+            "index_zero_based": 5,
+            "label": "FOBS",
+            "type": "F",
+            "dataset_id": 0
+          },
+          {
+            "index_zero_based": 6,
+            "label": "SIGFOBS",
+            "type": "Q",
+            "dataset_id": 0
+          },
+          {
+            "index_zero_based": 3,
+            "label": "R-free-flags",
+            "type": "I",
+            "dataset_id": 0
+          }
+        ],
         "limiting_hkl": [
           -43,
           12,
           21
         ],
+        "limiting_hkl_count": 1,
         "tier_at_minimum": "T1",
         "below_0_90_at_minimum": false,
         "max_relative_d_error": 5.9523212470047326e-08
@@ -654,6 +774,7 @@
             }
           }
         },
+        "polymer_hetatm_components": {},
         "nonpolymer_components": {
           "BEZ": 9,
           "EDO": 4,
@@ -679,11 +800,40 @@
           }
         ],
         "minimum_spacing_angstrom": 0.8509389316625997,
+        "cell_a_b_c_alpha_beta_gamma": [
+          53.793,
+          65.461,
+          67.677,
+          90.0,
+          90.0,
+          90.0
+        ],
+        "selected_columns": [
+          {
+            "index_zero_based": 5,
+            "label": "FOBS",
+            "type": "F",
+            "dataset_id": 0
+          },
+          {
+            "index_zero_based": 6,
+            "label": "SIGFOBS",
+            "type": "Q",
+            "dataset_id": 0
+          },
+          {
+            "index_zero_based": 3,
+            "label": "R-free-flags",
+            "type": "I",
+            "dataset_id": 0
+          }
+        ],
         "limiting_hkl": [
           59,
           9,
           27
         ],
+        "limiting_hkl_count": 1,
         "tier_at_minimum": "T1",
         "below_0_90_at_minimum": true,
         "max_relative_d_error": 5.953872728170495e-08
@@ -771,6 +921,9 @@
             }
           }
         },
+        "polymer_hetatm_components": {
+          "CSS": 7
+        },
         "nonpolymer_components": {
           "GOL": 18,
           "PRO": 8,
@@ -795,11 +948,40 @@
           }
         ],
         "minimum_spacing_angstrom": 0.9999991889298568,
+        "cell_a_b_c_alpha_beta_gamma": [
+          77.39,
+          116.57,
+          61.97,
+          90.0,
+          90.0,
+          90.0
+        ],
+        "selected_columns": [
+          {
+            "index_zero_based": 5,
+            "label": "FOBS",
+            "type": "F",
+            "dataset_id": 0
+          },
+          {
+            "index_zero_based": 6,
+            "label": "SIGFOBS",
+            "type": "Q",
+            "dataset_id": 0
+          },
+          {
+            "index_zero_based": 3,
+            "label": "R-free-flags",
+            "type": "I",
+            "dataset_id": 0
+          }
+        ],
         "limiting_hkl": [
           0,
           102,
           30
         ],
+        "limiting_hkl_count": 1,
         "tier_at_minimum": "T1",
         "below_0_90_at_minimum": false,
         "max_relative_d_error": 5.950931214471211e-08
@@ -887,6 +1069,7 @@
             }
           }
         },
+        "polymer_hetatm_components": {},
         "nonpolymer_components": {
           "CA": 1,
           "PEG": 21,
@@ -911,11 +1094,40 @@
           }
         ],
         "minimum_spacing_angstrom": 0.9023392857142857,
+        "cell_a_b_c_alpha_beta_gamma": [
+          101.062,
+          184.795,
+          99.088,
+          90.0,
+          90.0,
+          90.0
+        ],
+        "selected_columns": [
+          {
+            "index_zero_based": 5,
+            "label": "FOBS",
+            "type": "F",
+            "dataset_id": 1
+          },
+          {
+            "index_zero_based": 6,
+            "label": "SIGFOBS",
+            "type": "Q",
+            "dataset_id": 1
+          },
+          {
+            "index_zero_based": 3,
+            "label": "R-free-flags",
+            "type": "I",
+            "dataset_id": 1
+          }
+        ],
         "limiting_hkl": [
           112,
           0,
           0
         ],
+        "limiting_hkl_count": 1,
         "tier_at_minimum": "T1",
         "below_0_90_at_minimum": false,
         "max_relative_d_error": 5.9544015051926635e-08
@@ -1003,6 +1215,7 @@
             }
           }
         },
+        "polymer_hetatm_components": {},
         "nonpolymer_components": {}
       },
       "reflections": {
@@ -1023,11 +1236,40 @@
           }
         ],
         "minimum_spacing_angstrom": 0.8709234798252082,
+        "cell_a_b_c_alpha_beta_gamma": [
+          30.07,
+          30.56,
+          35.01,
+          75.027,
+          68.464,
+          89.623
+        ],
+        "selected_columns": [
+          {
+            "index_zero_based": 5,
+            "label": "FOBS",
+            "type": "F",
+            "dataset_id": 1
+          },
+          {
+            "index_zero_based": 6,
+            "label": "SIGFOBS",
+            "type": "Q",
+            "dataset_id": 1
+          },
+          {
+            "index_zero_based": 3,
+            "label": "R-free-flags",
+            "type": "I",
+            "dataset_id": 1
+          }
+        ],
         "limiting_hkl": [
           21,
           21,
           34
         ],
+        "limiting_hkl_count": 1,
         "tier_at_minimum": "T1",
         "below_0_90_at_minimum": true,
         "max_relative_d_error": 5.951228398970443e-08
@@ -1260,6 +1502,7 @@
             }
           }
         },
+        "polymer_hetatm_components": {},
         "nonpolymer_components": {
           "BOG": 60,
           "CL": 3
@@ -1283,11 +1526,40 @@
           }
         ],
         "minimum_spacing_angstrom": 0.8847274033611086,
+        "cell_a_b_c_alpha_beta_gamma": [
+          90.7634,
+          90.7634,
+          80.3105,
+          90.0,
+          90.0,
+          90.0
+        ],
+        "selected_columns": [
+          {
+            "index_zero_based": 4,
+            "label": "FOBS",
+            "type": "F",
+            "dataset_id": 0
+          },
+          {
+            "index_zero_based": 5,
+            "label": "SIGFOBS",
+            "type": "Q",
+            "dataset_id": 0
+          },
+          {
+            "index_zero_based": 3,
+            "label": "R-free-flags",
+            "type": "I",
+            "dataset_id": 0
+          }
+        ],
         "limiting_hkl": [
           4,
           29,
           87
         ],
+        "limiting_hkl_count": 2,
         "tier_at_minimum": "T1",
         "below_0_90_at_minimum": true,
         "max_relative_d_error": 5.9175426558866207e-08
@@ -1774,6 +2046,9 @@
             }
           }
         },
+        "polymer_hetatm_components": {
+          "CSO": 14
+        },
         "nonpolymer_components": {
           "CL": 2,
           "MG": 2
@@ -1797,11 +2072,40 @@
           }
         ],
         "minimum_spacing_angstrom": 0.8798401099986338,
+        "cell_a_b_c_alpha_beta_gamma": [
+          43.727,
+          78.41,
+          99.51,
+          90.0,
+          90.0,
+          90.0
+        ],
+        "selected_columns": [
+          {
+            "index_zero_based": 5,
+            "label": "FOBS",
+            "type": "F",
+            "dataset_id": 1
+          },
+          {
+            "index_zero_based": 6,
+            "label": "SIGFOBS",
+            "type": "Q",
+            "dataset_id": 1
+          },
+          {
+            "index_zero_based": 3,
+            "label": "R-free-flags",
+            "type": "I",
+            "dataset_id": 1
+          }
+        ],
         "limiting_hkl": [
           20,
           71,
           51
         ],
+        "limiting_hkl_count": 1,
         "tier_at_minimum": "T1",
         "below_0_90_at_minimum": true,
         "max_relative_d_error": 5.958692439467228e-08
@@ -1889,6 +2193,7 @@
             }
           }
         },
+        "polymer_hetatm_components": {},
         "nonpolymer_components": {
           "AE3": 9,
           "CL": 2,
@@ -1915,11 +2220,40 @@
           }
         ],
         "minimum_spacing_angstrom": 0.8905075802199619,
+        "cell_a_b_c_alpha_beta_gamma": [
+          48.28,
+          70.43,
+          115.09,
+          90.0,
+          90.0,
+          90.0
+        ],
+        "selected_columns": [
+          {
+            "index_zero_based": 5,
+            "label": "FOBS",
+            "type": "F",
+            "dataset_id": 0
+          },
+          {
+            "index_zero_based": 6,
+            "label": "SIGFOBS",
+            "type": "Q",
+            "dataset_id": 0
+          },
+          {
+            "index_zero_based": 3,
+            "label": "R-free-flags",
+            "type": "I",
+            "dataset_id": 0
+          }
+        ],
         "limiting_hkl": [
           15,
           76,
           1
         ],
+        "limiting_hkl_count": 1,
         "tier_at_minimum": "T1",
         "below_0_90_at_minimum": true,
         "max_relative_d_error": 5.9533700524916355e-08
@@ -2007,6 +2341,7 @@
             }
           }
         },
+        "polymer_hetatm_components": {},
         "nonpolymer_components": {
           "Y6Z": 48
         }
@@ -2029,11 +2364,40 @@
           }
         ],
         "minimum_spacing_angstrom": 0.8870673681450796,
+        "cell_a_b_c_alpha_beta_gamma": [
+          42.01,
+          54.89,
+          56.59,
+          90.0,
+          90.0,
+          90.0
+        ],
+        "selected_columns": [
+          {
+            "index_zero_based": 5,
+            "label": "FOBS",
+            "type": "F",
+            "dataset_id": 0
+          },
+          {
+            "index_zero_based": 6,
+            "label": "SIGFOBS",
+            "type": "Q",
+            "dataset_id": 0
+          },
+          {
+            "index_zero_based": 3,
+            "label": "R-free-flags",
+            "type": "I",
+            "dataset_id": 0
+          }
+        ],
         "limiting_hkl": [
           6,
           32,
           54
         ],
+        "limiting_hkl_count": 1,
         "tier_at_minimum": "T1",
         "below_0_90_at_minimum": true,
         "max_relative_d_error": 5.9362532889295494e-08
@@ -2121,6 +2485,7 @@
             }
           }
         },
+        "polymer_hetatm_components": {},
         "nonpolymer_components": {
           "GOL": 24,
           "SO4": 5
@@ -2144,11 +2509,40 @@
           }
         ],
         "minimum_spacing_angstrom": 0.8900292270398918,
+        "cell_a_b_c_alpha_beta_gamma": [
+          108.836,
+          47.632,
+          45.546,
+          90.0,
+          97.822,
+          90.0
+        ],
+        "selected_columns": [
+          {
+            "index_zero_based": 5,
+            "label": "FOBS",
+            "type": "F",
+            "dataset_id": 1
+          },
+          {
+            "index_zero_based": 6,
+            "label": "SIGFOBS",
+            "type": "Q",
+            "dataset_id": 1
+          },
+          {
+            "index_zero_based": 3,
+            "label": "R-free-flags",
+            "type": "I",
+            "dataset_id": 1
+          }
+        ],
         "limiting_hkl": [
           -92,
           16,
           35
         ],
+        "limiting_hkl_count": 1,
         "tier_at_minimum": "T1",
         "below_0_90_at_minimum": true,
         "max_relative_d_error": 5.939432434765024e-08
@@ -2236,6 +2630,7 @@
             }
           }
         },
+        "polymer_hetatm_components": {},
         "nonpolymer_components": {
           "CL": 2,
           "SAH": 26,
@@ -2260,11 +2655,40 @@
           }
         ],
         "minimum_spacing_angstrom": 0.9398377731174187,
+        "cell_a_b_c_alpha_beta_gamma": [
+          49.342,
+          78.521,
+          83.925,
+          90.0,
+          90.0,
+          90.0
+        ],
+        "selected_columns": [
+          {
+            "index_zero_based": 5,
+            "label": "FOBS",
+            "type": "F",
+            "dataset_id": 1
+          },
+          {
+            "index_zero_based": 6,
+            "label": "SIGFOBS",
+            "type": "Q",
+            "dataset_id": 1
+          },
+          {
+            "index_zero_based": 3,
+            "label": "R-free-flags",
+            "type": "I",
+            "dataset_id": 1
+          }
+        ],
         "limiting_hkl": [
           6,
           83,
           0
         ],
+        "limiting_hkl_count": 1,
         "tier_at_minimum": "T1",
         "below_0_90_at_minimum": false,
         "max_relative_d_error": 5.951192516562287e-08
@@ -2352,6 +2776,7 @@
             }
           }
         },
+        "polymer_hetatm_components": {},
         "nonpolymer_components": {
           "CL": 1,
           "PO4": 5
@@ -2375,11 +2800,40 @@
           }
         ],
         "minimum_spacing_angstrom": 0.9600021700962493,
+        "cell_a_b_c_alpha_beta_gamma": [
+          30.062,
+          56.176,
+          73.289,
+          90.0,
+          90.0,
+          90.0
+        ],
+        "selected_columns": [
+          {
+            "index_zero_based": 5,
+            "label": "FOBS",
+            "type": "F",
+            "dataset_id": 0
+          },
+          {
+            "index_zero_based": 6,
+            "label": "SIGFOBS",
+            "type": "Q",
+            "dataset_id": 0
+          },
+          {
+            "index_zero_based": 3,
+            "label": "R-free-flags",
+            "type": "I",
+            "dataset_id": 0
+          }
+        ],
         "limiting_hkl": [
           8,
           22,
           68
         ],
+        "limiting_hkl_count": 1,
         "tier_at_minimum": "T1",
         "below_0_90_at_minimum": false,
         "max_relative_d_error": 5.932212521209124e-08
@@ -2467,6 +2921,7 @@
             }
           }
         },
+        "polymer_hetatm_components": {},
         "nonpolymer_components": {
           "ACT": 4
         }
@@ -2489,11 +2944,40 @@
           }
         ],
         "minimum_spacing_angstrom": 0.9007629503088371,
+        "cell_a_b_c_alpha_beta_gamma": [
+          88.663,
+          88.663,
+          39.76,
+          90.0,
+          90.0,
+          90.0
+        ],
+        "selected_columns": [
+          {
+            "index_zero_based": 5,
+            "label": "FOBS",
+            "type": "F",
+            "dataset_id": 0
+          },
+          {
+            "index_zero_based": 6,
+            "label": "SIGFOBS",
+            "type": "Q",
+            "dataset_id": 0
+          },
+          {
+            "index_zero_based": 3,
+            "label": "R-free-flags",
+            "type": "I",
+            "dataset_id": 0
+          }
+        ],
         "limiting_hkl": [
           74,
           63,
           7
         ],
+        "limiting_hkl_count": 2,
         "tier_at_minimum": "T1",
         "below_0_90_at_minimum": false,
         "max_relative_d_error": 5.9352588177574717e-08
@@ -2581,6 +3065,7 @@
             }
           }
         },
+        "polymer_hetatm_components": {},
         "nonpolymer_components": {
           "GOL": 12
         }
@@ -2603,11 +3088,40 @@
           }
         ],
         "minimum_spacing_angstrom": 0.900009786387491,
+        "cell_a_b_c_alpha_beta_gamma": [
+          40.61,
+          52.519,
+          45.589,
+          90.0,
+          90.007,
+          90.0
+        ],
+        "selected_columns": [
+          {
+            "index_zero_based": 5,
+            "label": "FOBS",
+            "type": "F",
+            "dataset_id": 0
+          },
+          {
+            "index_zero_based": 6,
+            "label": "SIGFOBS",
+            "type": "Q",
+            "dataset_id": 0
+          },
+          {
+            "index_zero_based": 3,
+            "label": "R-free-flags",
+            "type": "I",
+            "dataset_id": 0
+          }
+        ],
         "limiting_hkl": [
           34,
           14,
           31
         ],
+        "limiting_hkl_count": 1,
         "tier_at_minimum": "T1",
         "below_0_90_at_minimum": false,
         "max_relative_d_error": 5.9271955121786846e-08
@@ -2695,6 +3209,7 @@
             }
           }
         },
+        "polymer_hetatm_components": {},
         "nonpolymer_components": {}
       },
       "reflections": {
@@ -2715,11 +3230,40 @@
           }
         ],
         "minimum_spacing_angstrom": 0.9000125409576128,
+        "cell_a_b_c_alpha_beta_gamma": [
+          83.33,
+          32.53,
+          57.75,
+          90.0,
+          132.83,
+          90.0
+        ],
+        "selected_columns": [
+          {
+            "index_zero_based": 5,
+            "label": "FOBS",
+            "type": "F",
+            "dataset_id": 1
+          },
+          {
+            "index_zero_based": 6,
+            "label": "SIGFOBS",
+            "type": "Q",
+            "dataset_id": 1
+          },
+          {
+            "index_zero_based": 3,
+            "label": "R-free-flags",
+            "type": "I",
+            "dataset_id": 1
+          }
+        ],
         "limiting_hkl": [
           -9,
           31,
           28
         ],
+        "limiting_hkl_count": 1,
         "tier_at_minimum": "T1",
         "below_0_90_at_minimum": false,
         "max_relative_d_error": 5.938326363974511e-08
@@ -2807,6 +3351,7 @@
             }
           }
         },
+        "polymer_hetatm_components": {},
         "nonpolymer_components": {}
       },
       "reflections": {
@@ -2827,11 +3372,40 @@
           }
         ],
         "minimum_spacing_angstrom": 0.8995227437654553,
+        "cell_a_b_c_alpha_beta_gamma": [
+          45.235,
+          72.828,
+          52.602,
+          90.0,
+          109.338,
+          90.0
+        ],
+        "selected_columns": [
+          {
+            "index_zero_based": 5,
+            "label": "FOBS",
+            "type": "F",
+            "dataset_id": 0
+          },
+          {
+            "index_zero_based": 6,
+            "label": "SIGFOBS",
+            "type": "Q",
+            "dataset_id": 0
+          },
+          {
+            "index_zero_based": 3,
+            "label": "R-free-flags",
+            "type": "I",
+            "dataset_id": 0
+          }
+        ],
         "limiting_hkl": [
           -5,
           46,
           47
         ],
+        "limiting_hkl_count": 1,
         "tier_at_minimum": "T1",
         "below_0_90_at_minimum": true,
         "max_relative_d_error": 5.944049163986165e-08
@@ -2919,6 +3493,7 @@
             }
           }
         },
+        "polymer_hetatm_components": {},
         "nonpolymer_components": {
           "CA": 2,
           "GOL": 12,
@@ -2943,11 +3518,40 @@
           }
         ],
         "minimum_spacing_angstrom": 0.9801596639321973,
+        "cell_a_b_c_alpha_beta_gamma": [
+          67.577,
+          67.577,
+          107.14,
+          90.0,
+          90.0,
+          90.0
+        ],
+        "selected_columns": [
+          {
+            "index_zero_based": 4,
+            "label": "FOBS",
+            "type": "F",
+            "dataset_id": 1
+          },
+          {
+            "index_zero_based": 5,
+            "label": "SIGFOBS",
+            "type": "Q",
+            "dataset_id": 1
+          },
+          {
+            "index_zero_based": 3,
+            "label": "R-free-flags",
+            "type": "I",
+            "dataset_id": 1
+          }
+        ],
         "limiting_hkl": [
           63,
           28,
           1
         ],
+        "limiting_hkl_count": 1,
         "tier_at_minimum": "T1",
         "below_0_90_at_minimum": false,
         "max_relative_d_error": 5.9389411166677064e-08
@@ -3035,6 +3639,9 @@
             }
           }
         },
+        "polymer_hetatm_components": {
+          "65T": 16
+        },
         "nonpolymer_components": {
           "ZN": 1
         }
@@ -3057,11 +3664,40 @@
           }
         ],
         "minimum_spacing_angstrom": 0.9775518266236148,
+        "cell_a_b_c_alpha_beta_gamma": [
+          42.23,
+          41.3,
+          72.22,
+          90.0,
+          104.401,
+          90.0
+        ],
+        "selected_columns": [
+          {
+            "index_zero_based": 5,
+            "label": "FOBS",
+            "type": "F",
+            "dataset_id": 1
+          },
+          {
+            "index_zero_based": 6,
+            "label": "SIGFOBS",
+            "type": "Q",
+            "dataset_id": 1
+          },
+          {
+            "index_zero_based": 3,
+            "label": "R-free-flags",
+            "type": "I",
+            "dataset_id": 1
+          }
+        ],
         "limiting_hkl": [
           -39,
           16,
           2
         ],
+        "limiting_hkl_count": 1,
         "tier_at_minimum": "T1",
         "below_0_90_at_minimum": false,
         "max_relative_d_error": 5.942689829119274e-08
@@ -3149,6 +3785,7 @@
             }
           }
         },
+        "polymer_hetatm_components": {},
         "nonpolymer_components": {
           "FES": 4
         }
@@ -3171,11 +3808,40 @@
           }
         ],
         "minimum_spacing_angstrom": 0.9499980961766114,
+        "cell_a_b_c_alpha_beta_gamma": [
+          30.265,
+          51.212,
+          61.169,
+          90.0,
+          90.0,
+          90.0
+        ],
+        "selected_columns": [
+          {
+            "index_zero_based": 5,
+            "label": "FOBS",
+            "type": "F",
+            "dataset_id": 0
+          },
+          {
+            "index_zero_based": 6,
+            "label": "SIGFOBS",
+            "type": "Q",
+            "dataset_id": 0
+          },
+          {
+            "index_zero_based": 3,
+            "label": "R-free-flags",
+            "type": "I",
+            "dataset_id": 0
+          }
+        ],
         "limiting_hkl": [
           19,
           18,
           47
         ],
+        "limiting_hkl_count": 1,
         "tier_at_minimum": "T1",
         "below_0_90_at_minimum": false,
         "max_relative_d_error": 5.94458635649886e-08

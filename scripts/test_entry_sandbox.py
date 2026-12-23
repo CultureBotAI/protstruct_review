@@ -2,6 +2,7 @@
 """Network-free tests for per-entry process isolation (#356)."""
 from __future__ import annotations
 
+import errno
 import json
 import signal
 import subprocess
@@ -9,6 +10,7 @@ import sys
 import tempfile
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest import mock
 
@@ -56,6 +58,58 @@ for disappears, leader_exited in ((True, True), (False, True), (False, False), (
     check("unresolved EPERM is not followed by potentially blocking communicate",
           process.communicate.call_count, int(recoverable))
     check("leader is reaped before escalation and after EPERM", process.poll.call_count, 2)
+
+
+# #2088: the driver may finish cancellation in the worker's probe/TERM gap.
+# Exercise the real group probe and public log with a controlled signal seam.
+with tempfile.TemporaryDirectory() as temporary:
+    sandbox = EntrySandbox(temporary, "worker-term")
+    for case in ("gone", "esrch", "live-leader", "present", "unknown", "access", "returned"):
+        leader = mock.Mock(pid=424242, returncode=-signal.SIGTERM)
+        leader.poll.return_value = None if case == "live-leader" else leader.returncode
+        denied = PermissionError(errno.EACCES if case == "access" else errno.EPERM, case)
+        probes = []
+
+        def race(pgid, sig):
+            check("worker uses only the registered PGID", pgid, leader.pid)
+            if sig == signal.SIGTERM:
+                if case == "esrch":
+                    raise ProcessLookupError()
+                raise denied
+            check("a denied TERM never licenses another signal", sig, 0)
+            probes.append(pgid)
+            if len(probes) == 1 or case == "present":
+                return
+            if case == "unknown":
+                raise PermissionError(errno.EPERM, "probe refused")
+            if case == "returned" and len(probes) > 2:
+                return
+            raise ProcessLookupError()
+
+        with mock.patch("entry_sandbox.subprocess.Popen", return_value=leader), \
+                mock.patch("entry_sandbox.os.killpg", side_effect=race), \
+                mock.patch("entry_sandbox._CLEANUP_REAP_TIMEOUT", 0):
+            try:
+                result = sandbox.run_logged(["mock"], case + ".log", terminate_grace=0)
+            except PermissionError as exc:
+                check("unresolved TERM preserves the original error", exc is denied, True)
+                check("unresolved TERM has no blocking reap", leader.communicate.call_count, 1)
+                record = exc.cleanup_record
+            except ProcessGroupCleanupError as exc:
+                check("final probe still detects a present group", case, "returned")
+                record = exc.cleanup_record
+            else:
+                check("only a verified disappearance resolves TERM", case in {"gone", "esrch"}, True)
+                check("successful cleanup performs a fresh final probe", len(probes), 2 if case == "esrch" else 3)
+                check("original leader outcome is retained", result.termination_signal, signal.SIGTERM)
+                record = result.cleanup
+        check("TERM race verified status", record["group_absent_verified"], case in {"gone", "esrch"})
+        check("distinguish EPERM recovery from ESRCH", record.get("term_eperm_after_exit", False),
+              case in {"gone", "returned"})
+        check("TERM race signal history", record["signal_attempts"], ["SIGTERM"])
+        saved = json.loads(sandbox.child(case + ".log").read_text().split("[entry_sandbox cleanup] ")[1])
+        check("TERM race log matches observed evidence", saved["cleanup"], record)
+        check("TERM race clears the registry", EntrySandbox.active_pgids(), [])
 
 
 # #858: wrapper completion is not proof that its process group is absent.
@@ -353,7 +407,8 @@ with tempfile.TemporaryDirectory() as temporary:
     stubborn = EntrySandbox(root, "3DDD")
     stubborn_child = (
         "import signal,time; from pathlib import Path; "
-        "signal.signal(signal.SIGTERM, signal.SIG_IGN); time.sleep(1); "
+        "signal.signal(signal.SIGTERM, signal.SIG_IGN); "
+        "Path('child-ready.txt').touch(); time.sleep(1); "
         "Path('survived.txt').write_text('alive'); time.sleep(30)"
     )
     stubborn_parent = (
@@ -395,26 +450,28 @@ with tempfile.TemporaryDirectory() as temporary:
           EntrySandbox.active_pgids(), [])
 
     concurrent_stubborn = EntrySandbox(root, "5EEE")
-    concurrent_box = []
-    thread = threading.Thread(
-        target=lambda: concurrent_box.append(concurrent_stubborn.run_logged(
-            [sys.executable, "-c", stubborn_parent],
-            "concurrent-stubborn.log", timeout=60,
-        ))
-    )
-    thread.start()
-    deadline = time.monotonic() + 2.0
-    while (not concurrent_stubborn.child("child-pid.txt").exists()
-           and time.monotonic() < deadline):
-        time.sleep(0.02)
-    EntrySandbox.terminate_all_active(terminate_grace=0.2)
-    thread.join(timeout=2.0)
+    # Wait for the child to install its handler, then surface any worker
+    # exception directly instead of indexing an empty results list.
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        worker = pool.submit(concurrent_stubborn.run_logged,
+                             [sys.executable, "-c", stubborn_parent],
+                             "concurrent-stubborn.log", timeout=60)
+        deadline = time.monotonic() + 5.0
+        ready = concurrent_stubborn.child("child-ready.txt")
+        while not ready.exists() and not worker.done() and time.monotonic() < deadline:
+            time.sleep(0.02)
+        installed = ready.exists()
+        EntrySandbox.terminate_all_active(terminate_grace=0.2)
+        cancelled = worker.result(timeout=2.0)
+    check("stubborn descendant installed its handler", installed, True)
+    check("stubborn concurrent cancellation records leader signal",
+          cancelled.termination_signal, signal.SIGTERM)
+    check("concurrent cancellation verifies absence", cancelled.cleanup["group_absent_verified"], True)
+    check("no concurrent group remains", EntrySandbox._group_exists(cancelled.pgid), False)
+    check("no concurrent registry entry remains", EntrySandbox.active_pgids(), [])
     time.sleep(1.0)
     check("concurrent cancellation kills a TERM-ignoring descendant",
           concurrent_stubborn.child("survived.txt").exists(), False)
-    check("stubborn concurrent worker finishes", thread.is_alive(), False)
-    check("stubborn concurrent cancellation records leader signal",
-          concurrent_box[0].termination_signal, 15)
 
     # Ordinary Python only. Each wrapper exits after its child has explicitly
     # installed SIGTERM-ignore; the child must not outlive the return boundary.

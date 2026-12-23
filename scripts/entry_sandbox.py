@@ -9,6 +9,7 @@ process name. A reaped leader alone does not prove its descendants have stopped.
 """
 from __future__ import annotations
 
+import errno
 import json
 import math
 import os
@@ -214,23 +215,34 @@ class EntrySandbox:
                     os.killpg(pgid, signal.SIGTERM)
                 except ProcessLookupError:
                     pass
-                deadline = time.monotonic() + terminate_grace
-                while EntrySandbox._group_exists(pgid) and time.monotonic() < deadline:
-                    process.poll()  # Reap the leader promptly; descendants may remain.
-                    time.sleep(min(0.02, max(0.0, deadline - time.monotonic())))
-                process.poll()  # Reap again before deciding whether escalation is needed.
-                if EntrySandbox._group_exists(pgid):
-                    record["signal_attempts"].append("SIGKILL")
-                    try:
-                        os.killpg(pgid, signal.SIGKILL)
-                    except ProcessLookupError:
-                        pass
-                    except PermissionError:
-                        # Preserve #850: suppress EPERM only when both the
-                        # leader has exited and a fresh group check is absent.
-                        returncode = process.poll()
-                        if returncode is None or EntrySandbox._group_exists(pgid):
-                            raise
+                except PermissionError as error:
+                    # #2088: a concurrent driver can finish cancelling the
+                    # group between the worker's probe and TERM. Never signal
+                    # this PGID again once it has been observed absent.
+                    if (error.errno != errno.EPERM or process.poll() is None
+                            or EntrySandbox._group_exists(pgid)):
+                        raise
+                    record["term_eperm_after_exit"] = True
+                else:
+                    deadline = time.monotonic() + terminate_grace
+                    while (present := EntrySandbox._group_exists(pgid)) and time.monotonic() < deadline:
+                        process.poll()  # Reap the leader promptly; descendants may remain.
+                        time.sleep(min(0.02, max(0.0, deadline - time.monotonic())))
+                    process.poll()  # Reap again before deciding whether escalation is needed.
+                    # #2096: absence ends our authority to escalate, even if
+                    # the same numeric PGID is visible again on a later probe.
+                    if present and EntrySandbox._group_exists(pgid):
+                        record["signal_attempts"].append("SIGKILL")
+                        try:
+                            os.killpg(pgid, signal.SIGKILL)
+                        except ProcessLookupError:
+                            pass
+                        except PermissionError:
+                            # Preserve #850: suppress EPERM only when both the
+                            # leader has exited and a fresh group check is absent.
+                            returncode = process.poll()
+                            if returncode is None or EntrySandbox._group_exists(pgid):
+                                raise
             deadline = time.monotonic() + _CLEANUP_REAP_TIMEOUT
             try:
                 process.communicate(timeout=_CLEANUP_REAP_TIMEOUT)

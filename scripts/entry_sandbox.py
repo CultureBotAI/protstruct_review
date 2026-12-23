@@ -225,11 +225,13 @@ class EntrySandbox:
                     record["term_eperm_after_exit"] = True
                 else:
                     deadline = time.monotonic() + terminate_grace
-                    while EntrySandbox._group_exists(pgid) and time.monotonic() < deadline:
+                    while (present := EntrySandbox._group_exists(pgid)) and time.monotonic() < deadline:
                         process.poll()  # Reap the leader promptly; descendants may remain.
                         time.sleep(min(0.02, max(0.0, deadline - time.monotonic())))
                     process.poll()  # Reap again before deciding whether escalation is needed.
-                    if EntrySandbox._group_exists(pgid):
+                    # #2096: absence ends our authority to escalate, even if
+                    # the same numeric PGID is visible again on a later probe.
+                    if present and EntrySandbox._group_exists(pgid):
                         record["signal_attempts"].append("SIGKILL")
                         try:
                             os.killpg(pgid, signal.SIGKILL)

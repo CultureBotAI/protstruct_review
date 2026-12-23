@@ -78,6 +78,9 @@ with tempfile.TemporaryDirectory() as temporary:
                 raise denied
             check("a denied TERM never licenses another signal", sig, 0)
             probes.append(pgid)
+            # #2097: a zombie leader remains visible until poll reaps it.
+            if case == "gone" and not leader.poll.called:
+                return
             if len(probes) == 1 or case == "present":
                 return
             if case == "unknown":
@@ -106,10 +109,31 @@ with tempfile.TemporaryDirectory() as temporary:
         check("TERM race verified status", record["group_absent_verified"], case in {"gone", "esrch"})
         check("distinguish EPERM recovery from ESRCH", record.get("term_eperm_after_exit", False),
               case in {"gone", "returned"})
+        check("only EPERM requires a leader poll", leader.poll.call_count,
+              0 if case in {"esrch", "access"} else 1)
+        if case in {"live-leader", "access"}:
+            check("unresolved leader or errno short circuits the probe", len(probes), 1)
         check("TERM race signal history", record["signal_attempts"], ["SIGTERM"])
         saved = json.loads(sandbox.child(case + ".log").read_text().split("[entry_sandbox cleanup] ")[1])
         check("TERM race log matches observed evidence", saved["cleanup"], record)
         check("TERM race clears the registry", EntrySandbox.active_pgids(), [])
+
+
+# #2096: a reused number after the grace loop observes absence is no
+# longer a signal target. The final check must still fail if it is present.
+leader = mock.Mock(pid=424242, returncode=0)
+with mock.patch.object(EntrySandbox, "_group_exists", side_effect=[True, False, True, True]), \
+        mock.patch("entry_sandbox.os.killpg") as signals, \
+        mock.patch("entry_sandbox._CLEANUP_REAP_TIMEOUT", 0):
+    try:
+        EntrySandbox._terminate_group(leader, leader.pid, 0.2)
+    except ProcessGroupCleanupError as exc:
+        check("reappearance is not verified absence", exc.cleanup_record["group_absent_verified"], False)
+        check("grace loop stops escalation after absence", exc.cleanup_record["signal_attempts"], ["SIGTERM"])
+    else:
+        raise AssertionError("missed a group present at the final check")
+    signals.assert_called_once_with(leader.pid, signal.SIGTERM)
+    leader.communicate.assert_called_once_with(timeout=0)
 
 
 # #858: wrapper completion is not proof that its process group is absent.
@@ -450,20 +474,33 @@ with tempfile.TemporaryDirectory() as temporary:
           EntrySandbox.active_pgids(), [])
 
     concurrent_stubborn = EntrySandbox(root, "5EEE")
-    # Wait for the child to install its handler, then surface any worker
-    # exception directly instead of indexing an empty results list.
+    # #2095: Popen may start the child before run_logged registers the
+    # group. Bound the worker itself in case cancellation fails during setup.
     with ThreadPoolExecutor(max_workers=1) as pool:
         worker = pool.submit(concurrent_stubborn.run_logged,
                              [sys.executable, "-c", stubborn_parent],
-                             "concurrent-stubborn.log", timeout=60)
-        deadline = time.monotonic() + 5.0
-        ready = concurrent_stubborn.child("child-ready.txt")
-        while not ready.exists() and not worker.done() and time.monotonic() < deadline:
-            time.sleep(0.02)
-        installed = ready.exists()
-        EntrySandbox.terminate_all_active(terminate_grace=0.2)
-        cancelled = worker.result(timeout=2.0)
-    check("stubborn descendant installed its handler", installed, True)
+                             "concurrent-stubborn.log", timeout=6, terminate_grace=0.5)
+        try:
+            deadline = time.monotonic() + 5.0
+            ready = concurrent_stubborn.child("child-ready.txt")
+            while not (ready.exists() and EntrySandbox.active_pgids()):
+                if worker.done():
+                    worker.result()  # Preserve the original worker exception.
+                    raise AssertionError("worker finished before cancellation")
+                if time.monotonic() >= deadline:
+                    raise TimeoutError("child handler or registration missing")
+                time.sleep(0.02)
+            registered = EntrySandbox.active_pgids()
+            EntrySandbox.terminate_all_active(terminate_grace=0.2)
+            cancelled = worker.result(timeout=2.0)
+        except BaseException as error:
+            if not worker.done():
+                try:
+                    EntrySandbox.terminate_all_active(terminate_grace=0.2)
+                except BaseException as cleanup_error:
+                    error.add_note(f"Cancellation during test cleanup failed: {cleanup_error}")
+            raise
+    check("driver observed the ready child's group", registered, [cancelled.pgid])
     check("stubborn concurrent cancellation records leader signal",
           cancelled.termination_signal, signal.SIGTERM)
     check("concurrent cancellation verifies absence", cancelled.cleanup["group_absent_verified"], True)

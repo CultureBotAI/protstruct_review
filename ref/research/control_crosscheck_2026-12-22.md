@@ -39,9 +39,11 @@ inventory. Reducing it to the 8,571 primary water positions would omit part
 of the 8,838 records that a parameter selection must account for.
 
 The [reader](../../scripts/adhoc/control_crosscheck_2026_12_22.py) decodes the
-little-endian MTZ table directly. It keeps finite F and finite positive
-sigma, including any finite zero or negative F. The pinned ledger contains
-no such nonpositive F in that population. We compared the exact sorted
+little-endian MTZ table directly. Rows with finite F and finite positive
+sigma enter the eligibility check. If any eligible F is zero or negative
+in either the file or the ledger, the reader stops the audit because the
+current comparison covers positive amplitudes only. All eligible F values
+in these 22 inputs were positive. We compared the exact sorted
 H, K, L membership per raw code with the earlier Gemmi census. For each of
 the 4,123,570 retained rows we derived the spacing from the reciprocal
 metric of the header cell and checked it against Gemmi's spacing at the
@@ -128,9 +130,9 @@ Use the [qualification plan](phenix_development_qualification_2026-12-08.md)
 to keep the following decisions separate.
 
 1. The retained controls cover Tier 1 and [1SAR](1sar_input_qualification_2026-12-08.md)
-   supplies a separate Tier 3 case. Four-tier qualification requires an
-   separate Tier 2 and Tier 4 development controls, as the owner chose
-   on December 23. Extend the exclusions before any held-out access.
+   supplies a Tier 3 case. On December 23 the owner chose separate
+   development controls for Tiers 2 and 4. Extend the exclusions to
+   cover those controls before accessing any held-out inputs.
    Limit empirical input claims to the observed cases.
 2. Resolve the water boundary and the atom and restraint mappings above
    before freezing target-specific selections. Verify the native effective

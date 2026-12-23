@@ -1,0 +1,37 @@
+{
+  "pdb_id": "3G7M",
+  "tier": "T4",
+  "declared_resolution_angstrom": 2.91,
+  "reported_completeness_percent": 99.9,
+  "declared_free": 819,
+  "pins": {
+    "3G7M.cif": "7a59a8d59d10f13a9133b6fd4e40fa54c9b270a5fd558c0e0bb9f2aec79169a3",
+    "3G7M-sf.cif": "11ca8075850d5470d730a93014fd4515dbcf3360719ef472de787781a8b01db5"
+  },
+  "gemmi": "0.7.5",
+  "source": {
+    "raw_status": {
+      "x": 25,
+      "o": 3934,
+      "f": 318
+    },
+    "omitted": {
+      "x": 25
+    },
+    "deposited_codes": null
+  },
+  "space_group": "P 3 2 1",
+  "cell": [
+    104.019,
+    104.019,
+    30.047,
+    90.0,
+    90.0,
+    120.0
+  ],
+  "projection": null,
+  "held_out_allowed": false,
+  "execution_ready": false,
+  "historical_free_membership_verified": false,
+  "role": "discrepancy_control"
+}

@@ -164,6 +164,8 @@ from phenix_stage3_intake import (  # noqa: E402
     TIER_IDS,
     TOTAL_EXCLUDED_ACCESSIONS,
     load_development_exclusions,
+    reject_supplemental_control,
+    reject_supplemental_digest,
 )
 
 DEDUP_INVENTORY_INPUT_SCHEMA = "phenix_stage3_dedup_inventory_input_v1"
@@ -1628,6 +1630,7 @@ def bind_dedup_inventory(
                 f"{c_ctx}.accession must be uppercase, got {cand.get('accession')!r}."
             )
 
+        reject_supplemental_control(accession=accession, target_id=target_id)
         if accession in excluded_accessions_set:
             raise ValueError(
                 f"{c_ctx}.accession {accession!r} is an excluded Stage 2 development accession."
@@ -1679,6 +1682,7 @@ def bind_dedup_inventory(
             cand.get("parent_model_sha256"),
             field_name=f"{c_ctx}.parent_model_sha256",
         )
+        reject_supplemental_digest(model_sha)
         if model_sha in artifact_hash_index:
             hit = artifact_hash_index[model_sha]
             raise ValueError(

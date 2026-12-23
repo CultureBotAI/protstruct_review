@@ -1,0 +1,79 @@
+{
+  "pdb_id": "6QX0",
+  "tier": "T2",
+  "declared_resolution_angstrom": 1.35,
+  "reported_completeness_percent": 92.66,
+  "declared_free": 1206,
+  "pins": {
+    "6QX0.cif": "aceae82bbe11372ed819db63f51d901c5e0518a13400f9327d8828e26cabe980",
+    "6QX0-sf.cif": "ec0ce72324d4f270bb24a2fa5921122c117c1ae906f7f3e07729f48cae95d79c"
+  },
+  "gemmi": "0.7.5",
+  "source": {
+    "raw_status": {
+      "o": 23094,
+      "f": 1206,
+      "x": 1921
+    },
+    "omitted": {
+      "x": 1921
+    },
+    "deposited_codes": {
+      "f": [
+        0
+      ],
+      "o": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ]
+    }
+  },
+  "space_group": "P 43 21 2",
+  "cell": [
+    78.776,
+    78.776,
+    37.071,
+    90.0,
+    90.0,
+    90.0
+  ],
+  "projection": {
+    "sha256": "5e1d7b2973e047359ce43bcb1f52821e951da9c14bdb6df21fa86789567ca209",
+    "bytes": 586080,
+    "counts": {
+      "raw_rows": 24300,
+      "eligible_rows": 24300,
+      "pre_withholding_work_rows": 23094,
+      "free_rows": 1206,
+      "excluded_or_padding_rows": 0,
+      "zero_f_eligible_rows": 0,
+      "negative_f_eligible_rows": 0,
+      "excluded_nonfinite_f": 0,
+      "excluded_nonpositive_or_nonfinite_sigf": 0
+    },
+    "source_order_sha256": "5cdf557275bba2d24e9050555f17dad025f314cf45a88caab7b611e36404339f",
+    "free_hkls_sha256": "115a673d90f369c42ae36ed6dabdb06a5c0166ee1cea5254f53d96c8fccdb736",
+    "minimum_spacing_angstrom": 1.3498779640274803
+  },
+  "held_out_allowed": false,
+  "execution_ready": false,
+  "historical_free_membership_verified": false,
+  "role": "development_only"
+}

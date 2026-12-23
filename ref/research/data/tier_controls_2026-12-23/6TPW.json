@@ -1,0 +1,61 @@
+{
+  "pdb_id": "6TPW",
+  "tier": "T4",
+  "declared_resolution_angstrom": 2.9,
+  "reported_completeness_percent": 98.7,
+  "declared_free": 751,
+  "pins": {
+    "6TPW.cif": "747e517decd9a7d69c05a13c4bdff73ee4c37c948f6531f0b9a4f8451d13ea90",
+    "6TPW-sf.cif": "d1df0d80d562fb30366733442c7e8d51ef8019931aee1db85eeb6c7247bbb9b1"
+  },
+  "gemmi": "0.7.5",
+  "source": {
+    "raw_status": {
+      "o": 14520,
+      "f": 766,
+      "x": 26
+    },
+    "omitted": {
+      "x": 26
+    },
+    "deposited_codes": {
+      "f": [
+        0
+      ],
+      "o": [
+        1
+      ]
+    }
+  },
+  "space_group": "I 41 2 2",
+  "cell": [
+    74.86,
+    74.86,
+    461.04,
+    90.0,
+    90.0,
+    90.0
+  ],
+  "projection": {
+    "sha256": "d338dadb71dc76c1392d2ae10e98d6b9ec8263b8efbcefc434a063f0154cc16f",
+    "bytes": 370384,
+    "counts": {
+      "raw_rows": 15286,
+      "eligible_rows": 15286,
+      "pre_withholding_work_rows": 14520,
+      "free_rows": 766,
+      "excluded_or_padding_rows": 0,
+      "zero_f_eligible_rows": 0,
+      "negative_f_eligible_rows": 0,
+      "excluded_nonfinite_f": 0,
+      "excluded_nonpositive_or_nonfinite_sigf": 0
+    },
+    "source_order_sha256": "cf2a3f92ffc245fe86986809aa35973d960e10eac0b55178332bd342bf59e338",
+    "free_hkls_sha256": "bb5f33f6a9b51c75b1d9e2019501e433fb96694658ea202916f82cff7f0e9876",
+    "minimum_spacing_angstrom": 2.9000037925114333
+  },
+  "held_out_allowed": false,
+  "execution_ready": false,
+  "historical_free_membership_verified": false,
+  "role": "discrepancy_control"
+}

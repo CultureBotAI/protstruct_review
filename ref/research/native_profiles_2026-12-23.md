@@ -67,6 +67,11 @@ separate evidence.
   We left both sites in place.
 * **Occupancy and hydrogen handling.** Occupancy refinement was active
   for 421 atoms in 9TEU and 186 in 6QX0 and disabled in 1SAR and 6LE5.
+  PHENIX supplied its default strategy for the first two models. It
+  includes real-space site refinement and occupancy refinement. The
+  records distinguish those defaults in `initial_eff` from the explicit
+  settings in `requested`. The 1SAR and 6LE5 requests set the strategy
+  explicitly and omit both options.
   All four starts lack H/D atoms. The riding setting alone therefore
   cannot show that hydrogens participate. We checked the separate
   ReadySet parameter file with its native parser. Running ReadySet and
@@ -90,9 +95,19 @@ It uses the [Stage 2 renderer](../../scripts/phenix_stage2_profiles.py)
 and a [native parser](../../scripts/adhoc/read_profile_phil_2026_12_23.py).
 The first 6QX0 readback with a reduced PHIL scope omitted three torsion
 NCS fields. The full parser reads them without discarding unused fields.
-We repeated 6QX0 before extending the check to other inputs. The two
+We repeated 6QX0 before extending the check to other inputs. The first two
 completed passes agreed byte for byte on the extracted native selections
 and initial parameter values for each of the seven requests.
+
+The [occupancy check](https://github.com/CultureBotAI/protstruct_review/issues/2110)
+now verifies the active flag and the count together. The
+[site check](https://github.com/CultureBotAI/protstruct_review/issues/2111)
+requires the full input atom count for individual sites and checks all
+eight rows of the native flag block. Torsion-angle, rigid-body and group
+anomalous refinement were inactive throughout. The saved records come
+from a third pass with these checks and the extra strategy readback for
+9TEU and 6QX0. We verified 6QX0 first. The atom selections, previously
+read parameters and diagnostic counts matched the earlier records.
 
 Each selection digest covers the sorted list of author chain, residue
 number, insertion code, residue name, atom name, alternate ID and element

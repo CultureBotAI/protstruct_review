@@ -37,6 +37,12 @@
     "refinement.target_weights.optimize_adp_weight": true,
     "refinement.refine.adp.individual.anisotropic": "not (water or element Cl)",
     "refinement.refine.adp.individual.isotropic": "water or element Cl",
+    "refinement.refine.strategy": [
+      "individual_sites",
+      "individual_sites_real_space",
+      "individual_adp",
+      "occupancies"
+    ],
     "refinement.dry_run": true,
     "data_manager.fmodel.xray_data.r_free_flags.generate": false,
     "data_manager.fmodel.xray_data.r_free_flags.test_flag_value": 1,
@@ -86,6 +92,8 @@
     "water": 142
   },
   "diagnostics": {
+    "individual_sites": true,
+    "site_atoms": 1167,
     "individual_adp": true,
     "iso": 145,
     "aniso": 1022,
@@ -152,19 +160,19 @@
       "bytes": 392
     },
     "request.json": {
-      "sha256": "af55f982f03caf75cf95aa89ba466fb2cc787ebb0df522ba7bd2cfd55cc008bd",
-      "bytes": 659
+      "sha256": "2605a25beb12b11e35f27e072edc4e99894ea1721b4913ff343f943c70c01c07",
+      "bytes": 693
     },
     "initial.json": {
-      "sha256": "f96e4389586af4bf598990c699690d6d5796ef0386b4fbea27c9c0186775d939",
-      "bytes": 92349
+      "sha256": "3c224c5f42a52d7dbb0a487f0cbbab1cfe8d6e2faab0a4d5550af407628c5ad6",
+      "bytes": 92465
     },
     "effective.json": {
-      "sha256": "c777eb597c1038edbbe76d07951b093df8efa6d48953ab7e69f16ff57c229ed7",
-      "bytes": 843
+      "sha256": "9e0066a75703b6ca587ee7c3e04044f7195b99a7de1191f32d8e0dcc53c3aefc",
+      "bytes": 959
     },
     "profile_001.eff": {
-      "sha256": "9f068afc09ba582f5ab84f159d4bfdb4a56f0e4ab30adf05142d127bcf764ddc",
+      "sha256": "df4f1a3676da62bda81c9e0a65dc40cb903955054ddeb17e26b7f734630abff2",
       "bytes": 42357
     },
     "profile_001.geo": {
@@ -172,7 +180,7 @@
       "bytes": 1832685
     },
     "refine.log": {
-      "sha256": "2da63b0558e4efd989338dbb0018fbb1017d9ada556f00743223df71b65bbbc5",
+      "sha256": "97b2abc40996de78e7522105511ed5f1fb4fe686fb389028dd81e29f5d81feb9",
       "bytes": 23752
     },
     "invocation.json": {

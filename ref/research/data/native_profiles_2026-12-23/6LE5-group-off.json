@@ -152,6 +152,8 @@
     "protein": 17392
   },
   "diagnostics": {
+    "individual_sites": true,
+    "site_atoms": 17392,
     "individual_adp": false,
     "iso": 0,
     "aniso": 0,
@@ -217,7 +219,7 @@
       "bytes": 1263
     },
     "profile_001.eff": {
-      "sha256": "4b1ba52d228674ebb9f2c3d2c4ab2e0f6ae6209bde089515674ce6e69f02c082",
+      "sha256": "5f2d540877049fe5f601419350ab993aee736f72453b123dcbc66ba88bc4175f",
       "bytes": 121825
     },
     "profile_001.geo": {
@@ -225,7 +227,7 @@
       "bytes": 27643839
     },
     "refine.log": {
-      "sha256": "7225dff9dd75656d501fa6ec4167df9f36a6247d222edc827d27a53a9fae7846",
+      "sha256": "e48eb46c85a59481fabe73afbb9881880b7c19ceacbab7c932e7e835899a2e5b",
       "bytes": 151872
     },
     "invocation.json": {

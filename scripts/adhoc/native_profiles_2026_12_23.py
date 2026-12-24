@@ -158,6 +158,16 @@ def profile(case, variant, inventory):
     return refine.refine_eff, combined.ready_set_eff, expected
 
 
+def expected_readback(case, requested):
+    # T1 and T2 leave strategy to this build. Check its defaults separately
+    # without claiming that the renderer requested them explicitly.
+    if case in {"9TEU", "6QX0"}:
+        return requested | {profiles.REFINE_STRATEGY_PHIL_PATH: [
+            "individual_sites", "individual_sites_real_space", "individual_adp", "occupancies",
+        ]}
+    return requested
+
+
 def write_json(path, obj):
     with path.open("x") as stream:
         json.dump(obj, stream, allow_nan=False, indent=2)
@@ -276,12 +286,26 @@ def check_contact(raw, log):
 
 def diagnostics(case, variant, counts, model, log, geo):
     """Read active flags and counts separately. Disabled modes may list atoms."""
-    flags, = unique_match(r"^Refinement flags and selection counts:\n((?:  [^\n]+\n)+)", log)
+    flags, = unique_match(r"^Refinement flags and selection counts:\n((?:[^\n]+\n)+)(?=\n|\Z)", log)
+    # The pinned build lists eight strategies. Match each row exactly once
+    # and reject extra rows, including any previously unseen active mode.
+    if len(flags.splitlines()) != 8:
+        raise ValueError("Unexpected native refinement flag rows")
+    sites, = unique_match(r"^  individual_sites += +True \((\d+) atoms\)$", flags)
+    unique_match(r"^  torsion_angles += +False \(\d+ atoms\)$", flags)
+    unique_match(r"^  rigid_body += +False \(\d+ atoms in \d+ groups\)$", flags)
+    unique_match(r"^  group_anomalous += +False$", flags)
     i, iso, aniso = unique_match(r"^  individual_adp += +(True|False) \(iso = (\d+) aniso = (\d+)\)$", flags)
     g, grouped, ng = unique_match(r"^  group_adp += +(True|False) \((\d+) atoms in (\d+) groups\)$", flags)
     t, tls, nt = unique_match(r"^  tls += +(True|False) \((\d+) atoms in (\d+) groups\)$", flags)
     o, occ = unique_match(r"^  occupancies += +(True|False) \((\d+) atoms\)$", flags)
     total = sum(counts.values())
+    if int(sites) != total:
+        raise ValueError("Unexpected native individual site population")
+    # These counts describe the pinned development inputs and build only.
+    expected_occ = {"9TEU": 421, "6QX0": 186, "1SAR": 0, "6LE5": 0}[case]
+    if (o == "True", int(occ)) != (expected_occ > 0, expected_occ):
+        raise ValueError("Unexpected native occupancy population")
     is_group = variant.startswith("group")
     n_aniso = counts["protein"] if case in ("9TEU", "6QX0") else 0
     n_iso = 0 if is_group else total - n_aniso
@@ -307,6 +331,7 @@ def diagnostics(case, variant, counts, model, log, geo):
                 or not headings.get("Bond angle | Secondary Structure restraints around h-bond |")):
             raise ValueError("Missing or inconsistent low-resolution restraint evidence")
     return {
+        "individual_sites": True, "site_atoms": int(sites),
         "individual_adp": i == "True", "iso": int(iso), "aniso": int(aniso),
         "group_adp": g == "True", "active_group_adp_atoms": int(grouped) if is_group else 0,
         "active_adp_groups": int(ng) if is_group else 0,
@@ -332,10 +357,11 @@ def run_case(directory, case, variant, model, mtz, labels, free, fmt, inventory)
             queries.append(expected[key])
     queries.extend(expected.get(profiles.TLS_SELECTION_PHIL_PATH, []))
     prepare = {profiles.READY_SET_HYDROGENS_PHIL_PATH: True, profiles.READY_SET_LIGANDS_PHIL_PATH: True}
-    write_json(directory / "request.json", {"model": "model." + fmt, "parameters": list(expected),
+    readback = expected_readback(case, expected)
+    write_json(directory / "request.json", {"model": "model." + fmt, "parameters": list(readback),
                                             "ready_set": list(prepare), "queries": queries})
     initial = run_native(directory, "initial")
-    require_equal(initial["parameters"], expected)
+    require_equal(initial["parameters"], readback)
     require_equal(initial["ready_set"], prepare)
     selection = verify_selections(inventory, initial["atoms"], expected)
     args = dry_args(fmt, labels, free)
@@ -344,7 +370,7 @@ def run_case(directory, case, variant, model, mtz, labels, free, fmt, inventory)
                                cwd=directory, timeout=900)
     run.check_returncode()
     effective = run_native(directory, "effective")["parameters"]
-    require_equal(effective, expected | guards(fmt, labels, free))
+    require_equal(effective, readback | guards(fmt, labels, free))
     log = (directory / "refine.log").read_text()
     if ("Write initial parameters into .eff file" not in log or "Job complete" not in log
             or "Exporting results" in log or any(directory.glob("profile*.pdb"))

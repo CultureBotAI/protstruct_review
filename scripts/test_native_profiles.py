@@ -12,13 +12,13 @@ from phenix_stage2_profiles import resolution_tier
 
 REPORT = probe.DATA / "native_profiles_2026-12-23"
 PINS = {
-    "9TEU-fixed.json": "531c7446b4ce73bef48024ca71480179a186433eebe3f281f021c6f733e35601",
-    "6QX0-fixed.json": "18026a3a670869699a77c797fedc9fb22b5f0a94f0b1c90ecce8a2839a4212d5",
-    "1SAR-fixed.json": "97450dfb4e550f5d3b9fbf3758726147c87564dd658973c1298ca235273af2a7",
-    "6LE5-iso-off.json": "d53d11f8acff94fb484dd5c04bcc2c1757343e71a53305cb606f7553a1e6c14f",
-    "6LE5-iso-on.json": "0820fa27292e4ed014e8cee26e71252a79e13bee15415be2a1199ce8ab732fee",
-    "6LE5-group-off.json": "5e67eafbf261fa8a9b51111d9ec8174e7b5babc4cb50311dc4bec4c2fd5a29a3",
-    "6LE5-group-on.json": "5a2ef454ddfbc552ce50c34292026b0b495512f1a06df1ec094f7912913b82cb"
+    "9TEU-fixed.json": "efdf113d6541ef174b81af2069c5cddcf1dfe40a2601a8543971b8d3a5b3325e",
+    "6QX0-fixed.json": "076d6a5e05e37e842f8d03d739c620dfddc85b94f1b44c8f2c876bd93a686679",
+    "1SAR-fixed.json": "057dca1b809b3c1dd266da934c2acb0d52fc8803304b773a3198fed74dc0783d",
+    "6LE5-iso-off.json": "af3a35664f52e19bc97c7348847279b55f77baca3c140c78c1ca82762c53f412",
+    "6LE5-iso-on.json": "3e4d85462112c60d0388d287b75aaf4c29eefcb5b80572393f3b3cac7fc814a7",
+    "6LE5-group-off.json": "e2b3839a13b6d7a23c7720a49664fc2da19307a5218eeffe36d6f67b255b5627",
+    "6LE5-group-on.json": "b90b4da25a8c21305e8e0b54715d04403a65f5c8cb5c071c06329869bf2d6712"
 }
 SIZES = {"9TEU": (1341, 1115, 226), "6QX0": (1167, 1022, 142),
          "1SAR": (1498, 1488, 0), "6LE5": (17392, 17392, 0)}
@@ -68,7 +68,16 @@ class TestNativeProfiles(unittest.TestCase):
                     labels.append("R-free-flags")
                     free = 0 if case == "9TEU" else 1
                     self.assertEqual(item["command_arguments"], probe.dry_args(fmt, labels, free))
-                    probe.require_equal(item["initial_eff"], expected | probe.guards(fmt, labels, free))
+                    readback = probe.expected_readback(case, expected)
+                    probe.require_equal(item["initial_eff"], readback | probe.guards(fmt, labels, free))
+                    strategy = "refinement.refine.strategy"
+                    if tier in ("T1", "T2"):
+                        self.assertNotIn(strategy, item["requested"])
+                        self.assertEqual(item["initial_eff"][strategy], [
+                            "individual_sites", "individual_sites_real_space", "individual_adp", "occupancies",
+                        ])
+                    else:
+                        self.assertEqual(item["initial_eff"][strategy], item["requested"][strategy])
                     self.assertIs(item["initial_eff"]["refinement.dry_run"], True)
                     self.assertIs(item["initial_eff"]["refinement.main.ordered_solvent"], tier != "T4")
                     self.assertEqual(item["initial_eff"]["refinement.main.number_of_macro_cycles"], 5)
@@ -78,6 +87,8 @@ class TestNativeProfiles(unittest.TestCase):
                     self.assertEqual(item["selections"]["all"]["atoms"], total)
                     self.assertEqual(item["selections"]["element H or element D"]["atoms"], 0)
                     flags = item["diagnostics"]
+                    self.assertIs(flags["individual_sites"], True)
+                    self.assertEqual(flags["site_atoms"], total)
                     self.assertEqual(flags["aniso"] + flags["iso"] + flags["active_group_adp_atoms"], total)
                     self.assertEqual(flags["occupancy_atoms"], {"9TEU": 421, "6QX0": 186}.get(case, 0))
                     self.assertIs(flags["occupancies"], tier in {"T1", "T2"})
@@ -136,10 +147,14 @@ class TestNativeProfiles(unittest.TestCase):
 
     def test_missing_or_ambiguous_evidence(self):
         log = """Refinement flags and selection counts:
+  individual_sites       =  True (2 atoms)
+  torsion_angles         = False (0 atoms)
+  rigid_body             = False (0 atoms in 0 groups)
   individual_adp         =  True (iso = 2 aniso = 0)
   group_adp              = False (2 atoms in 1 groups)
   tls                    =  True (2 atoms in 2 groups)
   occupancies            = False (0 atoms)
+  group_anomalous        = False
 
   Geometry Restraints Library: test
 """
@@ -147,12 +162,42 @@ class TestNativeProfiles(unittest.TestCase):
         params = ("1SAR", "fixed", {"protein": 2}, b"")
         self.assertEqual(probe.diagnostics(*params, log, geo)["active_adp_groups"], 0)
         for invalid in (log + log, log.replace("iso = 2", "iso = 1"),
-                        log.replace("2 atoms in 2", "2 atoms in 1"), log.replace("tls", "other")):
-            with self.assertRaises(ValueError):
+                        log.replace("2 atoms in 2", "2 atoms in 1"), log.replace("tls", "other"),
+                        log.replace("True (2 atoms)", "False (0 atoms)"),
+                        log.replace("True (2 atoms)", "True (1 atoms)"),
+                        log.replace("  individual_sites       =  True (2 atoms)\n", ""),
+                        log.replace("group_anomalous", "individual_sites"),
+                        log.replace("  group_anomalous", "  unexpected = True\n  group_anomalous"),
+                        log.replace("torsion_angles         = False", "torsion_angles         = True"),
+                        log.replace("rigid_body             = False", "rigid_body             = True"),
+                        log.replace("group_anomalous        = False", "group_anomalous        = True"),
+                        log.replace("occupancies            = False (0 atoms)", "occupancies = False (2 atoms)"),
+                        log.replace("occupancies            = False (0 atoms)", "occupancies = True (2 atoms)")):
+            with self.subTest(log=invalid), self.assertRaises(ValueError):
                 probe.diagnostics(*params, invalid, geo)
         for invalid in ("", geo + geo):
             with self.assertRaises(ValueError):
                 probe.diagnostics(*params, log, invalid)
+
+    def test_active_occupancy_drift(self):
+        log = """Refinement flags and selection counts:
+  individual_sites       =  True (1341 atoms)
+  torsion_angles         = False (0 atoms)
+  rigid_body             = False (0 atoms in 0 groups)
+  individual_adp         =  True (iso = 226 aniso = 1115)
+  group_adp              = False (0 atoms in 0 groups)
+  tls                    = False (0 atoms in 0 groups)
+  occupancies            =  True (421 atoms)
+  group_anomalous        = False
+
+  Geometry Restraints Library: test
+"""
+        geo = "Bond | covalent geometry | restraints: 8\n"
+        params = ("9TEU", "fixed", {"protein": 1115, "water": 226}, b"")
+        self.assertEqual(probe.diagnostics(*params, log, geo)["occupancy_atoms"], 421)
+        for replacement in ("True (420 atoms)", "True (0 atoms)", "False (421 atoms)", "False (0 atoms)"):
+            with self.subTest(replacement=replacement), self.assertRaisesRegex(ValueError, "occupancy"):
+                probe.diagnostics(*params, log.replace("True (421 atoms)", replacement), geo)
 
     def test_refuse_substitution_before_launch(self):
         for bad in ({"test": True}, {"test": 0}, {"other": 1}):

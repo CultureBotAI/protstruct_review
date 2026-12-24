@@ -1,0 +1,242 @@
+{
+  "pdb_id": "6LE5",
+  "tier": "T4",
+  "d_min_angstrom": 3.1,
+  "variant": "group-on",
+  "phenix": "2.0-5936",
+  "gemmi": "0.7.5",
+  "source_record_sha256": "1a986cbedc5518f3c49158675bec4b442a8fa57ab00658bdc618f2c64f349c17",
+  "command_arguments": [
+    "model.cif",
+    "data.mtz",
+    "refine.eff",
+    "refinement.dry_run=True",
+    "output.prefix=profile",
+    "miller_array.labels.name=FOBS,SIGFOBS",
+    "miller_array.labels.name=R-free-flags",
+    "data_manager.fmodel.xray_data.r_free_flags.generate=False",
+    "data_manager.fmodel.xray_data.r_free_flags.ignore_r_free_flags=False",
+    "data_manager.fmodel.xray_data.r_free_flags.test_flag_value=1"
+  ],
+  "requested": {
+    "refinement.main.number_of_macro_cycles": 5,
+    "refinement.hydrogens.refine": "riding",
+    "refinement.pdb_interpretation.restraints_library.cdl": true,
+    "refinement.main.ordered_solvent": false,
+    "refinement.pdb_interpretation.ncs_search.enabled": true,
+    "refinement.ncs.type": "torsion",
+    "refinement.pdb_interpretation.secondary_structure.enabled": true,
+    "refinement.main.rotamer_restraints": true,
+    "refinement.refine.strategy": [
+      "individual_sites",
+      "group_adp",
+      "tls"
+    ],
+    "refinement.refine.adp.tls": [
+      "chain A",
+      "chain B",
+      "chain C",
+      "chain D",
+      "chain E",
+      "chain F",
+      "chain G",
+      "chain H"
+    ],
+    "refinement.refine.adp.group_adp_refinement_mode": "group_selection",
+    "refinement.refine.adp.group": [
+      "all"
+    ],
+    "refinement.target_weights.optimize_xyz_weight": true,
+    "refinement.target_weights.optimize_adp_weight": true,
+    "refinement.target_weights.force_optimize_weights": true
+  },
+  "initial_eff": {
+    "refinement.main.number_of_macro_cycles": 5,
+    "refinement.hydrogens.refine": "riding",
+    "refinement.pdb_interpretation.restraints_library.cdl": true,
+    "refinement.main.ordered_solvent": false,
+    "refinement.pdb_interpretation.ncs_search.enabled": true,
+    "refinement.ncs.type": "torsion",
+    "refinement.pdb_interpretation.secondary_structure.enabled": true,
+    "refinement.main.rotamer_restraints": true,
+    "refinement.refine.strategy": [
+      "individual_sites",
+      "group_adp",
+      "tls"
+    ],
+    "refinement.refine.adp.tls": [
+      "chain A",
+      "chain B",
+      "chain C",
+      "chain D",
+      "chain E",
+      "chain F",
+      "chain G",
+      "chain H"
+    ],
+    "refinement.refine.adp.group_adp_refinement_mode": "group_selection",
+    "refinement.refine.adp.group": [
+      "all"
+    ],
+    "refinement.target_weights.optimize_xyz_weight": true,
+    "refinement.target_weights.optimize_adp_weight": true,
+    "refinement.target_weights.force_optimize_weights": true,
+    "refinement.dry_run": true,
+    "data_manager.fmodel.xray_data.r_free_flags.generate": false,
+    "data_manager.fmodel.xray_data.r_free_flags.test_flag_value": 1,
+    "data_manager.fmodel.xray_data.r_free_flags.ignore_r_free_flags": false,
+    "input": {
+      "model": "model.cif",
+      "mtz": "data.mtz",
+      "labels": [
+        "FOBS,SIGFOBS",
+        "R-free-flags"
+      ],
+      "user_selected_labels": [
+        "FOBS,SIGFOBS",
+        "R-free-flags"
+      ]
+    }
+  },
+  "ready_set_parsed_only": {
+    "ready_set.actions.hydrogens": true,
+    "ready_set.actions.ligands": true
+  },
+  "selections": {
+    "all": {
+      "atoms": 17392,
+      "sha256": "514ba9141f908bc44525f418929101e80991fb9be24f3740a1ee454067be78bd"
+    },
+    "water": {
+      "atoms": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "element H or element D": {
+      "atoms": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "chain A": {
+      "atoms": 1759,
+      "sha256": "1f27b234964a09490ef65c28ad4ce07a8d5406a4d4691ab876428111cd49036e"
+    },
+    "chain B": {
+      "atoms": 2341,
+      "sha256": "8ad377036083b8319c49da9eae3bc2b2584f9f27682f9e2e6132db7aff573c35"
+    },
+    "chain C": {
+      "atoms": 2258,
+      "sha256": "41933fe3d0ac1a2ad676201a0263971d9bdfc8e669f7eb8500d5b8ded99055a8"
+    },
+    "chain D": {
+      "atoms": 2358,
+      "sha256": "f439d0ac26c2be49adf239baef01a3f9737694470fde4c1ee9a4e70b6bb1928d"
+    },
+    "chain E": {
+      "atoms": 2380,
+      "sha256": "d678ce81979f199af25a949b93cef4f91132e205ea6c63811652a323a5eb557a"
+    },
+    "chain F": {
+      "atoms": 2208,
+      "sha256": "ba9ad7bd23190f9fef8dc44c0e5ab9e4f8483f74e280c0b47570e4bbad95e321"
+    },
+    "chain G": {
+      "atoms": 1743,
+      "sha256": "910bdce59ba6f962c4345cc011ab68c0d9b822c216c6c066ea475d1082dcf33c"
+    },
+    "chain H": {
+      "atoms": 2345,
+      "sha256": "c05b61ffe1eb30dd4c5ebc618a2242483c07e3e96ba5c7cb498cdbc20052bf42"
+    }
+  },
+  "input_classes": {
+    "protein": 17392
+  },
+  "diagnostics": {
+    "individual_sites": true,
+    "site_atoms": 17392,
+    "individual_adp": false,
+    "iso": 0,
+    "aniso": 0,
+    "group_adp": true,
+    "active_group_adp_atoms": 17392,
+    "active_adp_groups": 1,
+    "tls": true,
+    "tls_atoms": 17392,
+    "tls_groups": 8,
+    "occupancies": false,
+    "occupancy_atoms": 0,
+    "geometry_library": "GeoStd + Monomer Library + CDL v1.2",
+    "geometry_headings": {
+      "Bond | covalent geometry |": 17731,
+      "Bond | Bond-like |": 901,
+      "Bond angle | covalent geometry |": 23848,
+      "Bond angle | Secondary Structure restraints around h-bond |": 2604,
+      "Dihedral angle | covalent geometry |": 6268,
+      "Dihedral angle | C-Beta improper |": 4204,
+      "Chirality | covalent geometry |": 2636,
+      "Planarity | covalent geometry |": 3070,
+      "NCS torsion angle": 8924
+    },
+    "unresolved_non_hydrogen_messages": 40,
+    "small_contact_warning": false,
+    "contact_check": null
+  },
+  "other_components": {},
+  "readiness": {
+    "profile_frozen": false,
+    "ready_set_run": false,
+    "refinement_run": false,
+    "historical_free_membership_verified": false,
+    "study_authorized": false
+  },
+  "artifacts": {
+    "model.cif": {
+      "sha256": "802dcd14ec43dddcdaf20ffb2b47c6bac7c11e583e575705c86e3e0b500744c6",
+      "bytes": 1864947
+    },
+    "data.mtz": {
+      "sha256": "ca6cc4c97d51c891506fb8c1f3e2fc936cc8f422c8480080d55ffa7d38b23196",
+      "bytes": 1382664
+    },
+    "refine.eff": {
+      "sha256": "34daff3d9050247652e644fa127c72819aae91eab7ee7b0c29f7f1b8fc2344fa",
+      "bytes": 1321
+    },
+    "ready.eff": {
+      "sha256": "9a30667a0c61a3881592d84b3163553457eb2ccbf891c37d16b4c43f3627721e",
+      "bytes": 391
+    },
+    "request.json": {
+      "sha256": "4a75bfb0e590bfbde9c24eabe453afa6bf3b2c5d010fd9337e876eae71df38f7",
+      "bytes": 1020
+    },
+    "initial.json": {
+      "sha256": "d9916b8f1bc5194adedf4ffa1238696226fcf6361b513a1e5538989ae0e91754",
+      "bytes": 1316144
+    },
+    "effective.json": {
+      "sha256": "255041dbab8b22733727c3072aea95cee05bb84a013fbbb2cce5d23a9392d084",
+      "bytes": 1260
+    },
+    "profile_001.eff": {
+      "sha256": "362e7ed8d1193df868acfcd4d1cf19eb9519404522c3a8e51f966638d8452006",
+      "bytes": 121822
+    },
+    "profile_001.geo": {
+      "sha256": "82b40cbb15f3cb7af36790e7a2ef4de6584bfcb9bc41ae5a64488a372a62e18a",
+      "bytes": 27643839
+    },
+    "refine.log": {
+      "sha256": "27ff10255655336ea382c158e1f60f8c6a8c00ff64fae406080a1fadd7f5ab78",
+      "bytes": 152120
+    },
+    "invocation.json": {
+      "sha256": "bdde2e24b9078afb51df3d439b1f53c23548a6aee9d8ccd956bc30f44da9b3ac",
+      "bytes": 393
+    },
+    "version.json": {
+      "sha256": "573383fdc6810e0bc1d014e6e04c2f7a15194e6d025eba65f1276210647be806",
+      "bytes": 2433
+    }
+  }
+}

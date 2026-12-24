@@ -1,0 +1,187 @@
+{
+  "pdb_id": "6QX0",
+  "tier": "T2",
+  "d_min_angstrom": 1.35,
+  "variant": "fixed",
+  "phenix": "2.0-5936",
+  "gemmi": "0.7.5",
+  "source_record_sha256": "a3ee0e3209b472e2b3c71006daef5b80afac498c33ca1687a815e0106c26477d",
+  "command_arguments": [
+    "model.cif",
+    "data.mtz",
+    "refine.eff",
+    "refinement.dry_run=True",
+    "output.prefix=profile",
+    "miller_array.labels.name=FOBS,SIGFOBS",
+    "miller_array.labels.name=R-free-flags",
+    "data_manager.fmodel.xray_data.r_free_flags.generate=False",
+    "data_manager.fmodel.xray_data.r_free_flags.ignore_r_free_flags=False",
+    "data_manager.fmodel.xray_data.r_free_flags.test_flag_value=1"
+  ],
+  "requested": {
+    "refinement.main.number_of_macro_cycles": 5,
+    "refinement.hydrogens.refine": "riding",
+    "refinement.pdb_interpretation.restraints_library.cdl": true,
+    "refinement.main.ordered_solvent": true,
+    "refinement.target_weights.optimize_xyz_weight": true,
+    "refinement.target_weights.optimize_adp_weight": true,
+    "refinement.refine.adp.individual.anisotropic": "not (water or element Cl)",
+    "refinement.refine.adp.individual.isotropic": "water or element Cl"
+  },
+  "initial_eff": {
+    "refinement.main.number_of_macro_cycles": 5,
+    "refinement.hydrogens.refine": "riding",
+    "refinement.pdb_interpretation.restraints_library.cdl": true,
+    "refinement.main.ordered_solvent": true,
+    "refinement.target_weights.optimize_xyz_weight": true,
+    "refinement.target_weights.optimize_adp_weight": true,
+    "refinement.refine.adp.individual.anisotropic": "not (water or element Cl)",
+    "refinement.refine.adp.individual.isotropic": "water or element Cl",
+    "refinement.dry_run": true,
+    "data_manager.fmodel.xray_data.r_free_flags.generate": false,
+    "data_manager.fmodel.xray_data.r_free_flags.test_flag_value": 1,
+    "data_manager.fmodel.xray_data.r_free_flags.ignore_r_free_flags": false,
+    "input": {
+      "model": "model.cif",
+      "mtz": "data.mtz",
+      "labels": [
+        "FOBS,SIGFOBS",
+        "R-free-flags"
+      ],
+      "user_selected_labels": [
+        "FOBS,SIGFOBS",
+        "R-free-flags"
+      ]
+    }
+  },
+  "ready_set_parsed_only": {
+    "ready_set.actions.hydrogens": true,
+    "ready_set.actions.ligands": true
+  },
+  "selections": {
+    "all": {
+      "atoms": 1167,
+      "sha256": "47a9a0ba1f3b3c2315cf2b13891727dadfcbb09c29b0c739d7d9d7698f9f321b"
+    },
+    "water": {
+      "atoms": 142,
+      "sha256": "e49557a914313cf20e68f42b0dfd48cd9c7c9194ba259141685d5ee283d57d1f"
+    },
+    "element H or element D": {
+      "atoms": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "not (water or element Cl)": {
+      "atoms": 1022,
+      "sha256": "804b6643eb72d45b55627bf1d4fe61c8940a662f44bacdcb0dc87625d938e394"
+    },
+    "water or element Cl": {
+      "atoms": 145,
+      "sha256": "bedcf1bdf11cc499af0c3c984b40eb624925485b799f4a923e801edc78f6de85"
+    }
+  },
+  "input_classes": {
+    "other": 3,
+    "protein": 1022,
+    "water": 142
+  },
+  "diagnostics": {
+    "individual_adp": true,
+    "iso": 145,
+    "aniso": 1022,
+    "group_adp": false,
+    "active_group_adp_atoms": 0,
+    "active_adp_groups": 0,
+    "tls": false,
+    "tls_atoms": 0,
+    "tls_groups": 0,
+    "occupancies": true,
+    "occupancy_atoms": 186,
+    "geometry_library": "GeoStd + Monomer Library + CDL v1.2",
+    "geometry_headings": {
+      "Bond | covalent geometry |": 1045,
+      "Bond | Disulphide bridge |": 4,
+      "Bond angle | covalent geometry |": 1417,
+      "Bond angle | Disulphide bridge |": 8,
+      "Dihedral angle | covalent geometry |": 378,
+      "Dihedral angle | Disulphide bridge |": 12,
+      "Chirality | covalent geometry |": 147,
+      "Planarity | covalent geometry |": 187
+    },
+    "unresolved_non_hydrogen_messages": 0,
+    "small_contact_warning": true,
+    "contact_check": {
+      "author_water_oxygen": [
+        "A395",
+        "A408"
+      ],
+      "occupancy": [
+        0.5,
+        0.5
+      ],
+      "op_on_second": "y+1/2,-x-1/2,z+1/4",
+      "log_angstrom": 0.391,
+      "gemmi_angstrom": 0.39115286
+    }
+  },
+  "other_components": {
+    "CL": 3
+  },
+  "readiness": {
+    "profile_frozen": false,
+    "ready_set_run": false,
+    "refinement_run": false,
+    "historical_free_membership_verified": false,
+    "study_authorized": false
+  },
+  "artifacts": {
+    "model.cif": {
+      "sha256": "aceae82bbe11372ed819db63f51d901c5e0518a13400f9327d8828e26cabe980",
+      "bytes": 283650
+    },
+    "data.mtz": {
+      "sha256": "5e1d7b2973e047359ce43bcb1f52821e951da9c14bdb6df21fa86789567ca209",
+      "bytes": 586080
+    },
+    "refine.eff": {
+      "sha256": "22a8d17a9d3ab482c45e073fb48e7ad41cb7f6db85824a27d37ca6b1afeb1642",
+      "bytes": 748
+    },
+    "ready.eff": {
+      "sha256": "7b1e602a5a4ad1e4c4adbee3c5f8f9fefe59e5fbcbfff08c6c2a9be2e0f58a9c",
+      "bytes": 392
+    },
+    "request.json": {
+      "sha256": "af55f982f03caf75cf95aa89ba466fb2cc787ebb0df522ba7bd2cfd55cc008bd",
+      "bytes": 659
+    },
+    "initial.json": {
+      "sha256": "f96e4389586af4bf598990c699690d6d5796ef0386b4fbea27c9c0186775d939",
+      "bytes": 92349
+    },
+    "effective.json": {
+      "sha256": "c777eb597c1038edbbe76d07951b093df8efa6d48953ab7e69f16ff57c229ed7",
+      "bytes": 843
+    },
+    "profile_001.eff": {
+      "sha256": "9f068afc09ba582f5ab84f159d4bfdb4a56f0e4ab30adf05142d127bcf764ddc",
+      "bytes": 42357
+    },
+    "profile_001.geo": {
+      "sha256": "44b31f82c6b3dcf96e785a8ec4099589a22c09b55e09510e0d6e657f3e98b8d7",
+      "bytes": 1832685
+    },
+    "refine.log": {
+      "sha256": "2da63b0558e4efd989338dbb0018fbb1017d9ada556f00743223df71b65bbbc5",
+      "bytes": 23752
+    },
+    "invocation.json": {
+      "sha256": "bdde2e24b9078afb51df3d439b1f53c23548a6aee9d8ccd956bc30f44da9b3ac",
+      "bytes": 393
+    },
+    "version.json": {
+      "sha256": "573383fdc6810e0bc1d014e6e04c2f7a15194e6d025eba65f1276210647be806",
+      "bytes": 2433
+    }
+  }
+}

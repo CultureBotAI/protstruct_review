@@ -1,0 +1,169 @@
+{
+  "pdb_id": "9TEU",
+  "tier": "T1",
+  "d_min_angstrom": 0.9,
+  "variant": "fixed",
+  "phenix": "2.0-5936",
+  "gemmi": "0.7.5",
+  "source_record_sha256": "96cb3064edb3abd8b6e16d314f37a7c315cf1634274e6fd1736ab86a3c61fd20",
+  "command_arguments": [
+    "model.pdb",
+    "data.mtz",
+    "refine.eff",
+    "refinement.dry_run=True",
+    "output.prefix=profile",
+    "miller_array.labels.name=FOBS,SIGFOBS",
+    "miller_array.labels.name=R-free-flags",
+    "data_manager.fmodel.xray_data.r_free_flags.generate=False",
+    "data_manager.fmodel.xray_data.r_free_flags.ignore_r_free_flags=False",
+    "data_manager.fmodel.xray_data.r_free_flags.test_flag_value=0"
+  ],
+  "requested": {
+    "refinement.main.number_of_macro_cycles": 5,
+    "refinement.hydrogens.refine": "riding",
+    "refinement.pdb_interpretation.restraints_library.cdl": true,
+    "refinement.main.ordered_solvent": true,
+    "refinement.target_weights.optimize_xyz_weight": true,
+    "refinement.target_weights.optimize_adp_weight": true,
+    "refinement.refine.adp.individual.anisotropic": "not (water or element Cl)",
+    "refinement.refine.adp.individual.isotropic": "water or element Cl"
+  },
+  "initial_eff": {
+    "refinement.main.number_of_macro_cycles": 5,
+    "refinement.hydrogens.refine": "riding",
+    "refinement.pdb_interpretation.restraints_library.cdl": true,
+    "refinement.main.ordered_solvent": true,
+    "refinement.target_weights.optimize_xyz_weight": true,
+    "refinement.target_weights.optimize_adp_weight": true,
+    "refinement.refine.adp.individual.anisotropic": "not (water or element Cl)",
+    "refinement.refine.adp.individual.isotropic": "water or element Cl",
+    "refinement.dry_run": true,
+    "data_manager.fmodel.xray_data.r_free_flags.generate": false,
+    "data_manager.fmodel.xray_data.r_free_flags.test_flag_value": 0,
+    "data_manager.fmodel.xray_data.r_free_flags.ignore_r_free_flags": false,
+    "input": {
+      "model": "model.pdb",
+      "mtz": "data.mtz",
+      "labels": [
+        "FOBS,SIGFOBS",
+        "R-free-flags"
+      ],
+      "user_selected_labels": [
+        "FOBS,SIGFOBS",
+        "R-free-flags"
+      ]
+    }
+  },
+  "ready_set_parsed_only": {
+    "ready_set.actions.hydrogens": true,
+    "ready_set.actions.ligands": true
+  },
+  "selections": {
+    "all": {
+      "atoms": 1341,
+      "sha256": "f5623f080d39c5a3670c9ea95361ac89383056f4df38a2c888a0b84d93a103ed"
+    },
+    "water": {
+      "atoms": 226,
+      "sha256": "3b0da5800d3cb27d063298b38e89ecf0551327b655fe3bc2531b4bb036378df9"
+    },
+    "element H or element D": {
+      "atoms": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "not (water or element Cl)": {
+      "atoms": 1115,
+      "sha256": "106feb3c88668d19ce5f6f1734e52b96fccb4d06ca3ff3b597073f6bb9e83222"
+    },
+    "water or element Cl": {
+      "atoms": 226,
+      "sha256": "3b0da5800d3cb27d063298b38e89ecf0551327b655fe3bc2531b4bb036378df9"
+    }
+  },
+  "input_classes": {
+    "protein": 1115,
+    "water": 226
+  },
+  "diagnostics": {
+    "individual_adp": true,
+    "iso": 226,
+    "aniso": 1115,
+    "group_adp": false,
+    "active_group_adp_atoms": 0,
+    "active_adp_groups": 0,
+    "tls": false,
+    "tls_atoms": 0,
+    "tls_groups": 0,
+    "occupancies": true,
+    "occupancy_atoms": 421,
+    "geometry_library": "GeoStd + Monomer Library + CDL v1.2",
+    "geometry_headings": {
+      "Bond | covalent geometry |": 1157,
+      "Bond angle | covalent geometry |": 1596,
+      "Dihedral angle | covalent geometry |": 451,
+      "Chirality | covalent geometry |": 175,
+      "Planarity | covalent geometry |": 214
+    },
+    "unresolved_non_hydrogen_messages": 12,
+    "small_contact_warning": false,
+    "contact_check": null
+  },
+  "other_components": {},
+  "readiness": {
+    "profile_frozen": false,
+    "ready_set_run": false,
+    "refinement_run": false,
+    "historical_free_membership_verified": false,
+    "study_authorized": false
+  },
+  "artifacts": {
+    "model.pdb": {
+      "sha256": "ae8cd7f299d7c9adc9fbc9be3ec3b73686da18c5d492c0918ab0f02191d1d646",
+      "bytes": 239517
+    },
+    "data.mtz": {
+      "sha256": "f8cd3dd344a8337fd610ebe753c0286552af9a1fc766776742c288aa34dd504e",
+      "bytes": 6056448
+    },
+    "refine.eff": {
+      "sha256": "aa38b0480143c17d942dcf96deca28181c14b277c53816eba91b0bd783876ef7",
+      "bytes": 747
+    },
+    "ready.eff": {
+      "sha256": "5e07a4c805adf36bdcb41dca03880c7b6f5b70e71bf3f92f94008aaa2bde0089",
+      "bytes": 391
+    },
+    "request.json": {
+      "sha256": "cd7dd5f7e53e3036b3419db5e34278c203d1e1a5de7bba5764760599d7f0f01a",
+      "bytes": 659
+    },
+    "initial.json": {
+      "sha256": "36fac9a153165f3cec3b9a8a44e251c9281db2b1a21071fd82eb059c425c75f2",
+      "bytes": 108792
+    },
+    "effective.json": {
+      "sha256": "1e55806df94a3146afb8222c7deec53f602eb5c8b0b3eba251220d5cba37a67f",
+      "bytes": 843
+    },
+    "profile_001.eff": {
+      "sha256": "996a780d4ed9994fbb1564cdd30795179678edfb8608f022e2118bbb6973adf3",
+      "bytes": 42357
+    },
+    "profile_001.geo": {
+      "sha256": "103c2a739102b4e144daad733eefdac671adcfa37b1691a392d1c968f82b9074",
+      "bytes": 2182815
+    },
+    "refine.log": {
+      "sha256": "09a11a317a1996908600340cadcb7d341b2782631fb257f485d8c5917ac1dd5d",
+      "bytes": 27263
+    },
+    "invocation.json": {
+      "sha256": "45ea89ca132091465b21a2a4667d40b2cf2c9bbad8a2b4fac94007bee9ecd945",
+      "bytes": 393
+    },
+    "version.json": {
+      "sha256": "573383fdc6810e0bc1d014e6e04c2f7a15194e6d025eba65f1276210647be806",
+      "bytes": 2433
+    }
+  }
+}

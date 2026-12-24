@@ -1,0 +1,191 @@
+{
+  "pdb_id": "1SAR",
+  "tier": "T3",
+  "d_min_angstrom": 2.5,
+  "variant": "fixed",
+  "phenix": "2.0-5936",
+  "gemmi": "0.7.5",
+  "source_record_sha256": "ad88fbae84d0a07288b64d98c8721a2d53ed7a3918adc290f1bd59127ee1dab2",
+  "command_arguments": [
+    "model.pdb",
+    "data.mtz",
+    "refine.eff",
+    "refinement.dry_run=True",
+    "output.prefix=profile",
+    "miller_array.labels.name=F-obs,SIGF-obs",
+    "miller_array.labels.name=R-free-flags",
+    "data_manager.fmodel.xray_data.r_free_flags.generate=False",
+    "data_manager.fmodel.xray_data.r_free_flags.ignore_r_free_flags=False",
+    "data_manager.fmodel.xray_data.r_free_flags.test_flag_value=1"
+  ],
+  "requested": {
+    "refinement.main.number_of_macro_cycles": 5,
+    "refinement.hydrogens.refine": "riding",
+    "refinement.pdb_interpretation.restraints_library.cdl": true,
+    "refinement.main.ordered_solvent": true,
+    "refinement.target_weights.optimize_xyz_weight": true,
+    "refinement.target_weights.optimize_adp_weight": true,
+    "refinement.refine.strategy": [
+      "individual_sites",
+      "individual_adp",
+      "tls"
+    ],
+    "refinement.refine.adp.tls": [
+      "chain A and not resname SO4",
+      "chain B and not resname SO4"
+    ],
+    "refinement.refine.adp.individual.isotropic": "all"
+  },
+  "initial_eff": {
+    "refinement.main.number_of_macro_cycles": 5,
+    "refinement.hydrogens.refine": "riding",
+    "refinement.pdb_interpretation.restraints_library.cdl": true,
+    "refinement.main.ordered_solvent": true,
+    "refinement.target_weights.optimize_xyz_weight": true,
+    "refinement.target_weights.optimize_adp_weight": true,
+    "refinement.refine.strategy": [
+      "individual_sites",
+      "individual_adp",
+      "tls"
+    ],
+    "refinement.refine.adp.tls": [
+      "chain A and not resname SO4",
+      "chain B and not resname SO4"
+    ],
+    "refinement.refine.adp.individual.isotropic": "all",
+    "refinement.dry_run": true,
+    "data_manager.fmodel.xray_data.r_free_flags.generate": false,
+    "data_manager.fmodel.xray_data.r_free_flags.test_flag_value": 1,
+    "data_manager.fmodel.xray_data.r_free_flags.ignore_r_free_flags": false,
+    "input": {
+      "model": "model.pdb",
+      "mtz": "data.mtz",
+      "labels": [
+        "F-obs,SIGF-obs",
+        "R-free-flags"
+      ],
+      "user_selected_labels": [
+        "F-obs,SIGF-obs",
+        "R-free-flags"
+      ]
+    }
+  },
+  "ready_set_parsed_only": {
+    "ready_set.actions.hydrogens": true,
+    "ready_set.actions.ligands": true
+  },
+  "selections": {
+    "all": {
+      "atoms": 1498,
+      "sha256": "1a5c8a0e79f0ce81cf517c323162a36d811e191e93ab6712f7c47a7a5fbfb192"
+    },
+    "water": {
+      "atoms": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "element H or element D": {
+      "atoms": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "chain A and not resname SO4": {
+      "atoms": 744,
+      "sha256": "17e329e5354a9012afee651a288a92670cd7cc1b72afd247359e44edc2272dda"
+    },
+    "chain B and not resname SO4": {
+      "atoms": 744,
+      "sha256": "665050d2c2c53c0fc05fd178414647e94ba1a83a0c7b218faad36538588d2a7e"
+    }
+  },
+  "input_classes": {
+    "other": 10,
+    "protein": 1488
+  },
+  "diagnostics": {
+    "individual_adp": true,
+    "iso": 1498,
+    "aniso": 0,
+    "group_adp": false,
+    "active_group_adp_atoms": 0,
+    "active_adp_groups": 0,
+    "tls": true,
+    "tls_atoms": 1488,
+    "tls_groups": 2,
+    "occupancies": false,
+    "occupancy_atoms": 0,
+    "geometry_library": "GeoStd + Monomer Library + CDL v1.2",
+    "geometry_headings": {
+      "Bond | covalent geometry |": 1532,
+      "Bond | Disulphide bridge |": 2,
+      "Bond angle | covalent geometry |": 2098,
+      "Bond angle | Disulphide bridge |": 4,
+      "Dihedral angle | covalent geometry |": 540,
+      "Dihedral angle | Disulphide bridge |": 6,
+      "Dihedral angle | C-Beta improper |": 352,
+      "Chirality | covalent geometry |": 234,
+      "Planarity | covalent geometry |": 276
+    },
+    "unresolved_non_hydrogen_messages": 0,
+    "small_contact_warning": false,
+    "contact_check": null
+  },
+  "other_components": {
+    "SO4": 10
+  },
+  "readiness": {
+    "profile_frozen": false,
+    "ready_set_run": false,
+    "refinement_run": false,
+    "historical_free_membership_verified": false,
+    "study_authorized": false
+  },
+  "artifacts": {
+    "model.pdb": {
+      "sha256": "6b34c5d0dec6647df20eae9021ff7d511d6dedc03b4349c0b634d8e5b1f869e4",
+      "bytes": 118588
+    },
+    "data.mtz": {
+      "sha256": "6edbe54b2ec7b815f30b6bd20a7264a7c978721189670e39e20d876d9b4fece7",
+      "bytes": 176592
+    },
+    "refine.eff": {
+      "sha256": "868465fad107788d1a5e43f6431c270537211813e7784543810d6730dc586e5e",
+      "bytes": 837
+    },
+    "ready.eff": {
+      "sha256": "d57dddb9a3f9484c886eafa252886ed31ad35507cc758f1e5ada47d45e8d6903",
+      "bytes": 391
+    },
+    "request.json": {
+      "sha256": "73288f71b98159096fe5fa6320f6c3288668139ea31658db2de57e0b5de4d6e7",
+      "bytes": 684
+    },
+    "initial.json": {
+      "sha256": "fe9624c2c7e718bb6c4fd08a34562b0be40e3ff1233291c1b5f31130e7533b35",
+      "bytes": 110498
+    },
+    "effective.json": {
+      "sha256": "3d85d5390e85244466ad617f6a31397441bf3b5f3b9fd1213cd1fd40f5d8e678",
+      "bytes": 924
+    },
+    "profile_001.eff": {
+      "sha256": "07b5c61d4ae17f3b0da19290c2fd0684cab0304925b6f8ddc8eeed0c0fdf6e2e",
+      "bytes": 42385
+    },
+    "profile_001.geo": {
+      "sha256": "3899110342cc3838128d194085e6c94fb95acd710e98555c8099ea3ae9a97c75",
+      "bytes": 2762429
+    },
+    "refine.log": {
+      "sha256": "d2d43e2dae22fce07fc2ce961fabe2e7ada1693beb83d8f5ae9824725ad4447a",
+      "bytes": 22581
+    },
+    "invocation.json": {
+      "sha256": "53247a72e6ace5b8d71000979ff64e3929252c257d99405b42603a2a8c5bcd6d",
+      "bytes": 395
+    },
+    "version.json": {
+      "sha256": "573383fdc6810e0bc1d014e6e04c2f7a15194e6d025eba65f1276210647be806",
+      "bytes": 2433
+    }
+  }
+}

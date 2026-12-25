@@ -100,8 +100,9 @@ examples already fail the necessary input-membership check before a
 sleep split. Preserve the original domain. Taking an intersection after
 fitting would let each model affect its own evaluation population.
 For [#2112](https://github.com/CultureBotAI/protstruct_review/issues/2112),
-test an evaluator that keeps the full prescribed population and exposes
-its scale-fit inputs. Any change to the selected estimator requires
+the [separate candidate](fixed_population_2026-12-25.md) tests whether a
+work-only fit can keep all eligible observations. Any change to the
+selected estimator requires
 an explicit scientific decision before use. These diagnostics leave
 the prospective study, profile selection and comparative figures pending.
 

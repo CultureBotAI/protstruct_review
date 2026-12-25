@@ -1,0 +1,62 @@
+{
+  "pdb_id": "6LE5",
+  "native_report_sha256": "85bd4ee2f5f59c8fddf6c3f2947793ed23412c496cc4d3a994571d78d774829a",
+  "partitions": {
+    "work": {
+      "count": 54709,
+      "hkl_sha256": "a6f2a9cd2f4b59ff2412ba9c9d0ff26bba5d98cc28c641a37087a6b37dcef8f3"
+    },
+    "free": {
+      "count": 2802,
+      "hkl_sha256": "21dbfdb4456807878959fd3477b3e60ab8406ac2fecb261d74f004b2efb208ec"
+    }
+  },
+  "native_exclusions_included": {
+    "work": 106,
+    "free": 1
+  },
+  "sleep_partition": false,
+  "registered_channel": false,
+  "study_authorized": false,
+  "fit_k_b_ks_bs": [
+    1.2831925355756622,
+    12.569575578096272,
+    0.3565265805632691,
+    67.08420241943796
+  ],
+  "phenix": "2.0-5936",
+  "scipy": "1.17.1",
+  "numpy": "1.26.4",
+  "gemmi": "0.7.5",
+  "model_atoms": 17392,
+  "scattering": "wk1995",
+  "mask": [
+    1.1,
+    0.9,
+    3.0
+  ],
+  "free_amplitude_challenge_passed": true,
+  "scalar_crosscheck_passed": true,
+  "artifacts": {
+    "model-only/model.cif": {
+      "sha256": "802dcd14ec43dddcdaf20ffb2b47c6bac7c11e583e575705c86e3e0b500744c6",
+      "bytes": 1864947
+    },
+    "model-only/indices.json": {
+      "sha256": "5041504a7135c55fc33b6658f009cb1224ae788b1f2e577c9b90f06ba636b065",
+      "bytes": 1799573
+    },
+    "model-only/factors.json": {
+      "sha256": "7c97d58abe63c12f3421ae03c27c2c1304dc9154ee87b05cfb41de7f35059d84",
+      "bytes": 4892036
+    },
+    "data.mtz": {
+      "sha256": "ca6cc4c97d51c891506fb8c1f3e2fc936cc8f422c8480080d55ffa7d38b23196",
+      "bytes": 1382664
+    },
+    "private.json": {
+      "sha256": "266a9ab81a53ea9677d0d2bd806122b1f99bafcc4995fb6e6ccd10ff28d9e10f",
+      "bytes": 637
+    }
+  }
+}

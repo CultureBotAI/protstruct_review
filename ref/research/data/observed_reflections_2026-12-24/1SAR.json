@@ -1,0 +1,246 @@
+{
+  "pdb_id": "1SAR",
+  "tier": "T3",
+  "routing_angstrom": 2.5,
+  "profile": "1SAR-fixed.json",
+  "profile_sha256": "057dca1b809b3c1dd266da934c2acb0d52fc8803304b773a3198fed74dc0783d",
+  "labels": [
+    "F-obs",
+    "SIGF-obs",
+    "R-free-flags"
+  ],
+  "free_value": 1,
+  "phenix": "2.0-5936",
+  "gemmi_python": "0.7.5",
+  "gemmi_cli": "gemmi 0.7.5",
+  "gemmi_binary_sha256": "2b37c61a9d1befbec65699dd7cde3a087b0ae37d5bd4d71e8716164f5a8b88e3",
+  "phenix_args": [
+    "model.pdb",
+    "data.mtz",
+    "f_obs_label=F-obs,SIGF-obs",
+    "r_free_flags_label=R-free-flags",
+    "scattering_table=wk1995"
+  ],
+  "gemmi_args": [
+    "sfcalc",
+    "--dmin=2.49902208",
+    "--radii-set=cctbx",
+    "--r-probe=1.1",
+    "--r-shrink=0.9",
+    "--sigma-cutoff=0",
+    "--scale-to=work.mtz:F:SIGF",
+    "--to-mtz=calc.mtz",
+    "model.pdb"
+  ],
+  "artifacts": {
+    "model.pdb": {
+      "sha256": "6b34c5d0dec6647df20eae9021ff7d511d6dedc03b4349c0b634d8e5b1f869e4",
+      "bytes": 118588
+    },
+    "data.mtz": {
+      "sha256": "6edbe54b2ec7b815f30b6bd20a7264a7c978721189670e39e20d876d9b4fece7",
+      "bytes": 176592
+    },
+    "native.json": {
+      "sha256": "81b0c294e006f74668f6eebf0648e4b4a0963550c6362b2618d935bd12574f0d",
+      "bytes": 1110190
+    },
+    "native.log": {
+      "sha256": "ae74b6fa7cdb274a32d98071eb383aa53d22eacc7a76a8cf3f7f4d3407083956",
+      "bytes": 1895
+    },
+    "work.mtz": {
+      "sha256": "a52f5985aef5c2dd0a33cd688a1808edb7fd85834075386d644693fa905c8ffc",
+      "bytes": 132580
+    },
+    "calc.mtz": {
+      "sha256": "dfecc13691a15178166d2d04d8f9ae2a12f70f903eb740d78e22c53aca0c94e8",
+      "bytes": 147840
+    },
+    "sfcalc.log": {
+      "sha256": "de1d6a1757a48d2ce0b9ca124262aa6d0830730722f2356be6ad71eb7059fd05",
+      "bytes": 170
+    },
+    "version.json": {
+      "sha256": "573383fdc6810e0bc1d014e6e04c2f7a15194e6d025eba65f1276210647be806",
+      "bytes": 2433
+    }
+  },
+  "model_vs_data_sha256": "fbc4322b14e29a18114110bfd8e2179843a5d90626904cbd8a540d6a4d4123cc",
+  "populations": {
+    "input": {
+      "rows": 7228,
+      "minimum_angstrom": 2.50002208,
+      "limiting_hkl": [
+        12,
+        25,
+        6
+      ],
+      "tier": "T3",
+      "below_water_boundary": false,
+      "observations_sha256": "140df344cabd0c18d093c77787960717c5d1af07268d5b9e1c13e74c5dae0498",
+      "work": {
+        "count": 6505,
+        "hkl_sha256": "4ff77c602838e7a818c5dee7efbab8c2431b7b043258ae16534db6ccace2072b",
+        "zero_f": 11
+      },
+      "free": {
+        "count": 723,
+        "hkl_sha256": "02b77609958a986198b366bfafc28576f0cb8d90999c843a21d1c8602b23e36e",
+        "zero_f": 0
+      }
+    },
+    "extracted": {
+      "rows": 7217,
+      "minimum_angstrom": 2.50002208,
+      "limiting_hkl": [
+        12,
+        25,
+        6
+      ],
+      "tier": "T3",
+      "below_water_boundary": false,
+      "observations_sha256": "c741e534b6e8a10a368722f011091b6e44db38cebaf5c986b4ef21baa6e29e97",
+      "work": {
+        "count": 6494,
+        "hkl_sha256": "4bb99f822d133175a93238fdf8a9eb8b393a2fa684a48e23fa8f58034251e031",
+        "zero_f": 0
+      },
+      "free": {
+        "count": 723,
+        "hkl_sha256": "02b77609958a986198b366bfafc28576f0cb8d90999c843a21d1c8602b23e36e",
+        "zero_f": 0
+      },
+      "scale_from_previous": 1.0,
+      "removed_since_previous": {
+        "work": [
+          [
+            0,
+            20,
+            10
+          ],
+          [
+            0,
+            22,
+            11
+          ],
+          [
+            0,
+            24,
+            2
+          ],
+          [
+            1,
+            31,
+            0
+          ],
+          [
+            7,
+            23,
+            5
+          ],
+          [
+            10,
+            27,
+            0
+          ],
+          [
+            12,
+            11,
+            0
+          ],
+          [
+            15,
+            3,
+            0
+          ],
+          [
+            15,
+            22,
+            0
+          ],
+          [
+            16,
+            10,
+            7
+          ],
+          [
+            21,
+            8,
+            7
+          ]
+        ],
+        "free": []
+      }
+    },
+    "first": {
+      "rows": 7217,
+      "minimum_angstrom": 2.50002208,
+      "limiting_hkl": [
+        12,
+        25,
+        6
+      ],
+      "tier": "T3",
+      "below_water_boundary": false,
+      "observations_sha256": "2d6d6b0a61b06a2d22f009ab0fd20bbbaa1bce094f374428220f8d8c21d14ea6",
+      "work": {
+        "count": 6494,
+        "hkl_sha256": "4bb99f822d133175a93238fdf8a9eb8b393a2fa684a48e23fa8f58034251e031",
+        "zero_f": 0
+      },
+      "free": {
+        "count": 723,
+        "hkl_sha256": "02b77609958a986198b366bfafc28576f0cb8d90999c843a21d1c8602b23e36e",
+        "zero_f": 0
+      },
+      "scale_from_previous": 1.3778195674065596,
+      "removed_since_previous": {
+        "work": [],
+        "free": []
+      }
+    },
+    "returned": {
+      "rows": 7217,
+      "minimum_angstrom": 2.50002208,
+      "limiting_hkl": [
+        12,
+        25,
+        6
+      ],
+      "tier": "T3",
+      "below_water_boundary": false,
+      "observations_sha256": "2d6d6b0a61b06a2d22f009ab0fd20bbbaa1bce094f374428220f8d8c21d14ea6",
+      "work": {
+        "count": 6494,
+        "hkl_sha256": "4bb99f822d133175a93238fdf8a9eb8b393a2fa684a48e23fa8f58034251e031",
+        "zero_f": 0
+      },
+      "free": {
+        "count": 723,
+        "hkl_sha256": "02b77609958a986198b366bfafc28576f0cb8d90999c843a21d1c8602b23e36e",
+        "zero_f": 0
+      },
+      "scale_from_previous": 1.0,
+      "removed_since_previous": {
+        "work": [],
+        "free": []
+      }
+    },
+    "second_block": false,
+    "preserves_input_partitions": false
+  },
+  "work_projection_sha256": "5f83e3cf527bd2870a0d9420abb1e205a92b2fd297da3cddd8fd8b692017d5cc",
+  "gemmi_coverage": {
+    "calculated": 7268,
+    "outside_eligible": 40,
+    "missing": {
+      "work": [],
+      "free": []
+    },
+    "covers_input": true,
+    "log_points": 6494,
+    "positive_work_amplitudes": 6494
+  },
+  "comparison_authorized": false
+}

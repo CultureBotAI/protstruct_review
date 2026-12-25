@@ -1,0 +1,256 @@
+{
+  "pdb_id": "6QX0",
+  "tier": "T2",
+  "routing_angstrom": 1.35,
+  "profile": "6QX0-fixed.json",
+  "profile_sha256": "076d6a5e05e37e842f8d03d739c620dfddc85b94f1b44c8f2c876bd93a686679",
+  "labels": [
+    "FOBS",
+    "SIGFOBS",
+    "R-free-flags"
+  ],
+  "free_value": 1,
+  "phenix": "2.0-5936",
+  "gemmi_python": "0.7.5",
+  "gemmi_cli": "gemmi 0.7.5",
+  "gemmi_binary_sha256": "2b37c61a9d1befbec65699dd7cde3a087b0ae37d5bd4d71e8716164f5a8b88e3",
+  "phenix_args": [
+    "model.cif",
+    "data.mtz",
+    "f_obs_label=FOBS,SIGFOBS",
+    "r_free_flags_label=R-free-flags",
+    "scattering_table=wk1995"
+  ],
+  "gemmi_args": [
+    "sfcalc",
+    "--dmin=1.34887796",
+    "--radii-set=cctbx",
+    "--r-probe=1.1",
+    "--r-shrink=0.9",
+    "--sigma-cutoff=0",
+    "--scale-to=work.mtz:F:SIGF",
+    "--to-mtz=calc.mtz",
+    "model.cif"
+  ],
+  "artifacts": {
+    "model.cif": {
+      "sha256": "aceae82bbe11372ed819db63f51d901c5e0518a13400f9327d8828e26cabe980",
+      "bytes": 283650
+    },
+    "data.mtz": {
+      "sha256": "5e1d7b2973e047359ce43bcb1f52821e951da9c14bdb6df21fa86789567ca209",
+      "bytes": 586080
+    },
+    "native.json": {
+      "sha256": "b3e84195fc481f4bd07ef8d59026e30f329502180cfd5a4b32dc4f5d01d619d0",
+      "bytes": 3745315
+    },
+    "native.log": {
+      "sha256": "299689342a479d53d8993c6c9ff8dc4a6f6de7c0f7ee2d703c3ac72985f5ffcb",
+      "bytes": 2002
+    },
+    "work.mtz": {
+      "sha256": "86da42ebdbb58ed4c91d030c9c2a16c174f8ee1a9c75b0a41d3947a6ed9dc3bf",
+      "bytes": 464680
+    },
+    "calc.mtz": {
+      "sha256": "dfea3a3e760dd4e1a87606433db77ab3f824c14d61ca098810fe6f08bf72b003",
+      "bytes": 528540
+    },
+    "sfcalc.log": {
+      "sha256": "b7ab4a4b19c6e8c6d10148241bc8938ea54056bf711c75eae5fb155bdfc9b70d",
+      "bytes": 174
+    },
+    "version.json": {
+      "sha256": "573383fdc6810e0bc1d014e6e04c2f7a15194e6d025eba65f1276210647be806",
+      "bytes": 2433
+    }
+  },
+  "model_vs_data_sha256": "fbc4322b14e29a18114110bfd8e2179843a5d90626904cbd8a540d6a4d4123cc",
+  "populations": {
+    "input": {
+      "rows": 24300,
+      "minimum_angstrom": 1.34987796,
+      "limiting_hkl": [
+        47,
+        34,
+        3
+      ],
+      "tier": "T2",
+      "below_water_boundary": false,
+      "observations_sha256": "270dea3425e9e87e620d35e912cdfd1ddd839f4c76bda369b766b146e0f45abd",
+      "work": {
+        "count": 23094,
+        "hkl_sha256": "5f8e83488b800873bed23ef9f1e5d55b7bdb250cf4356ec75f30e482d25410be",
+        "zero_f": 0
+      },
+      "free": {
+        "count": 1206,
+        "hkl_sha256": "115a673d90f369c42ae36ed6dabdb06a5c0166ee1cea5254f53d96c8fccdb736",
+        "zero_f": 0
+      }
+    },
+    "extracted": {
+      "rows": 24300,
+      "minimum_angstrom": 1.34987796,
+      "limiting_hkl": [
+        47,
+        34,
+        3
+      ],
+      "tier": "T2",
+      "below_water_boundary": false,
+      "observations_sha256": "270dea3425e9e87e620d35e912cdfd1ddd839f4c76bda369b766b146e0f45abd",
+      "work": {
+        "count": 23094,
+        "hkl_sha256": "5f8e83488b800873bed23ef9f1e5d55b7bdb250cf4356ec75f30e482d25410be",
+        "zero_f": 0
+      },
+      "free": {
+        "count": 1206,
+        "hkl_sha256": "115a673d90f369c42ae36ed6dabdb06a5c0166ee1cea5254f53d96c8fccdb736",
+        "zero_f": 0
+      },
+      "scale_from_previous": 1.0,
+      "removed_since_previous": {
+        "work": [],
+        "free": []
+      }
+    },
+    "first": {
+      "rows": 24287,
+      "minimum_angstrom": 1.34987796,
+      "limiting_hkl": [
+        47,
+        34,
+        3
+      ],
+      "tier": "T2",
+      "below_water_boundary": false,
+      "observations_sha256": "9253afb1d5fc125c64432211b46084f5e3500a35ed2c9e86bb3e081bf0805d26",
+      "work": {
+        "count": 23081,
+        "hkl_sha256": "93069d8728a968c3e1379d30a9f37dba543f696a30263621d73c6841b037c01e",
+        "zero_f": 0
+      },
+      "free": {
+        "count": 1206,
+        "hkl_sha256": "115a673d90f369c42ae36ed6dabdb06a5c0166ee1cea5254f53d96c8fccdb736",
+        "zero_f": 0
+      },
+      "scale_from_previous": 1.0,
+      "removed_since_previous": {
+        "work": [
+          [
+            25,
+            6,
+            15
+          ],
+          [
+            43,
+            21,
+            15
+          ],
+          [
+            43,
+            24,
+            14
+          ],
+          [
+            46,
+            0,
+            16
+          ],
+          [
+            51,
+            13,
+            11
+          ],
+          [
+            53,
+            22,
+            3
+          ],
+          [
+            54,
+            19,
+            2
+          ],
+          [
+            54,
+            20,
+            1
+          ],
+          [
+            54,
+            20,
+            2
+          ],
+          [
+            55,
+            15,
+            4
+          ],
+          [
+            57,
+            2,
+            3
+          ],
+          [
+            57,
+            3,
+            3
+          ],
+          [
+            57,
+            8,
+            0
+          ]
+        ],
+        "free": []
+      }
+    },
+    "returned": {
+      "rows": 24287,
+      "minimum_angstrom": 1.34987796,
+      "limiting_hkl": [
+        47,
+        34,
+        3
+      ],
+      "tier": "T2",
+      "below_water_boundary": false,
+      "observations_sha256": "9253afb1d5fc125c64432211b46084f5e3500a35ed2c9e86bb3e081bf0805d26",
+      "work": {
+        "count": 23081,
+        "hkl_sha256": "93069d8728a968c3e1379d30a9f37dba543f696a30263621d73c6841b037c01e",
+        "zero_f": 0
+      },
+      "free": {
+        "count": 1206,
+        "hkl_sha256": "115a673d90f369c42ae36ed6dabdb06a5c0166ee1cea5254f53d96c8fccdb736",
+        "zero_f": 0
+      },
+      "scale_from_previous": 1.0,
+      "removed_since_previous": {
+        "work": [],
+        "free": []
+      }
+    },
+    "second_block": false,
+    "preserves_input_partitions": false
+  },
+  "work_projection_sha256": "2da569d74616e11b8685a4bfa9d89badd8309519bddba506f0897369b723efd2",
+  "gemmi_coverage": {
+    "calculated": 26287,
+    "outside_eligible": 1987,
+    "missing": {
+      "work": [],
+      "free": []
+    },
+    "covers_input": true,
+    "log_points": 23094,
+    "positive_work_amplitudes": 23094
+  },
+  "comparison_authorized": false
+}

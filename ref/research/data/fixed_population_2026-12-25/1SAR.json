@@ -1,0 +1,62 @@
+{
+  "pdb_id": "1SAR",
+  "native_report_sha256": "22d8ee1d0b3233e9067df5b436cfda7ecf844bb1f67d192fb9740bf871edac14",
+  "partitions": {
+    "work": {
+      "count": 6505,
+      "hkl_sha256": "4ff77c602838e7a818c5dee7efbab8c2431b7b043258ae16534db6ccace2072b"
+    },
+    "free": {
+      "count": 723,
+      "hkl_sha256": "02b77609958a986198b366bfafc28576f0cb8d90999c843a21d1c8602b23e36e"
+    }
+  },
+  "native_exclusions_included": {
+    "work": 11,
+    "free": 0
+  },
+  "sleep_partition": false,
+  "registered_channel": false,
+  "study_authorized": false,
+  "fit_k_b_ks_bs": [
+    0.9911980516127734,
+    1.9806110844155798,
+    0.29579592421674705,
+    1.2569233556318465e-14
+  ],
+  "phenix": "2.0-5936",
+  "scipy": "1.17.1",
+  "numpy": "1.26.4",
+  "gemmi": "0.7.5",
+  "model_atoms": 1498,
+  "scattering": "wk1995",
+  "mask": [
+    1.1,
+    0.9,
+    3.0
+  ],
+  "free_amplitude_challenge_passed": true,
+  "scalar_crosscheck_passed": true,
+  "artifacts": {
+    "model-only/model.pdb": {
+      "sha256": "6b34c5d0dec6647df20eae9021ff7d511d6dedc03b4349c0b634d8e5b1f869e4",
+      "bytes": 118588
+    },
+    "model-only/indices.json": {
+      "sha256": "3d6b5a5230fc76cebade0b557e57cacecbb2c7bf65933e995e5f49a6960031cd",
+      "bytes": 218386
+    },
+    "model-only/factors.json": {
+      "sha256": "f927f72f323bf09b99843d0e62652f995dc1f1368b8e1bccefc2ce5fbe2d14ce",
+      "bytes": 522531
+    },
+    "data.mtz": {
+      "sha256": "6edbe54b2ec7b815f30b6bd20a7264a7c978721189670e39e20d876d9b4fece7",
+      "bytes": 176592
+    },
+    "private.json": {
+      "sha256": "2cdbfd53911dbaa00ecd7f233db3a6e77c6f3222daf2e46317842ea178eac3df",
+      "bytes": 643
+    }
+  }
+}

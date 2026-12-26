@@ -4173,6 +4173,8 @@ class TestPhenixReconciliationAndPureHelpers(unittest.TestCase):
                     ).exists()
                 )
 
+                preparation_error = OSError(errno.EIO, "injected preparation failure")
+
                 def run_without_partial(
                     argv: list[str], log: Path, *, cwd: Path, timeout: float
                 ) -> subprocess.CompletedProcess[str]:
@@ -4187,7 +4189,7 @@ class TestPhenixReconciliationAndPureHelpers(unittest.TestCase):
                         mock.patch.object(
                             onesar_phenix_measure,
                             "_prepare_partial_evidence_for_checkpoint",
-                            side_effect=OSError(errno.EIO, "injected preparation failure"),
+                            side_effect=preparation_error,
                         ),
                         self.assertRaisesRegex(ValueError, "injected parameter failure"),
                     ):
@@ -4195,7 +4197,7 @@ class TestPhenixReconciliationAndPureHelpers(unittest.TestCase):
                     return subprocess.CompletedProcess(argv, 1)
 
                 no_partial_dir = fake_repo / "runs" / "r4_no_partial"
-                with self.assertRaises(refinement_cache.OperationFailed):
+                with self.assertRaises(refinement_cache.OperationFailed) as no_partial_failure:
                     onesar_rerun.run_phenix_rfactor_operation(
                         no_partial_dir,
                         subject_id="R4",
@@ -4211,8 +4213,34 @@ class TestPhenixReconciliationAndPureHelpers(unittest.TestCase):
                 self.assertNotIn(
                     "phenix_partial_evidence_json", marker["retained_attempt_artifacts"]
                 )
-                self.assertEqual(marker["diagnostics_summary"]["completed_raw_stages"], [])
-                self.assertIsNone(marker["diagnostics_summary"]["partial_evidence_status"])
+                summary = marker["diagnostics_summary"]
+                self.assertEqual(summary["completed_raw_stages"], [])
+                self.assertIsNone(summary["partial_evidence_status"])
+                self.assertEqual(summary["status"], "failed")
+                self.assertEqual(summary["current_phase"], "parameter_validation")
+                partial_path = no_partial_failure.exception.log_path.with_name(
+                    "phenix_rfactors_partial_evidence.json"
+                )
+                expected_secondary = [
+                    {
+                        "phase": "failure_partial_evidence_checkpoint",
+                        "exception_type": "OSError",
+                        "exception_message": str(preparation_error),
+                        "path": str(partial_path),
+                        "errno": errno.EIO,
+                    }
+                ]
+                self.assertEqual(
+                    summary["failure"],
+                    {
+                        "failed_phase": "parameter_validation",
+                        "exception_type": "ValueError",
+                        "exception_message": "injected parameter failure",
+                        "constructor_log_limitation": None,
+                        "secondary_failures": expected_secondary,
+                    },
+                )
+                self.assertEqual(summary["secondary_failures"], expected_secondary)
 
             # Drift between preflight phenix_build_evidence() and cached_phenix_operation's
             # internal phenix_build_evidence() call is rejected (#1013).

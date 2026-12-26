@@ -7,9 +7,10 @@ partial file this invocation successfully promoted. They start at `null` and
 `[]`. If diagnostics publication itself fails, the previous diagnostics file
 still describes the state at its own write.
 
-Seven focused hermetic tests in `scripts/test_onesar_rerun.py` produced eight
-assertion failures with the worker from `ac17a39`. The tests reopened the saved
-JSON, including the parent's `phenix_operation_failure.json`.
+The #2116 comparison used seven focused tests from
+`scripts/test_onesar_rerun.py` at `d2ed2f1`. Those tests produced the eight
+assertion failures below with the worker from `ac17a39`. They reopened the
+saved JSON, including the parent's `phenix_operation_failure.json`.
 
 | Case | Failures | What the old diagnostics reported | What reached disk |
 | --- | ---: | --- | --- |
@@ -25,3 +26,14 @@ controls covered healthy completion, refusal of a preexisting partial, primary
 exception identity, secondary failure order and control exceptions. The local
 comparison logs are `.temp/issue-2116/red-final.log` and
 `.temp/issue-2116/green-final.log`.
+
+For #2134, the parent test requires the saved marker to report `failed` and
+the injected `ValueError` at `parameter_validation`. Its sole secondary
+failure must be the preparation `OSError` under
+`failure_partial_evidence_checkpoint`, with the original message, partial
+file path and `EIO`. Suppressing the final diagnostics write left the startup
+record on disk. Its empty stages and null partial status passed the existing
+checks. Its `running` status failed the new assertion.
+
+The corrected PR #2115 description (#2135) attributes four skipped diagnostics
+attempts to the initial #1014 reproducer. The warning checks came later.

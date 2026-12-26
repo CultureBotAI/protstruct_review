@@ -1833,6 +1833,14 @@ class TestMtzProjectionAndHklLedger(unittest.TestCase):
 
 
 class TestPhenixReconciliationAndPureHelpers(unittest.TestCase):
+    def _assert_partial_summary(
+        self, diagnostics: Mapping[str, Any], partial: Mapping[str, Any]
+    ) -> None:
+        self.assertEqual(
+            (diagnostics["completed_raw_stages"], diagnostics["partial_evidence_status"]),
+            (partial["completed_stages"], partial["status"]),
+        )
+
     def _reconcile(
         self,
         payload: dict[str, Any],
@@ -4165,6 +4173,47 @@ class TestPhenixReconciliationAndPureHelpers(unittest.TestCase):
                     ).exists()
                 )
 
+                def run_without_partial(
+                    argv: list[str], log: Path, *, cwd: Path, timeout: float
+                ) -> subprocess.CompletedProcess[str]:
+                    with (
+                        log.open("w", encoding="utf-8") as stream,
+                        contextlib.redirect_stderr(stream),
+                        mock.patch.object(
+                            onesar_phenix_measure,
+                            "validate_parameters_contract",
+                            side_effect=ValueError("injected parameter failure"),
+                        ),
+                        mock.patch.object(
+                            onesar_phenix_measure,
+                            "_prepare_partial_evidence_for_checkpoint",
+                            side_effect=OSError(errno.EIO, "injected preparation failure"),
+                        ),
+                        self.assertRaisesRegex(ValueError, "injected parameter failure"),
+                    ):
+                        onesar_phenix_measure.main(argv[2:])
+                    return subprocess.CompletedProcess(argv, 1)
+
+                no_partial_dir = fake_repo / "runs" / "r4_no_partial"
+                with self.assertRaises(refinement_cache.OperationFailed):
+                    onesar_rerun.run_phenix_rfactor_operation(
+                        no_partial_dir,
+                        subject_id="R4",
+                        repo_root=fake_repo,
+                        archive_path=COMMITTED_ARCHIVE,
+                        require_no_protstruct_overrides=False,
+                        runner=run_without_partial,
+                    )
+                marker = json.loads(
+                    (no_partial_dir / "phenix" / "phenix_operation_failure.json").read_bytes()
+                )
+                self.assertIsNone(marker["partial_evidence_summary"])
+                self.assertNotIn(
+                    "phenix_partial_evidence_json", marker["retained_attempt_artifacts"]
+                )
+                self.assertEqual(marker["diagnostics_summary"]["completed_raw_stages"], [])
+                self.assertIsNone(marker["diagnostics_summary"]["partial_evidence_status"])
+
             # Drift between preflight phenix_build_evidence() and cached_phenix_operation's
             # internal phenix_build_evidence() call is rejected (#1013).
             drifted_build = copy.deepcopy(fake_measured_build)
@@ -5277,6 +5326,11 @@ class TestPhenixReconciliationAndPureHelpers(unittest.TestCase):
             self.assertEqual(
                 result_payload["diagnostics"]["current_phase"], "completed"
             )
+            completed = json.loads((tmp_dir / "rfactors_partial_evidence.json").read_bytes())
+            saved_diag = json.loads(out_diag.read_bytes())
+            self.assertEqual(completed["status"], "completed_superseded_by_verified_payload")
+            self.assertEqual(completed["completed_stages"][-1], "map_export_verified")
+            self._assert_partial_summary(saved_diag, completed)
             self.assertIn(
                 "update_all_scales",
                 result_payload["diagnostics"]["phase_history"],
@@ -5473,6 +5527,7 @@ class TestPhenixReconciliationAndPureHelpers(unittest.TestCase):
                         encoding="utf-8"
                     )
                 )
+                self._assert_partial_summary(diag_fm_doc, partial_fm_doc)
                 self.assertEqual(
                     partial_fm_doc["xray_structure_snapshots_raw"]["before"],
                     result_payload["xray_structure_invariance"]["snapshots"][
@@ -7700,6 +7755,66 @@ class TestPhenixReconciliationAndPureHelpers(unittest.TestCase):
                             "xray_structure_snapshot_before",
                         ],
                     )
+                    self._assert_partial_summary(saved_diag, prior_partial_doc)
+
+            for fail_retry in (False, True):
+                stage_dir = tmp_dir / ("failed_retry" if fail_retry else "published_retry")
+                stage_dir.mkdir()
+                partial = stage_dir / "partial.json"
+                diagnostics = stage_dir / "diagnostics.json"
+                primary = OSError(errno.ENOSPC, "injected stage promotion failure")
+                secondary = OSError(errno.EIO, "injected failure promotion error")
+                real_replace = os.replace
+
+                def reject_snapshot(src: Path, dst: Path) -> None:
+                    if dst == partial:
+                        pending = json.loads(src.read_bytes())
+                        if "xray_structure_snapshot_before" in pending["completed_stages"]:
+                            if pending["status"] == "running_partial_unverified":
+                                raise primary
+                            if fail_retry:
+                                raise secondary
+                    real_replace(src, dst)
+
+                with (
+                    mock.patch.dict(sys.modules, _make_vendor_modules()),
+                    mock.patch.object(
+                        onesar_phenix_measure,
+                        "_inspect_vendor_modules",
+                        return_value=fake_runtime_env,
+                    ),
+                    mock.patch.object(os, "replace", side_effect=reject_snapshot),
+                    contextlib.redirect_stderr(io.StringIO()),
+                    self.assertRaises(OSError) as raised,
+                ):
+                    onesar_phenix_measure.measure_first_block_rfactors(
+                        pdb_path=pdb_path,
+                        mtz_path=mtz_path,
+                        params_path=params_path,
+                        out_json_path=stage_dir / "result.json",
+                        out_maps_mtz_path=stage_dir / "maps.mtz",
+                        out_obs_pair_mtz_path=stage_dir / "pair.mtz",
+                        out_partial_json_path=partial,
+                        out_diagnostics_json_path=diagnostics,
+                    )
+                with self.subTest(snapshot_promotion_failed=True, fail_retry=fail_retry):
+                    self.assertIs(raised.exception, primary)
+                    saved_partial = json.loads(partial.read_bytes())
+                    saved_diag = json.loads(diagnostics.read_bytes())
+                    expected_stages = ["extract_xtal_data"]
+                    if fail_retry:
+                        self.assertEqual(saved_partial["status"], "running_partial_unverified")
+                    else:
+                        expected_stages.append("xray_structure_snapshot_before")
+                        self.assertEqual(saved_partial["status"], "failed_partial_unverified")
+                    self.assertEqual(saved_partial["completed_stages"], expected_stages)
+                    failure = saved_diag["failure"]
+                    self.assertEqual(failure["exception_message"], str(primary))
+                    self.assertEqual(
+                        [item["exception_message"] for item in failure["secondary_failures"]],
+                        [str(secondary)] if fail_retry else [],
+                    )
+                    self._assert_partial_summary(saved_diag, saved_partial)
 
     def test_failure_checkpoints_are_independent_1014(self) -> None:
         """Exercise failure reporting before vendor imports and read the promoted files."""
@@ -7825,6 +7940,32 @@ class TestPhenixReconciliationAndPureHelpers(unittest.TestCase):
                         diag["failure"], {**failure, "secondary_failures": expected_errors}
                     )
                     self.assertEqual(diag["secondary_failures"], expected_errors)
+                if fail_diagnostics or partial_fault:
+                    self.assertIsNone(diag["partial_evidence_status"])
+                else:
+                    self._assert_partial_summary(diag, doc)
+                self.assertEqual(diag["completed_raw_stages"], [])
+
+    def test_preexisting_partial_is_refused_before_diagnostics_2116(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            partial = root / "partial.json"
+            diagnostics = root / "diagnostics.json"
+            stale = b'{"status":"running_partial_unverified","completed_stages":["extract_xtal_data"]}'
+            partial.write_bytes(stale)
+            with self.assertRaisesRegex(FileExistsError, "existing partial evidence JSON"):
+                onesar_phenix_measure.measure_first_block_rfactors(
+                    pdb_path=root / "model.pdb",
+                    mtz_path=root / "data.mtz",
+                    params_path=root / "params.json",
+                    out_json_path=root / "result.json",
+                    out_maps_mtz_path=root / "maps.mtz",
+                    out_obs_pair_mtz_path=root / "pair.mtz",
+                    out_partial_json_path=partial,
+                    out_diagnostics_json_path=diagnostics,
+                )
+            self.assertEqual(partial.read_bytes(), stale)
+            self.assertFalse(diagnostics.exists())
 
     def _verify_atomic_checkpoint_interrupted_write_and_promotion(
         self, tmp_dir: Path

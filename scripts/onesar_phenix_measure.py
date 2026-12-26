@@ -973,7 +973,7 @@ def measure_first_block_rfactors(
         ),
         "fmodel_update_all_scales_log": "",
         "partial_evidence_json_path": str(effective_partial_json_path),
-        "partial_evidence_status": "running_partial_unverified",
+        "partial_evidence_status": None,
         "completed_raw_stages": [],
         "failure": None,
     }
@@ -1028,24 +1028,26 @@ def measure_first_block_rfactors(
         partial_evidence["phase_history"] = list(diagnostics["phase_history"])
         _checkpoint_diagnostics(diagnostics, out_diagnostics_json_path)
 
-    def _checkpoint_partial_stage(stage_name: str | None = None) -> None:
-        if stage_name is not None and (
-            not partial_evidence["completed_stages"]
-            or partial_evidence["completed_stages"][-1] != stage_name
-        ):
-            partial_evidence["completed_stages"].append(stage_name)
+    def _publish_partial_checkpoint() -> None:
         partial_evidence["current_phase"] = current_phase
         partial_evidence["phase_history"] = list(diagnostics["phase_history"])
-        diagnostics["partial_evidence_status"] = partial_evidence["status"]
-        diagnostics["completed_raw_stages"] = list(
-            partial_evidence["completed_stages"]
-        )
         _prepare_partial_evidence_for_checkpoint(partial_evidence)
         _atomic_write_json_checkpoint(
             partial_evidence,
             effective_partial_json_path,
             allow_nonfinite_tags=True,
         )
+        # Keep a snapshot of the last partial this invocation promoted.
+        diagnostics["partial_evidence_status"] = partial_evidence["status"]
+        diagnostics["completed_raw_stages"] = list(partial_evidence["completed_stages"])
+
+    def _checkpoint_partial_stage(stage_name: str | None = None) -> None:
+        if stage_name is not None and (
+            not partial_evidence["completed_stages"]
+            or partial_evidence["completed_stages"][-1] != stage_name
+        ):
+            partial_evidence["completed_stages"].append(stage_name)
+        _publish_partial_checkpoint()
         _checkpoint_diagnostics(diagnostics, out_diagnostics_json_path)
 
     _checkpoint_diagnostics(diagnostics, out_diagnostics_json_path)
@@ -1886,10 +1888,6 @@ def measure_first_block_rfactors(
         partial_evidence["status"] = "failed_partial_unverified"
         diagnostics["status"] = "failed"
         diagnostics["current_phase"] = current_phase
-        diagnostics["partial_evidence_status"] = partial_evidence["status"]
-        diagnostics["completed_raw_stages"] = list(
-            partial_evidence["completed_stages"]
-        )
         diagnostics["failure"] = failure_record
         diagnostics["secondary_failures"] = secondary_failures
         primary_exc = exc
@@ -1921,16 +1919,9 @@ def measure_first_block_rfactors(
         with _attempt_failure_report(
             "failure_partial_evidence_checkpoint", effective_partial_json_path
         ):
-            partial_evidence["current_phase"] = current_phase
-            partial_evidence["phase_history"] = list(diagnostics["phase_history"])
             partial_evidence["failure"] = failure_record
             partial_evidence["secondary_failures"] = secondary_failures
-            _prepare_partial_evidence_for_checkpoint(partial_evidence)
-            _atomic_write_json_checkpoint(
-                partial_evidence,
-                effective_partial_json_path,
-                allow_nonfinite_tags=True,
-            )
+            _publish_partial_checkpoint()
         with _attempt_failure_report(
             "failure_diagnostics_checkpoint", out_diagnostics_json_path
         ):

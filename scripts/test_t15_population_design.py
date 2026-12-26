@@ -10,7 +10,7 @@ from t15_ss_agreement import _BIOTITE_TO_HEC, _DSSP_TO_HEC
 
 
 Key = tuple[int, str, int, str]  # selected model, chain, signed residue number, insertion code
-BACKBONE = ("N", "CA", "C", "O")
+BACKBONE_ELEMENTS = {"N": "N", "CA": "C", "C": "C", "O": "O"}
 
 
 class Atom(NamedTuple):
@@ -78,12 +78,13 @@ class MissingAssignments(ValueError):
                          f"and Biotite {sorted(missing_biotite)}")
 
 
-def validate_key(key: Key) -> None:
+def canonical_key(key: Key) -> Key:
     if not isinstance(key, tuple) or len(key) != 4:
         raise ValueError("invalid residue key")
     model, chain, number, insertion = key
     if type(model) is not int or type(number) is not int or type(chain) is not str or type(insertion) is not str:
         raise ValueError("invalid residue key")
+    return model, chain, number, "" if insertion == " " else insertion
 
 
 def valid_backbone_atom(atom: Atom) -> bool:
@@ -100,11 +101,13 @@ def exclusions(residues: tuple[Residue, ...]) -> dict[Key, set[str]]:
     """Classify all coordinate residues before looking at either stream."""
     reasons = {}
     for residue in residues:
-        validate_key(residue.key)
+        key = canonical_key(residue.key)
         if residue.record not in ("ATOM", "HETATM"):
             raise ValueError("unsupported coordinate record")
-        if residue.key in reasons:
+        if key in reasons:
             raise ValueError("ambiguous input residue")
+        if any(type(atom.name) is not str or not atom.name or atom.name != atom.name.strip() for atom in residue.atoms):
+            raise ValueError("fixture requires a nonempty unpadded atom name")
         identities = [(atom.name, "" if atom.altloc == " " else atom.altloc) for atom in residue.atoms]
         if len(set(identities)) != len(identities):
             raise ValueError("ambiguous input atom")
@@ -115,12 +118,14 @@ def exclusions(residues: tuple[Residue, ...]) -> dict[Key, set[str]]:
             excluded.add("noncanonical")
         if any(altloc != "" for _, altloc in identities):
             excluded.add("alternate conformer")
-        backbone = [atom for atom in residue.atoms if atom.name in BACKBONE]
-        if Counter(atom.name for atom in backbone) != Counter(BACKBONE):
+        backbone = [atom for atom in residue.atoms if atom.name in BACKBONE_ELEMENTS]
+        if Counter(atom.name for atom in backbone) != Counter(BACKBONE_ELEMENTS.keys()):
             excluded.add("incomplete or multiple backbone")
+        if any(atom.element != BACKBONE_ELEMENTS[atom.name] for atom in backbone):
+            excluded.add("invalid backbone element")
         if not all(valid_backbone_atom(atom) for atom in backbone):
             excluded.add("invalid backbone")
-        reasons[residue.key] = excluded
+        reasons[key] = excluded
     return reasons
 
 
@@ -140,15 +145,15 @@ def comparison(fixture: Fixture) -> Comparison:
     eligible = {key for key, excluded in reasons.items() if not excluded}
     if not eligible:
         raise ValueError("empty input denominator")
-    source_rows = {residue.key: index for index, residue in enumerate(fixture.residues)}
+    source_rows = {canonical_key(residue.key): index for index, residue in enumerate(fixture.residues)}
 
     def eligible_states(calls: tuple[Call, ...], *, biotite: bool) -> dict[Key, str]:
         alphabet = {**_BIOTITE_TO_HEC, "": None} if biotite else _DSSP_TO_HEC
         states = {}
         seen = set()
         previous_row = -1
-        for key, native, links in calls:
-            validate_key(key)
+        for raw_key, native, links in calls:
+            key = canonical_key(raw_key)
             if (not isinstance(links, tuple) or len(links) != 1
                     or type(links[0]) is not int or links[0] != source_rows.get(key)):
                 raise ValueError("assignment lacks a unique matching source link")
@@ -181,7 +186,7 @@ def cohort_counts(roster: tuple[str, ...], study: str, rows: tuple[Disposition, 
     statuses = dict.fromkeys(("unsupported", "rejected", "admitted", "unstarted"), 0)
     seen = set()
     if (not roster or any(type(value) is not str or not value.strip() for value in (study, *roster))
-            or len(set(roster)) != len(roster)):
+            or len({member.casefold() for member in roster}) != len(roster)):
         raise ValueError("invalid roster")
     for row in rows:
         if (not isinstance(row, Disposition) or row.study != study or row.member not in roster
@@ -385,6 +390,54 @@ class InputPopulationTests(unittest.TestCase):
                 with self.subTest(key=key, stream=field), self.assertRaisesRegex(ValueError, "residue key"):
                     comparison(self.fixture._replace(**{field: (calls[0]._replace(key=key), calls[1])}))
 
+    def test_blank_insertion_code_on_either_side_of_a_link(self):
+        key = self.first.key
+        blank = (1, "A", -2, " ")
+        for source, dssp, bio in ((blank, key, key), (key, blank, key), (key, key, blank)):
+            fixture = self.prepared((self.first._replace(key=source), *self.context[1:]))._replace(
+                dssp=(self.dssp[0]._replace(key=dssp), self.dssp[1]),
+                biotite=(self.bio[0]._replace(key=bio), self.bio[1]),
+            )
+            with self.subTest(source=source, dssp=dssp, bio=bio):
+                self.assertEqual(comparison(fixture).counts, Counts(1, 1, 2))
+                with self.assertRaises(MissingAssignments) as caught:
+                    comparison(fixture._replace(dssp=self.dssp[1:], biotite=self.bio[1:]))
+                self.assertEqual(caught.exception.missing_dssp, {key})
+                self.assertEqual(caught.exception.missing_biotite, {key})
+
+    def test_blank_insertion_aliases_cannot_repeat_a_source_or_assignment(self):
+        blank = (1, "A", -2, " ")
+        for ter in (False, True):
+            alias = self.first._replace(key=blank, ter_before=ter)
+            fixture = self.prepared((self.first, alias))._replace(
+                dssp=(self.dssp[0], self.dssp[1]._replace(key=blank)),
+                biotite=(self.bio[0], self.bio[1]._replace(key=blank)),
+            )
+            with self.subTest(ter=ter), self.assertRaisesRegex(ValueError, "ambiguous input residue"):
+                comparison(fixture)
+        for field, calls in (("dssp", self.dssp), ("biotite", self.bio)):
+            duplicate = (calls[0], calls[0]._replace(key=blank), calls[1])
+            with self.subTest(stream=field), self.assertRaisesRegex(ValueError, "duplicate assignment"):
+                comparison(self.fixture._replace(**{field: duplicate}))
+
+    def test_fixture_requires_unpadded_atom_names(self):
+        n, ca, c, o = self.first.atoms
+        padded = ca._replace(name=" CA ")
+        for atoms in ((n, padded, c, o), (n, ca, c, o, padded)):
+            context = (self.first._replace(atoms=atoms), *self.context[1:])
+            with self.subTest(atoms=atoms), self.assertRaisesRegex(ValueError, "unpadded atom name"):
+                comparison(self.prepared(context))
+
+    def test_wrong_backbone_element_excludes_the_source_residue(self):
+        for index, element in enumerate(("C", "CA", "O", "N")):
+            atoms = list(self.first.atoms)
+            atoms[index] = atoms[index]._replace(element=element)
+            context = (self.first._replace(atoms=tuple(atoms)), *self.context[1:])
+            with self.subTest(atom=atoms[index]):
+                result = comparison(self.prepared(context))
+                self.assertEqual(result.exclusions[self.first.key], {"invalid backbone element"})
+                self.assertEqual(result.counts, Counts(0, 0, 1))
+
     def test_empty_and_unknown_states_and_duplicate_rows(self):
         for field, calls in (("dssp", self.dssp), ("biotite", self.bio)):
             empty_error = "missing eligible" if field == "biotite" else "invalid native state"
@@ -441,6 +494,20 @@ class InputPopulationTests(unittest.TestCase):
     def test_bare_disposition_cannot_admit_a_member(self):
         with self.assertRaisesRegex(ValueError, "cohort row"):
             cohort_counts(("one",), "new", (("new", "one", "admitted"),))
+
+    def test_roster_rejects_case_aliases_before_counting_dispositions(self):
+        roster = ("1UBQ", "1ubq")
+        rows = tuple(Disposition("new", member, "admitted", "Both streams cover E",
+                                 comparison(self.fixture._replace(member=member))) for member in roster)
+        for member, row in zip(roster, rows):
+            with self.subTest(member=member):
+                self.assertEqual(cohort_counts((member,), "new", (row,))["admitted"], 1)
+        with self.assertRaisesRegex(ValueError, "invalid roster"):
+            cohort_counts(roster, "new", rows)
+        with self.assertRaisesRegex(ValueError, "invalid cohort row"):
+            cohort_counts(roster[:1], "new", rows[1:])
+        with self.assertRaisesRegex(ValueError, "study or member"):
+            cohort_counts(roster[:1], "new", (rows[0]._replace(comparison=rows[1].comparison),))
 
     def test_admission_requires_the_members_own_complete_comparison(self):
         result = comparison(self.fixture)

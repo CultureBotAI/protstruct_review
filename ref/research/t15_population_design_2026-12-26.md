@@ -14,15 +14,19 @@ evidence for any calibration or provisional expectation. [Issue disposition](htt
 1. Inventory every ATOM and HETATM residue in the first model in file order.
    An implicit single model counts as the first. Bind its ordinal and deposited
    model ID, chain, signed residue number and insertion code to the pinned input.
+   A single space and the empty string represent the same blank insertion code
+   in source and assignment keys.
    Retain residue name, record type, ordered atoms with identity, element, altloc,
    coordinates and occupancy, and chain and TER boundaries. Keep every applicable
    exclusion reason. Unmodeled sequence positions fall outside this population.
 2. Form **E** from canonical-20 ATOM residues with unambiguous identity, all atom
-   altlocs blank, and exactly one N, CA, C and O each with finite coordinates and
-   finite positive occupancy. Classify incomplete, modified, hetero and alternate
-   residues explicitly. Preserve their names and atoms. Duplicate identities,
-   including a reused key across TER or conflicting names at one key, make the
-   context unsupported. [Coordinate identity precedent, lines 319–354](../../scripts/run_t15_failed_attempt_diagnostic.py#L319-L354)
+   altlocs blank, and exactly one N (nitrogen), CA (carbon), C (carbon) and O
+   (oxygen), each with finite coordinates and finite positive occupancy. A wrong
+   backbone element excludes the residue. The fixture requires nonempty, unpadded
+   atom names before checking identity or eligibility. Classify incomplete, modified,
+   hetero and alternate residues explicitly. Preserve their names and atoms.
+   Duplicate identities, including a reused key across TER or conflicting names
+   at one key, make the context unsupported. [Coordinate identity precedent, lines 319–354](../../scripts/run_t15_failed_attempt_diagnostic.py#L319-L354)
 3. Use E only for scoring. Give both assigners the same audited, complete selected
    model. Compare the prepared bytes and digest supplied to each against the pinned
    preparation and reconcile the ordered atom inventory and boundaries to the source.
@@ -78,8 +82,10 @@ wrapper continues to require equality of its full output domains. [Current agree
 ## Account for the whole cohort
 
 Bind one disposition and reason to every member of the prospective ordered roster
-under one study identity. **Unsupported** covers input or context outside the
-reviewed scope, including empty E. **Rejected** covers failed attempts, broken
+under one study identity. Check roster IDs for duplicates ignoring case. Each
+disposition and its comparison must use the spelling frozen in the roster.
+**Unsupported** covers input or context outside the reviewed scope, including
+empty E. **Rejected** covers failed attempts, broken
 source links or insufficient output coverage. **Admitted** requires both quantities
 from a comparison bound to the same study and roster member. Recount both
 numerators and the positive denominator from that comparison's input and streams.
@@ -103,8 +109,10 @@ open. [Synthetic examples](../../scripts/test_t15_population_design.py)
 
 ## PR #2119 fixture audit
 
-The original 14 tests passed at `4c0833e`. The following cases distinguished
-that fixture from the revised model. All 23 focused tests pass on invented data.
+The original 14 tests passed at `4c0833e`. After the first review (#2127–#2133),
+23 passed at `3b6107e`. All five tests added for the second review (#2144–#2147)
+exposed defects at that head. All 28 focused tests now pass on synthetic fixtures.
+These checks provide neither study authorization nor calibration.
 
 | Finding | Regression case and required outcome |
 |---|---|
@@ -115,3 +123,7 @@ that fixture from the revised model. All 23 focused tests pass on invented data.
 | #2131 | Model `True` and residue number `-2.0` previously matched integer keys. Coordinate rows and both call streams now require exact integer fields before lookup. |
 | #2132 | A literal space previously blocked the model and escaped duplicate-atom detection. It now shares the empty altloc's identity and eligibility. A nonblank side-chain altloc still blocks the entry. |
 | #2133 | The old atom had no element field. Changing only a CA atom's element from carbon to calcium on an excluded residue now changes the fixture bytes and fails the context check. |
+| #2144 | The old fixture counted two blank insertion spellings as separate source residues and broke links when spellings differed. Either spelling now resolves to the same key in both streams and missing sets. Duplicate source rows fail within a segment and across TER. Duplicate calls fail in either stream. |
+| #2145 | A padded CA previously escaped the backbone check and could coexist with its unpadded duplicate. The fixture now refuses a padded atom name both alone and alongside its alias. |
+| #2146 | The old fixture admitted a source CA with element `CA`. Substituting a wrong element at any one of N, CA, C or O now records an exclusion. Both fractions in this example become 0/1. |
+| #2147 | The old fixture counted two admissions for `1UBQ` and `1ubq`. Either spelling alone can bind its own synthetic comparison. The pair makes the roster invalid, and a differently spelled disposition or comparison fails its binding. |

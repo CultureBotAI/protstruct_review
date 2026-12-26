@@ -31632,18 +31632,41 @@ class TestRefmacCollectorFirstSlice(unittest.TestCase):
             )
 
     def test_scan_embedded_nul_child_retains_parent_and_value_error(self) -> None:
-        parent = self.repo_root
+        root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve(strict=True)
+        parent = root / "target"
+        nested = parent / "nested"
+        nested.mkdir(parents=True)
+        link = root / "link"
+        link.symlink_to(nested, target_is_directory=True)
+        child = link / ".." / "bad\x00leaf"
         parent_stat = parent.stat()
-        child = parent / "bad\x00leaf"
+        root_stat = root.stat()
+        self.assertNotEqual(
+            (parent_stat.st_dev, parent_stat.st_ino), (root_stat.st_dev, root_stat.st_ino)
+        )
+        real_lstat = os.lstat
+        lookup_errors = []
+
+        def capture_child_lstat(path, *args, **kwargs):
+            try:
+                return real_lstat(path, *args, **kwargs)
+            except ValueError as exc:
+                self.assertEqual(os.fspath(path), str(child))
+                lookup_errors.append(exc)
+                raise
+
         caught = []
         scan_causes = []
-        result = onesar_refmac._scan_refmac_directory_entries(
-            child, known_paths={}, caught_exceptions=caught, scandir_cause_out=scan_causes
-        )
+        with patch.object(os, "lstat", capture_child_lstat):
+            result = onesar_refmac._scan_refmac_directory_entries(
+                child, known_paths={}, caught_exceptions=caught, scandir_cause_out=scan_causes
+            )
 
-        (cause,) = caught
+        (cause,) = lookup_errors
+        (caught_cause,) = caught
         (scan_cause,) = scan_causes
         self.assertIsInstance(cause, ValueError)
+        self.assertIs(caught_cause, cause)
         self.assertIs(scan_cause, cause)
         refusal = result["scandir_error"]
         self.assertEqual(result["inspection_errors"], [refusal])
@@ -31665,11 +31688,11 @@ class TestRefmacCollectorFirstSlice(unittest.TestCase):
         observed_parent = refusal["parent_observation"]
         self.assertEqual(refusal["parent_lookup"], observed_parent)
         self.assertIs(observed_parent["verified"], True)
-        self.assertEqual(observed_parent["resolved_path"], str(parent))
         self.assertEqual(
             (observed_parent["dev"], observed_parent["ino"], observed_parent["mode"]),
             (parent_stat.st_dev, parent_stat.st_ino, stat.S_IMODE(parent_stat.st_mode)),
         )
+        self.assertEqual(observed_parent["resolved_path"], str(parent))
 
     def test_scan_child_lookup_propagates_unrelated_errors_and_interrupts(self) -> None:
         child = self.repo_root / "refmac"

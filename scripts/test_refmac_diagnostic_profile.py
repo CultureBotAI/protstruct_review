@@ -7628,14 +7628,22 @@ class TestTask737PublicRecheckProfile(unittest.TestCase):
     def test_1154_missing_preparer_changed_launcher_and_interrupted_build_scan(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             fx = _build_synthetic_outer_profile_fixture(Path(tmp))
+            # The recheck visits file IDs in lexical order.
+            manifest = fx["manifest_payload"]
+            assert isinstance(manifest, dict)
+            (old_id,) = manifest["roles"]["preparer"]
+            preparer_id = "first_preparer"
+            manifest["files"][preparer_id] = manifest["files"].pop(old_id)
+            manifest["roles"]["preparer"] = [preparer_id]
+            profile = _rewrite_manifest_and_profile(fx, manifest)
             baseline = validate_profile(
-                fx["profile"], fx["installed_record"], fx["ccp4_env"], fx["evidence_root"]
+                profile, fx["installed_record"], fx["ccp4_env"], fx["evidence_root"]
             )
             self.assertIsInstance(baseline, ValidatedProfile)
             self.assertIs(recheck_profile(baseline)["verified"], True)
             before = baseline.to_provenance()
-            (preparer_id,) = before["roles"]["preparer"]
             (launcher_id,) = before["roles"]["launcher"]
+            self.assertLess(preparer_id, launcher_id)
             preparer = Path(before["files"][preparer_id]["path"])
             launcher = Path(before["files"][launcher_id]["path"])
             root = fx["root"]
@@ -7655,11 +7663,26 @@ class TestTask737PublicRecheckProfile(unittest.TestCase):
             preparer.unlink()
             original = launcher.read_bytes()
             changed = bytes([original[0] ^ 1]) + original[1:]
-            launcher.write_bytes(changed)
+            real_lstat = os.lstat
+
+            def change_launcher_after_missing_preparer(path, *args, **kwargs):
+                try:
+                    return real_lstat(path, *args, **kwargs)
+                except FileNotFoundError:
+                    if os.fspath(path) == str(preparer):
+                        launcher.write_bytes(changed)
+                    raise
+
             causes = []
-            with mock.patch.object(os, "scandir", scandir):
+            with (
+                mock.patch.object(os, "scandir", scandir),
+                mock.patch.object(os, "lstat", change_launcher_after_missing_preparer),
+            ):
                 report = recheck_profile(baseline, mutation_causes_out=causes)
 
+            launcher_row = report["files"][launcher_id]
+            self.assertEqual(launcher_row["expected"]["sha256"], _sha256_bytes(original))
+            self.assertEqual(launcher_row["observed"]["sha256"], _sha256_bytes(changed))
             self.assertIs(report["verified"], False)
             self.assertCountEqual(
                 [m["path"] for m in report["mutations"]],
@@ -7683,7 +7706,6 @@ class TestTask737PublicRecheckProfile(unittest.TestCase):
                         self.assertIsNone(row["observed"])
                         self.assertEqual(row["errors"][0]["errno"], errno.ENOENT)
                     elif fid == launcher_id:
-                        self.assertEqual(row["observed"]["sha256"], _sha256_bytes(changed))
                         self.assertEqual(row["errors"], [])
                     else:
                         self.assertEqual(row["observed"], expected)

@@ -56,10 +56,12 @@ recover the cause of the quiet historical run.
 
 Run `.venv/bin/python -B scripts/test_reduce_restart_design.py`. The pure model
 accepts synthetic normalized records for one quiet build with a nonempty
-clique inventory. Ordinals and mover positions stand for identities already
-joined by a future decoder. Reference digests stand for independently verified
-artifacts. It checks the supplied native wait against the trace and a digest of
-the emitted bytes. Its most favorable finding is consistency with native zero.
+clique inventory. Every modeled clique must contain at least two movers.
+Singleton processing requires its own witness in the proposed source map.
+Ordinals and mover positions stand for identities already joined by a future
+decoder. Reference digests stand for independently verified artifacts. The model
+checks the supplied native wait against the trace and a digest of the emitted
+bytes. Its most favorable finding is consistency with native zero.
 It issues no admission decision. [Model](../../scripts/reduce_restart_design.py) ·
 [synthetic tests](../../scripts/test_reduce_restart_design.py)
 
@@ -86,6 +88,19 @@ and the original quiet build options. Freeze the source map, time/resource
 bounds, comparison method and a fresh destination. Stop after that attempt for
 review. The original campaign registered fresh downloads and has its own input
 provenance requirements. These capture and provenance safeguards are future work.
+
+### PR #2117 regression checks
+
+All 14 synthetic tests pass. Under the original size rule, only the singleton
+test failed. Removing each of the other three guards individually caused only
+its corresponding test to fail.
+
+| Issue | Control that must refuse an explanation | Result with the weaker guard |
+| --- | --- | --- |
+| [#2120] | One default mover, local return 0 and optimizer/main/wait of (1, 1, 1). A two-mover all-default clique with the same returns supplies the positive control. | The original minimum size of one produced `STOP_ZERO_CHANGE` for the singleton. |
+| [#2121] | Completed cliques with positive returns, normal main exit and optimizer/main/wait of (0, 1, 1). | Removing the main-to-optimizer comparison produced `CONSISTENT_NATIVE_ZERO`. |
+| [#2122] | A completed two-mover clique returns `True` with exactly one nondefault choice. | Removing the integer type check let `True` match the count of one. |
+| [#2122] | Empty stdout with the matching SHA-256 of the empty byte string. | Removing the nonempty check let the digest match suffice. |
 
 ## Standalone restart boundary
 
@@ -172,6 +187,9 @@ the substitution. The standalone-only #799 path has no PHENIX dispatcher.
 [#872]: https://github.com/CultureBotAI/protstruct_review/issues/872
 [#873]: https://github.com/CultureBotAI/protstruct_review/issues/873
 [#790]: https://github.com/CultureBotAI/protstruct_review/issues/790
+[#2120]: https://github.com/CultureBotAI/protstruct_review/issues/2120
+[#2121]: https://github.com/CultureBotAI/protstruct_review/issues/2121
+[#2122]: https://github.com/CultureBotAI/protstruct_review/issues/2122
 [clique]: https://github.com/rlabduke/reduce/blob/d723303c0ae7a9991a4f723b74f9bfa268d33e87/reduce_src/AtomPositions.cpp#L875-L1238
 [optimizer]: https://github.com/rlabduke/reduce/blob/d723303c0ae7a9991a4f723b74f9bfa268d33e87/reduce_src/reduce.cpp#L237-L241
 [main]: https://github.com/rlabduke/reduce/blob/d723303c0ae7a9991a4f723b74f9bfa268d33e87/reduce_src/main.cpp#L785-L830

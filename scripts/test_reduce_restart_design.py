@@ -62,6 +62,16 @@ class CompletionTests(unittest.TestCase):
         self.assertIs(explain_quiet_build(self.pins, trace, replace(self.wait, returncode=1)),
                       Finding.STOP_CLIQUE_FAILURE)
 
+    def test_singleton_cannot_explain_a_zero_change_clique(self):
+        pair = replace(self.zero, nondefault=(False, False))
+        trace = replace(self.trace, clique_sizes=(2,), exits=(pair,), optimizer_status=1, main_return=1)
+        wait = replace(self.wait, returncode=1)
+        self.assertIs(explain_quiet_build(self.pins, trace, wait), Finding.STOP_ZERO_CHANGE)
+
+        singleton = replace(pair, nondefault=(False,))
+        with self.assertRaises(ValueError):
+            explain_quiet_build(self.pins, replace(trace, clique_sizes=(1,), exits=(singleton,)), wait)
+
     def test_missing_duplicated_foreign_or_out_of_order_cliques(self):
         for sizes, events in (
             (None, ()), ((), ()), ((3, 2), (self.first,)), ((3,), (self.first, self.last)),
@@ -78,7 +88,7 @@ class CompletionTests(unittest.TestCase):
         for event in (
             replace(self.first, site="unmapped"), replace(self.first, site="still_searching"),
             replace(self.first, returned=-1), replace(self.first, returned=1),
-            replace(self.first, returned=True), replace(self.first, nondefault=None),
+            replace(self.first, nondefault=None),
             replace(self.first, nondefault=(True, True)),
             replace(self.first, nondefault=(1, 0, 1)),
             replace(self.first, abandoned=None), replace(self.first, abandoned=True),
@@ -86,6 +96,11 @@ class CompletionTests(unittest.TestCase):
         ):
             with self.subTest(event=event), self.assertRaises(ValueError):
                 explain_quiet_build(self.pins, replace(self.trace, exits=(event, self.last)), self.wait)
+
+    def test_boolean_return_with_one_nondefault_choice_is_refused(self):
+        event = replace(self.last, returned=True)
+        with self.assertRaises(ValueError):
+            explain_quiet_build(self.pins, replace(self.trace, exits=(self.first, event)), self.wait)
 
     def test_status_one_cannot_authenticate_a_contradictory_failure_site(self):
         for event in (
@@ -137,11 +152,22 @@ class CompletionTests(unittest.TestCase):
     def test_quiet_output_alone_and_unresolved_native_wait_are_refused(self):
         for patch in (
             {"returncode": 1}, {"returncode": None}, {"returncode": False}, {"returncode": -9},
-            {"timed_out": True}, {"timed_out": None}, {"stdout": b""}, {"stderr": None},
+            {"timed_out": True}, {"timed_out": None}, {"stderr": None},
             {"stderr": b"ERROR CTab(dict): could not open\n"}, {"stderr": b"unmapped diagnostic"},
         ):
             with self.subTest(patch=patch), self.assertRaises(ValueError):
                 explain_quiet_build(self.pins, self.trace, replace(self.wait, **patch))
+
+    def test_matching_main_and_wait_must_agree_with_optimizer(self):
+        trace = replace(self.trace, main_return=1)
+        with self.assertRaises(ValueError):
+            explain_quiet_build(self.pins, trace, replace(self.wait, returncode=1))
+
+    def test_empty_stdout_with_matching_digest_is_refused(self):
+        wait = replace(self.wait, stdout=b"")
+        trace = replace(self.trace, emitted_stdout_sha256=digest(wait.stdout))
+        with self.assertRaises(ValueError):
+            explain_quiet_build(self.pins, trace, wait)
 
 
 if __name__ == "__main__":

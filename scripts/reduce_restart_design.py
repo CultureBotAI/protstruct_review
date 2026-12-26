@@ -1,7 +1,8 @@
-"""Pure diagnostic model for a quiet, single-model Reduce build with cliques.
+"""Pure diagnostic model for a quiet, single-model Reduce build with multi-mover cliques.
 
-Inputs are normalized synthetic witnesses. A native decoder, a verified build
-map and an owned launcher would be needed to produce them for a real process.
+Singleton processing is outside this model. Inputs are normalized synthetic
+witnesses. A native decoder, a verified build map and an owned launcher would
+be needed to produce them for a real process.
 No finding admits an H build.
 """
 
@@ -88,7 +89,7 @@ def explain_quiet_build(pins: Pins, trace: BuildTrace, wait: NativeWait) -> Find
     failed = False
     zero_change = False
     for ordinal, (size, exit_event) in enumerate(zip(trace.clique_sizes, trace.exits), 1):
-        if (type(size) is not int or size < 1 or type(exit_event) is not CliqueExit
+        if (type(size) is not int or size < 2 or type(exit_event) is not CliqueExit
                 or type(exit_event.ordinal) is not int or exit_event.ordinal != ordinal
                 or type(exit_event.returned) is not int):
             raise ValueError("invalid enumerated clique or exit")

@@ -91,9 +91,9 @@ provenance requirements. These capture and provenance safeguards are future work
 
 ### PR #2117 regression checks
 
-All 14 synthetic tests pass. Under the original size rule, only the singleton
-test failed. Removing each of the other three guards individually caused only
-its corresponding test to fail.
+All 14 synthetic tests passed in the first review. Under the original size rule,
+only the singleton test failed. Removing each of the other three guards
+individually caused only its corresponding test to fail.
 
 | Issue | Control that must refuse an explanation | Result with the weaker guard |
 | --- | --- | --- |
@@ -102,6 +102,17 @@ its corresponding test to fail.
 | [#2122] | A completed two-mover clique returns `True` with exactly one nondefault choice. | Removing the integer type check let `True` match the count of one. |
 | [#2122] | Empty stdout with the matching SHA-256 of the empty byte string. | Removing the nonempty check let the digest match suffice. |
 
+All 16 synthetic tests pass after the second review. Weakening each condition
+individually affected only its new case.
+
+- A trace and wait from the same foreign attempt must be refused against the
+  original request pin. Comparing only the trace and wait accepted the pair. [#2136]
+- Local returns of (2, 0) with optimizer/main/wait of (1, 1, 1) must yield
+  `STOP_ZERO_CHANGE`. Checking only the first clique for zero rejected the trace. [#2137]
+- Changing only the normal terminal site to `fatal_after_output` must
+  invalidate a zero-change explanation with (1, 1, 1). Skipping the site check
+  at status one accepted the fatal exit as `STOP_ZERO_CHANGE`. [#2138]
+
 ## Standalone restart boundary
 
 Even a diagnosed completed zero-change clique at native status 1 stops [#799].
@@ -109,14 +120,18 @@ A distinct prospective standalone canary would need native build status zero
 and all existing worker, parent, owned-group, byte-inventory and sidecar checks.
 Keep Reduce's version-query status 2 and the PHENIX START trim-255 interpretation
 scoped to their original roles. Exercise the proposed caller with a complete
-zero-status fixture and a nonzero build that emitted coordinates. The latter must
-stop before Probe. Feed the corresponding parent bundles to the unchanged
+zero-status fixture and a nonzero build that emitted coordinates. In clashscore
+mode the registered Probe version check precedes the Reduce build. A failed
+build must prevent all Probe scoring. [Worker call order](../../scripts/bench_dictionary_loaded_reduce.py#L443) · [#2139]
+Feed the corresponding parent bundles to the unchanged
 component sidecar and require it to admit only the complete fixture.
 For each clashscore entry require admitted Probe evidence, H and pair/denominator
 recounts and the component sidecar. Each flip entry requires the component
 sidecar and registered flip recount.
-Stop after the first failed entry and retain the complete launched/admitted/
-unlaunched partition. Any expansion needs an accepted canary and separate
+Stop after the first failed entry. Count each registered entry exactly once as
+admitted, launched but unadmitted, or unlaunched. Report total launched separately
+as the sum of the first two counts. [#2140]
+Any expansion needs an accepted canary and separate
 review. The 10-entry and 41-entry reconciliation or an explicit scope decision
 is still outstanding. [Original registration](standalone_dictionary_rerun_preregistration_2026-09-28.md) ·
 [driver admission](../../scripts/bench_dictionary_loaded_reduce.py#L313) ·
@@ -190,6 +205,11 @@ the substitution. The standalone-only #799 path has no PHENIX dispatcher.
 [#2120]: https://github.com/CultureBotAI/protstruct_review/issues/2120
 [#2121]: https://github.com/CultureBotAI/protstruct_review/issues/2121
 [#2122]: https://github.com/CultureBotAI/protstruct_review/issues/2122
+[#2136]: https://github.com/CultureBotAI/protstruct_review/issues/2136
+[#2137]: https://github.com/CultureBotAI/protstruct_review/issues/2137
+[#2138]: https://github.com/CultureBotAI/protstruct_review/issues/2138
+[#2139]: https://github.com/CultureBotAI/protstruct_review/issues/2139
+[#2140]: https://github.com/CultureBotAI/protstruct_review/issues/2140
 [clique]: https://github.com/rlabduke/reduce/blob/d723303c0ae7a9991a4f723b74f9bfa268d33e87/reduce_src/AtomPositions.cpp#L875-L1238
 [optimizer]: https://github.com/rlabduke/reduce/blob/d723303c0ae7a9991a4f723b74f9bfa268d33e87/reduce_src/reduce.cpp#L237-L241
 [main]: https://github.com/rlabduke/reduce/blob/d723303c0ae7a9991a4f723b74f9bfa268d33e87/reduce_src/main.cpp#L785-L830

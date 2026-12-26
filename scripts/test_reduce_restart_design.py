@@ -62,6 +62,12 @@ class CompletionTests(unittest.TestCase):
         self.assertIs(explain_quiet_build(self.pins, trace, replace(self.wait, returncode=1)),
                       Finding.STOP_CLIQUE_FAILURE)
 
+    def test_zero_change_in_the_second_clique_stops_the_build(self):
+        last = replace(self.last, returned=0, nondefault=(False, False))
+        trace = replace(self.trace, exits=(self.first, last), optimizer_status=1, main_return=1)
+        self.assertIs(explain_quiet_build(self.pins, trace, replace(self.wait, returncode=1)),
+                      Finding.STOP_ZERO_CHANGE)
+
     def test_singleton_cannot_explain_a_zero_change_clique(self):
         pair = replace(self.zero, nondefault=(False, False))
         trace = replace(self.trace, clique_sizes=(2,), exits=(pair,), optimizer_status=1, main_return=1)
@@ -130,6 +136,8 @@ class CompletionTests(unittest.TestCase):
              replace(self.wait, request_sha256="")),
             (self.pins, replace(self.trace, request_sha256=foreign), self.wait),
             (self.pins, self.trace, replace(self.wait, request_sha256=foreign)),
+            (self.pins, replace(self.trace, request_sha256=foreign),
+             replace(self.wait, request_sha256=foreign)),
             (self.pins, self.trace, replace(self.wait, executable_sha256=foreign)),
             (self.pins, replace(self.trace, build_map_sha256=foreign), self.wait),
             (self.pins, replace(self.trace, emitted_stdout_sha256=foreign), self.wait),
@@ -157,6 +165,13 @@ class CompletionTests(unittest.TestCase):
         ):
             with self.subTest(patch=patch), self.assertRaises(ValueError):
                 explain_quiet_build(self.pins, self.trace, replace(self.wait, **patch))
+
+    def test_fatal_terminal_site_with_coherent_status_one_is_refused(self):
+        trace = replace(self.trace, exits=(self.zero, self.last), optimizer_status=1, main_return=1)
+        wait = replace(self.wait, returncode=1)
+        self.assertIs(explain_quiet_build(self.pins, trace, wait), Finding.STOP_ZERO_CHANGE)
+        with self.assertRaises(ValueError):
+            explain_quiet_build(self.pins, replace(trace, terminal_site="fatal_after_output"), wait)
 
     def test_matching_main_and_wait_must_agree_with_optimizer(self):
         trace = replace(self.trace, main_return=1)

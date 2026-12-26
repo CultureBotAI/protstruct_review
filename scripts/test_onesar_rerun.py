@@ -10,6 +10,7 @@ from __future__ import annotations
 import ast
 import contextlib
 import copy
+import errno
 import hashlib
 import io
 import json
@@ -6656,8 +6657,6 @@ class TestPhenixReconciliationAndPureHelpers(unittest.TestCase):
                         )
 
             # 5. #1310 worker finalization and warning-stderr primary-failure preservation:
-            import errno
-
             real_tee_finalize = (
                 onesar_phenix_measure._PersistentTeeLogStream.finalize
             )
@@ -7682,6 +7681,9 @@ class TestPhenixReconciliationAndPureHelpers(unittest.TestCase):
                         "checkpoint_serialization_warning_stderr",
                     )
                     self.assertEqual(fc_sec[1]["errno"], fc_warn_errno)
+                    saved_diag = json.loads(out_diag_fc.read_bytes())
+                    self.assertEqual(saved_diag["status"], "failed")
+                    self.assertEqual(saved_diag["failure"]["secondary_failures"], fc_sec[:1])
                     # Prior healthy stage checkpoint on out_partial_fc remains intact.
                     self.assertTrue(out_partial_fc.is_file())
                     prior_partial_doc = json.loads(
@@ -7698,6 +7700,131 @@ class TestPhenixReconciliationAndPureHelpers(unittest.TestCase):
                             "xray_structure_snapshot_before",
                         ],
                     )
+
+    def test_failure_checkpoints_are_independent_1014(self) -> None:
+        """Exercise failure reporting before vendor imports and read the promoted files."""
+        real_replace = os.replace
+        for partial_fault, fail_diagnostics in (
+            (None, False),
+            (None, True),
+            ("write", False),
+            ("write", True),
+            ("prepare", False),
+            ("prepare", True),
+        ):
+            with (
+                self.subTest(partial_fault=partial_fault, fail_diagnostics=fail_diagnostics),
+                tempfile.TemporaryDirectory() as tmp,
+            ):
+                root = Path(tmp)
+                partial = root / "partial.json"
+                diagnostics = root / "diagnostics.json"
+                params = root / "params.json"
+                params.write_text("{}", encoding="utf-8")
+                primary = RuntimeError("injected parameter validation failure")
+                partial_error = (
+                    ValueError("injected partial preparation failure")
+                    if partial_fault == "prepare"
+                    else OSError(errno.EIO, "injected partial write failure")
+                )
+                diagnostics_error = OSError(
+                    errno.ENOSPC, "injected diagnostics write failure"
+                )
+                promotions: list[Path] = []
+
+                def promote(src: Path, dst: Path) -> None:
+                    # Let the initial running diagnostics reach disk.
+                    if dst == diagnostics and not diagnostics.exists():
+                        real_replace(src, dst)
+                        return
+                    promotions.append(dst)
+                    if dst == partial and partial_fault == "write":
+                        raise partial_error
+                    if dst == diagnostics and fail_diagnostics:
+                        raise diagnostics_error
+                    real_replace(src, dst)
+
+                with (
+                    mock.patch.object(
+                        onesar_phenix_measure,
+                        "validate_parameters_contract",
+                        side_effect=primary,
+                    ),
+                    mock.patch.object(
+                        onesar_phenix_measure,
+                        "_prepare_partial_evidence_for_checkpoint",
+                        wraps=onesar_phenix_measure._prepare_partial_evidence_for_checkpoint,
+                        side_effect=partial_error if partial_fault == "prepare" else None,
+                    ),
+                    mock.patch.object(os, "replace", side_effect=promote),
+                    contextlib.redirect_stderr(io.StringIO()) as stderr,
+                    self.assertRaises(RuntimeError) as raised,
+                ):
+                    onesar_phenix_measure.measure_first_block_rfactors(
+                        pdb_path=root / "model.pdb",
+                        mtz_path=root / "data.mtz",
+                        params_path=params,
+                        out_json_path=root / "result.json",
+                        out_maps_mtz_path=root / "maps.mtz",
+                        out_obs_pair_mtz_path=root / "pair.mtz",
+                        out_partial_json_path=partial,
+                        out_diagnostics_json_path=diagnostics,
+                    )
+
+                self.assertIs(raised.exception, primary)
+                self.assertEqual(
+                    promotions,
+                    [diagnostics] if partial_fault == "prepare" else [partial, diagnostics],
+                )
+                self.assertFalse((root / "result.json").exists())
+                self.assertEqual(list(root.glob(".*.tmp.*")), [])
+                faults = []
+                if partial_fault:
+                    faults.append(("failure_partial_evidence_checkpoint", partial, partial_error))
+                if fail_diagnostics:
+                    faults.append(
+                        ("failure_diagnostics_checkpoint", diagnostics, diagnostics_error)
+                    )
+                expected_errors = [
+                    {
+                        "phase": phase, "path": str(path),
+                        "exception_type": type(error).__name__,
+                        "exception_message": str(error),
+                        "errno": getattr(error, "errno", None),
+                    }
+                    for phase, path, error in faults
+                ]
+                self.assertEqual(getattr(primary, "secondary_failures", []), expected_errors)
+                if faults:
+                    warning_lines = stderr.getvalue().splitlines()[1:]
+                    for line, (phase, path, error) in zip(warning_lines, faults, strict=True):
+                        self.assertIn(phase, line)
+                        self.assertIn(str(path), line)
+                        self.assertIn(str(error), line)
+                failure = {
+                    "failed_phase": "parameter_validation",
+                    "exception_type": "RuntimeError",
+                    "exception_message": str(primary),
+                    "constructor_log_limitation": None,
+                    "secondary_failures": [],
+                }
+                if partial_fault:
+                    self.assertFalse(partial.exists())
+                else:
+                    doc = json.loads(partial.read_bytes())
+                    self.assertEqual(doc["status"], "failed_partial_unverified")
+                    self.assertEqual(doc["failure"], failure)
+                    self.assertEqual(doc["secondary_failures"], [])
+                diag = json.loads(diagnostics.read_bytes())
+                if fail_diagnostics:
+                    self.assertEqual(diag["status"], "running")
+                    self.assertIsNone(diag["failure"])
+                else:
+                    self.assertEqual(diag["status"], "failed")
+                    self.assertEqual(
+                        diag["failure"], {**failure, "secondary_failures": expected_errors}
+                    )
+                    self.assertEqual(diag["secondary_failures"], expected_errors)
 
     def _verify_atomic_checkpoint_interrupted_write_and_promotion(
         self, tmp_dir: Path

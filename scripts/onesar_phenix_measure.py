@@ -43,9 +43,10 @@ import os
 import stat
 import struct
 import sys
+from contextlib import contextmanager
 from io import StringIO
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any, Iterator, Mapping, Sequence
 
 
 EXPECTED_PARAMETERS = {
@@ -1880,15 +1881,9 @@ def measure_first_block_rfactors(
             "exception_type": type(exc).__name__,
             "exception_message": str(exc),
             "constructor_log_limitation": limitation,
-            "secondary_failures": copy.deepcopy(secondary_failures),
+            "secondary_failures": secondary_failures,
         }
         partial_evidence["status"] = "failed_partial_unverified"
-        partial_evidence["current_phase"] = current_phase
-        partial_evidence["phase_history"] = list(diagnostics["phase_history"])
-        partial_evidence["failure"] = copy.deepcopy(failure_record)
-        partial_evidence["secondary_failures"] = copy.deepcopy(
-            secondary_failures
-        )
         diagnostics["status"] = "failed"
         diagnostics["current_phase"] = current_phase
         diagnostics["partial_evidence_status"] = partial_evidence["status"]
@@ -1896,103 +1891,74 @@ def measure_first_block_rfactors(
             partial_evidence["completed_stages"]
         )
         diagnostics["failure"] = failure_record
-        diagnostics["secondary_failures"] = copy.deepcopy(secondary_failures)
-        failure_reporting_phase = "failure_partial_evidence_checkpoint"
-        failure_reporting_path: Path | None = effective_partial_json_path
-        try:
+        diagnostics["secondary_failures"] = secondary_failures
+        primary_exc = exc
+        reporting_failures: list[dict[str, Any]] = []
+
+        @contextmanager
+        def _attempt_failure_report(
+            phase: str, path: Path | None = None
+        ) -> Iterator[None]:
+            try:
+                yield
+            except Exception as report_exc:
+                record = _build_worker_secondary_failure_record(
+                    report_exc, phase=phase, path=path
+                )
+                _attach_worker_secondary_failure(
+                    primary_exc, record, shared_records=secondary_failures
+                )
+                reporting_failures.append(record)
+                # Partial preparation copies nested values. Restore the live failure metadata.
+                partial_evidence["failure"] = failure_record
+                partial_evidence["secondary_failures"] = secondary_failures
+            except (KeyboardInterrupt, SystemExit) as ctrl_exc:
+                _chain_worker_control_from_primary(
+                    ctrl_exc, primary_exc, failed_phase=current_phase
+                )
+                raise ctrl_exc from primary_exc
+
+        with _attempt_failure_report(
+            "failure_partial_evidence_checkpoint", effective_partial_json_path
+        ):
+            partial_evidence["current_phase"] = current_phase
+            partial_evidence["phase_history"] = list(diagnostics["phase_history"])
+            partial_evidence["failure"] = failure_record
+            partial_evidence["secondary_failures"] = secondary_failures
             _prepare_partial_evidence_for_checkpoint(partial_evidence)
             _atomic_write_json_checkpoint(
                 partial_evidence,
                 effective_partial_json_path,
                 allow_nonfinite_tags=True,
             )
-            failure_reporting_phase = "failure_diagnostics_checkpoint"
-            failure_reporting_path = out_diagnostics_json_path
+        with _attempt_failure_report(
+            "failure_diagnostics_checkpoint", out_diagnostics_json_path
+        ):
             _checkpoint_diagnostics(diagnostics, out_diagnostics_json_path)
-            failure_reporting_phase = "failure_diagnostic_stderr"
-            failure_reporting_path = None
-            sys.stderr.write(
-                "=== [onesar_phenix_measure] FAILURE DIAGNOSTIC ===\n"
-                + json.dumps(
-                    encode_raw_evidence_nonfinite(diagnostics["failure"]),
-                    indent=2,
-                    sort_keys=True,
-                    allow_nan=False,
-                )
-                + "\n"
-            )
-            sys.stderr.flush()
-        except Exception as checkpoint_exc:
-            checkpoint_sec = _build_worker_secondary_failure_record(
-                checkpoint_exc,
-                phase=failure_reporting_phase,
-                path=failure_reporting_path,
-            )
-            _attach_worker_secondary_failure(
-                exc,
-                checkpoint_sec,
-                shared_records=secondary_failures,
-            )
-            failure_record["secondary_failures"] = copy.deepcopy(
-                secondary_failures
-            )
-            diagnostics["secondary_failures"] = copy.deepcopy(
-                secondary_failures
-            )
-            partial_evidence["secondary_failures"] = copy.deepcopy(
-                secondary_failures
-            )
-            if isinstance(partial_evidence.get("failure"), dict):
-                partial_evidence["failure"]["secondary_failures"] = (
-                    copy.deepcopy(secondary_failures)
-                )
-            try:
+        if not reporting_failures:
+            with _attempt_failure_report("failure_diagnostic_stderr"):
                 sys.stderr.write(
-                    "=== [onesar_phenix_measure] CHECKPOINT SERIALIZATION WARNING ===\n"
-                    f"{type(checkpoint_exc).__name__}: {checkpoint_exc}\n"
+                    "=== [onesar_phenix_measure] FAILURE DIAGNOSTIC ===\n"
+                    + json.dumps(
+                        encode_raw_evidence_nonfinite(diagnostics["failure"]),
+                        indent=2,
+                        sort_keys=True,
+                        allow_nan=False,
+                    )
+                    + "\n"
                 )
                 sys.stderr.flush()
-            except Exception as warning_exc:
-                warning_sec = _build_worker_secondary_failure_record(
-                    warning_exc,
-                    phase="checkpoint_serialization_warning_stderr",
-                )
-                _attach_worker_secondary_failure(
-                    exc,
-                    warning_sec,
-                    shared_records=secondary_failures,
-                )
-                failure_record["secondary_failures"] = copy.deepcopy(
-                    secondary_failures
-                )
-                diagnostics["secondary_failures"] = copy.deepcopy(
-                    secondary_failures
-                )
-                partial_evidence["secondary_failures"] = copy.deepcopy(
-                    secondary_failures
-                )
-                if isinstance(partial_evidence.get("failure"), dict):
-                    partial_evidence["failure"]["secondary_failures"] = (
-                        copy.deepcopy(secondary_failures)
+        if reporting_failures:
+            with _attempt_failure_report("checkpoint_serialization_warning_stderr"):
+                sys.stderr.write(
+                    "=== [onesar_phenix_measure] CHECKPOINT SERIALIZATION WARNING ===\n"
+                    + "".join(
+                        f"{item['exception_type']}: {item['exception_message']} "
+                        f"({item['phase']}, {item.get('path', 'stderr')})\n"
+                        for item in reporting_failures
                     )
-            except BaseException as ctrl_exc:
-                if isinstance(ctrl_exc, (KeyboardInterrupt, SystemExit)):
-                    _chain_worker_control_from_primary(
-                        ctrl_exc,
-                        exc,
-                        failed_phase=current_phase,
-                    )
-                    raise ctrl_exc from exc
-                raise
-        except BaseException as ctrl_exc:
-            if isinstance(ctrl_exc, (KeyboardInterrupt, SystemExit)):
-                _chain_worker_control_from_primary(
-                    ctrl_exc,
-                    exc,
-                    failed_phase=current_phase,
                 )
-                raise ctrl_exc from exc
-            raise
+                sys.stderr.flush()
         raise
 
 

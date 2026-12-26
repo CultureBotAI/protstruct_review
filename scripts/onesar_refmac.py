@@ -7197,10 +7197,21 @@ def _inspect_output_artifact(
     caught_exceptions: list[Exception] | None = None,
     expected_root_identity: Mapping[str, Any] | None = None,
     _raw_bytes_out: list[bytes] | None = None,
+    _scanned_root_stat: os.stat_result | None = None,
 ) -> dict[str, Any]:
     """Inspect an output path under ``root`` without following symlinks at ``root`` or any descendant."""
-    normalized_root = Path(os.path.abspath(os.fspath(root)))
-    normalized_path = Path(os.path.abspath(os.fspath(path)))
+    if _scanned_root_stat is None:
+        normalized_root = Path(os.path.abspath(os.fspath(root)))
+        normalized_path = Path(os.path.abspath(os.fspath(path)))
+    else:
+        # A no-baseline scan supplies one enumerated name under the original lookup path.
+        if expected_root_identity is not None or path.parent != root or path.name in ("", ".."):
+            raise ValueError("A no-baseline scan observation requires an immediate directory entry")
+        normalized_root, normalized_path = root, path
+        expected_root_identity = {
+            "dev": _scanned_root_stat.st_dev,
+            "ino": _scanned_root_stat.st_ino,
+        }
 
     if (
         expected_root_identity is not None
@@ -7418,7 +7429,8 @@ def _inspect_output_artifact(
             "errno": None,
         }
 
-    if normalized_path == resolved_root or not normalized_path.is_relative_to(resolved_root):
+    entry_root = normalized_root if _scanned_root_stat is not None else resolved_root
+    if normalized_path == entry_root or not normalized_path.is_relative_to(entry_root):
         return {
             "path": str(path),
             "exists": False,
@@ -7642,7 +7654,7 @@ def _inspect_output_artifact(
         traversed_directory_components: list[dict[str, Any]] = []
         cur_dir_fd = root_fd
         current = resolved_root
-        rel_parts = normalized_path.relative_to(resolved_root).parts
+        rel_parts = normalized_path.relative_to(entry_root).parts
         for part in rel_parts[:-1]:
             current = current / part
             try:
@@ -12253,14 +12265,12 @@ def _scan_refmac_directory_entries(
     additional_file_causes_out: dict[str, Exception | None] | None = None,
 ) -> dict[str, Any]:
     """Scan ``refmac_dir`` without following symlinks to inventory all created entries."""
-    known_by_abspath = {
-        os.path.abspath(os.fspath(p)): label for label, p in known_paths.items()
-    }
     additional_files: dict[str, dict[str, Any]] = {}
     unexpected_symlinks: list[str] = []
     inspection_errors: list[dict[str, Any]] = []
     scandir_error: dict[str, Any] | None = None
-    normalized_refmac_dir = Path(os.path.abspath(os.fspath(refmac_dir)))
+    scan_path = refmac_dir
+    scanned_root_stat = None
 
     def _build_scan_refusal_result(
         status_map: Mapping[str, Any],
@@ -12388,6 +12398,7 @@ def _scan_refmac_directory_entries(
     expected_scan_dev: int | None = None
     expected_scan_ino: int | None = None
     if expected_root_identity is not None:
+        scan_path = Path(os.path.abspath(os.fspath(refmac_dir)))
         chain_causes: list[Exception] = []
         chain_check = _verify_refmac_directory_post_run(
             refmac_dir,
@@ -12408,10 +12419,9 @@ def _scan_refmac_directory_entries(
         expected_scan_ino = int(chain_check["ino"])
     else:
         parent_observation: dict[str, Any] | None = None
-        # A symlink before ".." can change which parent the child lookup reaches.
-        lookup_path = refmac_dir.absolute()
-        parent_dir = lookup_path.parent
-        if parent_dir != lookup_path:
+        # Let the filesystem traverse symlinks and ".." in the caller's spelling.
+        parent_dir = refmac_dir.parent if refmac_dir.parts else Path("..")
+        if parent_dir != refmac_dir:
             try:
                 parent_st = os.lstat(parent_dir)
             except Exception as exc:
@@ -12733,6 +12743,7 @@ def _scan_refmac_directory_entries(
                 default_error=err_msg,
                 cause_obj=None,
             )
+        scanned_root_stat = refmac_st
         expected_scan_dev = obs_child_dev
         expected_scan_ino = obs_child_ino
 
@@ -12878,7 +12889,7 @@ def _scan_refmac_directory_entries(
             | getattr(os, "O_NOFOLLOW", 0)
             | getattr(os, "O_CLOEXEC", 0)
         )
-        scan_dir_fd = os.open(normalized_refmac_dir, scan_open_flags)
+        scan_dir_fd = os.open(scan_path, scan_open_flags)
         scan_phase = "scan_dir_fstat"
         scan_fd_st = os.fstat(scan_dir_fd)
         if not stat.S_ISDIR(scan_fd_st.st_mode) or (
@@ -13046,15 +13057,31 @@ def _scan_refmac_directory_entries(
         }
         inspection_errors.append(scandir_error)
 
+    if scanned_root_stat is None:
+        normalized_paths = (Path(os.path.abspath(p)) for p in known_paths.values())
+        known_names = {p.name for p in normalized_paths if p.parent == scan_path}
+    else:
+        known_names = set()
+        for path in known_paths.values():
+            if path.parent != scan_path:
+                # Other spellings must designate this directory. Keep the final name literal.
+                try:
+                    known_parent = path.parent.stat()
+                except (OSError, ValueError):
+                    continue
+                if not os.path.samestat(known_parent, scanned_root_stat):
+                    continue
+            known_names.add(path.name)
+
     for entry_name in entry_names:
         entry_path = refmac_dir / entry_name
-        abs_entry = os.path.abspath(os.fspath(entry_path))
         entry_causes: list[Exception] = []
         info = _inspect_output_artifact(
             entry_path,
             root=refmac_dir,
             caught_exceptions=entry_causes,
             expected_root_identity=expected_root_identity,
+            _scanned_root_stat=scanned_root_stat,
         )
         if caught_exceptions is not None:
             caught_exceptions.extend(entry_causes)
@@ -13067,7 +13094,7 @@ def _scan_refmac_directory_entries(
                     **info,
                 }
             )
-        if abs_entry not in known_by_abspath:
+        if entry_name not in known_names:
             additional_files[entry_name] = info
             if additional_file_causes_out is not None:
                 additional_file_causes_out[entry_name] = (

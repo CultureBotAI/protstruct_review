@@ -7345,6 +7345,30 @@ def _inspect_output_artifact(
             "errno": None,
         }
 
+    def _root_identity_refusal(exc: ValueError) -> dict[str, Any]:
+        if caught_exceptions is not None:
+            caught_exceptions.append(exc)
+        # Direct and admitted inspections use False here. Enumeration alone
+        # supplies only the name when a root mismatch prevents leaf lookup.
+        leaf_fact = None if _scanned_root_stat is not None else False
+        refusal = {
+            "path": str(normalized_path),
+            "exists": leaf_fact,
+            "is_symlink": leaf_fact,
+            "is_regular_file": leaf_fact,
+            "within_refmac_dir": leaf_fact,
+            "resolved_path": None,
+            "sha256": None,
+            "size_bytes": None,
+            "error": str(exc),
+            "exception_type": "ValueError",
+            "exception_message": str(exc),
+            "errno": None,
+        }
+        if _scanned_root_stat is not None:
+            refusal["leaf_existence_known"] = False
+        return refusal
+
     expected_root_dev = int(root_st.st_dev)
     expected_root_ino = int(root_st.st_ino)
     if (
@@ -7360,23 +7384,7 @@ def _inspect_output_artifact(
                 f"expected (dev={exp_dev}, ino={exp_ino}), "
                 f"observed (dev={expected_root_dev}, ino={expected_root_ino})"
             )
-            exc_obj = ValueError(err_msg)
-            if caught_exceptions is not None:
-                caught_exceptions.append(exc_obj)
-            return {
-                "path": str(normalized_path),
-                "exists": False,
-                "is_symlink": False,
-                "is_regular_file": False,
-                "within_refmac_dir": False,
-                "resolved_path": None,
-                "sha256": None,
-                "size_bytes": None,
-                "error": err_msg,
-                "exception_type": "ValueError",
-                "exception_message": err_msg,
-                "errno": None,
-            }
+            return _root_identity_refusal(ValueError(err_msg))
 
     try:
         resolved_root = normalized_root.resolve(strict=True)
@@ -7606,8 +7614,6 @@ def _inspect_output_artifact(
                 f"observed (dev={int(root_fd_st.st_dev)}, ino={int(root_fd_st.st_ino)})"
             )
             exc_obj = ValueError(err_msg)
-            if caught_exceptions is not None:
-                caught_exceptions.append(exc_obj)
             mismatch_root_descriptor: dict[str, Any] = {
                 "path": str(normalized_root),
                 "opened": True,
@@ -7621,20 +7627,9 @@ def _inspect_output_artifact(
             root_dir_entry["descriptor_obs"] = mismatch_root_descriptor
             return (
                 {
-                    "path": str(normalized_path),
-                    "exists": False,
-                    "is_symlink": False,
-                    "is_regular_file": False,
-                    "within_refmac_dir": False,
-                    "resolved_path": None,
-                    "sha256": None,
-                    "size_bytes": None,
+                    **_root_identity_refusal(exc_obj),
                     "root_lookup": root_lookup_obs,
                     "root_descriptor": mismatch_root_descriptor,
-                    "error": err_msg,
-                    "exception_type": "ValueError",
-                    "exception_message": err_msg,
-                    "errno": None,
                 },
                 exc_obj,
                 None,
@@ -13085,7 +13080,7 @@ def _scan_refmac_directory_entries(
         )
         if caught_exceptions is not None:
             caught_exceptions.extend(entry_causes)
-        if info["is_symlink"] or not info["within_refmac_dir"]:
+        if info["is_symlink"] or info["within_refmac_dir"] is False:
             unexpected_symlinks.append(str(entry_path))
         if info.get("error") is not None:
             inspection_errors.append(

@@ -31771,7 +31771,9 @@ class TestRefmacCollectorFirstSlice(unittest.TestCase):
                 (alias,) = result["inspection_errors"]
                 self.assertEqual(alias["entry_name"], "alias")
                 self.assertEqual(alias["path"], str(supplied / "alias"))
+                self.assertIs(alias["exists"], True)
                 self.assertIs(alias["is_symlink"], True)
+                self.assertIs(alias["is_regular_file"], False)
                 self.assertIsNone(alias["sha256"])
                 self.assertEqual(result["unexpected_symlinks"], [str(supplied / "alias")])
 
@@ -31815,34 +31817,81 @@ class TestRefmacCollectorFirstSlice(unittest.TestCase):
         first = (root / "first" / "refmac").stat()
         second = (root / "second" / "refmac").stat()
         self.assertFalse(os.path.samestat(first, second))
-        for boundary in ("open", "inspection"):
+        for boundary, owner, method, retarget_on_call in (
+            ("scan_open", os, "open", 1),
+            ("entry_lookup", onesar_refmac, "_inspect_output_artifact", 1),
+            ("entry_open", os, "open", 2),  # The inspector reopens the enumerated root.
+        ):
             with self.subTest(boundary=boundary):
                 link = root / boundary
                 link.symlink_to(root / "first" / "nested", target_is_directory=True)
                 supplied = link / ".." / "refmac"
-                owner, method = (
-                    (os, "open") if boundary == "open" else (onesar_refmac, "_inspect_output_artifact")
-                )
                 original = getattr(owner, method)
+                calls = 0
 
                 def retarget_then_call(*args, **kwargs):
-                    link.unlink()
-                    link.symlink_to(root / "second" / "nested", target_is_directory=True)
+                    nonlocal calls
+                    calls += 1
+                    if calls == retarget_on_call:
+                        link.unlink()
+                        link.symlink_to(root / "second" / "nested", target_is_directory=True)
                     return original(*args, **kwargs)
 
-                with patch.object(owner, method, retarget_then_call):
-                    result = onesar_refmac._scan_refmac_directory_entries(supplied, known_paths={})
+                caught = []
+                entry_causes = {}
+                with (
+                    patch.object(owner, method, retarget_then_call),
+                    patch.object(os, "stat", wraps=os.stat) as looked_up,
+                ):
+                    result = onesar_refmac._scan_refmac_directory_entries(
+                        supplied, known_paths={}, caught_exceptions=caught,
+                        additional_file_causes_out=entry_causes,
+                    )
                 (error,) = result["inspection_errors"]
-                if boundary == "open":
+                (cause,) = caught
+                self.assertIsInstance(cause, ValueError)
+                self.assertEqual(error["exception_type"], "ValueError")
+                self.assertEqual(error["exception_message"], str(cause))
+                self.assertIn(f"expected (dev={first.st_dev}, ino={first.st_ino})", error["error"])
+                self.assertIn(f"observed (dev={second.st_dev}, ino={second.st_ino})", error["error"])
+                self.assertFalse(any(c.args[0] == "entry" for c in looked_up.call_args_list))
+                self.assertEqual(result["unexpected_symlinks"], [])
+                if boundary == "scan_open":
                     self.assertEqual(error["failure_phase"], "scan_dir_fstat_verify")
                     self.assertEqual(error["observed_entry_names"], [])
                     self.assertEqual(result["additional_files"], {})
                 else:
                     self.assertIsNone(result["scandir_error"])
-                    self.assertEqual(error["entry_name"], "entry")
-                    self.assertIsNone(result["additional_files"]["entry"]["sha256"])
-                self.assertIn(f"expected (dev={first.st_dev}, ino={first.st_ino})", error["error"])
-                self.assertIn(f"observed (dev={second.st_dev}, ino={second.st_ino})", error["error"])
+                    entry = result["additional_files"]["entry"]
+                    self.assertIs(entry_causes["entry"], cause)
+                    self.assertEqual(error, {"entry_name": "entry", **entry})
+                    self.assertEqual(entry["path"], str(supplied / "entry"))
+                    for key in (
+                        "exists", "is_symlink", "is_regular_file", "within_refmac_dir",
+                        "resolved_path", "size_bytes", "sha256",
+                    ):
+                        self.assertIsNone(entry[key], key)
+                    self.assertIs(entry["leaf_existence_known"], False)
+                    for key in ("leaf_lookup", "leaf_lookup_dev", "leaf_lookup_ino"):
+                        self.assertIsNone(entry.get(key), key)
+                    if boundary == "entry_open":
+                        self.assertEqual(entry["root_lookup"]["ino"], first.st_ino)
+                        self.assertEqual(entry["root_descriptor"]["ino"], second.st_ino)
+                        self.assertIs(entry["root_descriptor"]["close_succeeded"], True)
+
+        first_dir = root / "first" / "refmac"
+        baseline = onesar_refmac._capture_directory_identity_baseline(
+            first_dir, evidence_root=first_dir.parent
+        )
+        first_dir.rename(root / "parked")
+        (root / "second" / "refmac").rename(first_dir)
+        admitted = onesar_refmac._inspect_output_artifact(
+            first_dir / "entry", root=first_dir, expected_root_identity=baseline
+        )
+        self.assertIn(f"observed (dev={second.st_dev}, ino={second.st_ino})", admitted["error"])
+        for key in ("exists", "is_symlink", "is_regular_file", "within_refmac_dir"):
+            self.assertIs(admitted[key], False)
+        self.assertNotIn("leaf_existence_known", admitted)
 
     def test_scan_relative_lookup_fits_path_max_before_cwd_is_prepended(self) -> None:
         tmp = self.enterContext(tempfile.TemporaryDirectory())

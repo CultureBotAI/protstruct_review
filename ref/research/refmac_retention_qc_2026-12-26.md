@@ -17,7 +17,7 @@ synthetic files. Historical checker acceptance is outside their scope.
 ## Observation and ownership guarantees
 
 - **#1168.** Replacing the launcher with a same-byte inode at `open` retains the original expected row and the descriptor identity error. The public observed row is null. Initial lookup, incomplete traversal and initial descriptor mismatch remain outside partial-read retention. A partial read cannot authorize a pin. [Public recheck](../../scripts/test_refmac_diagnostic_profile.py#L8170) · [Lifecycle boundaries](bounded_retention_followups_2026-11-11.md)
-- **#1045.** Rebinding the direct keyword pathname after a short write leaves the remaining writes on the original inode. Readback refuses the digest mismatch. Both the completed original and the foreign marker survive. This covers a single rebind during direct writing. JSON publication, swap-back and arbitrary concurrent pathname changes are excluded. [Short-write fixture](../../scripts/test_onesar_refmac.py#L36288)
+- **#1045.** Rebinding the direct keyword pathname after a short write leaves the remaining writes on the original inode. Readback refuses the digest mismatch. Both the completed original and the foreign marker survive. This covers a single rebind during direct writing. JSON publication, swap-back and arbitrary concurrent pathname changes are excluded. [Short-write fixture](../../scripts/test_onesar_refmac.py#L36337)
 - **#1050 overlong child (#2143).** Both cause lists retain the exception raised by the real child `lstat`. Substituting one new `OSError` with the same errno, message and filename for both lists failed the identity assertion. The refusal retains `ENAMETOOLONG` and the parent's resolved path, device and inode at lookup. Child existence, kind and identity remain unknown. [Exception identity](../../scripts/test_onesar_refmac.py#L31628) · [Parent identity](../../scripts/test_onesar_refmac.py#L31643)
 
 **#1050 embedded NUL, parent identity (#2123).** The temporary fixture points
@@ -25,7 +25,7 @@ synthetic files. Historical checker acceptance is outside their scope.
 a baseline. The previous `abspath` lookup reported the fixture root's inode.
 Preserving component order yields a `refmac_dir_lstat` refusal whose parent
 matches `target` by resolved path, device, inode and mode. The collector supplies
-a fixed `refmac` leaf and an admitted baseline. [Fixture](../../scripts/test_onesar_refmac.py#L31649) · [Parent lookup](../../scripts/onesar_refmac.py#L12426) · [Identity assertions](../../scripts/test_onesar_refmac.py#L31706) · [Collector call](../../scripts/onesar_refmac.py#L18466)
+a fixed `refmac` leaf and an admitted baseline. [Fixture](../../scripts/test_onesar_refmac.py#L31649) · [Parent lookup](../../scripts/onesar_refmac.py#L12421) · [Identity assertions](../../scripts/test_onesar_refmac.py#L31706) · [Collector call](../../scripts/onesar_refmac.py#L18461)
 
 **#1050 child exception (#2125).** Before PR #2118 the child `ValueError` escaped
 the helper. The fixture now captures and re-raises the exception from the real
@@ -33,7 +33,7 @@ child `lstat`. Each cause list must hold that exact
 object. Substituting one same-message exception in both lists failed the identity
 check. The refusal records the original type and message, a null errno and an
 attempted, failed lookup. Child existence, kind and identity remain unknown.
-[Exception identity assertions](../../scripts/test_onesar_refmac.py#L31684) · [Child lookup](../../scripts/onesar_refmac.py#L12637) · [Earlier scope](bounded_engineering_followups_2026-11-12.md)
+[Exception identity assertions](../../scripts/test_onesar_refmac.py#L31684) · [Child lookup](../../scripts/onesar_refmac.py#L12632) · [Earlier scope](bounded_engineering_followups_2026-11-12.md)
 
 **#1050 directory and entry lookup (#2141).** At `14578b85191b`, the no-baseline
 scan observed `t/box/refmac` through `r/link/../box/refmac` and tried to open
@@ -43,19 +43,31 @@ now open the supplied directory spelling with `O_NOFOLLOW`. The fixture checks
 the resolved directory and entry, their exact devices and inodes, and the
 entry digest. Known names keep their literal leaf and match alternate parent
 spellings by directory identity. The admitted-baseline control inventories
-the directory pinned by its baseline. [Inventory and identity](../../scripts/test_onesar_refmac.py#L31748) · [Known names](../../scripts/onesar_refmac.py#L13065) · [Admitted control](../../scripts/test_onesar_refmac.py#L31778)
+the directory pinned by its baseline. [Inventory and identity](../../scripts/test_onesar_refmac.py#L31748) · [Known names](../../scripts/onesar_refmac.py#L13067) · [Admitted control](../../scripts/test_onesar_refmac.py#L31782)
 
 An actual parent or child symlink produces a pre-open refusal with the link's
-own device and inode. Retargeting the ancestor at scan open or just before
-entry inspection produces an identity error with both measured device/inode
-pairs. These controls cover those two rebind points. [Symlink refusals](../../scripts/test_onesar_refmac.py#L31793) · [Retarget controls](../../scripts/test_onesar_refmac.py#L31809)
+own device and inode. Retargeting the ancestor at scan open records the expected
+and observed directory identities and stops before enumeration. [Symlink refusals](../../scripts/test_onesar_refmac.py#L31795) · [Scan-open control](../../scripts/test_onesar_refmac.py#L31855)
+
+**#1050 uninspected entry (#2148).** Both fixture directories contain a regular
+file named `entry`. At `a0e9996`, retargeting the ancestor before the entry
+inspector's root lookup or root open reported `exists=False` and listed `entry`
+in `unexpected_symlinks`. At both points the inspector stops before the leaf
+lookup and retains the directory identity error with both device/inode pairs.
+The entry in `additional_files` and its copy in `inspection_errors` now have
+null existence, kind, containment, resolved path, size and digest. The
+unexpected-symlink list is empty. [Root identity refusal](../../scripts/onesar_refmac.py#L7348) · [Scanner classification](../../scripts/onesar_refmac.py#L13083) · [Retarget assertions](../../scripts/test_onesar_refmac.py#L31850)
+
+With a stable root, the positive control lists exactly the observed `alias`
+symlink. A direct inspection using an admitted baseline retains its historical
+boolean fields on root replacement. [Measured symlink](../../scripts/test_onesar_refmac.py#L31771) · [Admitted refusal](../../scripts/test_onesar_refmac.py#L31882)
 
 **#1050 relative parent (#2142).** Repeated `d/../` components leave the relative
 entry below the fixture's `PC_PATH_MAX`. Prepending the working directory puts
 the parent at or above that limit. Restoring the old `absolute()` call failed
 the assertion on the actual parent passed to `lstat`. The supplied spelling
 reaches the child and yields the expected file identity and digest.
-[Length and syscall arguments](../../scripts/test_onesar_refmac.py#L31859) · [Entry measurement](../../scripts/test_onesar_refmac.py#L31874)
+[Length and syscall arguments](../../scripts/test_onesar_refmac.py#L31908) · [Entry measurement](../../scripts/test_onesar_refmac.py#L31923)
 
 The earlier QC run passed 13 profile methods and three collector methods under
 locked Python 3.12.11. The focused #1050 rerun passed five collector methods
@@ -63,8 +75,9 @@ on the same interpreter. Controls covered confirmed absence (`ENOENT`), other
 lookup errors, a healthy scan and propagation of `RuntimeError` and
 `KeyboardInterrupt`. The PR #2118 review rerun passed 11 profile methods and
 six collector methods under the same lock. The #2141–#2143 rerun passed 11
-profile methods and 10 collector methods on macOS. Ruff and `git diff --check`
-passed. [Scan controls](../../scripts/test_onesar_refmac.py#L31910) · [Exception propagation](../../scripts/test_onesar_refmac.py#L31883)
+profile methods and 10 collector methods on macOS. For #2148 all eight
+`test_scan_` methods passed under locked Python 3.12.11. Ruff and `git diff --check`
+passed. [Scan controls](../../scripts/test_onesar_refmac.py#L31959) · [Exception propagation](../../scripts/test_onesar_refmac.py#L31932)
 
 ## Scientific hold
 

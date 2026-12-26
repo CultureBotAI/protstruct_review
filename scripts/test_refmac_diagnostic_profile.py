@@ -13,6 +13,7 @@ from pathlib import Path
 import stat
 import sys
 import tempfile
+from types import MappingProxyType
 from typing import Any
 import unittest
 from unittest import mock
@@ -1354,11 +1355,16 @@ class TestOuterManifestAndFileRootObservations(unittest.TestCase):
             self.assertEqual(checked_shape.upstream_tag, UPSTREAM_TAG)
             self.assertEqual(len(checked_shape.roles), 31)
 
-            # Mutating input dict after validation does not affect frozen _CheckedOuterManifest
-            mutated_input = copy.deepcopy(manifest_payload)
-            _validate_outer_manifest_shape(mutated_input)
-            mutated_input["schema_id"] = "mutated"
+            # Mutate the same input that produced checked_shape, including a nested row.
+            launcher_id = manifest_payload["roles"]["launcher"][0]
+            launcher_sha = manifest_payload["files"][launcher_id]["sha256"]
+            manifest_payload["schema_id"] = "mutated"
+            manifest_payload["files"][launcher_id]["sha256"] = "0" * 64
             self.assertEqual(checked_shape.schema_id, PROFILE_SCHEMA_ID)
+            launcher_row = checked_shape.files[launcher_id]
+            self.assertEqual(launcher_row["sha256"], launcher_sha)
+            with self.assertRaises(TypeError):
+                launcher_row["sha256"] = "0" * 64  # type: ignore[index]
 
             # Observe with absent evidence_root (launcher mode) and existing evidence_root (collector mode)
             for ev_root in (absent_ev, staged_ev):
@@ -3376,6 +3382,23 @@ class TestValidateProfileAndInnerReceiptJoins(unittest.TestCase):
             self.assertEqual(detached_map["custom_nested"]["items"], (1, 2, 3))
             with self.assertRaises(TypeError):
                 detached_map["new_key"] = "x"  # type: ignore[index]
+
+            # The outer record accepts a Mapping. Its nested values must serialize to JSON.
+            outer = MappingProxyType(installed_record)
+            accepted = validate_profile(profile, outer, ccp4_env, ev_root)
+            self.assertIsInstance(accepted, ValidatedProfile)
+            installed_record["custom_nested"] = MappingProxyType(
+                installed_record["custom_nested"]
+            )
+            with self.assertRaisesRegex(
+                ProfileValidationError, "installed_record must be JSON-serializable"
+            ) as rejected:
+                validate_profile(profile, outer, ccp4_env, ev_root)
+            self.assertEqual(rejected.exception.failed_check, "installed_record")
+            self.assertEqual(
+                accepted.to_provenance()["installed_record"]["custom_nested"],
+                {"items": [1, 2, 3, 4]},
+            )
 
             # 2. Direct ValidatedProfile construction and to_provenance() with installed_record_json
             validated = validate_profile(
@@ -7133,7 +7156,7 @@ class TestTask737PublicRecheckProfile(unittest.TestCase):
             baseline_prov = copy.deepcopy(validated.to_provenance())
 
             for bad_baseline in (None, "not_a_profile", profile, {}):
-                with self.assertRaises(ValueError):
+                with self.assertRaisesRegex(ValueError, "baseline must be a ValidatedProfile"):
                     recheck_profile(bad_baseline)  # type: ignore[arg-type]
 
             for bad_causes in ("not_a_list", (), {}, 42):
@@ -7348,13 +7371,14 @@ class TestTask737PublicRecheckProfile(unittest.TestCase):
             ext_path = Path(base_payload["files"][ext_fid]["path"])  # type: ignore[index]
             orig_ext_bytes = ext_path.read_bytes()
             orig_ext_mode = stat.S_IMODE(os.lstat(ext_path).st_mode)
-            orig_ext_ino = os.lstat(ext_path).st_ino
+            original_stat = os.lstat(ext_path)
             replacement_hold = root / "hold_inode_ext.tmp"
             try:
                 ext_path.rename(replacement_hold)
                 ext_path.write_bytes(orig_ext_bytes)
                 os.chmod(ext_path, orig_ext_mode)
-                self.assertNotEqual(os.lstat(ext_path).st_ino, orig_ext_ino)
+                replacement_stat = os.lstat(ext_path)
+                self.assertFalse(os.path.samestat(original_stat, replacement_stat))
 
                 causes_1: list[Exception | None] = []
                 rep_1 = recheck_profile(
@@ -7368,10 +7392,10 @@ class TestTask737PublicRecheckProfile(unittest.TestCase):
                     rep_1["files"][ext_fid]["expected"],
                     baseline_prov["files"][ext_fid],
                 )
-                self.assertNotEqual(
-                    rep_1["files"][ext_fid]["observed"]["ino"],
-                    baseline_prov["files"][ext_fid]["ino"],
-                )
+                for field, st in (("expected", original_stat), ("observed", replacement_stat)):
+                    identity = rep_1["files"][ext_fid][field]
+                    self.assertEqual((identity["dev"], identity["ino"]), (st.st_dev, st.st_ino))
+                    self.assertEqual(identity["sha256"], _sha256_bytes(orig_ext_bytes))
                 self.assertEqual(len(rep_1["mutations"]), 1)
                 mut_1 = rep_1["mutations"][0]
                 self.assertEqual(
@@ -7578,6 +7602,12 @@ class TestTask737PublicRecheckProfile(unittest.TestCase):
                     baseline_prov["files"][target_fid],
                 )
                 self.assertEqual(
+                    report["manifest"]["expected"]["sha256"], _sha256_bytes(orig_manifest_bytes)
+                )
+                self.assertEqual(
+                    report["files"][target_fid]["expected"]["sha256"], _sha256_bytes(orig_file_bytes)
+                )
+                self.assertEqual(
                     report["manifest"]["observed"]["sha256"],
                     _sha256_bytes(forged_manifest_bytes),
                 )
@@ -7594,6 +7624,108 @@ class TestTask737PublicRecheckProfile(unittest.TestCase):
             finally:
                 target_path.write_bytes(orig_file_bytes)
                 manifest_path.write_bytes(orig_manifest_bytes)
+
+    def test_1154_missing_preparer_changed_launcher_and_interrupted_build_scan(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            fx = _build_synthetic_outer_profile_fixture(Path(tmp))
+            # The recheck visits file IDs in lexical order.
+            manifest = fx["manifest_payload"]
+            assert isinstance(manifest, dict)
+            (old_id,) = manifest["roles"]["preparer"]
+            preparer_id = "first_preparer"
+            manifest["files"][preparer_id] = manifest["files"].pop(old_id)
+            manifest["roles"]["preparer"] = [preparer_id]
+            profile = _rewrite_manifest_and_profile(fx, manifest)
+            baseline = validate_profile(
+                profile, fx["installed_record"], fx["ccp4_env"], fx["evidence_root"]
+            )
+            self.assertIsInstance(baseline, ValidatedProfile)
+            self.assertIs(recheck_profile(baseline)["verified"], True)
+            before = baseline.to_provenance()
+            (launcher_id,) = before["roles"]["launcher"]
+            self.assertLess(preparer_id, launcher_id)
+            preparer = Path(before["files"][preparer_id]["path"])
+            launcher = Path(before["files"][launcher_id]["path"])
+            root = fx["root"]
+            assert isinstance(root, Path)
+            self.assertEqual(preparer, root / "support" / "prepare_refmac_diagnostic.py")
+            self.assertEqual(launcher, root / "support" / "launch-attempt04.py")
+            build = Path(before["roots"]["build"]["path"])
+            blocked = build / "subdir"
+            scan_error = PermissionError(errno.EACCES, "injected scan refusal", str(blocked))
+            real_scandir = os.scandir
+
+            def scandir(path):
+                if path == blocked or path == str(blocked):
+                    raise scan_error
+                return real_scandir(path)
+
+            preparer.unlink()
+            original = launcher.read_bytes()
+            changed = bytes([original[0] ^ 1]) + original[1:]
+            real_lstat = os.lstat
+
+            def change_launcher_after_missing_preparer(path, *args, **kwargs):
+                try:
+                    return real_lstat(path, *args, **kwargs)
+                except FileNotFoundError:
+                    if os.fspath(path) == str(preparer):
+                        launcher.write_bytes(changed)
+                    raise
+
+            causes = []
+            with (
+                mock.patch.object(os, "scandir", scandir),
+                mock.patch.object(os, "lstat", change_launcher_after_missing_preparer),
+            ):
+                report = recheck_profile(baseline, mutation_causes_out=causes)
+
+            launcher_row = report["files"][launcher_id]
+            self.assertEqual(launcher_row["expected"]["sha256"], _sha256_bytes(original))
+            self.assertEqual(launcher_row["observed"]["sha256"], _sha256_bytes(changed))
+            self.assertIs(report["verified"], False)
+            self.assertCountEqual(
+                [m["path"] for m in report["mutations"]],
+                [str(preparer), str(launcher), str(build)],
+            )
+            by_path = {
+                m["path"]: cause for m, cause in zip(report["mutations"], causes, strict=True)
+            }
+            self.assertIsInstance(by_path[str(preparer)], FileNotFoundError)
+            self.assertEqual(by_path[str(preparer)].filename, str(preparer))
+            self.assertIsNone(by_path[str(launcher)])
+            self.assertIs(by_path[str(build)], scan_error)
+
+            self.assertEqual(report["files"].keys(), before["files"].keys())
+            for fid, expected in before["files"].items():
+                with self.subTest(file_id=fid):
+                    row = report["files"][fid]
+                    self.assertEqual(row["expected"], expected)
+                    self.assertIs(row["matches_baseline"], fid not in (preparer_id, launcher_id))
+                    if fid == preparer_id:
+                        self.assertIsNone(row["observed"])
+                        self.assertEqual(row["errors"][0]["errno"], errno.ENOENT)
+                    elif fid == launcher_id:
+                        self.assertEqual(row["errors"], [])
+                    else:
+                        self.assertEqual(row["observed"], expected)
+
+            self.assertEqual(report["manifest"]["observed"], before["manifest"])
+            self.assertIs(report["manifest"]["matches_baseline"], True)
+            self.assertEqual(report["roots"].keys(), before["roots"].keys())
+            for name in ("prepared", "vendor"):
+                self.assertEqual(report["roots"][name]["observed"], before["roots"][name])
+                self.assertIs(report["roots"][name]["matches_baseline"], True)
+            build_row = report["roots"]["build"]
+            self.assertIs(build_row["matches_baseline"], False)
+            self.assertIs(build_row["scan_complete"], False)
+            self.assertEqual(build_row["errors"][0]["errno"], errno.EACCES)
+            self.assertEqual(build_row["member_diff"]["removed"], [])
+            seen = build_row["observed"]["members"]
+            self.assertIn("ordinary_object.o", [m["relative_path"] for m in seen])
+            expected_members = before["roots"]["build"]["members"]
+            self.assertEqual(seen, [m for m in expected_members if "/" not in m["relative_path"]])
+            self.assertEqual(baseline.to_provenance(), before)
 
     def test_recheck_profile_multi_error_continuation_partial_observations_and_distinct_causes(
         self,
@@ -8034,6 +8166,41 @@ class TestTask737PublicRecheckProfile(unittest.TestCase):
 
 class TestTask851Issue1168PreOpenObservations(unittest.TestCase):
     """Focused synthetic tests for #1168 pre-open/initial-fstat lookup and traversal observation retention (Task 851)."""
+
+    def test_1168_recheck_reports_initial_descriptor_swap_without_a_file_observation(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            fx = _build_synthetic_outer_profile_fixture(Path(tmp))
+            baseline = validate_profile(
+                fx["profile"], fx["installed_record"], fx["ccp4_env"], fx["evidence_root"]
+            )
+            before = baseline.to_provenance()
+            (launcher_id,) = before["roles"]["launcher"]
+            expected = before["files"][launcher_id]
+            path = Path(expected["path"])
+            replacement = Path(tmp) / "same_bytes"
+            replacement.write_bytes(path.read_bytes())
+            self.assertNotEqual(replacement.stat().st_ino, expected["ino"])
+            real_open = os.open
+
+            def swap_at_open(name, flags, *args, **kwargs):
+                if os.fspath(name) == str(path):
+                    replacement.replace(path)
+                return real_open(name, flags, *args, **kwargs)
+
+            causes = []
+            with mock.patch.object(os, "open", swap_at_open):
+                report = recheck_profile(baseline, mutation_causes_out=causes)
+
+            self.assertIs(report["verified"], False)
+            row = report["files"][launcher_id]
+            self.assertEqual(row["expected"], expected)
+            self.assertIsNone(row["observed"])
+            self.assertIs(row["matches_baseline"], False)
+            self.assertEqual([m["path"] for m in report["mutations"]], [str(path)])
+            (cause,) = causes
+            self.assertIs(type(cause), ValueError)
+            self.assertIn("File identity changed between lstat and open", str(cause))
+            self.assertEqual(row["errors"][0]["message"], str(cause))
 
     def _assert_pre_fstat_partial_obs(
         self,

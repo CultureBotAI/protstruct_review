@@ -12408,8 +12408,10 @@ def _scan_refmac_directory_entries(
         expected_scan_ino = int(chain_check["ino"])
     else:
         parent_observation: dict[str, Any] | None = None
-        if normalized_refmac_dir.parent != normalized_refmac_dir:
-            parent_dir = normalized_refmac_dir.parent
+        # A symlink before ".." can change which parent the child lookup reaches.
+        lookup_path = refmac_dir.absolute()
+        parent_dir = lookup_path.parent
+        if parent_dir != lookup_path:
             try:
                 parent_st = os.lstat(parent_dir)
             except Exception as exc:
@@ -12623,7 +12625,7 @@ def _scan_refmac_directory_entries(
 
         try:
             refmac_st = os.lstat(refmac_dir)
-        except OSError as exc:
+        except (OSError, ValueError) as exc:
             if caught_exceptions is not None:
                 caught_exceptions.append(exc)
             is_child_absent = (

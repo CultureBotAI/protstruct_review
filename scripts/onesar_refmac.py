@@ -12623,7 +12623,7 @@ def _scan_refmac_directory_entries(
 
         try:
             refmac_st = os.lstat(refmac_dir)
-        except OSError as exc:
+        except (OSError, ValueError) as exc:
             if caught_exceptions is not None:
                 caught_exceptions.append(exc)
             is_child_absent = (

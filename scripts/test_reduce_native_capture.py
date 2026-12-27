@@ -267,6 +267,21 @@ class CaptureTests(unittest.TestCase):
             session.run_reduce_with_timeout(INPUT.decode(), parameters=TRIM)
         self.assertFalse((refused.destination / "02-build").exists())
 
+    def test_phenix_trim_requires_a_string_with_ordered_arguments(self):
+        for label, parameters, message in (
+            ("list", TRIM.split(), "expected a vendor argument string"),
+            ("reordered", "-trim -quiet -", "caller Reduce arguments differ from request"),
+        ):
+            plan = self.f.plan("phenix", destination=self.root / label)
+            with self.subTest(label=label), self.assertRaisesRegex(native.Refusal, message), self.open(plan) as session:
+                session.run_reduce_with_timeout(INPUT.decode(), parameters=parameters)
+            directory = plan.destination / "01-trim"
+            self.assertEqual(read_json(directory / "request.json")["caller_command"], parameters)
+            self.assertEqual((directory / "stdin.bin").read_bytes(), INPUT)
+            receipt = self.receipt(plan, "01-trim")
+            self.assertEqual(receipt["refusal"], f"Refusal: {message}")
+            self.assertNotIn("pid", receipt["wait"])
+
     def test_dispatcher_cannot_omit_duplicate_reorder_or_add_arguments(self):
         for fault in ("omit-call", "twice", "omit-db", "changed", "reordered"):
             plan = self.f.plan("phenix", destination=self.root / fault)
@@ -654,6 +669,9 @@ class CaptureTests(unittest.TestCase):
             self.assertEqual(result["complete"], label == "ok")
             self.assertEqual("refusal" in result, label != "ok")
             self.assertEqual("diagnosis" in result, decoded)
+            self.assertEqual("launcher_dictionary_stat" in result, decoded)
+            if label == "bad-trace":
+                self.assertEqual(result["refusal"], "ValueError: ambiguous witness")
             self.assertEqual(result["streams"]["stdout.bin"]["sha256"], digest(BUILT))
             if trace:
                 raw = (directory / "work/reduce-events.tsv").read_bytes()
@@ -672,7 +690,7 @@ class CaptureTests(unittest.TestCase):
             self.assertFalse(result["complete"])
             self.assertIn("trace", result)
 
-    def test_wire_fixture_through_real_lazy_decoder(self):
+    def test_wire_dictionary_comparison_replays_after_same_byte_rebind(self):
         import reduce_native_observer as observer
 
         events = [
@@ -685,11 +703,54 @@ class CaptureTests(unittest.TestCase):
             "local 0 singles 0", "optimizer_return 0 0", "output 1 {stdout_bytes} {stdout_sha256}",
             "normal_return_site 0", "main_after_output 0",
         ]
-        plan = self.f.plan("observer", reduce=self.f.program("synthetic wire", events=events))
-        with self.open(plan) as session:
-            finding = session.observe()
-        self.assertEqual(finding["finding"], "native_zero")
-        self.assertEqual(finding, self.receipt(plan, "01-build")["diagnosis"])
+        program = self.f.program("synthetic wire", events=events)
+        db = self.f.dictionary.path
+        for case in ("match", "mismatch"):
+            plan = self.f.plan("observer", reduce=program, destination=self.root / case)
+            child_stat = db.stat()
+            if case == "mismatch":
+                replacement = self.f.file("same dictionary bytes", db.read_bytes()).path
+                launcher_stat = replacement.stat()
+                self.assertNotEqual(child_stat.st_ino, launcher_stat.st_ino)
+
+                def decode_then_rebind(raw, **bindings):
+                    decoded = observer.decode_trace(raw, **bindings)
+                    replacement.replace(db)
+                    return decoded
+
+                with patch.object(native, "_decode_trace", decode_then_rebind), \
+                        self.assertRaisesRegex(native.Refusal, "decoded witness differs") as failure, \
+                        self.open(plan) as session:
+                    session.observe()
+                refusal = f"Refusal: {failure.exception}"
+                self.assertEqual(self.receipt(plan, "01-build")["refusal"], refusal)
+                self.assertEqual(read_json(plan.destination / "result.json")["refusal"], refusal)
+            else:
+                launcher_stat = child_stat
+                with self.open(plan) as session:
+                    finding = session.observe()
+                self.assertEqual(finding["finding"], "native_zero")
+                self.assertEqual(finding, self.receipt(plan, "01-build")["diagnosis"])
+
+            later = self.f.file("replacement after capture", db.read_bytes())
+            later.path.replace(db)
+            self.assertNotEqual(db.stat().st_ino, launcher_stat.st_ino)
+
+            receipt = self.receipt(plan, "01-build")
+            launch = read_json(plan.destination / "01-build/request.json")
+            pin = read_json(plan.destination / "request.json")["pins"]["dictionary"]
+            trace = (plan.destination / receipt["trace"]["path"]).read_bytes()
+            self.assertEqual(digest(trace), receipt["trace"]["sha256"])
+            witness = observer.decode_trace(trace, nonce=launch["environment"]["PROTSTRUCT_REDUCE_NONCE"],
+                                            returncode=receipt["wait"]["returncode"], dictionary_sha256=pin["sha256"])
+            self.assertEqual(witness["dictionary"]["inode"], child_stat.st_ino)
+            self.assertEqual(witness["dictionary"]["sha256"], later.sha256)
+            observed = receipt["launcher_dictionary_stat"]
+            self.assertEqual(observed, {"path_hex": os.fsencode(db).hex(), "device": launcher_stat.st_dev,
+                                        "inode": launcher_stat.st_ino, "bytes": launcher_stat.st_size})
+            self.assertEqual(observed == {k: witness["dictionary"][k] for k in observed}, case == "match")
+            self.assertEqual(receipt["complete"], case == "match")
+            self.assertEqual("diagnosis" in receipt, case == "match")
 
 
 ORIGINAL_IMAGE_CHECK = native._native_image

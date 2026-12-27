@@ -348,16 +348,19 @@ class _Capture:
             built = _read(self.root / "input.bin") if self.request.route == "shared-h" else self._outputs["build"]
             _require(payload == built, "Probe stdin differs from exact shared-H build output")
 
-    def _diagnose(self, raw, nonce, wait, stdout):
+    def _diagnose(self, raw, nonce, result, stdout):
         pin = self.request.dictionary
+        wait = result["wait"]
         decoded = _decode_trace(raw, nonce=nonce, returncode=wait["returncode"], dictionary_sha256=pin.sha256)
         _require(isinstance(decoded, dict), "missing decoded witness")
         info = pin.path.stat()
+        observed = {"path_hex": os.fsencode(pin.path).hex(), "device": info.st_dev,
+                    "inode": info.st_ino, "bytes": info.st_size}
+        result["launcher_dictionary_stat"] = observed
         expected = {"pid": wait["pid"], "nonce": nonce, "returncode": wait["returncode"],
                     "input_sha256": self.request.input.sha256, "input_bytes": (self.root / "input.bin").stat().st_size,
                     "stdout_sha256": _sha(stdout), "stdout_bytes": len(stdout)}
-        dictionary = {"path_hex": os.fsencode(pin.path).hex(), "sha256": pin.sha256,
-                      "device": info.st_dev, "inode": info.st_ino, "bytes": info.st_size}
+        dictionary = {**observed, "sha256": pin.sha256}
         for actual, required in ((decoded, expected), (decoded.get("dictionary"), dictionary)):
             _require(isinstance(actual, dict) and all(type(actual.get(k)) is type(v) and actual[k] == v
                                                       for k, v in required.items()),
@@ -442,7 +445,7 @@ class _Capture:
             if route == "observer":
                 trace = self._trace(cwd, result)
                 _require(list(cwd.iterdir()) == [cwd / "reduce-events.tsv"], "unexpected observer work files")
-                result["diagnosis"] = self._diagnose(trace, env["PROTSTRUCT_REDUCE_NONCE"], wait, stdout)
+                result["diagnosis"] = self._diagnose(trace, env["PROTSTRUCT_REDUCE_NONCE"], result, stdout)
             response = stdout
             if boundary == "version":
                 banner, other = (stderr, stdout) if role == "reduce-version" else (stdout, stderr)

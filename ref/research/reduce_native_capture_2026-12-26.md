@@ -20,7 +20,7 @@ final recheck of the inputs, executable identities and retained files.
 | Route | Callable and input |
 | --- | --- |
 | Standalone | `standalone_build()` invokes the pinned Reduce image with `-quiet -build -DB` and the retained file operand. Its stdin is empty. |
-| PHENIX preparation | `run_reduce_with_timeout(stdin_lines, parameters=...)` accepts the trim and build option lists in order. The input pin identifies the exact serialized trim stdin. Build stdin follows the vendor line-sequence convention applied to trim stdout. The adapter inserts `-DB <dictionary> -ALLALT` ahead of the caller's options. The native wait survives the dispatcher's discarded integer. The dispatcher exit status is unavailable. |
+| PHENIX preparation | Call `run_reduce_with_timeout(stdin_lines, parameters=...)` with `parameters="-quiet -trim -"` for trim. With the default `do_flips=False`, use `parameters="-oh -his -flip -keep -allalt -limit120 -pen9999 -"` for build. The input pin identifies the exact serialized trim stdin. Build stdin follows the vendor line-sequence convention applied to trim stdout. The adapter inserts `-DB <dictionary> -ALLALT` ahead of the caller's options. The native wait survives the dispatcher's discarded integer. The dispatcher exit status is unavailable. |
 | PHENIX-style Probe | Supplying a Probe pin to a stock preparation requests primary contacts, printable contacts and the denominator, in order. `fully_buffered(command, stdin_lines=...)` checks the executable and each argument, including selection strings. All three stdin streams must equal the successful build's stdout, including its final newline. |
 | Shared H with preparation bypassed | After a stock preparation context exits successfully, `shared_h_source()` returns its build-output and completion-receipt pins. A `shared-h` request takes those pins as `input` and `preparation_receipt`, plus a Probe pin. Pass the completed context object as `preparation=` to the new capture. It rechecks the predecessor's evidence and invokes only the three Probe roles. Separate counters can reuse the same bytes in that parent process. |
 | Version | `version()` returns the checked banner bytes, including any line ending. Reduce requires status 2 and one complete banner on stderr. Probe requires status 0 and one complete banner on stdout. The other stream must be empty. |
@@ -59,10 +59,18 @@ requires the observed hashes to match every expected pin.
 
 The observer writes `work/reduce-events.tsv` on a separate channel. The
 launcher passes its bytes, nonce, native return code and dictionary hash to
-`decode_trace`. It checks the decoded PID, input and stdout sizes and hashes,
-and the opened dictionary's path, device, inode, size and hash. Failed decoding
-retains the raw trace and refusal. A fully decoded nonzero build also retains
-the diagnosis and stops. [Decoder](../../scripts/reduce_native_observer.py)
+`decode_trace`. After the child wait, stream checks and successful decoding,
+the launcher calls `stat()` on the pinned dictionary path. The call receipt
+in `01-build/result.json` retains the hex-encoded pathname, device, inode and
+byte count under `launcher_dictionary_stat` even if the comparison fails.
+The launcher compares these fields with the observer's dictionary record and
+checks the observer's hash against the request pin. The hash checks and the
+path lookup occur separately. The observer's open and the launcher's lookup
+can reach different files at the same path.
+The launcher also checks the decoded PID, nonce, return code, and input and
+stdout sizes and hashes. Failed decoding retains the raw trace and refusal.
+A fully matched nonzero build retains the diagnosis and stops.
+[Decoder](../../scripts/reduce_native_observer.py)
 
 ## Hermetic evidence
 
@@ -122,6 +130,23 @@ its JSON metadata and writes diagnostic bytes verbatim. A fresh fake-child
 canary at `.temp/native-reduce-canary-reduce-error-h_0941bi/attempt/` exited
 0. The decoded argv, working directory and process IDs matched the receipts,
 and all seven saved artifact hashes matched the inventory.
+
+For #2161, the synthetic wire trace and the launcher's path lookup agreed on
+all four dictionary fields in the successful capture. Replacing the dictionary
+with identical bytes between decoding and the lookup produced different inodes
+and the original `Refusal` in both the call and attempt receipts. After another
+same-byte replacement, decoding each saved trace with its retained nonce, wait
+status and dictionary pin reproduced the match and mismatch against the saved
+launcher fields.
+
+For #2162, the PHENIX fixture accepted the trim and default build strings
+shown above. With `do_flips=True`, it accepted
+`parameters="-oh -his -flip -keep -allalt -limit120 -"` for build.
+The caller check applies `shlex.split` to the string and requires the planned
+tokens in order. Both the list `["-quiet", "-trim", "-"]` and the reordered
+string `"-trim -quiet -"` failed before launch. Each call retained the supplied
+command, stdin and refusal. Eight focused tests passed with the locked
+interpreter. [Focused tests](../../scripts/test_reduce_native_capture.py)
 
 ## Strict transport on retained 1SAR inputs
 

@@ -154,6 +154,25 @@ class NativeEvidenceTests(unittest.TestCase):
             with self.subTest(i=i, row=row), self.assertRaises(ValueError):
                 decode(wire(rows[:i] + rows[i + 1:]), 1)
 
+    def test_disabled_penalty_after_solved_penalty_is_refused(self):
+        rows = fixture("changed")
+        first = rows.index("problem penalty")
+        second = rows.index("problem penalty", first + 1)
+        flip = rows.index("problem flip")
+        rows[first:flip] = rows[second:flip] + rows[first:second]
+        with self.assertRaisesRegex(ValueError, "disabled penalty after solved penalty"):
+            decode(wire(rows))
+
+    def test_disabled_flip_after_solved_penalty_and_flip(self):
+        rows = fixture("changed")
+        rows[rows.index("problems 2 1")] = "problems 2 2"
+        after_flip = rows.index("network_return 0", rows.index("problem flip")) + 1
+        rows[after_flip:after_flip] = ["problem flip", "network disabled"]
+        problems = decode(wire(rows))["cliques"][0]["problems"]
+        self.assertEqual([(p["phase"], p["termination"]) for p in problems],
+                         [("penalty", "disabled"), ("penalty", "enumerated"),
+                          ("flip", "eliminated"), ("flip", "disabled")])
+
     def test_dictionary_and_inventory_contradictions(self):
         rows = fixture("changed")
         replacements = {

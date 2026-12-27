@@ -365,20 +365,23 @@ def _search(events: _Events, members: list[str]) -> tuple[str, list, str | None]
     penalties, flips = map(_uint, events.take("problems", 2))
     _require(penalties > 0 and flips <= len(members), "invalid optimization problem inventory")
     problems = []
-    solved = False
+    solved_penalty = False
     for phase, count in (("penalty", penalties), ("flip", flips)):
         for _ in range(count):
             events.expect("problem", phase)
             result, = events.take("network", 1)
             problems.append(dict(phase=phase, termination=result))
-            if result != "disabled":
-                events.expect("network_return", str(int(result == "projected_time_limit")))
+            if result == "disabled":
+                # Lower penalty thresholds only enable more states. Each flip resets them.
+                _require(phase == "flip" or not solved_penalty, "disabled penalty after solved penalty")
+                continue
+            events.expect("network_return", str(int(result == "projected_time_limit")))
             if result == "projected_time_limit":
                 _require(phase == "penalty", "unhandled abandoned flip check")
                 return "abandoned", problems, None
-            _require(result in ("eliminated", "enumerated", "disabled"), "unknown network exit")
-            solved |= phase == "penalty" and result != "disabled"
-        _require(solved, "no completed primary optimization")
+            _require(result in ("eliminated", "enumerated"), "unknown network exit")
+            solved_penalty |= phase == "penalty"
+        _require(solved_penalty, "no completed primary optimization")
     return "completed", problems, None
 
 

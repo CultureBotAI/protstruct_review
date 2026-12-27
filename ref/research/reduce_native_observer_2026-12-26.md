@@ -18,7 +18,18 @@ The launcher supplies a fresh private cwd owned by the child user, separate stdo
 
 Call `decode_trace(raw, nonce=nonce, returncode=native_wait, dictionary_sha256=pinned_digest)` on the retained bytes. A complete trace yields a JSON-safe dict. Unsupported routes, gaps, faults or contradictions raise `ValueError`. Bind `pid`, `nonce`, `input_bytes`, `input_sha256`, `stdout_bytes`, `stdout_sha256` and the dictionary's `path_hex`, `device`, `inode`, `bytes` and `sha256` to the launcher's independent receipts. Pin the executable and `observer_map_sha256` to a reviewed build.
 
-The 2026-12-26 dry-run and 12 hermetic fixture tests passed. The macOS arm64 compile smoke produced executable SHA-256 `793962bd3420b0ecd254c5ba027236c2cc8d5c0a0b0fcc922aa36f12ddf1aca2`. Static inspection verified the embedded revision and observer map against the build receipt.
+## Penalty order and compile evidence
+
+For #2156, swapping the two complete penalty blocks in the `changed` fixture and renumbering the events reproduced the defect. The earlier decoder accepted a disabled penalty after a solved one. In the pinned `AtomPositions.cpp:898–901,923–948`, each lower threshold admits all states allowed by the preceding threshold. Once every mover has an enabled state, later penalties in that clique cannot reach the disabled branch. The corrected decoder rejects the reordered trace. A control retains an initial disabled penalty and a disabled flip after a solved flip. Each flip resets the states and restricts one mover independently at lines 1060–1084.
+
+Both macOS arm64 smoke builds used the pinned Reduce revision above and tree-list SHA-256 `1fbe4a891270613004d6ee225761be6d2e6366594776cddb09feebdc6a71720f`. Each passed its dry-run. The decoder change is part of the observer map.
+
+| Local build receipt | Observer map SHA-256 | Executable SHA-256 | Hermetic observer tests passed |
+| --- | --- | --- | --- |
+| 2026-12-26 · `.temp/reduce-native-reviewed-smoke/build.json` | `d5f1af02d423b45ff965b01e79947a830eb91540bc0f2a4a01072d82b68b53d9` | `793962bd3420b0ecd254c5ba027236c2cc8d5c0a0b0fcc922aa36f12ddf1aca2` | 12 |
+| 2026-12-27 · `.temp/reduce-native-2156-smoke/build.json` | `641876644820c577d2d34b5542417b006b4425fde5281185a3f0439f55cc1afa` | `a8cf8b0bffa4de4d7d44fe0d20bbf458c1cbcf2b82472fe71cca25b0ec4068e2` | 14 |
+
+The fresh receipt has SHA-256 `3afad67be095a958a9898d4aba78e4bffcdbe075fbe5277c2d38afe218bc63e9`. An independent file hash matched its executable digest. Static string inspection found the full pinned revision and corrected map in the executable. Verification stopped at compilation and static inspection.
 
 ## What the native sites establish
 

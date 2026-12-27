@@ -39,14 +39,21 @@ that deliberately detaches can escape process-group observation.
 
 ## Reading an attempt
 
-`request.json` contains the parent-pinned plan. Each numbered call directory
-retains its own request, `stdin.bin`, `stdout.bin`, `stderr.bin` and
-`result.json`. The result records the effective argv, PID and session, leader
-status before cleanup, final native status, timeout, cleanup signals, verified
-group absence and stream identities. A refusal before launch leaves the
-native status unavailable. The attempt's `result.json` keeps the retained
-pins in `expected_artifacts_sha256`. At close, `artifacts_sha256` records the
-hashes read from the named files. A missing path appears in `missing_artifacts`.
+`request.json` at the attempt root contains the parent-pinned plan. Once
+input serialization succeeds, the launcher writes `stdin.bin` and the call's
+`request.json` in the numbered directory before checking arguments and input binding.
+It opens `stdout.bin` and `stderr.bin` immediately before spawning the child.
+The call's `result.json` records the outcome at the stage reached. After a
+native wait it includes the effective argv, PID and session, leader and final
+statuses, timeout, cleanup and stream identities.
+
+For #2157, removing the final LF from the proposed primary, printable or count
+input triggered a refusal before either output file opened. Each refused call
+retained its request, stdin and result. Its wait had no PID and a null return
+code. Neither output path had an expected pin, and `missing_artifacts` was empty.
+The attempt's `result.json` lists retained pins in `expected_artifacts_sha256`.
+At close, `artifacts_sha256` records the hashes read from those paths.
+If a pinned path is absent, the inventory lists it in `missing_artifacts`.
 Other read failures appear by path in `artifact_inspection_errors`. Completion
 requires the observed hashes to match every expected pin.
 
@@ -95,11 +102,17 @@ fixture, every inventory hash matched the retained bytes.
 For #2153, synthetic versions reproduced the empty return for a valid Reduce
 banner and acceptance of split and wrong-stream banners for both roles. The
 corrected tests check the exact bytes returned for each role and retain both
-streams on refusal. The retained 24MR receipts show `reduce.4.16.250520`
-on stderr with status 2 and `probe.2.26.021123` on stdout with status 0.
-Each banner ends in LF and the opposite stream is empty.
+streams on a banner refusal.
+
+For #2158, the 24MR receipts show `reduce.4.16.250520\n` on stderr with
+status 2 and `probe.2.26.021123\n` on stdout with status 0. The opposite
+stream is empty in each receipt. The historical recorder used text mode,
+which maps LF, CRLF and CR to `\n`. The original terminator bytes are
+unknown. The new launcher captures both streams as bytes and returns the
+validated banner with its original ending.
 [Reduce receipt](../../data/coscientists/openscientist/retained_799_24MR_attempt01/24MR/reduce-version.json) ·
-[Probe receipt](../../data/coscientists/openscientist/retained_799_24MR_attempt01/24MR/probe-version.json)
+[Probe receipt](../../data/coscientists/openscientist/retained_799_24MR_attempt01/24MR/probe-version.json) ·
+[Retained text-mode recorder](../../data/coscientists/openscientist/retained_799_24MR_attempt01/24MR/sources/toolchain.py#L421-L440)
 
 All 26 focused capture tests passed with the existing locked interpreter.
 

@@ -1,0 +1,232 @@
+{
+  "case": "6LE5",
+  "coordinates": {
+    "A/126/LYS": {
+      "coordinate_atom_names_by_alt": {
+        "": [
+          "C",
+          "CA",
+          "CB",
+          "N",
+          "O"
+        ]
+      },
+      "deposited_atom_annotations": [
+        "CD",
+        "CE",
+        "CG",
+        "NZ"
+      ]
+    },
+    "annotated_atom_names": 938,
+    "annotated_residues_by_chain": {
+      "A": 49,
+      "B": 19,
+      "C": 20,
+      "D": 30,
+      "E": 25,
+      "F": 31,
+      "G": 55,
+      "H": 22
+    },
+    "modeled_MSE_residues_by_chain": {
+      "B": 13,
+      "C": 13,
+      "F": 13,
+      "H": 13
+    },
+    "protein_residues_with_explicit_alt": 0
+  },
+  "distinct_chain_conformer_categories": 40,
+  "evaluation": {
+    "candidate_registered": false,
+    "candidate_sha256": "ae66f92085d8ee4804a0f1042edadc6cdd9b3f7b392080ebce0831403e0d0f44",
+    "eligible_partitions": {
+      "free": {
+        "count": 2802,
+        "hkl_sha256": "21dbfdb4456807878959fd3477b3e60ab8406ac2fecb261d74f004b2efb208ec"
+      },
+      "work": {
+        "count": 54709,
+        "hkl_sha256": "a6f2a9cd2f4b59ff2412ba9c9d0ff26bba5d98cc28c641a37087a6b37dcef8f3"
+      }
+    },
+    "free_value": 1,
+    "labels": [
+      "FOBS",
+      "SIGFOBS",
+      "R-free-flags"
+    ],
+    "native_log_sha256": "923dc1d65db4633af4c5c8553629eadb159e2d881d8959347441d97bbf397d24",
+    "native_losses": {
+      "free": 1,
+      "work": 106
+    },
+    "native_preserves_input_partitions": false,
+    "observed_sha256": "85bd4ee2f5f59c8fddf6c3f2947793ed23412c496cc4d3a994571d78d774829a"
+  },
+  "execution_authorized": false,
+  "frozen_result_free": false,
+  "held_out_enrolled": false,
+  "model_sha256": "802dcd14ec43dddcdaf20ffb2b47c6bac7c11e583e575705c86e3e0b500744c6",
+  "mtz_sha256": "ca6cc4c97d51c891506fb8c1f3e2fc936cc8f422c8480080d55ffa7d38b23196",
+  "peptide_warning_contexts": [
+    {
+      "chain": "A",
+      "chain_breaks": 9,
+      "conformer": "",
+      "peptide_residues": 234,
+      "reported_counts": {
+        "angles": 227,
+        "bonds": 183,
+        "chiralities": 16,
+        "dihedrals": 152,
+        "planarities": 95
+      },
+      "truncation_to_alanine": 49
+    },
+    {
+      "chain": "B",
+      "chain_breaks": 1,
+      "conformer": "",
+      "peptide_residues": 289,
+      "reported_counts": {
+        "angles": 79,
+        "bonds": 67,
+        "chiralities": 2,
+        "dihedrals": 55,
+        "planarities": 37
+      },
+      "truncation_to_alanine": 19
+    },
+    {
+      "chain": "C",
+      "chain_breaks": 3,
+      "conformer": "",
+      "peptide_residues": 280,
+      "reported_counts": {
+        "angles": 89,
+        "bonds": 76,
+        "chiralities": 6,
+        "dihedrals": 63,
+        "planarities": 31
+      },
+      "truncation_to_alanine": 20
+    },
+    {
+      "chain": "D",
+      "chain_breaks": 4,
+      "conformer": "",
+      "peptide_residues": 304,
+      "reported_counts": {
+        "angles": 139,
+        "bonds": 117,
+        "chiralities": 4,
+        "dihedrals": 97,
+        "planarities": 72
+      },
+      "truncation_to_alanine": 30
+    },
+    {
+      "chain": "E",
+      "chain_breaks": 5,
+      "conformer": "",
+      "peptide_residues": 304,
+      "reported_counts": {
+        "angles": 114,
+        "bonds": 98,
+        "chiralities": 2,
+        "dihedrals": 84,
+        "planarities": 53
+      },
+      "truncation_to_alanine": 25
+    },
+    {
+      "chain": "F",
+      "chain_breaks": 3,
+      "conformer": "",
+      "peptide_residues": 279,
+      "reported_counts": {
+        "angles": 138,
+        "bonds": 119,
+        "chiralities": 5,
+        "dihedrals": 102,
+        "planarities": 52
+      },
+      "truncation_to_alanine": 31
+    },
+    {
+      "chain": "G",
+      "chain_breaks": 8,
+      "conformer": "",
+      "peptide_residues": 236,
+      "reported_counts": {
+        "angles": 266,
+        "bonds": 214,
+        "chiralities": 14,
+        "dihedrals": 177,
+        "planarities": 133
+      },
+      "truncation_to_alanine": 55
+    },
+    {
+      "chain": "H",
+      "chain_breaks": 1,
+      "conformer": "",
+      "peptide_residues": 291,
+      "reported_counts": {
+        "angles": 95,
+        "bonds": 80,
+        "chiralities": 3,
+        "dihedrals": 65,
+        "planarities": 46
+      },
+      "truncation_to_alanine": 22
+    }
+  ],
+  "profiles": {
+    "group-off": {
+      "aniso": 0,
+      "group_atoms": 17392,
+      "iso": 0,
+      "profile_sha256": "e2b3839a13b6d7a23c7720a49664fc2da19307a5218eeffe36d6f67b255b5627",
+      "refine_log_sha256": "e48eb46c85a59481fabe73afbb9881880b7c19ceacbab7c932e7e835899a2e5b",
+      "tls_atoms": 17392,
+      "tls_groups": 8,
+      "warning_lines": 40
+    },
+    "group-on": {
+      "aniso": 0,
+      "group_atoms": 17392,
+      "iso": 0,
+      "profile_sha256": "b90b4da25a8c21305e8e0b54715d04403a65f5c8cb5c071c06329869bf2d6712",
+      "refine_log_sha256": "27ff10255655336ea382c158e1f60f8c6a8c00ff64fae406080a1fadd7f5ab78",
+      "tls_atoms": 17392,
+      "tls_groups": 8,
+      "warning_lines": 40
+    },
+    "iso-off": {
+      "aniso": 0,
+      "group_atoms": 0,
+      "iso": 17392,
+      "profile_sha256": "af3a35664f52e19bc97c7348847279b55f77baca3c140c78c1ca82762c53f412",
+      "refine_log_sha256": "c9cf7a1ee45266c5b2ef2fc34d5921f8bfba967fb7b761cf4daf66a39914c735",
+      "tls_atoms": 17392,
+      "tls_groups": 8,
+      "warning_lines": 40
+    },
+    "iso-on": {
+      "aniso": 0,
+      "group_atoms": 0,
+      "iso": 17392,
+      "profile_sha256": "3e4d85462112c60d0388d287b75aaf4c29eefcb5b80572393f3b3cac7fc814a7",
+      "refine_log_sha256": "f5d62f7638795428a4dfbea8d6c981a75ea4bb07733fdc234d4e644ff806d7b3",
+      "tls_atoms": 17392,
+      "tls_groups": 8,
+      "warning_lines": 40
+    }
+  },
+  "sleep_custody_evidenced": false,
+  "stage4_refusal_sha256": "a939a09b8996826d5037ed3dfcfd5fc2efbc2eaf2197a2009546c0e27198ece4",
+  "tier": "T4"
+}

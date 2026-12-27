@@ -23,7 +23,7 @@ final recheck of the inputs, executable identities and retained files.
 | PHENIX preparation | `run_reduce_with_timeout(stdin_lines, parameters=...)` accepts the trim and build option lists in order. The input pin identifies the exact serialized trim stdin. Build stdin follows the vendor line-sequence convention applied to trim stdout. The adapter inserts `-DB <dictionary> -ALLALT` ahead of the caller's options. The native wait survives the dispatcher's discarded integer. The dispatcher exit status is unavailable. |
 | PHENIX-style Probe | Supplying a Probe pin to a stock preparation requests primary contacts, printable contacts and the denominator, in order. `fully_buffered(command, stdin_lines=...)` checks the executable and each argument, including selection strings. All three stdin streams must equal the successful build's stdout, including its final newline. |
 | Shared H with preparation bypassed | After a stock preparation context exits successfully, `shared_h_source()` returns its build-output and completion-receipt pins. A `shared-h` request takes those pins as `input` and `preparation_receipt`, plus a Probe pin. Pass the completed context object as `preparation=` to the new capture. It rechecks the predecessor's evidence and invokes only the three Probe roles. Separate counters can reuse the same bytes in that parent process. |
-| Version | `version()` uses a separate `reduce-version` or `probe-version` request. It checks the pinned toolchain banner and the role's expected status, 2 for Reduce or 0 for Probe. |
+| Version | `version()` returns the checked banner bytes, including any line ending. Reduce requires status 2 and one complete banner on stderr. Probe requires status 0 and one complete banner on stdout. The other stream must be empty. |
 | Observer | `observe()` uses the standalone quiet-build argv with an independently pinned diagnostic image. Its private working directory starts empty. The launcher supplies a fresh 64-character lowercase hexadecimal `PROTSTRUCT_REDUCE_NONCE`. |
 
 The preparation and Probe adapters replace the transport at the callable
@@ -44,8 +44,11 @@ retains its own request, `stdin.bin`, `stdout.bin`, `stderr.bin` and
 `result.json`. The result records the effective argv, PID and session, leader
 status before cleanup, final native status, timeout, cleanup signals, verified
 group absence and stream identities. A refusal before launch leaves the
-native status unavailable. The attempt's `result.json` inventories the
-retained evidence by SHA-256.
+native status unavailable. The attempt's `result.json` keeps the retained
+pins in `expected_artifacts_sha256`. At close, `artifacts_sha256` records the
+hashes read from the named files. A missing path appears in `missing_artifacts`.
+Other read failures appear by path in `artifact_inspection_errors`. Completion
+requires the observed hashes to match every expected pin.
 
 The observer writes `work/reduce-events.tsv` on a separate channel. The
 launcher passes its bytes, nonce, native return code and dictionary hash to
@@ -66,7 +69,7 @@ The 21-byte stdout had SHA-256
 The initial canary receipt remains in the local worktree at
 `.temp/native-reduce-canary-w_nco68l/attempt/`.
 
-All 24 tests passed with `.venv/bin/python -B scripts/test_reduce_native_capture.py`.
+The initial 24 tests passed with `.venv/bin/python -B scripts/test_reduce_native_capture.py`.
 The registered standalone driver's plan-only regression also passed.
 The fixtures use executable Python stand-ins, a test-only file-format check
 restricted to fixture bytes, and the real launch and cleanup path. An owned
@@ -78,6 +81,44 @@ observer nonce and process bindings. TERM-resistant descendants exercise
 deadline escalation on both tool boundaries. Separate cases leave a
 descendant after a zero or nonzero leader exit.
 
+## Capture review regressions
+
+For #2152, the original missing-stderr fixture refused the next Probe call
+but listed the deleted file's cached hash as observed. The regression checks
+the missing path, the original pin and the original `FileNotFoundError`.
+A replaced stdout records both its descriptor pin and the hash of the
+replacement. A replacement after the last verification prevents completion.
+A symlink and a FIFO each produce a path-specific inspection error while
+the original native build refusal survives. On a successful five-call
+fixture, every inventory hash matched the retained bytes.
+
+For #2153, synthetic versions reproduced the empty return for a valid Reduce
+banner and acceptance of split and wrong-stream banners for both roles. The
+corrected tests check the exact bytes returned for each role and retain both
+streams on refusal. The retained 24MR receipts show `reduce.4.16.250520`
+on stderr with status 2 and `probe.2.26.021123` on stdout with status 0.
+Each banner ends in LF and the opposite stream is empty.
+[Reduce receipt](../../data/coscientists/openscientist/retained_799_24MR_attempt01/24MR/reduce-version.json) ·
+[Probe receipt](../../data/coscientists/openscientist/retained_799_24MR_attempt01/24MR/probe-version.json)
+
+All 26 focused capture tests passed with the existing locked interpreter.
+
+## Strict transport on retained 1SAR inputs
+
+In the committed 1SAR attempt04 stock trim receipt, the native status is 255
+and the adapter recorded caller status 0. This transport requires native
+status 0 for trim and would stop before build.
+[Stock trim receipt](../../data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt04/phenix-stock/01-trim/result.json)
+
+The stock build emitted 241,520 bytes ending in LF. The first 241,519 bytes
+have the same SHA-256 as each retained primary, printable and count stdin.
+Given that build output, the exact-byte check would refuse each of those
+inputs before launching Probe because the final LF is missing.
+[Build receipt](../../data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt04/phenix-stock/02-build/result.json) ·
+[Primary request](../../data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt04/phenix-stock/03-primary/request.json) ·
+[Printable request](../../data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt04/phenix-stock/04-printable/request.json) ·
+[Count request](../../data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt04/phenix-stock/05-count/request.json)
+
 ## Remaining scientific work
 
 For #876, the instrumented executable still needs a reviewed build-to-source
@@ -87,7 +128,7 @@ registration and the existing worker, parent, inventory and sidecar checks
 govern any restart. For #872 and #873, the intended study caller still needs
 an integration review against its selected vendor version and scientific
 options. For #790, dictionary and flip controls, component H coverage,
-population membership and independent recounts remain open. Transport
-completion supplies no benchmark or clinical admission.
+population membership and independent recounts remain open. Benchmark
+admission remains outside the scope of this transport review.
 [Retained standalone disposition](standalone_dictionary_canary_execution_2026-09-28.md) ·
 [Registered driver](../../scripts/bench_dictionary_loaded_reduce.py)

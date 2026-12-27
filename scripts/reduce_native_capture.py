@@ -267,6 +267,22 @@ class _Capture:
         _write(path, raw)
         self._files[path.relative_to(self.root)] = _sha(raw)
 
+    def _artifact_inventory(self):
+        expected = {str(path): digest for path, digest in self._files.items()}
+        observed = {}
+        missing = []
+        errors = {}
+        for name in expected:
+            try:
+                observed[name] = _sha(_read(self.root / name))
+            except FileNotFoundError:
+                missing.append(name)
+            except Exception as error:
+                # An inspection failure belongs to this path, even on an already refused attempt.
+                errors[name] = f"{type(error).__name__}: {error}"
+        return {"expected_artifacts_sha256": expected, "artifacts_sha256": observed,
+                "missing_artifacts": missing, "artifact_inspection_errors": errors}
+
     def _verify(self):
         _require(self.request.record() == self._plan and _sha(_json(self._plan)) == self.anchor,
                  "in-memory plan differs from parent pin")
@@ -427,10 +443,13 @@ class _Capture:
                 trace = self._trace(cwd, result)
                 _require(list(cwd.iterdir()) == [cwd / "reduce-events.tsv"], "unexpected observer work files")
                 result["diagnosis"] = self._diagnose(trace, env["PROTSTRUCT_REDUCE_NONCE"], wait, stdout)
+            response = stdout
             if boundary == "version":
-                _require(code == expected["expected_native_status"]
-                         and (stdout + stderr).strip() == self._plan["version_banner"].encode("ascii"),
+                banner, other = (stderr, stdout) if role == "reduce-version" else (stdout, stderr)
+                _require(code == expected["expected_native_status"] and not other
+                         and banner.splitlines() == [self._plan["version_banner"].encode("ascii")],
                          "version status or banner mismatch")
+                response = banner
             else:
                 _require(code == 0, f"native {role} returned {code}")
                 _require(not _ERROR_TEXT.search(stderr.decode("ascii")), "native stderr reports an error")
@@ -440,8 +459,8 @@ class _Capture:
                 if role == "count":
                     _require(stdout.strip(), "missing native count")
             self._verify()
-            response = (CapturedResult(command, code, stdout, stderr)
-                        if boundary in ("probe", "reduce") else stdout)
+            if boundary in ("probe", "reduce"):
+                response = CapturedResult(command, code, stdout, stderr)
             if role in ("trim", "build"):
                 self._outputs[role] = stdout
             if role == "build":
@@ -471,6 +490,10 @@ class _Capture:
         raw = []
         for name in ("stdout.bin", "stderr.bin"):
             path = directory / name
+            relative = path.relative_to(self.root)
+            opened = result["wait"].get("stream_files", {}).get(name, {})
+            if "sha256" in opened:
+                self._files[relative] = opened["sha256"]
             if partial and name in result["streams"]:
                 continue
             try:
@@ -482,7 +505,7 @@ class _Capture:
                 continue
             digest = _sha(data)
             result["streams"][name] = {"size_bytes": len(data), "sha256": digest}
-            self._files[path.relative_to(self.root)] = digest
+            self._files.setdefault(relative, digest)
             raw.append(data)
         return raw
 
@@ -515,13 +538,17 @@ def capture(request: Request, *, expected_request_sha256: str, preparation: _Cap
         _require(session._failure is None, f"capture refused ({session._failure})")
         _require(session._index == len(plan["calls"]), "missing requested native calls")
         session._verify()
+        summary.update(session._artifact_inventory())
+        _require(summary["artifacts_sha256"] == summary["expected_artifacts_sha256"],
+                 "final artifact inventory differs from expected pins")
         summary["complete"] = True
     except BaseException as error:
         summary["refusal"] = f"{type(error).__name__}: {error}"
         raise
     finally:
         session._active = False
-        summary["artifacts_sha256"] = {str(path): digest for path, digest in session._files.items()}
+        if "artifacts_sha256" not in summary:
+            summary.update(session._artifact_inventory())
         raw = _json(summary)
         _write(root / "result.json", raw)
         if summary["complete"]:

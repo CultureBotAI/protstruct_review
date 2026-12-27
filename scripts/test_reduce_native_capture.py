@@ -36,7 +36,8 @@ import time
 argv = sys.argv
 payload = sys.stdin.buffer.read()
 if "-version" in argv:
-    sys.stdout.buffer.write(spec["banner"])
+    sys.stdout.buffer.write(spec["version_stdout"])
+    sys.stderr.buffer.write(spec["version_stderr"])
     sys.exit(spec["status"])
 nonce = os.environ.get("PROTSTRUCT_REDUCE_NONCE")
 seen = {"argv": argv, "pid": os.getpid(), "pgid": os.getpgrp(), "sid": os.getsid(0),
@@ -191,6 +192,12 @@ class CaptureTests(unittest.TestCase):
                 session.fully_buffered(probe_command(plan, role), stdin_lines=built.stdout_lines)
         summary = read_json(plan.destination / "result.json")
         self.assertTrue(summary["complete"])
+        self.assertEqual(summary["expected_artifacts_sha256"], summary["artifacts_sha256"])
+        self.assertEqual(summary["missing_artifacts"], [])
+        self.assertEqual(summary["artifact_inspection_errors"], {})
+        retained = {str(path.relative_to(plan.destination)) for path in plan.destination.rglob("*")
+                    if path.is_file() and path != plan.destination / "result.json"}
+        self.assertEqual(set(summary["artifacts_sha256"]), retained)
         for relative, pin in summary["artifacts_sha256"].items():
             self.assertEqual(digest((plan.destination / relative).read_bytes()), pin)
         calls = read_json(plan.destination / "request.json")["calls"]
@@ -388,12 +395,18 @@ class CaptureTests(unittest.TestCase):
                                     "02-primary/stdout.bin", "request.json", "dictionary")):
             plan = self.f.plan(probe=self.f.probe, destination=self.root / f"tamper-{i}")
             path = self.f.dictionary.path if target == "dictionary" else plan.destination / target
-            with self.subTest(target=target), self.assertRaises(native.Refusal), self.open(plan) as session:
+            with self.subTest(target=target), self.assertRaises(native.Refusal) as failure, self.open(plan) as session:
                 session.standalone_build()
                 session.fully_buffered(probe_command(plan, "primary"), stdin_lines=BUILT.decode())
+                original = digest(path.read_bytes())
                 path.write_bytes(b"swapped bytes")
                 session.fully_buffered(probe_command(plan, "printable"), stdin_lines=BUILT.decode())
             self.assertFalse((plan.destination / "03-printable/stdout.bin").exists())
+            summary = read_json(plan.destination / "result.json")
+            self.assertEqual(summary["refusal"], f"Refusal: {failure.exception}")
+            if target != "dictionary":
+                self.assertEqual(summary["expected_artifacts_sha256"][target], original)
+                self.assertEqual(summary["artifacts_sha256"][target], digest(b"swapped bytes"))
 
     def test_stream_replaced_before_first_hash_is_refused(self):
         plan = self.f.plan(reduce=self.f.program("swap", replace_stream="stdout.bin"))
@@ -408,6 +421,51 @@ class CaptureTests(unittest.TestCase):
         self.assertEqual((directory / observed["recovered_stream"]).read_bytes(), BUILT)
         summary = read_json(plan.destination / "result.json")
         self.assertEqual(summary["artifacts_sha256"]["01-build/descriptor-stdout.bin"], digest(BUILT))
+        self.assertEqual(summary["expected_artifacts_sha256"]["01-build/stdout.bin"], digest(BUILT))
+        self.assertEqual(summary["artifacts_sha256"]["01-build/stdout.bin"], digest(b"ATOM  foreign stream\n"))
+        self.assertIn("native descriptor", summary["refusal"])
+
+    def test_final_inventory_refuses_replacement_after_last_verification(self):
+        plan = self.f.plan()
+        relative = "01-build/stdout.bin"
+        replacement = b"replacement after verification"
+        with self.assertRaisesRegex(native.Refusal, "final artifact inventory"), self.open(plan) as session:
+            session.standalone_build()
+            verify = session._verify
+
+            def verify_then_replace():
+                verify()
+                (plan.destination / relative).write_bytes(replacement)
+
+            session._verify = verify_then_replace
+        summary = read_json(plan.destination / "result.json")
+        self.assertFalse(summary["complete"])
+        self.assertEqual(summary["expected_artifacts_sha256"][relative], digest(BUILT))
+        self.assertEqual(summary["artifacts_sha256"][relative], digest(replacement))
+        with self.assertRaisesRegex(native.Refusal, "completed stock preparation"):
+            session.shared_h_source()
+
+    def test_inventory_inspection_errors_preserve_the_native_refusal(self):
+        plan = self.f.plan(reduce=self.f.program("failed build", status=1))
+        stdout, stderr = "01-build/stdout.bin", "01-build/stderr.bin"
+        out, err = plan.destination / stdout, plan.destination / stderr
+        with self.assertRaisesRegex(native.Refusal, "native build returned 1") as failure, self.open(plan) as session:
+            try:
+                session.standalone_build()
+            finally:
+                out.unlink()
+                out.symlink_to(self.f.input.path)
+                err.unlink()
+                os.mkfifo(err)
+        summary = read_json(plan.destination / "result.json")
+        self.assertFalse(summary["complete"])
+        self.assertEqual(summary["refusal"], f"Refusal: {failure.exception}")
+        errors = summary["artifact_inspection_errors"]
+        self.assertIn("symlink", errors[stdout])
+        self.assertIn("regular file required", errors[stderr])
+        self.assertEqual(summary["missing_artifacts"], [])
+        self.assertEqual(set(summary["expected_artifacts_sha256"]) - set(summary["artifacts_sha256"]), {stdout, stderr})
+        self.assertEqual(summary["artifacts_sha256"]["input.bin"], digest(INPUT))
 
     def test_registered_helpers_keep_their_existing_transports(self):
         import bench_dictionary_loaded_reduce as registered
@@ -430,11 +488,20 @@ class CaptureTests(unittest.TestCase):
         with self.assertRaisesRegex(native.Refusal, "observer requests"), self.open(self.f.plan("observer", probe=self.f.probe)):
             self.fail()
         plan = self.f.plan(probe=self.f.probe)
-        with self.assertRaises(FileNotFoundError), self.open(plan) as session:
+        relative = "01-build/stderr.bin"
+        stream = plan.destination / relative
+        with self.assertRaises(FileNotFoundError) as failure, self.open(plan) as session:
             session.standalone_build()
-            (plan.destination / "01-build/stderr.bin").unlink()
+            pin = digest(stream.read_bytes())
+            stream.unlink()
             session.fully_buffered(probe_command(plan, "primary"), stdin_lines=BUILT.decode())
         self.assertFalse((plan.destination / "02-primary/stdout.bin").exists())
+        summary = read_json(plan.destination / "result.json")
+        self.assertFalse(summary["complete"])
+        self.assertEqual(summary["refusal"], f"FileNotFoundError: {failure.exception}")
+        self.assertNotIn(relative, summary["artifacts_sha256"])
+        self.assertEqual(summary["expected_artifacts_sha256"][relative], pin)
+        self.assertEqual(summary["missing_artifacts"], [relative])
 
     def test_standalone_nonzero_retains_undecodable_bytes_without_a_score(self):
         output, errors = b"ATOM  fixture\r\n\x00\xff", b"\xff\x00\r\n"
@@ -461,23 +528,34 @@ class CaptureTests(unittest.TestCase):
         self.assertFalse((plan.destination / "03-printable").exists())
 
     def test_distinct_version_wait_and_banner(self):
-        for i, (name, code, banner, valid) in enumerate((
-            ("reduce", 2, f"reduce.{native.toolchain.REDUCE_VERSION}", True),
-            ("reduce", 0, f"reduce.{native.toolchain.REDUCE_VERSION}", False),
-            ("reduce", 2, "incorrect", False),
-            ("probe", 0, f"probe.{native.toolchain.PROBE_VERSION}", True),
-            ("probe", 2, f"probe.{native.toolchain.PROBE_VERSION}", False),
-        )):
-            tool = self.f.program(name + str(i), status=code, banner=banner.encode())
-            plan = native.Request(self.root / f"ver-{i}", name + "-version", **{name: tool})
-            with self.subTest(name=name, code=code, banner=banner):
-                if valid:
-                    with self.open(plan) as session:
-                        self.assertEqual(session.version(), banner.encode())
-                else:
-                    with self.assertRaisesRegex(native.Refusal, "version"), self.open(plan) as session:
-                        session.version()
-                self.assertEqual(self.receipt(plan, "01-" + name + "-version")["wait"]["returncode"], code)
+        for name, status, version in (("reduce", 2, native.toolchain.REDUCE_VERSION),
+                                      ("probe", 0, native.toolchain.PROBE_VERSION)):
+            banner = f"{name}.{version}\n".encode("ascii")
+            stdout, stderr = (b"", banner) if name == "reduce" else (banner, b"")
+            for label, code, out, err in (
+                ("valid", status, stdout, stderr),
+                ("wrong-status", 0 if name == "reduce" else 2, stdout, stderr),
+                ("wrong-stream", status, stderr, stdout),
+                ("split", status, banner[:4], banner[4:]),
+                ("duplicate", status, banner, banner),
+                ("incorrect", status, stdout.replace(b".", b"-"), stderr.replace(b".", b"-")),
+                ("absent", status, b"", b""),
+            ):
+                with self.subTest(name=name, case=label):
+                    tool = self.f.program(name, status=code, version_stdout=out, version_stderr=err)
+                    plan = native.Request(self.root / f"{name}-{label}", name + "-version", **{name: tool})
+                    if label == "valid":
+                        with self.open(plan) as session:
+                            self.assertEqual(session.version(), banner)
+                    else:
+                        with self.assertRaisesRegex(native.Refusal, "version"), self.open(plan) as session:
+                            session.version()
+                    directory = plan.destination / ("01-" + plan.route)
+                    self.assertEqual((directory / "stdout.bin").read_bytes(), out)
+                    self.assertEqual((directory / "stderr.bin").read_bytes(), err)
+                    receipt = read_json(directory / "result.json")
+                    self.assertEqual(receipt["wait"]["returncode"], code)
+                    self.assertEqual(receipt["complete"], label == "valid")
 
     def test_lingering_group_after_zero_or_nonzero_exit(self):
         for code in (0, 1):

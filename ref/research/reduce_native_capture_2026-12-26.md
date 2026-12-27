@@ -116,6 +116,13 @@ validated banner with its original ending.
 
 All 26 focused capture tests passed with the existing locked interpreter.
 
+For #2160, a `reduce-error` directory made the original fixture's zero-status
+trim fail with `native stderr reports an error`. The fixture now hex-encodes
+its JSON metadata and writes diagnostic bytes verbatim. A fresh fake-child
+canary at `.temp/native-reduce-canary-reduce-error-h_0941bi/attempt/` exited
+0. The decoded argv, working directory and process IDs matched the receipts,
+and all seven saved artifact hashes matched the inventory.
+
 ## Strict transport on retained 1SAR inputs
 
 In the committed 1SAR attempt04 stock trim receipt, the native status is 255

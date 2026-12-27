@@ -76,7 +76,9 @@ if spec.get("descendant"):
     assert os.read(reader, 1) == b"1"
     os.close(reader)
     seen["descendant"] = child
-sys.stderr.buffer.write(json.dumps(seen).encode() + b"\n" + spec.get("stderr", b""))
+# The launcher scans stderr for diagnostics, including words that can occur in paths.
+metadata = json.dumps(seen).encode().hex().encode("ascii")
+sys.stderr.buffer.write(metadata + b"\n" + spec.get("stderr", b""))
 sys.stderr.buffer.flush()
 if "-trim" in argv:
     output = spec.get("trim", payload)
@@ -107,6 +109,11 @@ def digest(raw):
 
 def read_json(path):
     return json.loads(path.read_bytes())
+
+
+def read_child_metadata(path):
+    with path.open("rb") as stream:
+        return json.loads(bytes.fromhex(stream.readline().decode("ascii")))
 
 
 class Fixture:
@@ -144,7 +151,7 @@ class Fixture:
 
 def canary():
     FIXTURES.mkdir(exist_ok=True)
-    root = Path(tempfile.mkdtemp(prefix="native-reduce-canary-", dir=FIXTURES))
+    root = Path(tempfile.mkdtemp(prefix="native-reduce-canary-reduce-error-", dir=FIXTURES))
     fixture = Fixture(root)
     plan = fixture.plan()
     with fixture.fixtures_as_images(), native.capture(plan, expected_request_sha256=plan.sha256()) as session:
@@ -184,7 +191,7 @@ class CaptureTests(unittest.TestCase):
         return read_json(plan.destination / call / "result.json")
 
     def test_phenix_seams_preserve_order_argv_bytes_and_separate_streams(self):
-        plan = self.f.plan("phenix", probe=self.f.probe, occupancy=7)
+        plan = self.f.plan("phenix", probe=self.f.probe, occupancy=7, destination=self.root / "reduce-error")
         with self.open(plan) as session:
             trimmed = session.run_reduce_with_timeout(INPUT.decode(), parameters=TRIM)
             built = session.run_reduce_with_timeout(trimmed.stdout_lines, parameters=BUILD)
@@ -208,10 +215,11 @@ class CaptureTests(unittest.TestCase):
         for i, (call, payload) in enumerate(zip(calls, (INPUT, b"ATOM  owned fixture\nEND\n",
                                                         BUILT, BUILT, BUILT), strict=True), 1):
             directory = plan.destination / f"{i:02d}-{call['role']}"
-            seen = read_json(directory / "stderr.bin")
+            seen = read_child_metadata(directory / "stderr.bin")
             receipt = read_json(directory / "result.json")
             self.assertTrue(receipt["complete"])
             self.assertEqual(seen["argv"], call["argv"])
+            self.assertEqual(seen["cwd"], str(directory / "work"))
             self.assertEqual(receipt["effective_argv"], call["argv"])
             self.assertEqual(seen["stdin_sha256"], digest(payload))
             self.assertEqual((directory / "stdin.bin").read_bytes(), payload)
@@ -511,13 +519,15 @@ class CaptureTests(unittest.TestCase):
             session.standalone_build()
         directory = plan.destination / "01-build"
         self.assertEqual((directory / "stdout.bin").read_bytes(), output)
-        self.assertTrue((directory / "stderr.bin").read_bytes().endswith(errors))
+        self.assertEqual((directory / "stderr.bin").read_bytes().partition(b"\n")[2], errors)
         self.assertFalse((plan.destination / "02-primary").exists())
 
     def test_zero_status_dictionary_diagnostic_and_nonzero_contact_output_refuse(self):
-        plan = self.f.plan(reduce=self.f.program("bad db", stderr=b"ERROR CTab\n"))
+        diagnostic = b"ERROR CTab\n"
+        plan = self.f.plan(reduce=self.f.program("bad db", stderr=diagnostic))
         with self.assertRaisesRegex(native.Refusal, "stderr"), self.open(plan) as session:
             session.standalone_build()
+        self.assertEqual((plan.destination / "01-build/stderr.bin").read_bytes().partition(b"\n")[2], diagnostic)
         contacts = b":1->2:bo: A   1 ALA  CA  : A   1 ALA  H   :-0.5:-0.45:0:0:0:0:0:C:H:0:0:0:20:20\n"
         plan = self.f.plan(probe=self.f.program("bad probe", status=1, primary=contacts),
                            destination=self.root / "contacts")
@@ -586,7 +596,7 @@ class CaptureTests(unittest.TestCase):
             self.assertLess(time.monotonic() - started, 6)
             directory = plan.destination / ("01-trim" if name == "reduce" else "02-primary")
             self.assertTrue((directory / "stdout.bin").read_bytes())
-            self.assertGreater(read_json(directory / "stderr.bin")["descendant"], 0)
+            self.assertGreater(read_child_metadata(directory / "stderr.bin")["descendant"], 0)
             wait = read_json(directory / "result.json")["wait"]
             self.assertTrue(wait["timed_out"])
             self.assertIsNone(wait["leader_returncode_before_cleanup"])
@@ -637,7 +647,7 @@ class CaptureTests(unittest.TestCase):
             self.assertRegex(nonce, r"^[0-9a-f]{64}$")
             self.assertNotIn(nonce, nonces)
             nonces.add(nonce)
-            seen = read_json(directory / "stderr.bin")
+            seen = read_child_metadata(directory / "stderr.bin")
             self.assertEqual((seen["initial_files"], seen["nonce"]), ([], nonce))
             self.assertEqual((directory / "work").stat().st_mode & 0o077, 0)
             self.assertEqual(result["wait"]["returncode"], status)

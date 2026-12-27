@@ -2,7 +2,7 @@
 
 **December 26, 2026 Pacific · #1047 and #1048.** Seven retained profile dry runs and four evaluator records establish which inputs PHENIX processed and which reflections survived. The restraint warnings in 9TEU and 6LE5 can be localized to peptide chain and conformer. Their assignment to individual restraints and their scientific disposition remain open. Stage 4 still refuses a result-free freeze. These controls supply no enrollment, sleep custody or trial outcomes. [Qualification packet](phenix_development_qualification_2026-12-08.md) · [Stage 4 refusal](data/phenix_stage4_2026-11-28/freeze_refusal.json)
 
-| Development receipt | Initial profile on the retained model | Non-H warning lines | Native work / free losses relative to eligible input |
+| Development receipt | Initial profile on the retained model | Unresolved non-hydrogen restraint lines | Native work / free losses relative to eligible input |
 | --- | --- | ---: | --- |
 | [9TEU · T1](data/development_evidence_2026-12-26/9TEU.json) | 226 isotropic oxygen records across 219 water residues and 1,115 anisotropic protein atom records. Retained limit 0.900013 Å. | 12 | 5 / 0 at first fit |
 | [6QX0 · T2](data/development_evidence_2026-12-26/6QX0.json) | 142 water oxygen records and 3 chloride records isotropic, 1,022 protein atom records anisotropic. The separate A395/A408 water contact still needs density review. | 0 | 13 / 0 at first fit |
@@ -62,3 +62,5 @@ For #2114, compare the model, MTZ, receipt and log digests first. Replay the 9TE
 Review #2151 clarified which switches varied. The [group-on](data/native_profiles_2026-12-23/6LE5-group-on.json) and [group-off](data/native_profiles_2026-12-23/6LE5-group-off.json) readbacks show both optimization flags and the force flag changing together. The dry runs stopped before optimization.
 
 Review #2155 distinguished selected atom records from residues. The 9TEU PDB identified by the [profile receipt](data/native_profiles_2026-12-23/9TEU-fixed.json) gives 219 water molecules in its FORMUL record. Counting HOH chain, residue number and insertion code gives the same total. HOH A290 contributes three oxygen records with alternate locations A, B and C and occupancies 0.25, 0.25 and 0.50.
+
+Review #2159 narrowed the warning column to the unresolved restraint messages. The [6QX0 receipt](data/native_profiles_2026-12-23/6QX0-fixed.json) separately records the 0.391 Å water contact. A zero in that column leaves other warning types open.

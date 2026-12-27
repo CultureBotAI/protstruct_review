@@ -4,8 +4,8 @@
 
 | Development receipt | Initial profile on the retained model | Non-H warning lines | Native work / free losses relative to eligible input |
 | --- | --- | ---: | --- |
-| [9TEU · T1](data/development_evidence_2026-12-26/9TEU.json) | 226 isotropic waters and 1,115 anisotropic protein atoms. Retained limit 0.900013 Å. | 12 | 5 / 0 at first fit |
-| [6QX0 · T2](data/development_evidence_2026-12-26/6QX0.json) | 142 waters and 3 chlorides isotropic, 1,022 protein atoms anisotropic. The separate A395/A408 water contact still needs density review. | 0 | 13 / 0 at first fit |
+| [9TEU · T1](data/development_evidence_2026-12-26/9TEU.json) | 226 isotropic oxygen records across 219 water residues and 1,115 anisotropic protein atom records. Retained limit 0.900013 Å. | 12 | 5 / 0 at first fit |
+| [6QX0 · T2](data/development_evidence_2026-12-26/6QX0.json) | 142 water oxygen records and 3 chloride records isotropic, 1,022 protein atom records anisotropic. The separate A395/A408 water contact still needs density review. | 0 | 13 / 0 at first fit |
 | [1SAR · T3](data/development_evidence_2026-12-26/1SAR.json) | START and its 2.50 Å projection. All 1,498 atoms isotropic, with 1,488 protein atoms in two TLS groups. Ten sulfate atoms are outside TLS. | 0 | 11 / 0 at extraction, all zero-amplitude work observations |
 | [6LE5 · T4](data/development_evidence_2026-12-26/6LE5.json) | Four requests on one model and MTZ. Each covers 17,392 atoms with eight chain TLS groups. Both ADP settings (individual isotropic and a single group) were requested with XYZ and ADP weight optimization enabled and disabled. | 40 per request | 106 / 1 at first fit, including free index (−3, 11, 5) |
 
@@ -60,3 +60,5 @@ The first end-to-end control produced only `9TEU.json`. Its verified SHA-256 was
 For #2114, compare the model, MTZ, receipt and log digests first. Replay the 9TEU conformer split, 6LE5 repeated chain totals, 1SAR extraction losses and 6LE5 free-index loss. The historical candidate fitted work alone and scored every eligible work and free index. Its estimator would need a separate scientific decision before registration. Independent factor/mask validation and the sensitivity of the near-boundary 1SAR solvent B parameter remain open. The installed executable and module digests are source-attested here. The replay covered retained M5 bytes only. The Stage 4 guard reproduced the complete pinned refusal. [Candidate validation limits](fixed_population_2026-12-25.md#what-the-checks-establish) · [Stage 4 refusal](data/phenix_stage4_2026-11-28/freeze_refusal.json)
 
 Review #2151 clarified which switches varied. The [group-on](data/native_profiles_2026-12-23/6LE5-group-on.json) and [group-off](data/native_profiles_2026-12-23/6LE5-group-off.json) readbacks show both optimization flags and the force flag changing together. The dry runs stopped before optimization.
+
+Review #2155 distinguished selected atom records from residues. The 9TEU PDB identified by the [profile receipt](data/native_profiles_2026-12-23/9TEU-fixed.json) gives 219 water molecules in its FORMUL record. Counting HOH chain, residue number and insertion code gives the same total. HOH A290 contributes three oxygen records with alternate locations A, B and C and occupancies 0.25, 0.25 and 0.50.

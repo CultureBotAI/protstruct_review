@@ -1,0 +1,57 @@
+# Restraint qualification on four development starts
+
+Missing atom names account for all 12 non-hydrogen monomer warning summaries in 9TEU and all 40 in 6LE5. The retained inputs use diagnostic free code 0 for 9TEU and 1 for the three projections. Historical free-set membership (DQ01) and scientific profile selection (DQ03) remain open. DQ02 retains 6QX0 and 6LE5 for T2/T4 input checks and all 27 development exclusions. [December 26 evidence](development_evidence_2026-12-26.md) · [Qualification plan](phenix_development_qualification_2026-12-08.md) · [Coverage decision](tier_controls_2026-12-23.md)
+
+## What the saved restraints establish
+
+The checker verifies the published receipt and all 12 artifact digests per `r3` run, then compares native selections to input atom keys. For each conformer it joins blank-alt atoms with atoms bearing that label. It counts GeoStd heavy-atom bond, angle, torsion, chirality and plane-member rows with missing endpoints, then locates every realizable intramonomer bond in `.geo`. PHENIX counts absent plane members individually. The log supplies the totals. The per-site attribution comes from the dictionary reconstruction. [Checker](../../scripts/adhoc/restraint_qualification_2026_12_27.py)
+
+**9TEU, T1.** Conformer A lacks Lys A25 CE and NZ. CD–CE, CE–NZ, two angles and two torsions require those atoms. B also lacks Lys A112 N, C and O, giving totals of 5 bonds, 6 angles, 3 torsions and 1 chirality. C contains a complete Lys112. It has 11 partial residues including Lys25, and omits Ile3, His28 and Glu111. Its five category totals are 67/87/31/13/19 in the order above. All 1,020 realizable monomer bonds occur in `.geo`. Across Glu111–Lys112 only the A-to-A peptide bond occurs. Lys112 A and C each link to blank-alt Tyr113. Use the start for selector and matched-bond checks. Hold local geometry claims across A111–113 until the backbone states can be mapped. [9TEU receipt](data/native_profiles_2026-12-23/9TEU-fixed.json)
+
+**6LE5, T4.** The reconstructed missing atom keys equal all 938 deposited annotations across 251 residues. Each affected residue contains N, CA, C, O and CB under its original residue name. The projection matches all five warning categories in each of eight chains. All four `.geo` files are byte-identical and contain all 15,556 realizable intramonomer bonds. Of 52 modeled selenomethionines, C91, F91 and F118 lack CG, SE and CE. Retain the modeled-atom and shared-bond populations. Mark the incomplete side chains unavailable for full-side-chain and rotamer comparisons. The inter-residue chain-break messages still require separate review. [6LE5 annotations](data/development_evidence_2026-12-26/6LE5.json) · [Geometry pin](data/native_profiles_2026-12-23/6LE5-iso-off.json)
+
+**6QX0, T2.** HOH A395/O and A408/O have blank altlocs and occupancies of 0.50 each. The log and `.geo` place A408 under `y+1/2,-x-1/2,z+1/4` at 0.391 Å from A395, with a van der Waals distance of 3.040 Å. The saved independent check gives 0.39115286 Å. Retain both records in the 142-water selector and flag the short symmetry contact. Mutual exclusion is plausible. A physical clash, deletion or occupancy constraint requires density at both symmetry-related sites and an explicit disorder model. [6QX0 receipt](data/native_profiles_2026-12-23/6QX0-fixed.json)
+
+**1SAR, T3.** On START with its 2.50 Å projection, the four S–O bonds and six O–S–O angles at each of SO4 A97 and B97 match the atom names, ideals and sigmas in `geostd/s/data_SO4.cif`. The log lists both Cys96/SO4 pairs as unlinked. Retain the two isotropic ions outside TLS. The installed CIF is a candidate for shared restraints. The effective file records `data_manager.restraint_files = None`. A shared-input claim requires explicit loading of the same bytes on both branches. [1SAR receipt](data/native_profiles_2026-12-23/1SAR-fixed.json)
+
+## Development profile choices for review
+
+Both fixed arms specify five macrocycles, CDL and riding H. Counts below include all alternate records. Occupancy refinement selected 421 atoms in 9TEU and 186 in 6QX0. The proposed factorial cells keep each target's non-ADP strategy constant. [U04](phenix_step1_user_selections_2026-11-15.md) · [Stage 2 profiles](phenix_stage2_profiles_guards_2026-11-16.md) · [Proposal renderer](../../scripts/adhoc/development_profile_choices_2026_12_27.py)
+
+| Start | Fixed-arm development choice | Proposed factorial ADP/TLS levels A and B |
+| --- | --- | --- |
+| 9TEU / 6QX0 | Anisotropic protein (1,115 / 1,022). Isotropic water oxygens (226 / 142) and the three 6QX0 chlorides. Ordered solvent on. 9TEU's retained 0.900013 Å limit is on the isotropic-water side. | A selects `all` isotropic. B selects `water or element Cl or element H or element D` isotropic and its complement anisotropic. Both omit TLS. The H/D clause also covers prepared inputs. |
+| 1SAR | `all` 1,498 isotropic with two TLS groups of 744 protein atoms. Ordered solvent on. | A uses individual isotropic alone. B adds the two chain TLS selections, excluding SO4, water and H/D. |
+| 6LE5 | Start with `iso-off` to inspect individual isotropic ADPs plus eight chain TLS groups at 3.10 Å. Compare `group-off` to vary just the residual ADP model. Compare each with its forced-on counterpart. All 17,392 heavy atoms are covered. Ordered solvent off, torsion NCS, secondary structure and rotamer switches on. | A uses individual isotropic plus TLS. B uses one explicit heavy-atom ADP group plus the same eight TLS groups. The single group requests a common ADP shift. Each chain is a distinct TLS group including its modeled MSE. |
+
+**Water below 0.90 Å.** 7TVL has an enrollment-identical MTZ with enrollment and retained limits of 0.89 and 0.890029 Å. Start isotropic for all 398 water records, then compare anisotropic water with the same 1,811 anisotropic polymer atoms and 29 isotropic GOL/SO4 atoms. The proposed iso/aniso counts are 427/1,811 and 29/2,209. Set `refinement.ordered_solvent.new_solvent` to the corresponding mode for newly picked waters. A later comparison needs effective resolution and selector readback, positive-definite water tensors and density support on matched sites. Report added or removed waters separately. For 5XS6 and 5R32, enrollment and retained spacing fall on opposite sides of the boundary. [Water census](control_crosscheck_2026-12-22.md) · [7TVL population hashes](data/control_crosscheck_2026-12-22.json)
+
+**Weights.** In XYZ/ADP/force order, the T1–T3 fixed readback is `True/True/False`. T4 `-off` uses `False/False/False` and `-on` uses `True/True/True`. The saved `fix_wxc` and `fix_wxu` are `None`, with scales 0.5 and 1. Disabling the optimization grid leaves native weight calculation active. The factorial uses the off and forced-on triples in every tier, giving 16/16/16/8 feasible cells. Native optimization can consult its internal work/free statistics. The individual ADP optimizer is conditional on the individual ADP strategy, so a forced-on group cell cannot establish that this optimizer ran. Limit profile choice to development inputs and verify active strategies, populations and realized weights before interpreting a comparison. [Native controls](native_profiles_2026-12-23.md) · [Weight implementation](phenix_resolution_profile_decisions_2026-11-09.md)
+
+**Preparation.** All four starts are H/D-free. Fixed `3b-refine-only` skips ReadySet and `3b-plus-readyset` enables hydrogen and ligand actions. Factorial `H_off` skips preparation. `H_riding` sets `hydrogens=True, ligands=False`. The shared-CIF candidates are CL for 6QX0, SO4 for 1SAR and modified-polymer MSE for 6LE5. 9TEU contains standard protein and water. Future readback must verify CIF bytes across branches, heavy-atom keys and coordinates, restraint targets, H/D routing and TLS membership after preparation.
+
+The Stage 2 renderer emits `refinement.input.monomers.file_name`. In the 2.0-5936 effective file that spelling is nested under GUI migration. The proposal uses the active `data_manager.restraint_files` field and the separate `ready_set.input.cif_file_name`. Native readback of this binding remains open. Installed source anchors are `iotbx/data_manager/model.py` lines 155–160 (restraint objects), `mmtbx/solvent/ordered_solvent.py` lines 632–657 (new waters) and `mmtbx/monomer_library/pdb_interpretation.py` lines 1492–1510, 2483–2502 and 2960–3030 (missing atoms and counters).
+
+## Reproduction
+
+For #2149, #1047 and #1048, the M5 replay used baseline `39bebc4a13376f735d53c704c2f33d7d2a35eeee`, locked Python 3.12.11 and Gemmi 0.7.5 for file decoding. The checker binds the 24 dictionary files by SHA-256. `--details` prints per-residue missing terms, fixed-arm assignments and selector counts and hashes. The proposal renderer uses the committed receipts. Both write to standard output. [Focused tests](../../scripts/test_restraint_qualification.py)
+
+```bash
+set -e
+py=.venv/bin/python
+checker=scripts/adhoc/restraint_qualification_2026_12_27.py
+design=scripts/adhoc/development_profile_choices_2026_12_27.py
+runs="$HOME/agent-work/protstruct_review/native-profiles-20261223-evidence"
+bin_dir="${PROTSTRUCT_PHENIX_BIN:-$HOME/phenix-2.0-5936/phenix_bin}"
+chem="${bin_dir%/*}/lib/python3.9/site-packages/chem_data"
+for id in 9TEU 6LE5 6QX0 1SAR
+do
+    "$py" "$checker" --case "$id" --profiles "$runs" --chem-data "$chem"
+    "$py" "$design" --case "$id"
+done
+"$py" "$design" --case 7TVL
+"$py" scripts/test_restraint_qualification.py
+shasum -a 256 "$checker" "$design"
+```
+
+Helper SHA-256 values in command order are `18d4705eb1150f0acd22c5b4e01414215423f34aeb5dbbd85bd729a7f889c9fb` and `d7abf1de62d77fc070870d174f3ed4c9c2e9b705e85236e4f67732b0c48b70eb`.

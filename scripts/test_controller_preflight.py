@@ -23,11 +23,25 @@ class ControllerPreflightTests(unittest.TestCase):
         self.native = self.prefix / check.NATIVE
         files = {
             check.FACTORY: "raise AssertionError('vendor import')\n",
-            check.PLANNER: 'command = f"phenix.refine {model_file} {data_file} xray_data.r_free_flags.generate=True"\n',
+            check.PLANNER: ('command = f"phenix.refine {model_file} {data_file} xray_data.r_free_flags.generate=True"\n'
+                            'fixed_command = fix_command_syntax(command, error, llm)\n'),
             "validation/mtz_utils.py": 'command += " xray_data.r_free_flags.generate=True"\n',
             "knowledge/prompts.py": ('def get_strategic_planning_prompt():\n    template = "plan"\n'
                                      'def get_command_writer_prompt():\n    template = "write"\n'),
-            "validation/core_validator.py": 'def fix_command_syntax():\n    template = "repair"\n',
+            check.VALIDATOR: (
+                'def fix_command_syntax(command, error, rag_chain):\n'
+                '    program_name = command.split()[0]\n'
+                '    docs_result = rag_chain.invoke(f"{program_name} command line syntax parameters")\n'
+                '    template = "repair"\n'
+                '    fix_prompt = template.format(command=command)\n'
+                '    try:\n'
+                '        from libtbx.langchain.model_setup import get_model\n'
+                '        llm = get_model(expensive=False)\n'
+                '        response = llm.invoke(fix_prompt)\n'
+                '        return response.content\n'
+                '    except Exception:\n'
+                '        return command\n'
+            ),
             "agent/memory.py": 'async def learn_from_history():\n    template = "extract"\n    template = "merge"\n',
         }
         rows = []
@@ -58,9 +72,10 @@ class ControllerPreflightTests(unittest.TestCase):
         report = self.inspect()
         self.assertEqual(report, self.inspect())
         self.assertIsNone(report["selected_identifier"])
+        self.assertEqual(report["owner_preparation_choice"], "isolated_ollama")
         self.assertFalse(report["execution_authorized"])
         self.assertIn("snapshot_id", report["snapshot_binding_refusal"])
-        expected = {"llm": ["plan", "repair"], "cheap_llm": ["extract", "merge"], "command_llm": ["write"]}
+        expected = {"llm": ["plan"], "cheap_llm": ["extract", "merge"], "command_llm": ["write"]}
         roles = []
         for row in report["proposed_roles"]:
             settings = row["proposed_settings"]
@@ -72,11 +87,27 @@ class ControllerPreflightTests(unittest.TestCase):
             self.assertNotEqual(row["proposed_settings_sha256"], check.digest(settings | {"seed": 43}))
             self.assertTrue(all(value is None for value in row["effective_role_binding"].values()))
             items = row["prompt_source_inventory"]
-            self.assertEqual(settings["prompt_source_inventory_sha256"], check.digest({"templates": items}))
+            self.assertEqual(settings["prompt_source_inventory_sha256"], check.digest({"sources": items}))
+            if (arm, role) == ("1b", "llm"):
+                plan, lookup = items
+                self.assertEqual(lookup["purpose"], "documentation_lookup")
+                self.assertEqual(lookup["planner_call"]["statement"],
+                                 "fixed_command = fix_command_syntax(command, error, llm)")
+                self.assertEqual(lookup["lookup_call"]["statement"],
+                                 'docs_result = rag_chain.invoke(f"{program_name} command line syntax parameters")')
+                items = [plan]
             texts = expected[role] if arm == "1b" else [check.EXTERNAL_PROPOSALS[role]]
             self.assertEqual([item["template_utf8_sha256"] for item in items],
                              [sha256(t.encode()).hexdigest() for t in texts])
         self.assertEqual(tuple(roles), check.snapshot.CANONICAL_ARM_ROLE_SLOTS)
+        repair = report["arm_1b_conditional_syntax_repair"]
+        self.assertEqual(repair["template"]["template_utf8_sha256"], sha256(b"repair").hexdigest())
+        self.assertIsNone(repair["injected_role"])
+        self.assertEqual(repair["binding_status"], "factory_module_absent_from_witness")
+        self.assertEqual(repair["factory_import"]["statement"], "from libtbx.langchain.model_setup import get_model")
+        self.assertEqual(repair["factory_call"]["statement"], "llm = get_model(expensive=False)")
+        self.assertEqual(repair["repair_call"]["statement"], "response = llm.invoke(fix_prompt)")
+        self.assertEqual(repair["on_exception"], "return_original_command")
         for receipt in report["launch_boundary"]["first_move_controls"].values():
             self.assertEqual(set(receipt["layer_states"].values()), {"unavailable"})
             self.assertFalse(receipt["guard_ok"])

@@ -11,6 +11,7 @@ from adhoc import development_evidence_2026_12_26 as evidence  # noqa: E402
 import phenix_stage2_profiles as stage2  # noqa: E402
 
 profiles = evidence.profiles
+PROFILE_STATUS = "unselected_alternatives_for_scientific_review"
 HD = "element H or element D"
 # Proposed portable packet paths, relative to a copy of the pinned dictionary tree.
 CIFS = {
@@ -63,7 +64,7 @@ def factorial(case):
                   if line.startswith(stage2.REFINE_MONOMER_CIF_PHIL_PATH + " = ") else line
                   for line in assignments(bundle.refine_eff)]
         proposals[cell_id] = {"refine": refine, "ready_set": assignments(bundle.ready_set_eff)}
-    return {"case": case, "status": "proposed_development_only", "model_sha256": model,
+    return {"case": case, "status": PROFILE_STATUS, "model_sha256": model,
             "mtz_sha256": row["artifacts"]["data.mtz"]["sha256"],
             "profile_sha256": pin, "shared_cif_candidates": CIFS[case], "proposed_factorial": proposals}
 
@@ -81,6 +82,7 @@ def water_pair():
     evidence.check_equal(row["atoms"]["nonpolymer_components"], {"GOL": 24, "SO4": 5}, "7TVL nonpolymer")
     entities = {k: v["all"] for k, v in row["atoms"]["entities"].items()}
     waters = entities["water"]["rows"]
+    spec = stage2.fixed_profile(row["enrollment_d_min_angstrom"], "Arm 3b-refine-only")
     proposals = {}
     for mode in ("isotropic", "anisotropic"):
         iso = ("water or " if mode == "isotropic" else "") + "resname GOL or resname SO4 or " + HD
@@ -93,12 +95,11 @@ def water_pair():
         digest = sha256(json.dumps(source, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
         binding = {"adp_isotropic_selection": iso, "adp_anisotropic_selection": aniso, "sub_0p90_water_adp_mode": mode,
                    "sub_0p90_water_selection_audit": dict(audit, audit_receipt_sha256=digest)}
-        spec = stage2.fixed_profile(row["enrollment_d_min_angstrom"], "Arm 3b-plus-readyset")
         bundle = stage2.render_eff(spec, binding)
         refine = [*assignments(bundle.refine_eff), f"refinement.ordered_solvent.new_solvent = {mode}"]
         proposals[mode] = {"refine": refine, "ready_set": assignments(bundle.ready_set_eff),
                            "routing_source": source, "routing_source_sha256": digest}
-    return {"case": "7TVL", "status": "proposed_development_only", "input_sha256": row["input_sha256"],
+    return {"case": "7TVL", "status": PROFILE_STATUS, "arm_id": spec["arm_id"], "input_sha256": row["input_sha256"],
             "proposed_fixed": proposals}
 
 

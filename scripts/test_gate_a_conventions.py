@@ -48,7 +48,8 @@ def admit(schedule, rows):
 def geometry_fixture(targets):
     expected = {(t, c, "full"): (f"{t}.{c}.1", f"{t}.{c}.2")
                 for t in targets for c in gate.CHANNELS}
-    expected[(targets[-1], "as_output_probe.clashscore", "site")] = ("site-member",)
+    target, channel = targets[-1], "as_output_probe.clashscore"
+    expected[target, channel, "site"] = expected[target, channel, "full"][:1]
     readings = {
         key: {role: gate.Reading(1.0, members[::-1]) for role in ("start", A, B)}
         for key, members in expected.items()
@@ -195,6 +196,18 @@ class TestGateAConventions(unittest.TestCase):
         ):
             self.assertEqual(gate._paired_spline(x, [0] * len(x)), (status, None))
 
+    def test_agreeing_site_readings_must_belong_to_matching_full_population(self):
+        targets = ("T001", "T002")
+        plan, readings = geometry_fixture(targets)
+        channel = "as_output_probe.clashscore"
+        site = ("T002", channel, "site")
+        for foreign in (("T001", channel, "full"), ("T002", "standardized_probe.clashscore", "full")):
+            with self.subTest(foreign=foreign):
+                members = plan[foreign][:1]
+                stages = {role: gate.Reading(1.0, members) for role in ("start", A, B)}
+                findings = gate.geometry_findings(targets, A, B, plan | {site: members}, readings | {site: stages})
+                self.assertEqual(findings, {site: "outside_full_population"})
+
     def test_superiority_requires_every_inequality_and_every_population(self):
         pairs = [gate.paired_analysis(admit(*synthetic_inputs(evaluator=e)), A, B)
                  for e in gate.EVALUATORS]
@@ -252,7 +265,7 @@ class TestGateAConventions(unittest.TestCase):
                          {key: "incomplete_or_incommensurable"})
         for role in ("start", A, B):
             for row in (gate.Reading(1, ("substituted",)), gate.Reading(1, ()),
-                        gate.Reading(1, ("site-member",) * 2), gate.Reading(float("nan"), expected[key])):
+                        gate.Reading(1, expected[key] * 2), gate.Reading(float("nan"), expected[key])):
                 changed = readings | {key: readings[key] | {role: row}}
                 self.assertEqual(check(pairs, raw, expected, changed)[1],
                                  {key: "incomplete_or_incommensurable"})

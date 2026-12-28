@@ -1,8 +1,8 @@
 # Gate A analysis candidate for development
 
-**DQ08 / DC6, 27 December 2026.** Nine synthetic tests exercise this computational candidate for #1048. Scientific selection, calibration and real evidence joins remain open. [Governing U03, U07, U08 and U10 selections](phenix_step1_user_selections_2026-11-15.md) · [DC6 decision register](phenix_development_qualification_2026-12-08.md#dc6--six-live-analysis-conventions)
+**DQ08 / DC6.** Ten synthetic tests exercise a computational example for #1048. The owner left the multiplicity family and missing-outcome handling open. Both examples below are unselected and await scientific review. Operating characteristics and real evidence joins remain unassessed. [Governing U03, U07, U08 and U10 selections](phenix_step1_user_selections_2026-11-15.md) · [DC6 decision register](phenix_development_qualification_2026-12-08.md#dc6--six-live-analysis-conventions)
 
-## 1. One prespecified Holm family
+## 1. Example multiplicity family
 
 `gate_a_physical_v1` has **56 slots**. Cross four ordered arm pairs `{1a, 1b} × {3b-plus-readyset, 3b-refine-only}` with PHENIX model_vs_data WK1995 and work-fitted 20-bin Gemmi. Each pair and evaluator has four clean-null and three perturbation-recovery hypotheses in the comparative workflow with a null cell ID. Estimate effects separately in each block. Arm 3a is secondary. Raw Gemmi, R-sleep, track (iii), tier/spline displays and ordinal tests are diagnostic.
 
@@ -17,7 +17,7 @@ Let δ be the candidate’s final-minus-start R-free change minus the reference�
 
 Use two-sided p directly. Map directional p, including the equivalence maximum, to `min(1, 2p)` to apply the 0.025 directional cutoff on a common 0.05 scale. Sort all 56 inputs. At step j, take the cumulative maximum of `(57 − j) × input[j]`, capped at 1. Reject at adjusted value ≤ 0.05. Retain raw p, side, common-scale input and adjusted value. An unavailable p stays null with Holm input 1. A missing or extra slot invalidates the family.
 
-## 2. Continuous missing outcomes
+## 2. Example convention for missing continuous outcomes
 
 The Hodges–Lehmann estimate covers every scheduled target once. Use the marginal 95% BCa interval with 10,000 within-tier target-cluster draws, seed 1048, and Stage 4 stratified delete-one acceleration. Its upper endpoint supplies the 97.5% bound.
 
@@ -51,7 +51,9 @@ For each track and arm pair, **both** co-primary evaluators must reject the diff
 
 Prespecify membership independently of the readouts. Require a full population for every channel plus all declared subpopulations. Match producer, dictionary, preparation and role-qualified member keys across stages. Empty or undefined populations, unresolved eligible restraints, missing channels, nonfinite values and equal-count substitutions all withhold superiority. A smaller restraint deviation alone cannot establish better geometry. The fixture checks supplied keys. Native numerator/denominator reconstruction, input and producer provenance, and independent qualification of each parser and eligible population still require DQ05 evidence. [Readout qualification](development_control_readouts_2026-12-19.md#evaluator-and-selector-evidence-still-needed)
 
-## Numerical acceptance before selection
+Review #2169 corrected the positive fixture to use a member of the same target and channel’s full population. The checker requires this containment for every declared subpopulation. The negative test substitutes a member from another target or channel in both the plan and all three readings. Both substitutions withhold superiority.
+
+## Proposed calibration checks
 
 | Check | Prospective acceptance on owned synthetic data |
 | --- | --- |
@@ -63,9 +65,9 @@ For that campaign use PCG64 seed 1048 and retain scenario parameters, generated 
 
 ## Focused replay
 
-Source baseline `39bebc4a13376f735d53c704c2f33d7d2a35eeee`. The [candidate helper](../../scripts/adhoc/gate_a_conventions_2026_12_27.py) uses the existing [Stage 4 kernels](../../scripts/phenix_stage4_stats.py). The [test module](../../scripts/test_gate_a_conventions.py) constructs every input in memory, including the 16-target paired response and its population substitutions. Replay with `.venv/bin/python scripts/test_gate_a_conventions.py` from the checkout. This run reads no retained outcomes and produces no study artifacts.
+The December 27 fixtures used baseline `39bebc4a13376f735d53c704c2f33d7d2a35eeee`. The #2169 correction uses baseline `5aaa3afc94b5daa5068a71ee70d6ebba7f0b4bbe`. The helper uses the Stage 4 kernels. Its tests construct every input in memory, including the 16-target paired response and the population substitutions. Replay with `.venv/bin/python scripts/test_gate_a_conventions.py`. Calibration remains unrun. [Candidate helper](../../scripts/adhoc/gate_a_conventions_2026_12_27.py) · [Stage 4 kernels](../../scripts/phenix_stage4_stats.py) · [Focused tests](../../scripts/test_gate_a_conventions.py)
 
 | Replay source | SHA-256 |
 | --- | --- |
-| Candidate helper | `88ee1a10c8299ca24ff610dd2b193f0180d229f32e28747392a205b462af296a` |
-| Fixture and checks | `019a24f3c2c261ca4feee75af8b03b043cd04eea570dbca2765bcdb4fd058cd2` |
+| Candidate helper | `a1f91eb1dd66fae5db4f5f93c797df7aa502cbcc196260b9a254a8c11df655e1` |
+| Fixture and checks | `23b2a3d7c588572b6b881d4957251ecb4264f6da3a5737f682cd2e088f41936d` |

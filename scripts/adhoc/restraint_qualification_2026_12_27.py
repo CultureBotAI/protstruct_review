@@ -16,6 +16,7 @@ from adhoc import native_profiles_2026_12_23 as profiles  # noqa: E402
 
 COMPONENTS = "ALA ARG ASN ASP CYS GLN GLU GLY HIS HOH ILE LEU LYS MET MSE PHE PRO SER SO4 THR TRP TYR VAL"
 LIBRARY_PIN = "ccb4563a4982fe8b8c53bce9307ba4abd1d25f2a683dfc49388fff424e7656c1"
+MON_LIB_LIST_PIN = "5134799fbb476209e8770da20885c568f2e15a966e0fdca457a20686cb26857b"
 BACKBONE_CB = {"N", "CA", "C", "O", "CB"}
 LOOPS = {"bonds": ("bond", 2), "angles": ("angle", 3), "dihedrals": ("tor", 4),
          "chiralities": ("chir", 3), "planarities": ("plane_atom", 1)}
@@ -35,6 +36,8 @@ def load_library(root):
         for path, digest in entries:
             if f"{digest}  {path}\n" not in manifest:
                 raise ValueError(f"Candidate CIF differs from inspected dictionary: {path}")
+    mod_list = profiles.checked(root / "mon_lib/list/mon_lib_list.cif", MON_LIB_LIST_PIN)
+    blocks["mod_COO"] = gemmi.cif.read_string(mod_list)["mod_COO"]
     return blocks
 
 
@@ -97,8 +100,23 @@ def missing_terms(sites, blocks, library, bonds):
         evidence.check_equal(dict(counts), block["reported_counts"], f"{chain}/{alt} non-H monomer terms")
     if realized - bonds.keys():
         raise ValueError(f"Missing covalent proxy for modeled atoms: {min(realized - bonds.keys())}")
-    return details, {"non_H_terms_with_missing_atoms": totals, "complete_monomer_bonds_in_geo": len(realized),
+    same_residue = {key for key in bonds if key[0][:4] == key[1][:4]}
+    additional = [{"atoms": key, "ideal_angstrom": bonds[key][0], "sigma_angstrom": bonds[key][1]}
+                  for key in sorted(same_residue - realized)]
+    return details, {"non_H_terms_with_missing_atoms": totals, "unmodified_template_bonds_in_geo": len(realized),
+                     "same_residue_bonds_in_geo": len(same_residue), "additional_same_residue_bonds": additional,
                      "residues_absent_in_conformer": skipped}
+
+
+def check_terminal_coo(additional, modification):
+    fields = "mod_id function atom_id_1 atom_id_2 new_value_dist new_value_dist_esd".split()
+    expected = []
+    for mod, action, a, b, ideal, sigma in modification.find("_chem_mod_bond.", fields):
+        if (mod, action) == ("COO", "add") and {a, b} == {"C", "OXT"}:
+            atoms = tuple(("A", 132, "", "ARG", name, "") for name in sorted((a, b)))
+            expected.append({"atoms": atoms, "ideal_angstrom": float(ideal), "sigma_angstrom": float(sigma)})
+    evidence.check_equal(len(expected), 1, "COO C–OXT bond addition in modification dictionary")
+    evidence.check_equal(additional, expected, "Additional 9TEU same-residue bond at Arg A132")
 
 
 def check_truncations(raw, sites, details):
@@ -244,6 +262,7 @@ def replay(case, root, library, verbose):
                 result["truncated_residues"] = len(details)
                 result["truncated_MSE"] = [row["site"] for row in details if row["site"][3] == "MSE"]
             if case == "9TEU":
+                check_terminal_coo(summary["additional_same_residue_bonds"], library["mod_COO"])
                 result["peptide_bonds_at_112"] = peptide_links(bonds)
         if case == "1SAR":
             sulfate(geo, library)

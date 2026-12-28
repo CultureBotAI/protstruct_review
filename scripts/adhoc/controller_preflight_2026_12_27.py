@@ -20,10 +20,10 @@ import toolchain  # noqa: E402
 NATIVE = Path(manifest.SITE_PACKAGES_REL_PATH) / "libtbx/langchain"
 FACTORY = "core/llm.py"
 PLANNER = "agent/planner.py"
+VALIDATOR = "validation/core_validator.py"
 # Each entry identifies literal templates reached from the pinned generate_next_move.
 NATIVE_PROMPTS = (
     ("llm", "knowledge/prompts.py", "get_strategic_planning_prompt", 1),
-    ("llm", "validation/core_validator.py", "fix_command_syntax", 1),
     ("cheap_llm", "agent/memory.py", "learn_from_history", 2),
     ("command_llm", "knowledge/prompts.py", "get_command_writer_prompt", 1),
 )
@@ -57,27 +57,46 @@ def vendor_sources(prefix, files):
     return sources
 
 
-def native_prompts(sources):
-    inventory = {role: [] for role in snapshot.LLM_SUBROLES}
-    for role, filename, function, count in NATIVE_PROMPTS:
-        module = ast.parse(sources[filename], filename)
-        scope, = (node for node in module.body if getattr(node, "name", None) == function)
-        assignments = sorted(
-            (node for node in ast.walk(scope) if isinstance(node, ast.Assign)
-             and any(isinstance(t, ast.Name) and t.id == "template" for t in node.targets)),
-            key=lambda node: node.lineno,
-        )
-        if len(assignments) != count:
-            raise ValueError(f"Expected {count} prompt templates in {filename} {function}")
-        for node in assignments:
-            if not isinstance(node.value, ast.Constant) or not isinstance(node.value.value, str):
-                raise ValueError(f"Expected literal template in {filename} at line {node.lineno}")
-            inventory[role].append({
-                "path": str(NATIVE / filename), "function": function, "line": node.lineno,
-                "source_sha256": sha256(sources[filename]).hexdigest(),
-                "template_utf8_sha256": sha256(node.value.value.encode()).hexdigest(),
-            })
-    return inventory
+def literal_templates(sources, filename, function, count):
+    module = ast.parse(sources[filename], filename)
+    scope, = (node for node in module.body if getattr(node, "name", None) == function)
+    assignments = sorted(
+        (node for node in ast.walk(scope) if isinstance(node, ast.Assign)
+         and any(isinstance(t, ast.Name) and t.id == "template" for t in node.targets)),
+        key=lambda node: node.lineno,
+    )
+    if len(assignments) != count:
+        raise ValueError(f"Expected {count} prompt templates in {filename} {function}")
+    templates = []
+    for node in assignments:
+        if not isinstance(node.value, ast.Constant) or not isinstance(node.value.value, str):
+            raise ValueError(f"Expected literal template in {filename} at line {node.lineno}")
+        templates.append({
+            "path": str(NATIVE / filename), "function": function, "line": node.lineno,
+            "source_sha256": sha256(sources[filename]).hexdigest(),
+            "template_utf8_sha256": sha256(node.value.value.encode()).hexdigest(),
+        })
+    return templates
+
+
+def witnessed_line(sources, filename, statement):
+    lines = sources[filename].decode().splitlines()
+    line, = (i for i, s in enumerate(lines, 1) if s.strip() == statement)
+    return {"path": str(NATIVE / filename), "line": line, "statement": statement,
+            "source_sha256": sha256(sources[filename]).hexdigest()}
+
+
+def syntax_repair(sources):
+    template, = literal_templates(sources, VALIDATOR, "fix_command_syntax", 1)
+    if {"model_setup.py", "model_setup/__init__.py"}.intersection(sources):
+        raise ValueError("The syntax repair factory source differs from the witnessed absence")
+    return {
+        "template": template, "injected_role": None,
+        "factory_import": witnessed_line(sources, VALIDATOR, "from libtbx.langchain.model_setup import get_model"),
+        "factory_call": witnessed_line(sources, VALIDATOR, "llm = get_model(expensive=False)"),
+        "repair_call": witnessed_line(sources, VALIDATOR, "response = llm.invoke(fix_prompt)"),
+        "binding_status": "factory_module_absent_from_witness", "on_exception": "return_original_command",
+    }
 
 
 def budget_limits():
@@ -90,7 +109,14 @@ def budget_limits():
 
 
 def role_proposals(sources, metadata):
-    native = native_prompts(sources)
+    native = {role: literal_templates(sources, filename, function, count)
+              for role, filename, function, count in NATIVE_PROMPTS}
+    native["llm"].append({
+        "purpose": "documentation_lookup",
+        "planner_call": witnessed_line(sources, PLANNER, "fixed_command = fix_command_syntax(command, error, llm)"),
+        "lookup_call": witnessed_line(sources, VALIDATOR,
+                                      'docs_result = rag_chain.invoke(f"{program_name} command line syntax parameters")'),
+    })
     proposals = []
     for arm, role in snapshot.CANONICAL_ARM_ROLE_SLOTS:
         if arm == "1a":
@@ -101,12 +127,12 @@ def role_proposals(sources, metadata):
         settings = {
             "arm": arm, "role": role, "explicit_role_injection": True,
             "controller": "external_tool_calling" if arm == "1a" else "libtbx.langchain.agent.planner",
-            # One concrete, unselected transport proposal. Never pass the open model slots to a factory.
+            # Isolated Ollama preparation was chosen. The shared dated model remains open.
             "provider": "ollama", "endpoint": "http://localhost:11434", "snapshot_id": None,
             "temperature": snapshot.REQUIRED_TEMPERATURE, "embedding_model_name": None,
             "num_ctx": 8192, "num_predict": 4096, "seed": 42, "think": False, "json_mode": False,
             "selector_view": "U10 holdout-redacted",
-            "prompt_source_inventory_sha256": digest({"templates": inventory}),
+            "prompt_source_inventory_sha256": digest({"sources": inventory}),
             "u12_budget_limits": budget_limits(),
         }
         if arm == "1b":
@@ -202,7 +228,8 @@ def inspect(prefix, *, repo_root=manifest.REPO_ROOT):
     metadata = manifest.inspect_provider_metadata(prefix, repo_root=repo_root)
     proposals = role_proposals(sources, metadata)
     report = {
-        "schema": "controller_preflight_v1", "registration_status": snapshot.REGISTRATION_STATUS,
+        "schema": "controller_preflight_v2", "registration_status": snapshot.REGISTRATION_STATUS,
+        "owner_preparation_choice": "isolated_ollama",
         "selected_identifier": witness["shared_dated_snapshot"]["selected_identifier"],
         "availability": snapshot.AVAILABILITY_STATUS, "runtime_binding": snapshot.RUNTIME_BINDING_STATUS,
         "execution_authorized": False, "executed": False, "development_frozen": False,
@@ -212,11 +239,12 @@ def inspect(prefix, *, repo_root=manifest.REPO_ROOT):
         "installation": {"product_label": witness["product_version_label"], "setup_sha256": sha256(setup).hexdigest(),
                          "witness": metadata["static_source_witness"], "matched_python_files": len(sources)},
         "provider_metadata": metadata, "proposed_roles": proposals,
+        "arm_1b_conditional_syntax_repair": syntax_repair(sources),
         "snapshot_binding_refusal": snapshot_refusal(proposals, witness["shared_dated_snapshot"]),
         "launch_boundary": launch_boundary(sources),
         "missing_evidence": [
-            "Approve a native-supported dated model, provider and endpoint. Pin the embedding identity where used.",
-            "For the proposed route, supply langchain-ollama and langchain-core distributions, adapter bytes and the transitive lock in each arm's environment.",
+            "Select a shared dated model and confirm the endpoint. Pin the embedding identity where used.",
+            "Bind the isolated Ollama distributions, adapter bytes and transitive lock to each arm's environment.",
             "Supply the external adapter and reviewed prompts. Bind rendered inputs and observed effective role settings.",
             "Bind all six evidenced roles and the selected model witness with bind_shared_snapshot_config.",
             "Document runtime compatibility and endpoint availability separately under later authorization.",

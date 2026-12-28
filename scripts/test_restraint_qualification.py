@@ -39,12 +39,36 @@ class TestRestraintQualification(unittest.TestCase):
         details, summary = check.missing_terms(sites, blocks, library, bonds)
         self.assertEqual([r["site"] for r in details], [[*site, "B"]])
         self.assertEqual(details[0]["terms"]["bonds"], [("CA", "CB")])
-        self.assertEqual(summary["complete_monomer_bonds_in_geo"], 3)
+        self.assertEqual(summary["unmodified_template_bonds_in_geo"], 3)
+        self.assertEqual(summary["same_residue_bonds_in_geo"], 3)
         with self.assertRaisesRegex(ValueError, "Missing covalent proxy"):
             check.missing_terms(sites, blocks, library, {(ca, (*site, "N", "C")): ()})
         blocks[1]["reported_counts"] = {"bonds": 2}
         with self.assertRaisesRegex(ValueError, "non-H monomer terms"):
             check.missing_terms(sites, blocks, library, bonds)
+
+    def test_terminal_coo_accounts_for_exact_extra_same_residue_bond(self):
+        monomer = ("data_ARG\n" + loop("chem_comp_atom", "atom_id type_symbol", [("N", "N"), ("C", "C"), ("O", "O")])
+                   + loop("chem_comp_bond", "atom_id_1 atom_id_2", [("C", "O")]))
+        fields = "mod_id function atom_id_1 atom_id_2 new_value_dist new_value_dist_esd"
+        mod = "data_mod_COO\n" + loop("chem_mod_bond", fields, [("COO", "add", "C", "OXT", "1.231", "0.020")])
+        library = {"ARG": gemmi.cif.read_string(monomer).sole_block()}
+        modification = gemmi.cif.read_string(mod).sole_block()
+        site = ("A", 132, "", "ARG")
+        sites = {site: {"": {"N", "C", "O", "OXT"}}}
+        blocks = [{"chain": "A", "conformer": "", "peptide_residues": 1, "reported_counts": {}}]
+        c, o, oxt = ((*site, name, "") for name in ("C", "O", "OXT"))
+        backbone = {(c, o): (1.231, 0.02), (("A", 131, "", "ALA", "C", ""), (*site, "N", "")): (1.33, 0.02)}
+        terminal = {(c, oxt): (1.231, 0.02)}
+        _, census = check.missing_terms(sites, blocks, library, backbone | terminal)
+        self.assertEqual(census["unmodified_template_bonds_in_geo"], 1)
+        self.assertEqual(census["same_residue_bonds_in_geo"], 2)
+        check.check_terminal_coo(census["additional_same_residue_bonds"], modification)
+        for replacement in ({}, {(o, oxt): (1.231, 0.02)}, {(c, oxt): (1.24, 0.02)}, {(c, oxt): (1.231, 0.03)}):
+            with self.subTest(replacement=replacement):
+                _, census = check.missing_terms(sites, blocks, library, backbone | replacement)
+                with self.assertRaisesRegex(ValueError, "Additional 9TEU same-residue bond"):
+                    check.check_terminal_coo(census["additional_same_residue_bonds"], modification)
 
     def test_annotation_substitution_with_same_counts(self):
         fields = "auth_asym_id auth_seq_id PDB_ins_code auth_comp_id auth_atom_id label_alt_id"
@@ -92,7 +116,7 @@ class TestRestraintQualification(unittest.TestCase):
     def test_proposed_factorial_assignments(self):
         for case, size in [("9TEU", 16), ("6QX0", 16), ("1SAR", 16), ("6LE5", 8)]:
             plan = choices.factorial(case)
-            self.assertEqual(plan["status"], "proposed_development_only")
+            self.assertEqual(plan["status"], "unselected_alternatives_for_scientific_review")
             self.assertEqual(len(plan["proposed_factorial"]), size)
             for cell, programs in plan["proposed_factorial"].items():
                 with self.subTest(case=case, cell=cell):
@@ -124,9 +148,14 @@ class TestRestraintQualification(unittest.TestCase):
                 check.initial_weights(changed, "fixed")
 
     def test_water_boundary_pair(self):
-        pair = choices.water_pair()["proposed_fixed"]
+        result = choices.water_pair()
+        self.assertEqual(result["status"], "unselected_alternatives_for_scientific_review")
+        self.assertEqual(result["arm_id"], "Arm 3b-refine-only")
+        pair = result["proposed_fixed"]
+        self.assertEqual(set(pair), {"isotropic", "anisotropic"})
         for mode, plan in pair.items():
             source = plan["routing_source"]
+            self.assertEqual(source["derived_routing"]["refinement_input_model_sha256"], result["input_sha256"]["model"])
             self.assertEqual(source["entity_memberships"]["water"]["rows"], 398)
             self.assertEqual(source["derived_routing"][mode], 398)
             self.assertEqual(source["derived_routing"]["both"] + source["derived_routing"]["neither"], 0)
@@ -134,7 +163,7 @@ class TestRestraintQualification(unittest.TestCase):
             iso = source["derived_routing"]["adp_isotropic_selection"]
             self.assertEqual("water" in iso, mode == "isotropic")
             self.assertEqual(source["derived_routing"]["adp_anisotropic_selection"], f"not ({iso})")
-            self.assertIn("ready_set.actions.ligands = True", plan["ready_set"])
+            self.assertEqual(plan["ready_set"], [])
 
 
 if __name__ == "__main__":

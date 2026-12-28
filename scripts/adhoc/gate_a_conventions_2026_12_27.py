@@ -1,7 +1,7 @@
 """DQ08/DC6 development candidate for #1048, 2026-12-27.
 
-Arithmetic on owned synthetic fixtures only. The companion research note gives
-the source baseline, fixture entry point and qualification limits.
+The multiplicity family and missing-outcome handling are unselected examples
+for scientific review. The fixtures exercise arithmetic without calibration.
 """
 
 from collections.abc import Mapping
@@ -26,7 +26,7 @@ SIDES = {
     "equivalence": "two_one_sided",
     "stability": "lower_tail",
 }
-# The unit of multiplicity is one physical hypothesis in one unpooled domain.
+# In this example the unit of multiplicity is one physical hypothesis in one unpooled domain.
 SLOTS = tuple(
     (evaluator, track, candidate, reference, test)
     for evaluator in EVALUATORS
@@ -182,11 +182,16 @@ def geometry_findings(targets, candidate, reference, expected, readings):
         raise ValueError("Invalid target, channel or population in plan")
     if readings.keys() - expected.keys():
         raise ValueError("Observed geometry outside population plan")
+    full_members = {(t, c): set(expected[t, c, "full"]) for t, c, _ in required
+                    if _valid_members(expected[t, c, "full"])}
     findings = {}
     for key, members in expected.items():
         stages = readings.get(key, {})
-        if not _valid_members(members):
+        if key[:2] not in full_members or not _valid_members(members):
             findings[key] = "undefined_population"
+            continue
+        if key[2] != "full" and not full_members[key[:2]].issuperset(members):
+            findings[key] = "outside_full_population"
             continue
         if not isinstance(stages, Mapping) or stages.keys() != {"start", candidate, reference}:
             findings[key] = "missing_or_undefined"

@@ -66,9 +66,11 @@ def _snapshot(stream):
     return raw
 
 
-def _path(path):
+def _check_path(path, *, check_symlinks):
     _require(isinstance(path, Path) and path.is_absolute(), "expected an absolute path")
-    return _plain_path(path)
+    _require(".." not in path.parts and "\0" not in str(path), "invalid request path")
+    if check_symlinks:
+        _plain_path(path)
 
 
 def _native_image(raw):
@@ -86,8 +88,8 @@ class FilePin:
     path: Path
     sha256: str
 
-    def record(self):
-        _path(self.path)
+    def record(self, *, check_symlinks=True):
+        _check_path(self.path, check_symlinks=check_symlinks)
         _require(re.fullmatch("[0-9a-f]{64}", self.sha256), "invalid SHA-256 pin")
         return {"path": str(self.path), "sha256": self.sha256}
 
@@ -116,8 +118,8 @@ class Request:
     timeout: float = 200
     terminate_grace: float = 1
 
-    def record(self):
-        _path(self.destination)
+    def record(self, *, check_symlinks=True):
+        _check_path(self.destination, check_symlinks=check_symlinks)
         _require(self.route in {"standalone", "phenix", "observer", "shared-h", "reduce-version", "probe-version"},
                  "unsupported native route")
         for value, maximum in ((self.timeout, 3600), (self.terminate_grace, 5)):
@@ -126,7 +128,8 @@ class Request:
         _require(type(self.occupancy) is int and 0 <= self.occupancy <= 100, "invalid occupancy")
         _require(type(self.do_flips) is bool and (self.route == "phenix" or not self.do_flips),
                  "flip option applies only to PHENIX-style preparation")
-        pins = {name: pin.record() for name in ("reduce", "dictionary", "input", "probe", "preparation_receipt")
+        pins = {name: pin.record(check_symlinks=check_symlinks)
+                for name in ("reduce", "dictionary", "input", "probe", "preparation_receipt")
                 if (pin := getattr(self, name)) is not None}
         _require(("preparation_receipt" in pins) == (self.route == "shared-h"),
                  "a shared-H request requires its completed preparation receipt")

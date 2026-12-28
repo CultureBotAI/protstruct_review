@@ -34,11 +34,11 @@ def require(ok, message):
 
 
 class CanaryRequest(native.Request):
-    def record(self):
+    def record(self, *, check_symlinks=True):
         # The stock transport normally uses a per-capture copy as the operand.
         # Both sides here open the same retained file. Capture still verifies
         # its own input.bin copy, the common input pin and its native streams.
-        record = super().record()
+        record = super().record(check_symlinks=check_symlinks)
         call, = record["calls"]
         require(call["argv"] == [str(self.reduce.path), "-quiet", "-build", "-DB",
                                 str(self.dictionary.path), str(self.destination / "input.bin")],
@@ -69,10 +69,11 @@ def plan(pair):
                "onesar_t05_phenix_capture.py", "toolchain.py", "reduce_native_observer.py",
                "adhoc/reduce_native_observer.hpp")
     files = [Path(__file__).resolve(), NOTE, *(ROOT / "scripts" / name for name in scripts)]
+    records = [request.record(check_symlinks=False) for request in pair]
     return {"protocol": "reduce-parity28/1", "destination": str(DEST), "canary": PDB.record(),
             "m5_artifacts": pins(), "manifest": MANIFEST.record(),
             "protocol_files_sha256": {str(p.relative_to(ROOT)): observer.sha256(p.read_bytes()) for p in files},
-            "requests": [r.record() for r in pair], "request_sha256": [r.sha256() for r in pair]}
+            "requests": records, "request_sha256": [observer.sha256(native._json(record)) for record in records]}
 
 
 def fresh_destination():
@@ -82,7 +83,8 @@ def fresh_destination():
     require(not DEST.exists(), "the registered destination already exists")
 
 
-def preflight(pair):
+def preflight(pair, request_sha256):
+    require([request.sha256() for request in pair] == request_sha256, "request pair differs from plan")
     stock, observed = pair
     source = stock.dictionary.path.parent
     require((os.uname().sysname, os.uname().machine) == ("Darwin", "arm64"), "requires macOS arm64")
@@ -134,23 +136,42 @@ def check_canary(witness):
             "unexpected singleton inventory")
 
 
-def compare():
-    # Include both actual waits and raw-stream comparisons even if the second
-    # capture refused its trace or native status. Missing sides are unknown.
-    dirs = [DEST / label / "01-build" for label in ("stock", "observer")]
-    statuses = []
-    tails = []
-    for directory in dirs:
-        receipt = directory / "result.json"
-        call = json.loads(native._read(receipt)) if receipt.exists() else {}
-        statuses.append(call.get("wait", {}).get("returncode"))
-        tails.append(call["effective_argv"][1:] if "effective_argv" in call else None)
-    out = {"native_status_stock_observer": statuses, "argv_tail_equal": tails[0] == tails[1] if all(tails) else None}
+def build_observation(session):
+    # A refused capture also pins its call receipt. Only that receipt can
+    # identify descriptors belonging to this child.
+    relative = Path("01-build/result.json")
+    if session is None or relative not in session._files:
+        return {}
+    receipt = native.FilePin(session.root / relative, session._files[relative])
+    try:
+        call = json.loads(receipt.read())
+    except (OSError, ValueError):
+        return {}
+    wait = call["wait"]
+    if "pid" not in wait:
+        return {}
+    observed = {"status": wait["returncode"], "argv_tail": call["effective_argv"][1:]}
     for stream in ("stdout", "stderr"):
-        paths = [directory / (stream + ".bin") for directory in dirs]
-        out[stream + "_equal"] = (native._read(paths[0]) == native._read(paths[1])
-                                   if all(path.exists() for path in paths) else None)
-    return out
+        name = stream + ".bin"
+        descriptor = wait.get("stream_files", {}).get(name, {})
+        if "sha256" not in descriptor or "error" in descriptor:
+            continue
+        artifact = descriptor.get("recovered_stream", name)
+        try:
+            raw = native._read(receipt.path.parent / artifact)
+        except (OSError, ValueError):
+            continue
+        if len(raw) == descriptor["bytes"] and observer.sha256(raw) == descriptor["sha256"]:
+            observed[stream] = raw
+    return observed
+
+
+def compare(sessions):
+    stock, observed = (build_observation(sessions.get(route)) for route in ("standalone", "observer"))
+    result = {"native_status_stock_observer": [stock.get("status"), observed.get("status")]}
+    for key in ("argv_tail", "stdout", "stderr"):
+        result[key + "_equal"] = stock[key] == observed[key] if key in stock and key in observed else None
+    return result
 
 
 def inventory(root, *, seal=False):
@@ -178,10 +199,13 @@ def inventory(root, *, seal=False):
 def execute(pair, registration, anchor):
     encoded = native._json(registration)
     require(observer.sha256(encoded) == anchor, "parent plan pin mismatch")
-    require([r.sha256() for r in pair] == registration["request_sha256"], "request pair differs from plan")
+    for request, record, digest in zip(pair, registration["requests"], registration["request_sha256"], strict=True):
+        require(request.record(check_symlinks=False) == record and observer.sha256(native._json(record)) == digest,
+                "request pair differs from plan")
     fresh_destination()
     DEST.mkdir(mode=0o700)
     expected, expected_dirs = {}, set()
+    sessions = {}
     host = os.uname()
     result = {"plan_sha256": anchor, "started_utc": datetime.now(timezone.utc).isoformat(),
               "system": host.sysname, "kernel": host.release, "machine": host.machine,
@@ -197,10 +221,11 @@ def execute(pair, registration, anchor):
         driver_digest = registration["protocol_files_sha256"][str(driver.relative_to(ROOT))]
         retain("driver.py.source", native.FilePin(driver, driver_digest).read())
         retain("canary.pdb", PDB.read())
-        retain("build.json", preflight(pair))
+        retain("build.json", preflight(pair, registration["request_sha256"]))
         for request, pin in zip(pair, registration["request_sha256"], strict=True):
             diagnosis = None
             with native.capture(request, expected_request_sha256=pin) as session:
+                sessions[request.route] = session
                 if request.route == "standalone":
                     session.standalone_build()
                 else:
@@ -220,7 +245,7 @@ def execute(pair, registration, anchor):
     except (Exception, KeyboardInterrupt) as exc:
         result["refusals"].append(f"{type(exc).__name__}: {exc}")
     try:
-        result["comparison"] = compare()
+        result["comparison"] = compare(sessions)
         if not result["refusals"]:
             require(result["comparison"] == {"native_status_stock_observer": [0, 0], "argv_tail_equal": True,
                                              "stdout_equal": True, "stderr_equal": True},
@@ -258,7 +283,7 @@ def main():
         return int(not result["qualified"])
     if args.preflight:
         fresh_destination()
-        preflight(pair)
+        preflight(pair, registration["request_sha256"])
         print(json.dumps({"static_preflight": "passed", "plan_sha256": anchor}))
     else:
         print(json.dumps({"plan_sha256": anchor, "plan": registration}, indent=2))

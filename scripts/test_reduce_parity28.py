@@ -3,7 +3,9 @@ from contextlib import redirect_stdout
 from dataclasses import replace
 import io
 import json
+import os
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -71,6 +73,49 @@ class ParityTests(unittest.TestCase):
             parity.execute(parity.requests(), plan, "0" * 64)
         self.assertFalse(parity.DEST.exists())
 
+    def test_plan_avoids_tool_and_destination_lookups_and_preserves_request_pins(self):
+        source = self.root / "stock-source"
+        image = source / parity.IMAGE
+        image.parent.mkdir(parents=True)
+        image.write_bytes(b"fixture")
+        self.enterContext(patch.object(parity.toolchain, "REDUCE", image))
+        self.enterContext(patch.object(parity.toolchain, "REDUCE_HET_DICT", source / "reduce_wwPDB_het_dict.txt"))
+        self.enterContext(patch.object(parity, "BUILD", self.root / "observer-build"))
+        pair = parity.requests()
+        strict_pins = [request.sha256() for request in pair]
+        registration = parity.plan(pair)
+        self.assertEqual(registration["request_sha256"], strict_pins)
+        self.assertEqual([parity.observer.sha256(parity.native._json(r)) for r in registration["requests"]], strict_pins)
+        with self.assertRaisesRegex(ValueError, "request pair differs from plan"):
+            parity.preflight(pair, list(reversed(strict_pins)))
+        image.unlink()
+        image.symlink_to(self.fixture.reduce.path)
+
+        def guarded(original):
+            def lookup(path, *args, **kwargs):
+                if isinstance(path, (str, os.PathLike)) and Path(path).is_relative_to(self.root):
+                    self.fail(f"plan inspected a request path at {path}")
+                return original(path, *args, **kwargs)
+            return lookup
+
+        out = io.StringIO()
+        with patch.object(os, "stat", guarded(os.stat)), patch.object(os, "lstat", guarded(os.lstat)), \
+                patch.object(sys, "argv", ["driver", "--plan"]), redirect_stdout(out), \
+                patch("subprocess.Popen", side_effect=AssertionError("plan launched a child")):
+            self.assertEqual(parity.main(), 0)
+        self.assertEqual(json.loads(out.getvalue())["plan"], registration)
+        with patch("os.uname") as host, patch("subprocess.Popen", side_effect=AssertionError("child started")), \
+                patch.object(sys, "argv", ["driver", "--preflight"]), self.assertRaisesRegex(ValueError, "symlink"):
+            host.return_value.sysname, host.return_value.machine = "Darwin", "arm64"
+            parity.main()
+        self.assertFalse(parity.DEST.exists())
+
+    def test_plan_checks_request_path_syntax(self):
+        stock, observed = parity.requests()
+        for path in (Path("relative"), self.root / ".." / "operand", self.root / "bad\0operand"):
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                parity.plan((replace(stock, reduce=replace(stock.reduce, path=path)), observed))
+
     def test_pair_and_independently_pinned_raw_evidence(self):
         pair = self.pair()
         result = self.run_pair(pair)
@@ -132,6 +177,75 @@ class ParityTests(unittest.TestCase):
                 self.assertFalse(result["qualified"])
                 self.assertEqual(result["comparison"]["native_status_stock_observer"], [0, 0])
                 self.assertFalse(result["comparison"][label + "_equal"])
+
+    def test_replaced_stream_compares_recovered_descriptor_bytes_and_keeps_refusal(self):
+        for stream in ("stdout", "stderr"):
+            with self.subTest(stream=stream), patch.object(parity, "DEST", self.root / stream):
+                name = stream + ".bin"
+                pair = self.pair(observed={"replace_stream": name})
+                result = self.run_pair(pair)
+                self.assertFalse(result["qualified"])
+                self.assertIn("native descriptor", result["refusals"][0])
+                self.assertEqual(result["comparison"], {"native_status_stock_observer": [0, 0], "argv_tail_equal": True,
+                                                         "stdout_equal": True, "stderr_equal": True})
+                directory = pair[1].destination / "01-build"
+                recovered = directory / ("descriptor-" + name)
+                self.assertEqual(recovered.read_bytes(), (pair[0].destination / "01-build" / name).read_bytes())
+                self.assertNotEqual(recovered.read_bytes(), (directory / name).read_bytes())
+                for path in (directory / name, recovered):
+                    self.assertEqual(result["artifacts_sha256"][str(path.relative_to(parity.DEST))],
+                                     parity.observer.sha256(path.read_bytes()))
+
+    def test_observer_spawn_failure_keeps_files_and_marks_both_streams_unknown(self):
+        pair = self.pair()
+        popen = subprocess.Popen
+
+        def fail_observer(argv, **kwargs):
+            if argv[0] == str(pair[1].reduce.path):
+                raise OSError("observer spawn failed")
+            return popen(argv, **kwargs)
+
+        with patch.object(subprocess, "Popen", side_effect=fail_observer):
+            result = self.run_pair(pair)
+        self.assertFalse(result["qualified"])
+        self.assertIn("observer spawn failed", result["refusals"][0])
+        self.assertEqual(result["comparison"], {"native_status_stock_observer": [0, None], "argv_tail_equal": None,
+                                                "stdout_equal": None, "stderr_equal": None})
+        directory = pair[1].destination / "01-build"
+        wait = json.loads((directory / "result.json").read_bytes())["wait"]
+        self.assertNotIn("pid", wait)
+        for name in ("stdout.bin", "stderr.bin"):
+            self.assertEqual((directory / name).read_bytes(), b"")
+            self.assertIn("observer/01-build/" + name, result["artifacts_sha256"])
+
+    def test_corrupt_recovered_copy_keeps_refusal_and_only_its_stream_is_unknown(self):
+        pair = self.pair(observed={"replace_stream": "stdout.bin"})
+        write = parity.native._write
+
+        def corrupt_recovery(path, raw):
+            # Preserve the byte count to exercise the descriptor digest check.
+            write(path, b"?" * len(raw) if path.name == "descriptor-stdout.bin" else raw)
+
+        with patch.object(parity.native, "_write", side_effect=corrupt_recovery):
+            result = self.run_pair(pair)
+        self.assertFalse(result["qualified"])
+        self.assertIn("native descriptor", result["refusals"][0])
+        self.assertEqual(result["comparison"], {"native_status_stock_observer": [0, 0], "argv_tail_equal": True,
+                                                "stdout_equal": None, "stderr_equal": True})
+
+    def test_changed_stream_is_unknown_independently_of_other_stream(self):
+        pair = self.pair()
+        check_canary = parity.check_canary
+
+        def replace_stdout(witness):
+            check_canary(witness)
+            (pair[0].destination / "01-build/stdout.bin").write_bytes(b"altered after capture")
+
+        with patch.object(parity, "check_canary", side_effect=replace_stdout):
+            result = self.run_pair(pair)
+        self.assertFalse(result["qualified"])
+        self.assertIsNone(result["comparison"]["stdout_equal"])
+        self.assertIs(result["comparison"]["stderr_equal"], True)
 
     def test_trace_counts_closure_and_wait(self):
         counts = [row.replace("454f48 6", "454f48 5") for row in events()]

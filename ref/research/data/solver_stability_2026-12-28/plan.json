@@ -1,0 +1,414 @@
+{
+  "scope": "development_only",
+  "status": "complete",
+  "case": null,
+  "attempts": [
+    {
+      "repeat": 1,
+      "solver": "joint_trf",
+      "start_ks_bs": [
+        0.3,
+        40.0
+      ],
+      "status": "not_run"
+    },
+    {
+      "repeat": 1,
+      "solver": "joint_trf",
+      "start_ks_bs": [
+        0.1,
+        5.0
+      ],
+      "status": "not_run"
+    },
+    {
+      "repeat": 1,
+      "solver": "joint_trf",
+      "start_ks_bs": [
+        0.6,
+        100.0
+      ],
+      "status": "not_run"
+    },
+    {
+      "repeat": 1,
+      "solver": "joint_trf",
+      "start_ks_bs": [
+        0.1,
+        100.0
+      ],
+      "status": "not_run"
+    },
+    {
+      "repeat": 1,
+      "solver": "joint_trf",
+      "start_ks_bs": [
+        0.6,
+        5.0
+      ],
+      "status": "not_run"
+    },
+    {
+      "repeat": 1,
+      "solver": "profile_lbfgsb",
+      "start_ks_bs": [
+        0.3,
+        40.0
+      ],
+      "status": "not_run"
+    },
+    {
+      "repeat": 1,
+      "solver": "profile_lbfgsb",
+      "start_ks_bs": [
+        0.1,
+        5.0
+      ],
+      "status": "not_run"
+    },
+    {
+      "repeat": 1,
+      "solver": "profile_lbfgsb",
+      "start_ks_bs": [
+        0.6,
+        100.0
+      ],
+      "status": "not_run"
+    },
+    {
+      "repeat": 1,
+      "solver": "profile_lbfgsb",
+      "start_ks_bs": [
+        0.1,
+        100.0
+      ],
+      "status": "not_run"
+    },
+    {
+      "repeat": 1,
+      "solver": "profile_lbfgsb",
+      "start_ks_bs": [
+        0.6,
+        5.0
+      ],
+      "status": "not_run"
+    },
+    {
+      "repeat": 2,
+      "solver": "joint_trf",
+      "start_ks_bs": [
+        0.3,
+        40.0
+      ],
+      "status": "not_run"
+    },
+    {
+      "repeat": 2,
+      "solver": "joint_trf",
+      "start_ks_bs": [
+        0.1,
+        5.0
+      ],
+      "status": "not_run"
+    },
+    {
+      "repeat": 2,
+      "solver": "joint_trf",
+      "start_ks_bs": [
+        0.6,
+        100.0
+      ],
+      "status": "not_run"
+    },
+    {
+      "repeat": 2,
+      "solver": "joint_trf",
+      "start_ks_bs": [
+        0.1,
+        100.0
+      ],
+      "status": "not_run"
+    },
+    {
+      "repeat": 2,
+      "solver": "joint_trf",
+      "start_ks_bs": [
+        0.6,
+        5.0
+      ],
+      "status": "not_run"
+    },
+    {
+      "repeat": 2,
+      "solver": "profile_lbfgsb",
+      "start_ks_bs": [
+        0.3,
+        40.0
+      ],
+      "status": "not_run"
+    },
+    {
+      "repeat": 2,
+      "solver": "profile_lbfgsb",
+      "start_ks_bs": [
+        0.1,
+        5.0
+      ],
+      "status": "not_run"
+    },
+    {
+      "repeat": 2,
+      "solver": "profile_lbfgsb",
+      "start_ks_bs": [
+        0.6,
+        100.0
+      ],
+      "status": "not_run"
+    },
+    {
+      "repeat": 2,
+      "solver": "profile_lbfgsb",
+      "start_ks_bs": [
+        0.1,
+        100.0
+      ],
+      "status": "not_run"
+    },
+    {
+      "repeat": 2,
+      "solver": "profile_lbfgsb",
+      "start_ks_bs": [
+        0.6,
+        5.0
+      ],
+      "status": "not_run"
+    }
+  ],
+  "cases": {
+    "1SAR": {
+      "status": "checked",
+      "inputs": {
+        "versions": {
+          "python": "3.12.11",
+          "architecture": "arm64",
+          "gemmi": "0.7.5",
+          "numpy": "1.26.4",
+          "scipy": "1.17.1"
+        },
+        "validation_sha256": "9095ff601ba665430f530d4701b0d44b150d18f5b413584fba469cd60dd72d5f",
+        "candidate_sha256": "e00eecdcbb0fba793edb45ab5b442250177d6aa58b1621daf80e3aa3bbe60a6c",
+        "native_report_sha256": "22d8ee1d0b3233e9067df5b436cfda7ecf844bb1f67d192fb9740bf871edac14",
+        "artifacts": {
+          "model-only/model.pdb": {
+            "sha256": "6b34c5d0dec6647df20eae9021ff7d511d6dedc03b4349c0b634d8e5b1f869e4",
+            "bytes": 118588
+          },
+          "data.mtz": {
+            "sha256": "6edbe54b2ec7b815f30b6bd20a7264a7c978721189670e39e20d876d9b4fece7",
+            "bytes": 176592
+          },
+          "model-only/indices.json": {
+            "sha256": "3d6b5a5230fc76cebade0b557e57cacecbb2c7bf65933e995e5f49a6960031cd",
+            "bytes": 218386
+          },
+          "model-only/factors.json": {
+            "sha256": "f927f72f323bf09b99843d0e62652f995dc1f1368b8e1bccefc2ce5fbe2d14ce",
+            "bytes": 522531
+          }
+        },
+        "partitions": {
+          "work": {
+            "count": 6505,
+            "hkl_sha256": "4ff77c602838e7a818c5dee7efbab8c2431b7b043258ae16534db6ccace2072b"
+          },
+          "free": {
+            "count": 723,
+            "hkl_sha256": "02b77609958a986198b366bfafc28576f0cb8d90999c843a21d1c8602b23e36e"
+          }
+        },
+        "eligible_order_sha256": "eeb77faac829682c9429e7529fe302fff05d1bbfbfaef66ead5f6a9e4b0d64bd",
+        "work_order_sha256": "4ff77c602838e7a818c5dee7efbab8c2431b7b043258ae16534db6ccace2072b",
+        "model_atoms": 1498,
+        "space_group": "P 21 21 21",
+        "cell_images": 3
+      }
+    },
+    "6QX0": {
+      "status": "checked",
+      "inputs": {
+        "versions": {
+          "python": "3.12.11",
+          "architecture": "arm64",
+          "gemmi": "0.7.5",
+          "numpy": "1.26.4",
+          "scipy": "1.17.1"
+        },
+        "validation_sha256": "7ee0d417368eb07a9cc1d2ea7038b26d58d2590f0f4121917f7ad1f12d7bf8e6",
+        "candidate_sha256": "63779cdde19276ea4fce0b9e91398fbe9d8fde9bbfcff79b80415d5c69d7a114",
+        "native_report_sha256": "68e69120926696f5c70757d06a6de79dbf47294571b1af3260f8332cc18eac19",
+        "artifacts": {
+          "model-only/model.cif": {
+            "sha256": "aceae82bbe11372ed819db63f51d901c5e0518a13400f9327d8828e26cabe980",
+            "bytes": 283650
+          },
+          "data.mtz": {
+            "sha256": "5e1d7b2973e047359ce43bcb1f52821e951da9c14bdb6df21fa86789567ca209",
+            "bytes": 586080
+          },
+          "model-only/indices.json": {
+            "sha256": "6bf09f45abe677b2d36f84575caaa750476beb5b076a8d2ed8d546a6455cbd2d",
+            "bytes": 753283
+          },
+          "model-only/factors.json": {
+            "sha256": "4188653acc310a38e45a50fd10557b9034b3821a25943616afa4f1588838564d",
+            "bytes": 1425388
+          }
+        },
+        "partitions": {
+          "work": {
+            "count": 23094,
+            "hkl_sha256": "5f8e83488b800873bed23ef9f1e5d55b7bdb250cf4356ec75f30e482d25410be"
+          },
+          "free": {
+            "count": 1206,
+            "hkl_sha256": "115a673d90f369c42ae36ed6dabdb06a5c0166ee1cea5254f53d96c8fccdb736"
+          }
+        },
+        "eligible_order_sha256": "0947a932c03d5e0f72b10f290fa22149af1919a8fd8e44ebe3ef604f5ed0d5d2",
+        "work_order_sha256": "5f8e83488b800873bed23ef9f1e5d55b7bdb250cf4356ec75f30e482d25410be",
+        "model_atoms": 1167,
+        "space_group": "P 43 21 2",
+        "cell_images": 7
+      }
+    },
+    "9TEU": {
+      "status": "checked",
+      "inputs": {
+        "versions": {
+          "python": "3.12.11",
+          "architecture": "arm64",
+          "gemmi": "0.7.5",
+          "numpy": "1.26.4",
+          "scipy": "1.17.1"
+        },
+        "validation_sha256": "1f501bd5c63d5037bd07ff5137467b7bbc5beef3d035d81b69a712a29a621b28",
+        "candidate_sha256": "21f24c4d79813c651debc661e18589de86d58d87930cf991a8568682c808d6d7",
+        "native_report_sha256": "dc15a11816eac457f4716f6cec5031ef81e582a0ff6edf395d239aa9116d70f3",
+        "artifacts": {
+          "model-only/model.pdb": {
+            "sha256": "ae8cd7f299d7c9adc9fbc9be3ec3b73686da18c5d492c0918ab0f02191d1d646",
+            "bytes": 239517
+          },
+          "data.mtz": {
+            "sha256": "f8cd3dd344a8337fd610ebe753c0286552af9a1fc766776742c288aa34dd504e",
+            "bytes": 6056448
+          },
+          "model-only/indices.json": {
+            "sha256": "5cbbccb59db8c3a029b351d425cf579af5e4971f62bea1a562bde27176ddebc5",
+            "bytes": 2543680
+          },
+          "model-only/factors.json": {
+            "sha256": "8c81003da2b765baa723c9bf7ec0739a1d7d414f42aaa3fb5fe96e7e365a9cbb",
+            "bytes": 4542444
+          }
+        },
+        "partitions": {
+          "work": {
+            "count": 75787,
+            "hkl_sha256": "cb6a364af958f7e1a6ecac4d728a9e95360ffa66ae04c214e6c1fb87592b10e9"
+          },
+          "free": {
+            "count": 3828,
+            "hkl_sha256": "1057034f1c4c7791111a611934a93cfc37e74881770d02389925444ba60309d7"
+          }
+        },
+        "eligible_order_sha256": "4f4c032a5fb82855264f840cb6344ea23f337f4720fc356f9c7e39cade1a3e65",
+        "work_order_sha256": "cb6a364af958f7e1a6ecac4d728a9e95360ffa66ae04c214e6c1fb87592b10e9",
+        "model_atoms": 1341,
+        "space_group": "C 1 2 1",
+        "cell_images": 3
+      }
+    },
+    "6LE5": {
+      "status": "checked",
+      "inputs": {
+        "versions": {
+          "python": "3.12.11",
+          "architecture": "arm64",
+          "gemmi": "0.7.5",
+          "numpy": "1.26.4",
+          "scipy": "1.17.1"
+        },
+        "validation_sha256": "73f2acf9a7cb8dd4984066f5bcab85fcd9dbeeb8c63fbc8d1aa578c6c5c78f89",
+        "candidate_sha256": "ae66f92085d8ee4804a0f1042edadc6cdd9b3f7b392080ebce0831403e0d0f44",
+        "native_report_sha256": "85bd4ee2f5f59c8fddf6c3f2947793ed23412c496cc4d3a994571d78d774829a",
+        "artifacts": {
+          "model-only/model.cif": {
+            "sha256": "802dcd14ec43dddcdaf20ffb2b47c6bac7c11e583e575705c86e3e0b500744c6",
+            "bytes": 1864947
+          },
+          "data.mtz": {
+            "sha256": "ca6cc4c97d51c891506fb8c1f3e2fc936cc8f422c8480080d55ffa7d38b23196",
+            "bytes": 1382664
+          },
+          "model-only/indices.json": {
+            "sha256": "5041504a7135c55fc33b6658f009cb1224ae788b1f2e577c9b90f06ba636b065",
+            "bytes": 1799573
+          },
+          "model-only/factors.json": {
+            "sha256": "7c97d58abe63c12f3421ae03c27c2c1304dc9154ee87b05cfb41de7f35059d84",
+            "bytes": 4892036
+          }
+        },
+        "partitions": {
+          "work": {
+            "count": 54709,
+            "hkl_sha256": "a6f2a9cd2f4b59ff2412ba9c9d0ff26bba5d98cc28c641a37087a6b37dcef8f3"
+          },
+          "free": {
+            "count": 2802,
+            "hkl_sha256": "21dbfdb4456807878959fd3477b3e60ab8406ac2fecb261d74f004b2efb208ec"
+          }
+        },
+        "eligible_order_sha256": "45282c3de8ab96eb5add48e54b27bb11a3f4daf753b1492a980538133c4839d2",
+        "work_order_sha256": "a6f2a9cd2f4b59ff2412ba9c9d0ff26bba5d98cc28c641a37087a6b37dcef8f3",
+        "model_atoms": 17392,
+        "space_group": "P 1 21 1",
+        "cell_images": 1
+      }
+    }
+  },
+  "context": {
+    "sha256": {
+      "scripts/adhoc/solver_stability_2026_12_28.py": "d400ede0edc1254844339b5775f650532168e76a87bbe40fd5c456ff27cd1c44",
+      "scripts/adhoc/fixed_validation_2026_12_26.py": "31c803d049d082dc5652e94c1d2180f2a6b5e26b7a68861fd4be6df256b37151",
+      "scripts/adhoc/fixed_population_2026_12_25.py": "32fff4a5b0959d906669cbbb204a84fc40fcd2aa790c188aa9477ea43e225c42",
+      "scripts/adhoc/observed_reflections_2026_12_24.py": "6884771b5dd2146cb4020a4f572b86eebdce030c4a5fd8e235cf68f18101f934",
+      "scripts/adhoc/native_profiles_2026_12_23.py": "b7e503a7e8bf2cc2992ca195f97f3b97f63e3fd8f107e83236f5ec5cb946fe78",
+      "scripts/phenix_stage3_evaluators.py": "0abfdc46416bcb92e03e4566266cf6a3111a2a68e1b90ff172f3990a1e81806a",
+      "scripts/t03_reflection_retention.py": "fdf2b3650f844d6dd602b0b695586bff2b25a5b9202748b1f1c07b79ff353d4a",
+      "ref/research/solver_stability_plan_2026-12-28.md": "9e6cfa063d6254081d47ef080200dcacc045d11a51c6ae48998c5655064f7492",
+      "uv.lock": "d850e182d7b7b9ff02114b6a5b8d5896737163a3977849feb687ea3095d8e81b"
+    },
+    "versions": {
+      "python": "3.12.11",
+      "architecture": "arm64",
+      "gemmi": "0.7.5",
+      "numpy": "1.26.4",
+      "scipy": "1.17.1"
+    },
+    "executable": "<worktree>/.venv/bin/python",
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "threads": {
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1"
+    },
+    "launch": {
+      "PATH": "/usr/bin:/bin",
+      "LC_ALL": "C",
+      "PYTHONHASHSEED": "0"
+    }
+  }
+}

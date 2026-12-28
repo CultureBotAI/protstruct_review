@@ -13,8 +13,9 @@ JSON receipt to stdout. [Replay checker](../../scripts/adhoc/replay_1sar_phenix_
 The checker pins the attempt04 manifest SHA-256
 `ef54a865cc9671ca21c64189111a9b4e05ed2a4e6814c2210e40ea37c8251979`.
 It uses the manifest's file pins for the original PDB, version, requests, results and raw streams.
-`interpret_trim_completion` reproduces native status **255** and interpreted caller status **0**
-for the pinned trim argv, image, dictionary and source identities. It verifies 1,498 matching
+For #2170, the checker verifies the **recorded** native status **255**. It calls
+`interpret_trim_completion` to recompute caller status **0** from the archived trim argv,
+image, dictionary and source identities. It verifies 1,498 matching
 atoms free of H and D, empty stderr and the complete zero-hydrogen report followed by the
 serialized input. The dispatcher exit status is unknown. Build and every Probe call require native
 status zero. [Archive manifest](../../data/coscientists/openscientist/retained_1sar_t05_population_2026_12_06_attempt04/manifest.json) ·

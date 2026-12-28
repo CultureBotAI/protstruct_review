@@ -2,7 +2,7 @@
 
 The unmodified factory's `1b/llm` constructor canary reached both adapters and exited 1. The factory supplied `think=False`. The chat adapter's declared `reasoning` field read back as `None`, the sole mismatch. The owner chose isolated Ollama preparation only. The dated chat and embedding identities are unselected. Endpoint availability, controller wiring and runtime compatibility remain unassessed. Study execution is unauthorized. [U12 source witness](data/phenix_langchain_static_witness_2026-11-15.json) · [Controller preflight](controller_preflight_2026-12-27.md)
 
-All fixed and factorial development profiles for 9TEU, 6QX0, 1SAR and 6LE5, and both 7TVL water profiles, remain unselected for scientific review. The proposed 56-slot Gate A Holm family and the rules for incomplete continuous pairs, unavailable tests and failed-arm ranks also await scientific review. No calibration was run or authorized. [Profile alternatives](development_restraint_qualification_2026-12-27.md) · [Gate A candidate](gate_a_conventions_2026-12-27.md)
+All fixed and factorial development profiles for 9TEU, 6QX0, 1SAR and 6LE5, and both 7TVL water profiles, remain unselected for scientific review. The proposed Holm family and the treatment of incomplete continuous pairs and unavailable tests await scientific review. U08 already fixes the worst mid-rank for failed arms. Two failures among five arms each receive rank 4.5 (#2175). No calibration was run or authorized. [Profile alternatives](development_restraint_qualification_2026-12-27.md) · [Gate A candidate](gate_a_conventions_2026-12-27.md)
 
 ## What the check measures
 
@@ -38,42 +38,52 @@ Sixteen focused tests cover both modes, including source pin drift, type coercio
 
 ## Reproduction
 
-From the worktree root, the first command runs the hermetic fixtures. The opt-in canary uses the prepared private environment and captures both streams and the exit status in a fresh private directory.
+Run these blocks in order in one Bash shell from the worktree root. For #2176 the portable route uses the 35 version pins in this repository. It requires the matching PHENIX installation for the witnessed source file. The private environment is optional. If it is already prepared, set `env_root="$PWD/../qualification-evidence/ollama28"` and skip the environment creation block. The original private installation used wheel hashes from the lock identified below.
 
 ```bash
+set -euo pipefail
+umask 077
 .venv/bin/python -B scripts/test_ollama_factory_smoke.py
-
-bundle="$PWD/../qualification-evidence/ollama28"
 checker=scripts/adhoc/ollama_factory_smoke_2026_12_28.py
-(
-  set -eu
-  umask 077
-  mkdir -p .temp
-  receipts=$(mktemp -d "$PWD/.temp/ollama2173-replay.XXXXXXXX")
-  status=0
-  env -i PROTSTRUCT_PHENIX_BIN="$HOME/phenix-2.0-5936/phenix_bin" \
-    .venv/bin/python -I -B -S "$checker" --env-root "$bundle" --mode canary \
-    > "$receipts/canary.json" 2> "$receipts/canary.stderr" || status=$?
-  printf '%s\n' "$status" > "$receipts/canary.exit"
-  exit "$status"
-)
+pins="$PWD/ref/research/data/ollama_factory_2026-12-28_pins.txt"
+mkdir -p .temp
 ```
 
-For the guarded candidate canary, use the prepared bundle and the following command from the worktree root. Keep the receipt directory for the subsequent all-six check.
+Create the portable environment in a fresh directory.
 
 ```bash
-set -eu
-bundle="$PWD/../qualification-evidence/ollama28"
-checker=scripts/adhoc/ollama_factory_smoke_2026_12_28.py
-umask 077
-mkdir -p .temp
-receipts=$(mktemp -d "$PWD/.temp/ollama2174-replay.XXXXXXXX")
+env_root=$(mktemp -d "$PWD/.temp/ollama28-replay.XXXXXXXX")
+uv venv --python "$PWD/.venv/bin/python" "$env_root/.venv"
+uv pip sync --python "$env_root/.venv/bin/python" --only-binary :all: "$pins"
+uv pip freeze --python "$env_root/.venv/bin/python" > "$env_root/installed.txt"
+cmp "$env_root/installed.txt" "$pins"
+uv pip check --python "$env_root/.venv/bin/python"
+```
+
+Check the unmodified factory. Require exit 1 with the sole mismatch `think` and a null reading for `reasoning`. A missing report, different mismatch or guard refusal stops this replay.
+
+```bash
+receipts=$(mktemp -d "$PWD/.temp/ollama-readback.XXXXXXXX")
 status=0
 env -i PROTSTRUCT_PHENIX_BIN="$HOME/phenix-2.0-5936/phenix_bin" \
-  .venv/bin/python -I -B -S "$checker" --env-root "$bundle" \
+  .venv/bin/python -I -B -S "$checker" --env-root "$env_root" --mode canary \
+  > "$receipts/factory.json" 2> "$receipts/factory.stderr" || status=$?
+printf '%s\n' "$status" > "$receipts/factory.exit"
+test "$status" -eq 1
+cat "$receipts/factory.json"
+```
+
+After checking the mismatch, run the adapted canary with the same environment.
+
+```bash
+status=0
+env -i PROTSTRUCT_PHENIX_BIN="$HOME/phenix-2.0-5936/phenix_bin" \
+  .venv/bin/python -I -B -S "$checker" --env-root "$env_root" \
   --mode canary --adapter explicit-reasoning-v1 \
   > "$receipts/canary.json" 2> "$receipts/canary.stderr" || status=$?
 printf '%s\n' "$status" > "$receipts/canary.exit"
+test "$status" -eq 0
+cat "$receipts/canary.json"
 ```
 
 Before proceeding, verify exit 0, the v1 adapter name, the three input pins and the candidate helper digest. In the sole `1b/llm` row, verify the original null and adapted false for `reasoning`, an empty adapted mismatch list, an empty `changed_other_chat_fields` list and a null `adapter_error`. The canary's `constructor_fields_match` must be true and its `all_six_constructor_fields_match` false. After verification, use the same shell and receipt directory.
@@ -81,37 +91,17 @@ Before proceeding, verify exit 0, the v1 adapter name, the three input pins and 
 ```bash
 status=0
 env -i PROTSTRUCT_PHENIX_BIN="$HOME/phenix-2.0-5936/phenix_bin" \
-  .venv/bin/python -I -B -S "$checker" --env-root "$bundle" \
+  .venv/bin/python -I -B -S "$checker" --env-root "$env_root" \
   --mode all-six --adapter explicit-reasoning-v1 \
   > "$receipts/all-six.json" 2> "$receipts/all-six.stderr" || status=$?
 printf '%s\n' "$status" > "$receipts/all-six.exit"
+test "$status" -eq 0
+cat "$receipts/all-six.json"
 ```
 
 An all-six confirmation requires exit 0, the same adapter and digests, both match flags true, and both readbacks for every role. Both modes retain `selected_identifier=null`, `availability=not_assessed`, `runtime_binding=not_assessed` and `execution_authorized=false`.
 
-For a fresh environment, run the following in Bash after setting `bundle` and `checker` above. With the private lock present, the install verifies the lock digest and wheel hashes. A portable rebuild uses the same 35 version pins. The direct requirement is `langchain-ollama==1.2.0`, with `langchain-core==1.9.7` and `ollama==0.6.5`.
-
-```bash
-(
-  set -euo pipefail
-  umask 077
-  pins="$PWD/ref/research/data/ollama_factory_2026-12-28_pins.txt"
-  requirements=("$pins")
-  if test -f "$bundle/requirements.lock"
-  then
-    lock_sha=85e1761c6dc655a3f36b3d6b285b954e0d2489611c26f9de76ada68e0e751d1d
-    printf '%s  %s\n' "$lock_sha" "$bundle/requirements.lock" | shasum -a 256 -c -
-    requirements=(--require-hashes "$bundle/requirements.lock")
-  fi
-  replay="$PWD/.temp/ollama28-replay"
-  mkdir -p .temp
-  mkdir "$replay"
-  uv venv --python "$PWD/.venv/bin/python" "$replay/.venv"
-  uv pip sync --python "$replay/.venv/bin/python" --only-binary :all: "${requirements[@]}"
-  uv pip freeze --python "$replay/.venv/bin/python" > "$replay/installed.txt"
-  cmp "$replay/installed.txt" "$pins"
-)
-```
+On M5 the fresh installation passed `uv pip check`. The unmodified factory again returned the sole mismatch. The adapted canary and all-six reports matched the saved JSON byte for byte. The earlier negative receipt used the #2173 helper and retains its original hash.
 
 ## Digest pins
 

@@ -5,6 +5,7 @@ from math import inf, nextafter
 from statistics import median
 import unittest
 
+import numpy as np
 from scipy.interpolate import CubicSpline
 
 import phenix_stage4_stats as stats
@@ -189,12 +190,24 @@ class TestGateAConventions(unittest.TestCase):
         for actual, expected in zip(fit["fitted_basis_coefficients"], heights, strict=True):
             self.assertAlmostEqual(actual, expected, places=13)
 
-    def test_sparse_and_rank_deficient_spline_refusals(self):
-        for x, status in (
-            ([0.9, 1.2, 1.5, 1.51, 1.7, 2.4, 2.8, 2.9, 3.5, 3.6], "insufficient_interval_support"),
-            ([0.9, 1.5, 1.7, 2.8, 3.5] * 2, "rank_deficient"),
+    def test_sparse_spline_refusal(self):
+        x = [0.9, 1.2, 1.5, 1.51, 1.7, 2.4, 2.8, 2.9, 3.5, 3.6]
+        self.assertEqual(gate._paired_spline(x, [0] * len(x)), ("insufficient_interval_support", None))
+
+    def test_spline_refusal_distinguishes_rank_loss_from_poor_conditioning(self):
+        knots = (0.9, 1.5, 1.7, 2.8, 3.0, 3.5)
+        cardinal = CubicSpline(knots, np.eye(len(knots)), bc_type="natural")
+        repeated = [0.9, 1.5, 1.7, 2.8, 3.5] * 2
+        for x, rank, reason in (
+            (repeated, 5, "rank_deficient"),
+            ([*repeated[:-1], 3.5 - 1e-12], 6, "ill_conditioned"),
         ):
-            self.assertEqual(gate._paired_spline(x, [0] * len(x)), (status, None))
+            with self.subTest(reason=reason):
+                design = cardinal(x)
+                self.assertEqual(np.linalg.matrix_rank(design), rank)
+                singular_values = np.linalg.svd(design, compute_uv=False)
+                self.assertLessEqual(singular_values[-1], 1e-11 * singular_values[0])
+                self.assertEqual(gate._paired_spline(x, [0] * len(x)), (reason, None))
 
     def test_agreeing_site_readings_must_belong_to_matching_full_population(self):
         targets = ("T001", "T002")
@@ -207,6 +220,35 @@ class TestGateAConventions(unittest.TestCase):
                 stages = {role: gate.Reading(1.0, members) for role in ("start", A, B)}
                 findings = gate.geometry_findings(targets, A, B, plan | {site: members}, readings | {site: stages})
                 self.assertEqual(findings, {site: "outside_full_population"})
+
+    def test_zero_width_bca_retains_point_and_withholds_superiority(self):
+        resolutions = (1.0,) * 4 + (1.25,) * 4 + (2.0,) * 4 + (3.0, 3.5)
+        units = [-12] * 4 + [-8] * 4 + [-8] * 4 + [-7, -6]
+        raw = dict.fromkeys(gate.SLOTS)
+        pairs = []
+        for evaluator in gate.EVALUATORS:
+            schedule, rows = synthetic_inputs(resolutions, evaluator=evaluator)
+            deltas = {t["target_id"]: u / 1024 for t, u in zip(schedule["targets"], units, strict=True)}
+            for row in rows:
+                row["delta_r_free"] = deltas[row["target_id"]] if row["arm_id"] == A else 0.0
+            pair = gate.paired_analysis(admit(schedule, rows), A, B)
+            pairs.append(pair)
+            raw.update(pair["raw_p"])
+            summary = pair["summary"]
+            self.assertTrue(summary["available"])
+            self.assertEqual(set(summary["delete_one_estimates_by_tier"]["T4"]), {-9.5 / 1024, -9 / 1024})
+            self.assertIsNotNone(summary["acceleration_a"])
+            self.assertEqual(summary["standard_error"], 0.0)
+            self.assertEqual(summary["point_estimate"], -8 / 1024)
+            self.assertEqual((summary["ci_low"], summary["ci_high"]), (-8 / 1024, -8 / 1024))
+
+        family = gate.adjust_family(raw)
+        for pair in pairs:
+            self.assertTrue(family[(*pair["block"], "difference")]["rejected"])
+        targets = [t["target_id"] for t in pairs[0]["targets"]]
+        plan, readings = geometry_fixture(targets)
+        self.assertEqual(gate.superiority_findings(pairs, raw, plan, readings),
+                         ({e: ["degenerate_interval"] for e in gate.EVALUATORS}, {}))
 
     def test_superiority_requires_every_inequality_and_every_population(self):
         pairs = [gate.paired_analysis(admit(*synthetic_inputs(evaluator=e)), A, B)
@@ -229,7 +271,7 @@ class TestGateAConventions(unittest.TestCase):
             (-.002, 0, ["upper_bound"]),
         ):
             fixture = deepcopy(pair)
-            fixture["summary"].update(point_estimate=estimate, upper_97_5_ci_bound=upper)
+            fixture["summary"].update(point_estimate=estimate, ci_high=upper, upper_97_5_ci_bound=upper)
             reasons = {slot[0]: problem} if problem else {}
             self.assertEqual(check([fixture, other], raw, expected, readings), (reasons, {}))
         denied = deepcopy(pair)

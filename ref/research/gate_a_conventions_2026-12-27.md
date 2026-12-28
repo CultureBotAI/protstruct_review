@@ -1,6 +1,6 @@
 # Gate A analysis candidate for development
 
-**DQ08 / DC6.** Ten synthetic tests exercise a computational example for #1048. The owner left the multiplicity family and missing-outcome handling open. Both examples below are unselected and await scientific review. Operating characteristics and real evidence joins remain unassessed. [Governing U03, U07, U08 and U10 selections](phenix_step1_user_selections_2026-11-15.md) · [DC6 decision register](phenix_development_qualification_2026-12-08.md#dc6--six-live-analysis-conventions)
+**DQ08 / DC6.** Twelve synthetic tests exercise a computational example for #1048. The owner left the multiplicity family and missing-outcome handling open. Both examples below are unselected and await scientific review. Operating characteristics and real evidence joins remain unassessed. [Governing U03, U07, U08 and U10 selections](phenix_step1_user_selections_2026-11-15.md) · [DC6 decision register](phenix_development_qualification_2026-12-08.md#dc6--six-live-analysis-conventions)
 
 ## 1. Example multiplicity family
 
@@ -21,7 +21,7 @@ Use two-sided p directly. Map directional p, including the equivalence maximum, 
 
 The Hodges–Lehmann estimate covers every scheduled target once. Use the marginal 95% BCa interval with 10,000 within-tier target-cluster draws, seed 1048, and Stage 4 stratified delete-one acceleration. Its upper endpoint supplies the 97.5% bound.
 
-One failed or incommensurable operand withholds the pair’s point, interval, physical tests and spline. An absent scheduled row fails validation. A third-arm failure affects ranks while leaving a complete pair measurable. Report completed and scheduled counts. A degenerate interval with complete pairs leaves interval-dependent claims unavailable. Report the descriptive point if defined.
+One failed or incommensurable operand withholds the pair’s point, interval, physical tests and spline. An absent scheduled row fails validation. A third-arm failure affects ranks while leaving a complete pair measurable. Report completed and scheduled counts. Every interval-dependent claim requires an available BCa interval with `ci_low < ci_high`. Report the descriptive point if defined.
 
 ## 3. Human weights
 
@@ -63,11 +63,16 @@ Review #2169 corrected the positive fixture to use a member of the same target a
 
 For that campaign use PCG64 seed 1048 and retain scenario parameters, generated panel identifiers, independent reference code, counts and intervals. Stress arm-dependent failures and asymmetric errors separately to identify where exchangeability or the location model fails. A failed check holds the candidate for review. The small boundary fixtures establish arithmetic and refusals. Operating characteristics, power, real input eligibility and scientific benefit remain unmeasured.
 
+## December 28 review findings
+
+- **#2171.** In units of 1/1024, the four tiers contain four −12s, four −8s, four −8s and the pair (−7, −6). The last tier’s two delete-one Walsh medians differ, so acceleration is defined. Both evaluators return −8/1024 for the descriptive point and both BCa endpoints. Both difference slots clear Holm and the geometry readings agree. Each evaluator reports `degenerate_interval`, withholding superiority.
+- **#2172.** Two copies of (0.9, 1.5, 1.7, 2.8, 3.5) Å support all five knot intervals and give rank five. Decreasing one 3.5 by 10⁻¹² Å raises the rank to six while the smallest singular value remains below the conditioning cutoff. The helper returns `rank_deficient` for the first design and `ill_conditioned` for the second. Neither yields a fit.
+
 ## Focused replay
 
-The December 27 fixtures used baseline `39bebc4a13376f735d53c704c2f33d7d2a35eeee`. The #2169 correction uses baseline `5aaa3afc94b5daa5068a71ee70d6ebba7f0b4bbe`. The helper uses the Stage 4 kernels. Its tests construct every input in memory, including the 16-target paired response and the population substitutions. Replay with `.venv/bin/python scripts/test_gate_a_conventions.py`. Calibration remains unrun. [Candidate helper](../../scripts/adhoc/gate_a_conventions_2026_12_27.py) · [Stage 4 kernels](../../scripts/phenix_stage4_stats.py) · [Focused tests](../../scripts/test_gate_a_conventions.py)
+The December 27 fixtures used baseline `39bebc4a13376f735d53c704c2f33d7d2a35eeee`. The #2169 correction uses baseline `5aaa3afc94b5daa5068a71ee70d6ebba7f0b4bbe`. The #2171 and #2172 corrections use baseline `cadb2c0312982c20548a8ce6b69a39995668ccdc`. The helper uses the Stage 4 kernels. Its tests construct every input in memory. Replay with `.venv/bin/python scripts/test_gate_a_conventions.py`. Calibration remains unrun. [Candidate helper](../../scripts/adhoc/gate_a_conventions_2026_12_27.py) · [Stage 4 kernels](../../scripts/phenix_stage4_stats.py) · [Focused tests](../../scripts/test_gate_a_conventions.py)
 
-| Replay source | SHA-256 |
-| --- | --- |
-| Candidate helper | `a1f91eb1dd66fae5db4f5f93c797df7aa502cbcc196260b9a254a8c11df655e1` |
-| Fixture and checks | `23b2a3d7c588572b6b881d4957251ecb4264f6da3a5737f682cd2e088f41936d` |
+| Replay source | SHA-256 after #2169 | SHA-256 after #2171 and #2172 |
+| --- | --- | --- |
+| Candidate helper | `a1f91eb1dd66fae5db4f5f93c797df7aa502cbcc196260b9a254a8c11df655e1` | `7797d0de27c19b4b11f39eacd0751f03ba058ba8800bf215d93a13454f7a0133` |
+| Fixture and checks | `23b2a3d7c588572b6b881d4957251ecb4264f6da3a5737f682cd2e088f41936d` | `378f302639a6fd29105a33fb96178a01e7acb7b9f76b50dfa6d49d0d176fe201` |

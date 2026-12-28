@@ -95,15 +95,19 @@ def _paired_spline(resolutions, deltas):
         count = sum(lo <= x < hi or x == hi == knots[-1] for x in resolutions)
         if count < 2:
             return "insufficient_interval_support", None
+    convention = stats.NATURAL_CUBIC_SPLINE_CONVENTION_CARDINAL_6KNOT_V1
     try:
         fit = stats.fit_synthetic_natural_cubic_spline_basis_projection(
-            resolutions, deltas,
-            spline_convention=stats.NATURAL_CUBIC_SPLINE_CONVENTION_CARDINAL_6KNOT_V1,
+            resolutions, deltas, spline_convention=convention,
         )
     except ValueError as exc:
-        if "rank-deficient" in str(exc):
-            return "rank_deficient", None
-        raise
+        if "rank-deficient" not in str(exc):
+            raise
+        # Stage 4 uses the same projection error for rank loss and poor conditioning.
+        basis = stats.natural_cubic_spline_basis(resolutions, spline_convention=convention)
+        if basis["design_matrix_full_column_rank"]:
+            return "ill_conditioned", None
+        return "rank_deficient", None
     return "available", fit
 
 
@@ -230,6 +234,8 @@ def superiority_findings(pairs, raw_p, expected, readings):
             reasons.append("holm_difference")
         if not summary["available"]:
             reasons.append("unavailable_interval")
+        elif not summary["ci_low"] < summary["ci_high"]:
+            reasons.append("degenerate_interval")
         else:
             if not summary["point_estimate"] <= stats.U03_SUPERIORITY_POINT_ESTIMATE_MAX:
                 reasons.append("point_estimate")

@@ -1,12 +1,14 @@
 """Hermetic checks for the opt-in, constructor-only Ollama adapter."""
 
+import errno
 from hashlib import sha256
 import json
 from pathlib import Path
+import socket
 import subprocess
 import sys
 import tempfile
-from types import SimpleNamespace
+from types import ModuleType, SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
@@ -14,17 +16,34 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from adhoc import ollama_factory_smoke_2026_12_28 as smoke  # noqa: E402
 
 
-class SyntheticChat(SimpleNamespace):
-    model_fields = {"reasoning": object()}
+class ChatOllama(SimpleNamespace):
+    # Local stand-ins for the class names and public Pydantic settings in the receipt.
+    __module__ = "langchain_ollama.chat_models"
+    model_fields = dict.fromkeys((*smoke.CHAT_FIELDS, "reasoning", "keep_alive"))
+    model_extra = None
+
+    def __init__(self, **settings):
+        super().__init__(**settings)
+        self.model_fields_set = set(settings)
 
 
-def synthetic_factory(**kwargs):
-    chat = SyntheticChat(
+class OllamaEmbeddings(SimpleNamespace):
+    __module__ = "langchain_ollama.embeddings"
+    model_fields = dict.fromkeys(("model", "base_url"))
+
+
+def synthetic_factory(*, reasoning=False, **kwargs):
+    chat = ChatOllama(
         model=kwargs["llm_model_name"], temperature=kwargs["temperature"], num_ctx=kwargs["num_ctx"],
-        seed=kwargs["seed"], base_url=kwargs["ollama_base_url"], num_predict=4096, reasoning=False,
+        seed=kwargs["seed"], base_url=kwargs["ollama_base_url"], num_predict=4096, reasoning=reasoning,
+        keep_alive="7m",
     )
-    embedding = SimpleNamespace(model=kwargs["embedding_model_name"], base_url=kwargs["ollama_base_url"])
+    embedding = OllamaEmbeddings(model=kwargs["embedding_model_name"], base_url=kwargs["ollama_base_url"])
     return chat, embedding
+
+
+def negative_factory(**kwargs):
+    return synthetic_factory(**kwargs, reasoning=None)
 
 
 class OllamaFactorySmokeTests(unittest.TestCase):
@@ -69,10 +88,124 @@ class OllamaFactorySmokeTests(unittest.TestCase):
             "model", "temperature", "num_ctx", "num_predict", "seed", "think", "base_url",
             "embedding_model", "embedding_base_url",
         })
-        with patch.object(SyntheticChat, "model_fields", {}):
+        with patch.object(ChatOllama, "model_fields", {}):
             row, = smoke.construct_slots(altered, smoke.CANARY)
         self.assertIsNone(row["think_field"])
         self.assertIn("think", row["mismatched_fields"])
+
+    def test_candidate_requires_all_three_pins_before_construction(self):
+        witness = (smoke.manifest.REPO_ROOT / smoke.manifest.STATIC_LANGCHAIN_WITNESS_PATH).read_bytes()
+        source, = (row for row in json.loads(witness)["files"]
+                   if row["path"] == f"PHENIX_PREFIX/{smoke.FACTORY.as_posix()}")
+        self.assertEqual(smoke.V1_PINS, {
+            "static_witness_sha256": sha256(witness).hexdigest(), "factory_sha256": source["sha256"],
+            "installed_sha256": sha256(smoke.PINS.read_bytes()).hexdigest(),
+        })
+        factory = Mock(side_effect=AssertionError("factory called after pin drift"))
+        for key in smoke.V1_PINS:
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, "requires the witnessed"):
+                smoke.construct_slots(factory, smoke.CANARY, adapter=smoke.EXPLICIT_REASONING_V1,
+                                      pins={**smoke.V1_PINS, key: "different"})
+        with self.assertRaisesRegex(ValueError, "requires the witnessed"):
+            smoke.construct_slots(factory, smoke.CANARY, adapter=smoke.EXPLICIT_REASONING_V1)
+        factory.assert_not_called()
+
+    def test_candidate_refuses_original_drift_before_translation(self):
+        mutations = (
+            ("reasoning", False), ("reasoning", True), ("reasoning", 0), ("reasoning", "low"),
+            ("think", 0), ("model", "other"), ("temperature", 0), ("num_ctx", 8192.0),
+            ("num_predict", "4096"), ("seed", True), ("base_url", "other"),
+            ("embedding_model", "other"), ("embedding_base_url", "other"),
+            ("chat_class", None), ("embedding_class", None), ("missing_reasoning", None),
+        )
+        for field, value in mutations:
+            def altered(**kwargs):
+                chat, embedding = negative_factory(**kwargs)
+                if field == "chat_class":
+                    chat = SimpleNamespace(**vars(chat))
+                elif field == "embedding_class":
+                    embedding = SimpleNamespace(**vars(embedding))
+                elif field.startswith("embedding_"):
+                    setattr(embedding, field.removeprefix("embedding_"), value)
+                elif field == "missing_reasoning":
+                    del chat.reasoning
+                else:
+                    setattr(chat, field, value)
+                return chat, embedding
+
+            with self.subTest(field=field, value=value):
+                row, = smoke.construct_slots(altered, smoke.CANARY,
+                                             adapter=smoke.EXPLICIT_REASONING_V1, pins=smoke.V1_PINS)
+                self.assertIsNotNone(row["factory_readback"])
+                self.assertIsNone(row["adapted_readback"])
+                self.assertIn("factory readback", row["adapter_error"])
+        with patch.object(ChatOllama, "model_fields", {"think": None}):
+            row, = smoke.construct_slots(negative_factory, smoke.CANARY,
+                                         adapter=smoke.EXPLICIT_REASONING_V1, pins=smoke.V1_PINS)
+            self.assertEqual(row["factory_readback"]["think_field"], "think")
+            self.assertIsNone(row["adapted_readback"])
+        for cls, field in ((ChatOllama, "num_ctx"), (OllamaEmbeddings, "base_url")):
+            declared = cls.model_fields.copy()
+            del declared[field]
+            with self.subTest(undeclared=field), patch.object(cls, "model_fields", declared):
+                row, = smoke.construct_slots(negative_factory, smoke.CANARY,
+                                             adapter=smoke.EXPLICIT_REASONING_V1, pins=smoke.V1_PINS)
+                self.assertIsNone(row["adapted_readback"])
+
+    def test_candidate_constructs_from_returned_settings_and_verifies_actual_result(self):
+        initialize = ChatOllama.__init__
+        for field, value in (("reasoning", None), ("reasoning", 0), ("temperature", 0),
+                             ("num_predict", 4), ("keep_alive", None)):
+            adapted = []
+
+            def cast(chat, **settings):
+                initialize(chat, **settings)
+                if settings["reasoning"] is False:
+                    adapted.append(settings)
+                    setattr(chat, field, value)
+
+            with self.subTest(field=field, value=value), patch.object(ChatOllama, "__init__", cast):
+                row, = smoke.construct_slots(negative_factory, smoke.CANARY,
+                                             adapter=smoke.EXPLICIT_REASONING_V1, pins=smoke.V1_PINS)
+                self.assertEqual(len(adapted), 1)
+                self.assertEqual(adapted[0]["keep_alive"], "7m")
+                self.assertIs(adapted[0]["reasoning"], False)
+                self.assertEqual(row["factory_readback"]["mismatched_fields"], ["think"])
+                self.assertIsNone(row["factory_readback"]["observed"]["think"])
+                self.assertIsNotNone(row["adapter_error"])
+                if field == "reasoning":
+                    self.assertEqual(row["adapted_readback"]["mismatched_fields"], ["think"])
+                else:
+                    self.assertEqual(row["changed_other_chat_fields"], [field])
+
+    def test_candidate_preserves_original_mutable_options_and_constructor_failures(self):
+        initialize = ChatOllama.__init__
+
+        def factory(**kwargs):
+            chat, embedding = negative_factory(**kwargs)
+            chat.model_extra = {"options": {"weights": [1]}}
+            chat.options = chat.model_extra["options"]
+            chat.model_fields_set.add("options")
+            return chat, embedding
+
+        for raises in (False, True):
+            def adapt(chat, **settings):
+                initialize(chat, **settings)
+                if settings["reasoning"] is False:
+                    if raises:
+                        raise ValueError("fixture constructor failed")
+                    chat.options["weights"][0] = True
+                    chat.model_extra = {"options": chat.options}
+
+            with self.subTest(raises=raises), patch.object(ChatOllama, "__init__", adapt):
+                row, = smoke.construct_slots(factory, smoke.CANARY,
+                                             adapter=smoke.EXPLICIT_REASONING_V1, pins=smoke.V1_PINS)
+                self.assertIsNone(row["factory_readback"]["observed"]["think"])
+                self.assertIsNotNone(row["adapter_error"])
+                if raises:
+                    self.assertIsNone(row["adapted_readback"])
+                else:
+                    self.assertEqual(row["changed_other_chat_fields"], ["options"])
 
     def test_only_matching_factory_bytes_execute(self):
         path = self.root / smoke.FACTORY
@@ -120,6 +253,10 @@ class OllamaFactorySmokeTests(unittest.TestCase):
         def observe(argv, *, cwd, env, stdin, check):
             self.assertEqual(argv[:4], [str(venv / "bin/python"), "-I", "-B", "-S"])
             self.assertEqual(argv[argv.index("--mode") + 1], "canary")
+            if adapter is None:
+                self.assertNotIn("--adapter", argv)
+            else:
+                self.assertEqual(argv[argv.index("--adapter") + 1], adapter)
             self.assertEqual(env, {"HOME": str(cwd), "TMPDIR": str(cwd), "NO_PROXY": "*"})
             self.assertEqual(list(cwd.iterdir()), [])
             self.assertEqual(stdin, subprocess.DEVNULL)
@@ -128,7 +265,8 @@ class OllamaFactorySmokeTests(unittest.TestCase):
         with patch("toolchain.PHENIX_BIN", self.root / "phenix_bin"), patch.object(
             smoke.subprocess, "run", side_effect=observe,
         ):
-            self.assertEqual(smoke.launch(self.root, "canary"), 3)
+            for adapter in (None, smoke.EXPLICIT_REASONING_V1):
+                self.assertEqual(smoke.launch(self.root, "canary", adapter), 3)
 
         # Exercise the public CLI and real isolated interpreter startup. A deliberately
         # wrong manifest stops the fixture before any factory or provider can load.
@@ -143,16 +281,41 @@ class OllamaFactorySmokeTests(unittest.TestCase):
         expected = "installed.txt differs" if sys.version_info[:2] == (3, 12) else "Python 3.12"
         self.assertIn(expected, run.stderr)
 
-    def test_eager_socket_and_resolution_abort_even_if_caught(self):
-        for event in ("socket.__new__", "socket.getaddrinfo", "socket.connect", "subprocess.Popen"):
+    def test_only_urllib3_import_probe_receives_a_catchable_refusal(self):
+        run = self.run_fixture("urllib3-import")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertIn("denied AF_INET6 creation", run.stderr)
+        self.assertEqual(len(json.loads(run.stdout)["roles"]), 1)
+
+        for scenario in ("other-module", "post-import", "other-host", "other-type", "other-family"):
+            with self.subTest(scenario=scenario):
+                run = self.run_fixture(scenario)
+                self.assertEqual(run.returncode, 3, run.stderr)
+                self.assertIn("Ollama smoke blocked socket.__new__ family=", run.stderr)
+                self.assertEqual(run.stdout, "")
+
+    def test_direct_socket_creation_aborts_for_every_tested_family(self):
+        for family in ("AF_INET", "AF_INET6", "AF_UNIX"):
+            with self.subTest(family=family):
+                run = self.run_fixture(family)
+                self.assertEqual(run.returncode, 3, run.stderr)
+                self.assertIn(f"socket.__new__ family={int(getattr(socket, family))} ", run.stderr)
+                self.assertEqual(run.stdout, "")
+
+    def test_external_operations_abort_even_if_caught(self):
+        for event in ("socket.getaddrinfo", "socket.gethostbyname", "socket.connect",
+                      "socket.bind", "socket.sendto", "socket.sendmsg", "subprocess.Popen",
+                      "os.exec", "os.posix_spawn", "os.system", "os.fork", "os.forkpty"):
             with self.subTest(event=event):
                 run = self.run_fixture(event)
                 self.assertEqual(run.returncode, 3, run.stderr)
                 self.assertIn(f"Ollama smoke blocked {event}", run.stderr)
+                self.assertNotIn("private-fixture-argument", run.stderr)
+                self.assertIn("inspect", run.stderr)
                 self.assertEqual(run.stdout, "")
 
     def test_worker_modes_report_observations_and_exit_on_mismatch(self):
-        for mode, count, status in (("canary", 1, 0), ("all-six", 6, 1)):
+        for mode, count, status in (("canary", 1, 0), ("negative-canary", 1, 1), ("all-six", 6, 1)):
             run = self.run_fixture(mode)
             self.assertEqual(run.returncode, status, run.stderr)
             report = json.loads(run.stdout)
@@ -160,8 +323,59 @@ class OllamaFactorySmokeTests(unittest.TestCase):
             self.assertIs(report["constructor_fields_match"], status == 0)
             self.assertIsNone(report["selected_identifier"])
             self.assertFalse(report["execution_authorized"])
+            self.assertNotIn("adapter", report)
             if status:
                 self.assertEqual([r["mismatched_fields"] for r in report["roles"]], [["think"]] * count)
+                for row in report["roles"]:
+                    self.assertIsNone(row["observed"]["think"])
+                    self.assertEqual(row["think_field"], "reasoning")
+                    self.assertNotIn("adapted_readback", row)
+
+    def test_candidate_worker_requires_six_verified_role_pairs_for_all_six_proof(self):
+        for scenario, slots, status, all_six in (
+            ("v1-canary", smoke.CANARY, 0, False),
+            ("v1-all-six", smoke.snapshot.CANONICAL_ARM_ROLE_SLOTS, 0, True),
+            ("v1-sixth-drift", smoke.snapshot.CANONICAL_ARM_ROLE_SLOTS, 1, False),
+        ):
+            with self.subTest(scenario=scenario):
+                run = self.run_fixture(scenario)
+                self.assertEqual(run.returncode, status, run.stderr)
+                report = json.loads(run.stdout)
+                self.assertEqual(report["adapter"], smoke.EXPLICIT_REASONING_V1)
+                self.assertIs(report["all_six_constructor_fields_match"], all_six)
+                self.assertIs(report["constructor_fields_match"], status == 0)
+                self.assertEqual(report["availability"], "not_assessed")
+                self.assertEqual(report["runtime_binding"], "not_assessed")
+                self.assertIsNone(report["selected_identifier"])
+                self.assertIs(report["execution_authorized"], False)
+                for key, pin in smoke.V1_PINS.items():
+                    self.assertEqual(report[key], pin)
+                for idx, (row, slot) in enumerate(zip(report["roles"], slots, strict=True)):
+                    self.assertEqual((row["arm"], row["role"]), slot)
+                    original, adapted = row["factory_readback"], row["adapted_readback"]
+                    self.assertIsNone(original["observed"]["think"])
+                    if scenario == "v1-sixth-drift" and idx == 5:
+                        self.assertEqual(original["mismatched_fields"], ["seed", "think"])
+                        self.assertIsNone(adapted)
+                        self.assertIsNotNone(row["adapter_error"])
+                        continue
+                    self.assertEqual(original["mismatched_fields"], ["think"])
+                    self.assertIsNone(row["adapter_error"])
+                    self.assertEqual(row["changed_other_chat_fields"], [])
+                    self.assertEqual(adapted["observed"], {**original["observed"], "think": False})
+                    self.assertEqual(adapted["mismatched_fields"], [])
+                    self.assertEqual(adapted["think_field"], "reasoning")
+                    self.assertIs(adapted["observed"]["think"], False)
+
+    def test_incomplete_or_duplicate_coverage_cannot_pass_all_six(self):
+        for scenario in ("v1-incomplete", "v1-duplicate"):
+            with self.subTest(scenario=scenario):
+                run = self.run_fixture(scenario)
+                self.assertEqual(run.returncode, 1, run.stderr)
+                report = json.loads(run.stdout)
+                self.assertTrue(all(row["adapter_error"] is None for row in report["roles"]))
+                self.assertIs(report["constructor_fields_match"], False)
+                self.assertIs(report["all_six_constructor_fields_match"], False)
 
     def run_fixture(self, scenario):
         return subprocess.run(
@@ -171,32 +385,69 @@ class OllamaFactorySmokeTests(unittest.TestCase):
 
 
 def worker_fixture(root, scenario):
+    adapter = smoke.EXPLICIT_REASONING_V1 if scenario.startswith("v1-") else None
+    all_six = scenario in ("all-six", "v1-all-six", "v1-sixth-drift", "v1-incomplete", "v1-duplicate")
+    slots = smoke.snapshot.CANONICAL_ARM_ROLE_SLOTS
+    if scenario == "v1-incomplete":
+        slots = slots[:-1]
+    if scenario == "v1-duplicate":
+        slots = (*slots[:-1], slots[0])
+
     def inspect(*args):
-        if scenario in ("canary", "all-six"):
+        if adapter:
+            return smoke.V1_PINS["installed_sha256"]
+        if scenario in ("canary", "negative-canary", "all-six"):
             return "synthetic pins"
         try:
-            if scenario == "socket.__new__":
-                import socket
-                socket.socket().close()
+            if scenario.startswith("AF_"):
+                socket.socket(getattr(socket, scenario)).close()
+            elif scenario in ("urllib3-import", "other-module", "post-import",
+                              "other-host", "other-type", "other-family"):
+                # The fake module exercises the same import and exception boundary as urllib3.
+                name = "other.connection" if scenario == "other-module" else "urllib3.util.connection"
+                module = ModuleType(name)
+                sys.modules[name] = module
+                module.socket = socket
+                module.family = socket.AF_INET if scenario == "other-family" else socket.AF_INET6
+                module.kind = socket.SOCK_DGRAM if scenario == "other-type" else socket.SOCK_STREAM
+                module.host = "other" if scenario == "other-host" else "::1"
+                exec(
+                    "def _has_ipv6(host):\n"
+                    "    try:\n"
+                    "        socket.socket(family, kind).close()\n"
+                    "    except OSError as exc:\n"
+                    "        return exc.errno\n"
+                    "result = _has_ipv6(host)\n",
+                    vars(module),
+                )
+                if scenario == "post-import":
+                    module._has_ipv6("::1")
+                if scenario == "urllib3-import" and module.result == errno.EAFNOSUPPORT:
+                    return "synthetic pins"
             else:
-                # Exercise resolution, connect and spawn events without calling an endpoint or executable.
-                sys.audit(scenario)
+                # Dispatch the actual audit event without an address, payload or executable.
+                sys.audit(scenario, "private-fixture-argument")
         except Exception:
             pass
         raise AssertionError("external operation survived")
 
+    calls = 0
+
     def construct(**kwargs):
-        chat, embedding = synthetic_factory(**kwargs)
-        if scenario == "all-six":
-            chat.reasoning = None
+        nonlocal calls
+        calls += 1
+        reasoning = None if adapter or scenario in ("negative-canary", "all-six") else False
+        chat, embedding = synthetic_factory(**kwargs, reasoning=reasoning)
+        if scenario == "v1-sixth-drift" and calls == 6:
+            chat.seed = 42.0
         return chat, embedding
 
     with patch.object(smoke, "check_distributions", side_effect=inspect), patch.object(
-        smoke, "load_factory", return_value=(construct, "synthetic source"),
+        smoke, "load_factory", return_value=(construct, smoke.V1_PINS["factory_sha256"]),
     ), patch.object(
         sys, "executable", str(root / ".venv/bin/python"),
-    ), patch.object(sys, "version_info", (3, 12)):
-        return smoke.worker(root, root, scenario)
+    ), patch.object(sys, "version_info", (3, 12)), patch.object(smoke.snapshot, "CANONICAL_ARM_ROLE_SLOTS", slots):
+        return smoke.worker(root, root, "all-six" if all_six else "canary", adapter)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,60 @@
+{
+  "scope": "isolated_synthetic_constructors_only",
+  "mode": "canary",
+  "constructor_fields_match": true,
+  "roles": [
+    {
+      "arm": "1b",
+      "role": "llm",
+      "factory_readback": {
+        "chat_class": "langchain_ollama.chat_models.ChatOllama",
+        "embedding_class": "langchain_ollama.embeddings.OllamaEmbeddings",
+        "think_field": "reasoning",
+        "observed": {
+          "model": "synthetic-constructor-only-no-such-chat-model",
+          "temperature": 0.0,
+          "num_ctx": 8192,
+          "num_predict": 4096,
+          "seed": 42,
+          "base_url": "http://localhost:11434",
+          "think": null,
+          "embedding_model": "synthetic-constructor-only-no-such-embedding-model",
+          "embedding_base_url": "http://localhost:11434"
+        },
+        "mismatched_fields": [
+          "think"
+        ]
+      },
+      "adapted_readback": {
+        "chat_class": "langchain_ollama.chat_models.ChatOllama",
+        "embedding_class": "langchain_ollama.embeddings.OllamaEmbeddings",
+        "think_field": "reasoning",
+        "observed": {
+          "model": "synthetic-constructor-only-no-such-chat-model",
+          "temperature": 0.0,
+          "num_ctx": 8192,
+          "num_predict": 4096,
+          "seed": 42,
+          "base_url": "http://localhost:11434",
+          "think": false,
+          "embedding_model": "synthetic-constructor-only-no-such-embedding-model",
+          "embedding_base_url": "http://localhost:11434"
+        },
+        "mismatched_fields": []
+      },
+      "adapter_error": null,
+      "changed_other_chat_fields": []
+    }
+  ],
+  "python": "3.12.11",
+  "factory_sha256": "dae8e47d81e3cb908daaecd43ef1df0a96a305e396bc29c91586c2677cef979d",
+  "installed_sha256": "653eb05c7c756ad6ef4bf2db7b1f9541a46a70f67a031eb0bc7087f59447da98",
+  "static_witness_sha256": "692a0b4e082ac5f56622ca6c61b457120efa00542545c12e1672f66c01c9ec0f",
+  "adapter": "explicit-reasoning-v1",
+  "all_six_constructor_fields_match": false,
+  "helper_sha256": "5a202bd84b7c5653a0c5147f8c6f95d2b362a081b58c2314c22dc0938f29e020",
+  "selected_identifier": null,
+  "availability": "not_assessed",
+  "runtime_binding": "not_assessed",
+  "execution_authorized": false
+}

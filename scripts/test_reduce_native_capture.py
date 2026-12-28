@@ -77,8 +77,9 @@ if spec.get("descendant"):
     os.close(reader)
     seen["descendant"] = child
 # The launcher scans stderr for diagnostics, including words that can occur in paths.
-metadata = json.dumps(seen).encode().hex().encode("ascii")
-sys.stderr.buffer.write(metadata + b"\n" + spec.get("stderr", b""))
+if spec.get("report_metadata", True):
+    sys.stderr.buffer.write(json.dumps(seen).encode().hex().encode("ascii") + b"\n")
+sys.stderr.buffer.write(spec.get("stderr", b""))
 sys.stderr.buffer.flush()
 if "-trim" in argv:
     output = spec.get("trim", payload)

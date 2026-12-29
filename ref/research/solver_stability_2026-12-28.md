@@ -33,3 +33,5 @@ The [preflight](data/solver_stability_2026-12-28/plan.json) and case reports rep
 | 6QX0 | `7151baed5e7afb08c3d720d0ddebd88d815a4105be3e0178a7e503aa809f2fdb` |
 | 9TEU | `93ad35b978a317c94275499db0c8ba374e21565c5d12e12a8ea521e4b7c22ccf` |
 | 6LE5 | `13e57f80219082fb22cdd1cf4d5e20abaa10de4a156439e1750aefc7547b6d72` |
+
+**Replay erratum (#2180–#2183).** For an exact historical replay, use commit `21c4154c5fb0c88966d6d127a0d24dedfe877b19`. The five receipts identify the solver at that commit by SHA-256 `d400ede0edc1254844339b5775f650532168e76a87bbe40fd5c456ff27cd1c44`. The current driver resolves symlinked source paths before hashing. The publisher now checks the plan identity, case inventory, launch environment and worktree paths before export.

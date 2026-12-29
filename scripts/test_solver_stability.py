@@ -1,17 +1,158 @@
-"""Synthetic regressions for the result-free #2154 protocol."""
+"""Synthetic and retained-evidence regressions for the #2154 protocol."""
 import contextlib
+from hashlib import sha256
 import io
 import json
 import os
+from pathlib import Path
 import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
 import numpy as np
 
+from adhoc import publish_solver_stability_2026_12_28 as publisher
 from adhoc import solver_stability_2026_12_28 as check
 import test_fixed_validation as fixtures
 from test_fixed_population import artificial
+
+
+PUBLISHED = check.prior.DATA / "solver_stability_2026-12-28"
+PUBLIC_PINS = {
+    "plan": "dce7a676a186339b22fe2dc3e176f65bf670fb25b9ad064d0f6a5174b4fa7f00",
+    "1SAR": "cabc47bfbb67afac121b6ccea8ce360dd5d68c40d4af38aeea6ef3a0e27079d8",
+    "6QX0": "285d26d3bf5f2a91027a8832a4a09807437662bd156f911297c2e07d609e1e56",
+    "9TEU": "c45c3a409fcc12386cc3a470e8b1b19b74a05c0998b6480f946f56e05e772989",
+    "6LE5": "a5b057e54da9762d3848a2e04a952a31397b808caf42b6e9885130d980edbcdd",
+}
+PRIVATE_PLAN_PIN = "a2136ba34bfaf0a211972c2300f2edfa8683e7dabbf6fdd0b794984115c633f1"
+
+
+class PublishedReceiptTests(unittest.TestCase):
+    def test_plan_and_upstream_joins(self):
+        self.assertEqual({p.name for p in PUBLISHED.iterdir()}, {f"{name}.json" for name in PUBLIC_PINS})
+        records = {name: json.loads(check.prior.checked(PUBLISHED / f"{name}.json", pin))
+                   for name, pin in PUBLIC_PINS.items()}
+        plan = records.pop("plan")
+        self.assertIsNone(plan["case"])
+        self.assertEqual(plan["status"], "complete")
+        self.assertEqual(list(plan["cases"]), list(records))
+        self.assertEqual(plan["attempts"], check.schedule())
+        sources = plan["context"]["sha256"]
+        check.prior.checked(check.PLAN, sources[check.PLAN.relative_to(check.ROOT).as_posix()])
+        self.assertEqual(sources["scripts/adhoc/solver_stability_2026_12_28.py"],
+                         "d400ede0edc1254844339b5775f650532168e76a87bbe40fd5c456ff27cd1c44")
+        for case, record in records.items():
+            with self.subTest(case=case):
+                self.assertEqual((record["case"], record["status"], record["plan_sha256"]),
+                                 (case, "complete", PRIVATE_PLAN_PIN))
+                self.assertEqual(record["context"], plan["context"])
+                inputs = record["inputs"]
+                self.assertEqual(plan["cases"][case], {"status": "checked", "inputs": inputs})
+                self.assertEqual(inputs["validation_sha256"], check.RECEIPTS[case])
+                data = check.prior.DATA
+                old = json.loads(check.prior.checked(data / "fixed_validation_2026-12-27" / f"{case}.json",
+                                                     inputs["validation_sha256"]))
+                self.assertEqual(old["case"], case)
+                for key in inputs.keys() - {"validation_sha256"}:
+                    self.assertEqual(inputs[key], old[key], key)
+                for directory, pin in (("fixed_population_2026-12-25", inputs["candidate_sha256"]),
+                                       ("observed_reflections_2026-12-24", inputs["native_report_sha256"])):
+                    upstream = json.loads(check.prior.checked(data / directory / f"{case}.json", pin))
+                    self.assertEqual(upstream["pdb_id"], case)
+
+    def test_reported_consensus_and_repeats(self):
+        # Full-precision values underlying the December 28 results table.
+        summaries = {
+            "1SAR": (16, 0.1435022190606103, 1.2677018159091542e-08),
+            "6QX0": (20, 0.039495832998759896, 2.3883758479629077e-08),
+            "9TEU": (20, 0.041668085958540546, 1.0737243064344206e-08),
+            "6LE5": (20, 0.09321201611060846, 1.8071959324830077e-07),
+        }
+        for case, expected in summaries.items():
+            with self.subTest(case=case):
+                record = json.loads((PUBLISHED / f"{case}.json").read_bytes())
+                rows, summary = record["attempts"], record["consensus"]
+                for row, slot in zip(rows, check.schedule(), strict=True):
+                    self.assertEqual({key: row[key] for key in slot}, {**slot, "status": "ok"})
+                    self.assertIs(row["solver_success"], True)
+                    self.assertEqual(row["objective"], row["work_sse"] / record["work_norm"] / record["work_norm"])
+                best = min(row["objective"] for row in rows)
+                near = [i for i, r in enumerate(rows) if r["objective"] <= best + (1e-10 + 1e-7 * best)]
+                self.assertEqual((summary["near_best_attempts"], summary["best_objective"]), (near, best))
+                self.assertEqual((len(near), best, summary["max_prediction_distance"]), expected)
+                self.assertEqual(summary["reasons"], [])
+                for first, second in zip(rows[:10], rows[10:], strict=True):
+                    self.assertEqual(first["prediction_sha256"], second["prediction_sha256"])
+                    self.assertEqual(first["objective"], second["objective"])
+                    self.assertEqual((second["repeat_objective_delta"], second["repeat_prediction_distance"]), (0, 0))
+
+
+class PublicationTests(unittest.TestCase):
+    def setUp(self):
+        scratch = check.ROOT / ".temp"
+        scratch.mkdir(exist_ok=True)
+        self.source = Path(self.enterContext(tempfile.TemporaryDirectory(dir=scratch)))
+        self.output = self.source / "portable"
+        self.records = {name: json.loads((PUBLISHED / f"{name}.json").read_bytes()) for name in PUBLIC_PINS}
+        for record in self.records.values():
+            record["context"]["executable"] = "/srv/study checkout/.venv/bin/python"
+        for case in publisher.CASES:
+            (self.source / case).mkdir()
+
+    def write_private_receipts(self):
+        plan = self.source / "plan.json"
+        check.prior.write_json(plan, self.records["plan"])
+        pin = sha256(plan.read_bytes()).hexdigest()
+        for case in publisher.CASES:
+            record = {**self.records[case], "plan_sha256": pin}
+            check.prior.write_json(self.source / case / "report.json", record)
+        return pin
+
+    def test_five_byte_preserving_exports(self):
+        pin = self.write_private_receipts()
+        with contextlib.redirect_stdout(io.StringIO()) as stdout:
+            publisher.publish(self.source, self.output)
+        self.assertEqual({p.name for p in self.output.iterdir()}, {f"{name}.json" for name in PUBLIC_PINS})
+        hashes = []
+        for name in PUBLIC_PINS:
+            private = self.source / ("plan.json" if name == "plan" else f"{name}/report.json")
+            hashes.append(f"{sha256(private.read_bytes()).hexdigest()} {name}.json")
+            published = (PUBLISHED / f"{name}.json").read_bytes()
+            self.assertEqual((self.output / f"{name}.json").read_bytes(),
+                             published.replace(PRIVATE_PLAN_PIN.encode(), pin.encode()))
+        self.assertEqual(stdout.getvalue().splitlines(), hashes)
+
+    def test_reject_invalid_identity_or_environment_before_export(self):
+        plan, last = self.records["plan"], self.records["6LE5"]
+        cases = plan["cases"]
+        for target, changes, error in (
+            (plan, {"case": "1SAR"}, "null case"),
+            (plan, {"cases": {c: cases[c] for c in cases if c != "1SAR"}}, "checked cases"),
+            (cases["1SAR"], {"status": "not_run"}, "checked cases"),
+            (last, {"case": "1SAR"}, "case or plan mismatch"),
+            (last, {"inputs": self.records["1SAR"]["inputs"]}, "case or plan mismatch"),
+            (plan["context"]["launch"], {"PATH": "/home/runner/bin:/usr/bin:/bin"}, "launch environment"),
+            (plan["context"]["threads"], {"OMP_NUM_THREADS": "2"}, "launch environment"),
+            (plan["context"], {"executable": "checkout/.venv/bin/python"}, "interpreter"),
+            (last["context"]["launch"], {"PATH": "/home/runner/bin"}, "inconsistent receipt"),
+            (last, {"note": "loaded from /srv/study checkout/model"}, "local path"),
+            (last, {"note": "loaded from /home/runner/model"}, "local path"),
+        ):
+            with self.subTest(changes=changes), patch.dict(target, changes):
+                self.write_private_receipts()
+                with self.assertRaisesRegex(ValueError, error):
+                    publisher.publish(self.source, self.output)
+                self.assertFalse(self.output.exists())
+
+    def test_ambiguous_raw_case_identity(self):
+        self.write_private_receipts()
+        case = self.source / "6LE5/report.json"
+        case.write_bytes(case.read_bytes().replace(b'"case": "6LE5"', b'"case": "1SAR", "case": "6LE5"'))
+        with self.assertRaisesRegex(ValueError, "duplicate receipt field"):
+            publisher.publish(self.source, self.output)
+        self.assertFalse(self.output.exists())
 
 
 def synthetic():
@@ -130,6 +271,15 @@ class ReplayTests(unittest.TestCase):
 
     def invoke(self, *mode, root="run"):
         return check.main([*mode, "--bundles", str(self.fixture.root), "--output", str(self.fixture.root / root)])
+
+    def test_context_through_symlinked_checkout(self):
+        expected = check.context()["sha256"]
+        alias = self.fixture.root / "checkout"
+        alias.symlink_to(check.ROOT, target_is_directory=True)
+        for module in (check, check.prior, check.prior.candidate, check.prior.audit, check.prior.audit.profiles):
+            source = alias / Path(module.__file__).resolve().relative_to(check.ROOT)
+            self.enterContext(patch.object(module, "__file__", str(source)))
+        self.assertEqual(check.context()["sha256"], expected)
 
     def test_pinned_bundle_and_result_free_plan(self):
         f = self.fixture

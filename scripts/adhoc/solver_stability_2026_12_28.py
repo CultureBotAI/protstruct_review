@@ -39,12 +39,15 @@ def context():
     threads = {key: os.environ.get(key) for key in THREADS}
     if any(value != "1" for value in threads.values()):
         raise ValueError("Set each registered thread limit to 1 before launching Python")
-    sources = [Path(__file__).resolve(), Path(prior.__file__), Path(prior.candidate.__file__),
+    sources = [Path(__file__), Path(prior.__file__), Path(prior.candidate.__file__),
                Path(prior.audit.__file__), Path(prior.audit.profiles.__file__),
                ROOT / "scripts/phenix_stage3_evaluators.py", ROOT / "scripts/t03_reflection_retention.py",
                PLAN, ROOT / "uv.lock"]
-    digests = {str(p.relative_to(ROOT)): sha256(p.read_bytes()).hexdigest() for p in sources}
-    if digests[str(PLAN.relative_to(ROOT))] != PLAN_SHA256:
+    digests = {}
+    for source in sources:
+        path = source.resolve()
+        digests[path.relative_to(ROOT).as_posix()] = sha256(path.read_bytes()).hexdigest()
+    if digests[PLAN.relative_to(ROOT).as_posix()] != PLAN_SHA256:
         raise ValueError("Preregistration bytes changed")
     return {
         "sha256": digests,

@@ -87,6 +87,7 @@ def warning_contexts(log, expected_lines):
     """Recover peptide chain/conformer totals. The log supplies no restraint IDs."""
     prefix = "Unresolved non-hydrogen "
     blocks = {}
+    peptide_scopes = set()
     chain = conformer = classification = None
     details = {}
     for line in log.splitlines():
@@ -101,6 +102,11 @@ def warning_contexts(log, expected_lines):
             details = {}
         elif line.startswith("          Classifications: "):
             classification = literal_eval(line.split(": ", 1)[1])
+            if chain and conformer is not None and "peptide" in classification:
+                scope = (chain, conformer)
+                if scope in peptide_scopes:
+                    raise ValueError(f"Repeated peptide context {scope}")
+                peptide_scopes.add(scope)
         elif match := re.fullmatch(r"          Incomplete info: \{'truncation_to_alanine': (\d+)\}", line):
             details["truncation_to_alanine"] = int(match[1])
         elif match := re.fullmatch(r"          Chain breaks: (\d+)", line):

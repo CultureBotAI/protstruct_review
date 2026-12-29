@@ -4,7 +4,7 @@ Missing atom names account for all 12 non-hydrogen monomer warning summaries in 
 
 ## What the saved restraints establish
 
-The checker verifies the published receipt and all 12 artifact digests per `r3` run, then compares native selections to input atom keys. For each conformer it joins blank-alt atoms with atoms bearing that label. It counts GeoStd heavy-atom bond, angle, torsion, chirality and plane-member rows with missing endpoints. It compares the realizable bonds from the unmodified templates with all same-residue covalent bonds in the saved `.geo`. PHENIX counts absent plane members individually. The log supplies the totals. The per-site attribution comes from the dictionary reconstruction. [Checker](../../scripts/adhoc/restraint_qualification_2026_12_27.py)
+The checker verifies the published receipt and all 12 artifact digests per `r3` run, then compares native selections to input atom keys. Each explicit peptide alt ID defines a conformer within its chain. Blank-alt atoms are shared across those conformers. A chain with only blank-alt peptide atoms has one conformer. The checker counts GeoStd heavy-atom bond, angle, torsion, chirality and plane-member rows with missing endpoints and verifies the affected conformers and counts against the log. It compares realizable bonds from the unmodified templates with all covalent bonds within individual peptide residues in the saved `.geo`. PHENIX counts absent plane members individually. The per-site attribution comes from the dictionary reconstruction. [Checker](../../scripts/adhoc/restraint_qualification_2026_12_27.py)
 
 **9TEU, T1.** Conformer A lacks Lys A25 CE and NZ. CD–CE, CE–NZ, two angles and two torsions require those atoms. B also lacks Lys A112 N, C and O, giving totals of 5 bonds, 6 angles, 3 torsions and 1 chirality. C contains a complete Lys112. It has 11 partial residues including Lys25, and omits Ile3, His28 and Glu111. Its five category totals are 67/87/31/13/19 in the order above. Across Glu111–Lys112 only the A-to-A peptide bond occurs. Lys112 A and C each link to blank-alt Tyr113. Use the start for selector and matched-bond checks. Hold local geometry claims across A111–113 until the backbone states can be mapped. [9TEU receipt](data/native_profiles_2026-12-23/9TEU-fixed.json)
 
@@ -56,4 +56,6 @@ done
 shasum -a 256 "$checker" "$design"
 ```
 
-Helper SHA-256 values in command order are `ff52911758df6567a606450e405e89359bf66b0530a8f7154d3ac296ae7d582c` and `2569cf4ec6f8d2349d5971347be353bb42cc665da942fbc42e3b71b4f3304f28`.
+At commit `cadb2c0312982c20548a8ce6b69a39995668ccdc`, the checker and proposal renderer had SHA-256 values `ff52911758df6567a606450e405e89359bf66b0530a8f7154d3ac296ae7d582c` and `2569cf4ec6f8d2349d5971347be353bb42cc665da942fbc42e3b71b4f3304f28` respectively.
+
+For #2186 the revised checker has SHA-256 `19ad579c23619fb06dbf601c8e4539e1c69f67056bce284ed8e4ae456dc54d07`. Offline replay verified 913 distinct template bonds across 6QX0 conformers A and B and 1,334 across the two 1SAR chains. Both controls had zero peptide warnings. The 1SAR sulfate check separately matched eight bonds and twelve angles. Replay also recovered the 9TEU terminal C–OXT bond and all 15,556 modeled template bonds in 6LE5.

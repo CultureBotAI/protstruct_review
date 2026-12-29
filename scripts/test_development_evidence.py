@@ -91,6 +91,22 @@ class TestDevelopmentEvidence(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Number"):
             dossier.warning_contexts(PEPTIDE, 11)  # 11 is the sum of the two reported values.
 
+    def test_repeated_peptide_scope_with_disjoint_categories(self):
+        scope = '    Chain: "A"\n      Conformer: "B"\n'
+        first = (scope + "          Classifications: {'peptide': 131}\n"
+                 "          Incomplete info: {'truncation_to_alanine': 5}\n"
+                 "          Unresolved non-hydrogen bonds: 5\n")
+        second = (scope + "          Classifications: {'peptide': 10}\n"
+                  "          Incomplete info: {'truncation_to_alanine': 1}\n")
+        angle = "          Unresolved non-hydrogen angles: 6\n"
+        for warnings, count in (("", 1), (angle, 2)):
+            with self.subTest(warnings=warnings), self.assertRaisesRegex(ValueError, "Repeated peptide"):
+                dossier.warning_contexts(first + second + warnings, count)
+        water = scope + "          Classifications: {'water': 10}\n"
+        block, = dossier.warning_contexts(first + angle + water, 2)
+        self.assertEqual(block, {"chain": "A", "conformer": "B", "peptide_residues": 131,
+                                 "truncation_to_alanine": 5, "reported_counts": {"bonds": 5, "angles": 6}})
+
     def test_equal_length_substitution_and_rewritten_local_manifest(self):
         # Only filesystem reads are virtual. The real checker reads and hashes every byte.
         root = dossier.DATA

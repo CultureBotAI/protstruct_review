@@ -32,20 +32,31 @@ class TestRestraintQualification(unittest.TestCase):
         library = {"ALA": gemmi.cif.read_string(raw).sole_block()}
         site = ("A", 1, "", "ALA")
         sites = {site: {"": {"CA"}, "A": {"N", "CB"}, "B": {"N"}}}
-        blocks = [{"chain": "A", "conformer": alt, "peptide_residues": 1, "reported_counts": counts}
-                  for alt, counts in [("A", {}), ("B", {"bonds": 1, "planarities": 1})]]
+        warning = {"chain": "A", "conformer": "B", "peptide_residues": 1,
+                   "reported_counts": {"bonds": 1, "planarities": 1}}
         ca = (*site, "CA", "")
-        bonds = {(ca, (*site, atom, alt)): () for atom, alt in [("N", "A"), ("N", "B"), ("CB", "A")]}
-        details, summary = check.missing_terms(sites, blocks, library, bonds)
+        bonds = {(ca, (*site, atom, alt)): (1.46, 0.02) for atom, alt in [("N", "A"), ("N", "B"), ("CB", "A")]}
+        sulfate = ("A", 1, "", "SO4")
+        bonds[(*sulfate, "O1", ""), (*sulfate, "S", "")] = (1.48, 0.02)
+        details, summary = check.missing_terms(sites, [warning], library, bonds)
         self.assertEqual([r["site"] for r in details], [[*site, "B"]])
         self.assertEqual(details[0]["terms"]["bonds"], [("CA", "CB")])
+        self.assertEqual(summary["non_H_terms_with_missing_atoms"], {"A/A": {}, "A/B": warning["reported_counts"]})
         self.assertEqual(summary["unmodified_template_bonds_in_geo"], 3)
         self.assertEqual(summary["same_residue_bonds_in_geo"], 3)
-        with self.assertRaisesRegex(ValueError, "Missing covalent proxy"):
-            check.missing_terms(sites, blocks, library, {(ca, (*site, "N", "C")): ()})
-        blocks[1]["reported_counts"] = {"bonds": 2}
+        self.assertEqual(summary["additional_same_residue_bonds"], [])
+        with self.assertRaisesRegex(ValueError, "Missing peptide warning context"):
+            check.missing_terms(sites, [], library, bonds)
+        for changed in ({"conformer": "C"}, {"conformer": ""}, {"chain": "C"}, {"conformer": "A"}):
+            with self.subTest(changed=changed), self.assertRaisesRegex(ValueError, "Unexpected peptide warning context"):
+                check.missing_terms(sites, [warning, warning | changed], library, bonds)
+        with self.assertRaisesRegex(ValueError, "residue population"):
+            check.missing_terms(sites, [warning | {"peptide_residues": 2}], library, bonds)
         with self.assertRaisesRegex(ValueError, "non-H monomer terms"):
-            check.missing_terms(sites, blocks, library, bonds)
+            check.missing_terms(sites, [warning | {"reported_counts": {"bonds": 2}}], library, bonds)
+        del bonds[ca, (*site, "CB", "A")]
+        with self.assertRaisesRegex(ValueError, "Missing covalent proxy"):
+            check.missing_terms(sites, [warning], library, bonds)
 
     def test_terminal_coo_accounts_for_exact_extra_same_residue_bond(self):
         monomer = ("data_ARG\n" + loop("chem_comp_atom", "atom_id type_symbol", [("N", "N"), ("C", "C"), ("O", "O")])
@@ -56,17 +67,16 @@ class TestRestraintQualification(unittest.TestCase):
         modification = gemmi.cif.read_string(mod).sole_block()
         site = ("A", 132, "", "ARG")
         sites = {site: {"": {"N", "C", "O", "OXT"}}}
-        blocks = [{"chain": "A", "conformer": "", "peptide_residues": 1, "reported_counts": {}}]
         c, o, oxt = ((*site, name, "") for name in ("C", "O", "OXT"))
         backbone = {(c, o): (1.231, 0.02), (("A", 131, "", "ALA", "C", ""), (*site, "N", "")): (1.33, 0.02)}
         terminal = {(c, oxt): (1.231, 0.02)}
-        _, census = check.missing_terms(sites, blocks, library, backbone | terminal)
+        _, census = check.missing_terms(sites, [], library, backbone | terminal)
         self.assertEqual(census["unmodified_template_bonds_in_geo"], 1)
         self.assertEqual(census["same_residue_bonds_in_geo"], 2)
         check.check_terminal_coo(census["additional_same_residue_bonds"], modification)
         for replacement in ({}, {(o, oxt): (1.231, 0.02)}, {(c, oxt): (1.24, 0.02)}, {(c, oxt): (1.231, 0.03)}):
             with self.subTest(replacement=replacement):
-                _, census = check.missing_terms(sites, blocks, library, backbone | replacement)
+                _, census = check.missing_terms(sites, [], library, backbone | replacement)
                 with self.assertRaisesRegex(ValueError, "Additional 9TEU same-residue bond"):
                     check.check_terminal_coo(census["additional_same_residue_bonds"], modification)
 

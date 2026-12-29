@@ -68,12 +68,16 @@ def peptide_sites(inventory):
 def missing_terms(sites, blocks, library, bonds):
     """Project each peptide conformer independently. Blank-alt atoms occur in every conformer."""
     templates = {res: monomer_terms(library[res]) for *_, res in sites}
+    chain_alts = defaultdict(set)
+    for site, alts in sites.items():
+        chain_alts[site[0]].update(alts)
+    contexts = ((chain, alt) for chain, alts in chain_alts.items() for alt in (alts - {""} or {""}))
     totals = {}
+    expected_warnings = {}
     details = []
     skipped = []
     realized = set()
-    for block in blocks:
-        chain, alt = block["chain"], block["conformer"]
+    for chain, alt in sorted(contexts):
         modeled = 0
         counts = Counter()
         for (ch, num, ins, res), alts in sorted(sites.items()):
@@ -95,12 +99,21 @@ def missing_terms(sites, blocks, library, bonds):
                 lost = {kind: [row for row in rows if missing.intersection(row)] for kind, rows in terms.items()}
                 counts.update({kind: len(rows) for kind, rows in lost.items() if rows})
                 details.append({"site": [ch, num, ins, res, alt], "missing": sorted(missing), "terms": lost})
-        evidence.check_equal(modeled, block["peptide_residues"], f"{chain}/{alt} residue population")
         totals[chain + "/" + alt] = dict(counts)
-        evidence.check_equal(dict(counts), block["reported_counts"], f"{chain}/{alt} non-H monomer terms")
+        if counts:
+            expected_warnings[chain, alt] = modeled, counts
+    for block in blocks:
+        scope = block["chain"], block["conformer"]
+        if scope not in expected_warnings:
+            raise ValueError(f"Unexpected peptide warning context {scope}")
+        modeled, counts = expected_warnings.pop(scope)
+        evidence.check_equal(modeled, block["peptide_residues"], f"{scope} residue population")
+        evidence.check_equal(counts, block["reported_counts"], f"{scope} non-H monomer terms")
+    if expected_warnings:
+        raise ValueError(f"Missing peptide warning context {min(expected_warnings)}")
     if realized - bonds.keys():
         raise ValueError(f"Missing covalent proxy for modeled atoms: {min(realized - bonds.keys())}")
-    same_residue = {key for key in bonds if key[0][:4] == key[1][:4]}
+    same_residue = {key for key in bonds if key[0][:4] == key[1][:4] and key[0][:4] in sites}
     additional = [{"atoms": key, "ideal_angstrom": bonds[key][0], "sigma_angstrom": bonds[key][1]}
                   for key in sorted(same_residue - realized)]
     return details, {"non_H_terms_with_missing_atoms": totals, "unmodified_template_bonds_in_geo": len(realized),
@@ -250,20 +263,19 @@ def replay(case, root, library, verbose):
         shared = [binding, blocks]
         geo = files["profile_001.geo"].decode()
         result.update(model_sha256=binding[0], mtz_sha256=binding[1], geo_sha256=binding[2])
-        if blocks:
-            sites = peptide_sites(inventory)
-            bonds = geo_proxies(geo, "bond", 2)
-            details, summary = missing_terms(sites, blocks, library, bonds)
-            result.update(summary)
-            if verbose:
-                result["dictionary_rows_with_absent_atoms"] = details
-            if case == "6LE5":
-                check_truncations(files[model], sites, details)
-                result["truncated_residues"] = len(details)
-                result["truncated_MSE"] = [row["site"] for row in details if row["site"][3] == "MSE"]
-            if case == "9TEU":
-                check_terminal_coo(summary["additional_same_residue_bonds"], library["mod_COO"])
-                result["peptide_bonds_at_112"] = peptide_links(bonds)
+        sites = peptide_sites(inventory)
+        bonds = geo_proxies(geo, "bond", 2)
+        details, summary = missing_terms(sites, blocks, library, bonds)
+        result.update(summary)
+        if verbose:
+            result["dictionary_rows_with_absent_atoms"] = details
+        if case == "6LE5":
+            check_truncations(files[model], sites, details)
+            result["truncated_residues"] = len(details)
+            result["truncated_MSE"] = [row["site"] for row in details if row["site"][3] == "MSE"]
+        if case == "9TEU":
+            check_terminal_coo(summary["additional_same_residue_bonds"], library["mod_COO"])
+            result["peptide_bonds_at_112"] = peptide_links(bonds)
         if case == "1SAR":
             sulfate(geo, library)
             result["SO4_dictionary_matched"] = {"bonds": 8, "angles": 12}

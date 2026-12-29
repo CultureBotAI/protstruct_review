@@ -1,11 +1,14 @@
 """Hermetic trim and payload replay against actual archived 1SAR bytes."""
-from pathlib import Path
+from hashlib import sha256
 import json
+from pathlib import Path
 import shutil
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from adhoc import replay_1sar_phenix_2_0_5936 as replay
+from onesar_t05_diagnostic import _artifact, _json_bytes
 
 
 class Attempt04Tests(unittest.TestCase):
@@ -32,6 +35,49 @@ class Attempt04Tests(unittest.TestCase):
             self.assertEqual(path.read_bytes(), changed)
         finally:
             path.write_bytes(original)
+
+    def record(self, path):
+        return json.loads((self.copy / path).read_bytes())
+
+    def call_edits(self, directory, **fields):
+        """Keep each copy of the call receipt and its request fields in agreement."""
+        result_path = directory + "/result.json"
+        result = self.record(result_path)
+        result.update(fields)
+        request_path = directory + "/request.json"
+        request = self.record(request_path)
+        request.update({key: fields[key] for key in fields.keys() & request.keys()})
+        edits = {result_path: result, request_path: request}
+
+        shared_path = "phenix-observer/worker-result.json"
+        shared = self.record(shared_path)
+        role = directory.rsplit("-", 1)[1]
+        if directory.startswith("phenix-stock/"):
+            capture_path = "phenix-stock/capture.json"
+            capture = self.record(capture_path)
+            next(call for call in capture["calls"] if call["role"] == role).update(fields)
+            edits[capture_path] = capture
+            if role not in shared:
+                return edits
+            shared[role]["stock"] = result
+        else:
+            shared[role]["observer"] = result
+        edits[shared_path] = shared
+        return edits
+
+    def refuse_repinned(self, edits, message):
+        with tempfile.TemporaryDirectory(dir=self.copy.parent, prefix="attempt04-case-") as directory:
+            root = Path(directory)
+            shutil.copytree(self.copy, root, dirs_exist_ok=True)
+            manifest = self.record("manifest.json")
+            for path, value in edits.items():
+                (root / path).write_bytes(value if isinstance(value, bytes) else _json_bytes(value))
+                manifest["artifacts"][path] = _artifact(root, path)
+            (root / "manifest.json").write_bytes(_json_bytes(manifest))
+            with patch.object(replay, "MANIFEST", _artifact(root, "manifest.json")):
+                with self.assertRaises(ValueError) as caught:
+                    replay.replay_attempt04_v1(root)
+            self.assertEqual(str(caught.exception), message)
 
     def test_archived_trim_and_both_three_role_payloads(self):
         result = replay.replay_attempt04_v1()
@@ -61,12 +107,22 @@ class Attempt04Tests(unittest.TestCase):
 
     def test_refuses_each_changed_probe_input(self):
         for number, role in enumerate(("primary", "printable", "count"), 3):
-            for directory in (f"phenix-stock/{number:02d}-{role}", "phenix-observer/observer-" + role):
+            for leg, directory, size_key in (
+                ("stock", f"phenix-stock/{number:02d}-{role}", "size_bytes"),
+                ("shared-H", "phenix-observer/observer-" + role, "bytes"),
+            ):
                 path = directory + "/stdin"
                 raw = (self.copy / path).read_bytes()
                 for label, bad in (("raw stdout", raw + b"\n"), ("same length", b"X" + raw[1:])):
                     with self.subTest(path=path, edit=label):
                         self.refuse_edit(path, bad)
+                        # The predecessor still identifies the expected prepared PDB.
+                        # The stream receipt describes the bytes actually supplied.
+                        receipt = self.record(directory + "/result.json")["stdin"]
+                        receipt.update({size_key: len(bad), "sha256": sha256(bad).hexdigest()})
+                        edits = self.call_edits(directory, stdin=receipt)
+                        edits[path] = bad
+                        self.refuse_repinned(edits, f"{role} {leg} Probe stdin differs")
 
     def test_refuses_changes_to_original_and_raw_preparation_streams(self):
         for path in ("original.pdb", "phenix-stock/prepared.pdb", "phenix-stock/01-trim/stdin",
@@ -86,6 +142,19 @@ class Attempt04Tests(unittest.TestCase):
                 self.refuse_edit(path, raw.replace(witness[name]["sha256"].encode(), b"0" * 64))
         self.refuse_edit(path, raw.replace(b'"-ALLALT"', b'"-allalt"', 1))
 
+    def test_repinned_trim_must_support_the_recorded_interpretation(self):
+        directory = "phenix-stock/01-trim"
+        trim = self.record(directory + "/result.json")
+        witness = trim["completion_interpretation"]
+        argv = ["-allalt" if arg == "-ALLALT" else arg for arg in trim["argv"]]
+        edits = self.call_edits(directory, argv=argv, completion_interpretation={**witness, "argv": argv})
+        self.refuse_repinned(edits, "unsupported nonzero Reduce completion")
+        for field in ("native_executable", "dictionary", "reduce_dispatcher_source", "reduce_main_source"):
+            with self.subTest(field=field):
+                changed = {**witness, field: {**witness[field], "sha256": "0" * 64}}
+                edits = self.call_edits(directory, completion_interpretation=changed)
+                self.refuse_repinned(edits, "trim interpretation mismatch")
+
     def test_refuses_unexpected_status_even_with_archived_output(self):
         for directory, field, status in (
             ("phenix-stock/01-trim", "return_code", 1), ("phenix-stock/02-build", "return_code", 1),
@@ -98,17 +167,35 @@ class Attempt04Tests(unittest.TestCase):
             old = json.loads(raw)[field]
             with self.subTest(directory=directory, status=status):
                 self.refuse_edit(path, raw.replace(f'"{field}": {old}'.encode(), f'"{field}": {status}'.encode()))
+                edits = self.call_edits(directory, **{field: status})
+                self.refuse_repinned(edits, f"{directory} unexpected native status")
 
     def test_refuses_foreign_predecessor_context_and_digest(self):
         path = "phenix-observer-request.json"
         raw = (self.copy / path).read_bytes()
-        self.refuse_edit(path, raw.replace(b'attempt04/phenix-stock"', b'attempt03/phenix-stock"'))
-        path = "phenix-observer/observer-primary/result.json"
+        foreign = raw.replace(b'attempt04/phenix-stock"', b'attempt03/phenix-stock"')
+        self.refuse_edit(path, foreign)
+        self.refuse_repinned({path: foreign}, "shared-H predecessor differs")
+        directory = "phenix-observer/observer-primary"
+        path = directory + "/result.json"
         raw = (self.copy / path).read_bytes()
         for before, after in ((b"phenix-stock/prepared.pdb", b"other-stock/prepared.pdb"),
                               (json.loads(raw)["stdin_sha256"].encode(), b"0" * 64)):
             with self.subTest(field=before):
                 self.refuse_edit(path, raw.replace(before, after))
+        observer = json.loads(raw)
+        foreign_input = dict(observer["input"])
+        for key in ("path", "resolved_path"):
+            foreign_input[key] = foreign_input[key].replace("phenix-stock/", "other-stock/")
+        for fields in (
+            {"input": foreign_input},
+            {"input": {**observer["input"], "sha256": "0" * 64}},
+            {"stdin_sha256": "0" * 64},
+            {"argv": self.record("phenix-observer/observer-count/result.json")["argv"]},
+        ):
+            with self.subTest(fields=fields):
+                edits = self.call_edits(directory, **fields)
+                self.refuse_repinned(edits, "primary shared-H predecessor or call differs")
 
     def test_manifest_cannot_supply_replacement_pins(self):
         path = "manifest.json"

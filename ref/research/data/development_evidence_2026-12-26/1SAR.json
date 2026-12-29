@@ -1,0 +1,53 @@
+{
+  "case": "1SAR",
+  "coordinates": {},
+  "distinct_chain_conformer_categories": 0,
+  "evaluation": {
+    "candidate_registered": false,
+    "candidate_sha256": "e00eecdcbb0fba793edb45ab5b442250177d6aa58b1621daf80e3aa3bbe60a6c",
+    "eligible_partitions": {
+      "free": {
+        "count": 723,
+        "hkl_sha256": "02b77609958a986198b366bfafc28576f0cb8d90999c843a21d1c8602b23e36e"
+      },
+      "work": {
+        "count": 6505,
+        "hkl_sha256": "4ff77c602838e7a818c5dee7efbab8c2431b7b043258ae16534db6ccace2072b"
+      }
+    },
+    "free_value": 1,
+    "labels": [
+      "F-obs",
+      "SIGF-obs",
+      "R-free-flags"
+    ],
+    "native_log_sha256": "ae74b6fa7cdb274a32d98071eb383aa53d22eacc7a76a8cf3f7f4d3407083956",
+    "native_losses": {
+      "free": 0,
+      "work": 11
+    },
+    "native_preserves_input_partitions": false,
+    "observed_sha256": "22d8ee1d0b3233e9067df5b436cfda7ecf844bb1f67d192fb9740bf871edac14"
+  },
+  "execution_authorized": false,
+  "frozen_result_free": false,
+  "held_out_enrolled": false,
+  "model_sha256": "6b34c5d0dec6647df20eae9021ff7d511d6dedc03b4349c0b634d8e5b1f869e4",
+  "mtz_sha256": "6edbe54b2ec7b815f30b6bd20a7264a7c978721189670e39e20d876d9b4fece7",
+  "peptide_warning_contexts": [],
+  "profiles": {
+    "fixed": {
+      "aniso": 0,
+      "group_atoms": 0,
+      "iso": 1498,
+      "profile_sha256": "057dca1b809b3c1dd266da934c2acb0d52fc8803304b773a3198fed74dc0783d",
+      "refine_log_sha256": "4fe15287b7a640211f45d00189ba30916c4f3f69c7a0a973c0c75c99197d9132",
+      "tls_atoms": 1488,
+      "tls_groups": 2,
+      "warning_lines": 0
+    }
+  },
+  "sleep_custody_evidenced": false,
+  "stage4_refusal_sha256": "a939a09b8996826d5037ed3dfcfd5fc2efbc2eaf2197a2009546c0e27198ece4",
+  "tier": "T3"
+}

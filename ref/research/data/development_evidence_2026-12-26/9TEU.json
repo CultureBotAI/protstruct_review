@@ -1,0 +1,148 @@
+{
+  "case": "9TEU",
+  "coordinates": {
+    "coordinate_atom_names_by_alt": {
+      "A/112/LYS": {
+        "A": [
+          "C",
+          "CA",
+          "CB",
+          "CD",
+          "CE",
+          "CG",
+          "N",
+          "NZ",
+          "O"
+        ],
+        "B": [
+          "CA",
+          "CB",
+          "CD",
+          "CE",
+          "CG",
+          "NZ"
+        ],
+        "C": [
+          "C",
+          "CA",
+          "CB",
+          "CD",
+          "CE",
+          "CG",
+          "N",
+          "NZ",
+          "O"
+        ]
+      },
+      "A/25/LYS": {
+        "": [
+          "C",
+          "CA",
+          "CB",
+          "CD",
+          "CG",
+          "N",
+          "O"
+        ]
+      }
+    },
+    "protein_residues_with_each_explicit_alt": {
+      "A": 14,
+      "B": 14,
+      "C": 1
+    },
+    "remark_470": [
+      "A",
+      25,
+      "LYS",
+      [
+        "CE",
+        "NZ"
+      ]
+    ]
+  },
+  "distinct_chain_conformer_categories": 12,
+  "evaluation": {
+    "candidate_registered": false,
+    "candidate_sha256": "21f24c4d79813c651debc661e18589de86d58d87930cf991a8568682c808d6d7",
+    "eligible_partitions": {
+      "free": {
+        "count": 3828,
+        "hkl_sha256": "1057034f1c4c7791111a611934a93cfc37e74881770d02389925444ba60309d7"
+      },
+      "work": {
+        "count": 75787,
+        "hkl_sha256": "cb6a364af958f7e1a6ecac4d728a9e95360ffa66ae04c214e6c1fb87592b10e9"
+      }
+    },
+    "free_value": 0,
+    "labels": [
+      "FOBS",
+      "SIGFOBS",
+      "R-free-flags"
+    ],
+    "native_log_sha256": "fa1d5cd81e118fec7f55ca72a594aed43c69df51f59ea46d6cb7e5f16aad9d2e",
+    "native_losses": {
+      "free": 0,
+      "work": 5
+    },
+    "native_preserves_input_partitions": false,
+    "observed_sha256": "dc15a11816eac457f4716f6cec5031ef81e582a0ff6edf395d239aa9116d70f3"
+  },
+  "execution_authorized": false,
+  "frozen_result_free": false,
+  "held_out_enrolled": false,
+  "model_sha256": "ae8cd7f299d7c9adc9fbc9be3ec3b73686da18c5d492c0918ab0f02191d1d646",
+  "mtz_sha256": "f8cd3dd344a8337fd610ebe753c0286552af9a1fc766776742c288aa34dd504e",
+  "peptide_warning_contexts": [
+    {
+      "chain": "A",
+      "conformer": "A",
+      "peptide_residues": 131,
+      "reported_counts": {
+        "angles": 2,
+        "bonds": 2,
+        "dihedrals": 2
+      }
+    },
+    {
+      "chain": "A",
+      "conformer": "B",
+      "peptide_residues": 131,
+      "reported_counts": {
+        "angles": 6,
+        "bonds": 5,
+        "chiralities": 1,
+        "dihedrals": 3
+      }
+    },
+    {
+      "chain": "A",
+      "chain_breaks": 3,
+      "conformer": "C",
+      "peptide_residues": 128,
+      "reported_counts": {
+        "angles": 87,
+        "bonds": 67,
+        "chiralities": 13,
+        "dihedrals": 31,
+        "planarities": 19
+      }
+    }
+  ],
+  "profiles": {
+    "fixed": {
+      "aniso": 1115,
+      "group_atoms": 0,
+      "iso": 226,
+      "profile_sha256": "efdf113d6541ef174b81af2069c5cddcf1dfe40a2601a8543971b8d3a5b3325e",
+      "refine_log_sha256": "68509db2ad93d752b410dd2087ec3cec106aac7c6d9641b58374705d5ead82c4",
+      "tls_atoms": 0,
+      "tls_groups": 0,
+      "warning_lines": 12
+    }
+  },
+  "sleep_custody_evidenced": false,
+  "stage4_refusal_sha256": "a939a09b8996826d5037ed3dfcfd5fc2efbc2eaf2197a2009546c0e27198ece4",
+  "tier": "T1"
+}

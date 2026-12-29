@@ -1,0 +1,50 @@
+{
+  "artifacts_sha256": {
+    "build.json": "3afad67be095a958a9898d4aba78e4bffcdbe075fbe5277c2d38afe218bc63e9",
+    "canary.pdb": "2e410dccfe4555f7be5a2d0b4e740c974569a74a01e93a5ad47d1cd331b43280",
+    "driver.py.source": "ce15f8cb5af9f109bc5ce075eba578ca74533a8dbc8dcb7a65c96ba2d59466e9",
+    "observer/01-build/request.json": "fdfd72acfd370cd2130cf41131bef73cd1297738c695686a11b59b77a79c1f10",
+    "observer/01-build/result.json": "f42260887357762f2d26a434f5ee2514d5f2f1927a49387a3dbcd17c889b9c16",
+    "observer/01-build/stderr.bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "observer/01-build/stdin.bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "observer/01-build/stdout.bin": "9af6faac1d8e1d50c631eff3ddbfa4dbe4ca7c33bf45b3ed56ed68108361d8b2",
+    "observer/01-build/work/reduce-events.tsv": "1ece757f54d3eea6a4a0edc93407ef2f70028b3c4735ed5f218329d4dd108ed8",
+    "observer/input.bin": "2e410dccfe4555f7be5a2d0b4e740c974569a74a01e93a5ad47d1cd331b43280",
+    "observer/request.json": "534c71b8bd5a8754539b24ba6c767624d3f95606534662d5588d2ce7f657e44a",
+    "observer/result.json": "2de5e4a3912ead72ebf022921b8333fafd25184010f8ccda081ac8fa14e58d25",
+    "plan.json": "48becd5783ed31fc322bad1dd2de69cf88ca18c2f8f7abd18a261400c4931ea9",
+    "stock/01-build/request.json": "37c6d91e82e1120d2365144eebf2d367859019fb81addc34e597fb68ff2f97e2",
+    "stock/01-build/result.json": "638fd45b34289867a566de58f55dcc2b0c994185044843480ab990c58a1f54a9",
+    "stock/01-build/stderr.bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stock/01-build/stdin.bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stock/01-build/stdout.bin": "9af6faac1d8e1d50c631eff3ddbfa4dbe4ca7c33bf45b3ed56ed68108361d8b2",
+    "stock/input.bin": "2e410dccfe4555f7be5a2d0b4e740c974569a74a01e93a5ad47d1cd331b43280",
+    "stock/request.json": "d1bda4ac0481d8ea398e46604d49cd60f13001a254789f818f108b9ce14de9c0",
+    "stock/result.json": "fd4d7e9d24be63889092008bb8debc99ad2fbc131ce221b0f1f2a46d4cb2361a"
+  },
+  "comparison": {
+    "argv_tail_equal": true,
+    "native_status_stock_observer": [
+      0,
+      0
+    ],
+    "stderr_equal": true,
+    "stdout_equal": true
+  },
+  "directories": [
+    "observer",
+    "observer/01-build",
+    "observer/01-build/work",
+    "stock",
+    "stock/01-build",
+    "stock/01-build/work"
+  ],
+  "inspection_errors": [],
+  "kernel": "27.2.0",
+  "machine": "arm64",
+  "plan_sha256": "48becd5783ed31fc322bad1dd2de69cf88ca18c2f8f7abd18a261400c4931ea9",
+  "qualified": true,
+  "refusals": [],
+  "started_utc": "2026-12-28T09:54:41.410515+00:00",
+  "system": "Darwin"
+}

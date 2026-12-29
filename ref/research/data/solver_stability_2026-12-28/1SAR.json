@@ -1,0 +1,719 @@
+{
+  "scope": "development_only",
+  "status": "complete",
+  "case": "1SAR",
+  "attempts": [
+    {
+      "repeat": 1,
+      "solver": "joint_trf",
+      "start_ks_bs": [
+        0.3,
+        40.0
+      ],
+      "status": "ok",
+      "initial_scale": 0.8603460745337946,
+      "code": 3,
+      "message": "`xtol` termination condition is satisfied.",
+      "nfev": 17,
+      "solver_success": true,
+      "endpoint": [
+        0.9911980531949848,
+        1.980611174766172,
+        0.29579592444588415,
+        1.3521985526962257e-14
+      ],
+      "fit_k_b_ks_bs": [
+        0.9911980531949848,
+        1.980611174766172,
+        0.29579592444588415,
+        1.3521985526962257e-14
+      ],
+      "work_sse": 82764821.12016617,
+      "objective": 0.1435022190606103,
+      "prediction_sha256": "959de9e705bf772a13fb875c0ac56e710d553ed5a85eeaad3ef738e6826d44d0"
+    },
+    {
+      "repeat": 1,
+      "solver": "joint_trf",
+      "start_ks_bs": [
+        0.1,
+        5.0
+      ],
+      "status": "ok",
+      "initial_scale": 0.8603460745337946,
+      "code": 2,
+      "message": "`ftol` termination condition is satisfied.",
+      "nfev": 9,
+      "solver_success": true,
+      "endpoint": [
+        0.9911980674166069,
+        1.9806119323279212,
+        0.2957959275898287,
+        2.0005719046801365e-14
+      ],
+      "fit_k_b_ks_bs": [
+        0.9911980674166069,
+        1.9806119323279212,
+        0.2957959275898287,
+        2.0005719046801365e-14
+      ],
+      "work_sse": 82764821.12016618,
+      "objective": 0.14350221906061034,
+      "prediction_sha256": "3998f893515e3d90cca3cb9cebc0d9b45a305fbe233c8f59f88d27f14e33fe6e"
+    },
+    {
+      "repeat": 1,
+      "solver": "joint_trf",
+      "start_ks_bs": [
+        0.6,
+        100.0
+      ],
+      "status": "ok",
+      "initial_scale": 0.8603460745337946,
+      "code": 2,
+      "message": "`ftol` termination condition is satisfied.",
+      "nfev": 14,
+      "solver_success": true,
+      "endpoint": [
+        1.0682294515721928,
+        4.9637529638592754,
+        0.41218617828094795,
+        16.373496313001308
+      ],
+      "fit_k_b_ks_bs": [
+        1.0682294515721928,
+        4.9637529638592754,
+        0.41218617828094795,
+        16.373496313001308
+      ],
+      "work_sse": 87832973.60649863,
+      "objective": 0.15228966182291997,
+      "prediction_sha256": "f129f15d779e416696a8d17ecddc03821b34adccee843fdd8fee0145fb83644c"
+    },
+    {
+      "repeat": 1,
+      "solver": "joint_trf",
+      "start_ks_bs": [
+        0.1,
+        100.0
+      ],
+      "status": "ok",
+      "initial_scale": 0.8603460745337946,
+      "code": 3,
+      "message": "`xtol` termination condition is satisfied.",
+      "nfev": 19,
+      "solver_success": true,
+      "endpoint": [
+        0.9911980501657703,
+        1.9806110326440791,
+        0.29579592259790877,
+        2.612761682835827e-13
+      ],
+      "fit_k_b_ks_bs": [
+        0.9911980501657703,
+        1.9806110326440791,
+        0.29579592259790877,
+        2.612761682835827e-13
+      ],
+      "work_sse": 82764821.12016633,
+      "objective": 0.1435022190606106,
+      "prediction_sha256": "9c15f48a3bbad6bbae8ecf84ea757dc3ac50c783793dbb31e13c5c0ef6cb2013"
+    },
+    {
+      "repeat": 1,
+      "solver": "joint_trf",
+      "start_ks_bs": [
+        0.6,
+        5.0
+      ],
+      "status": "ok",
+      "initial_scale": 0.8603460745337946,
+      "code": 2,
+      "message": "`ftol` termination condition is satisfied.",
+      "nfev": 14,
+      "solver_success": true,
+      "endpoint": [
+        1.0682294431726966,
+        4.963752527622032,
+        0.4121861790343745,
+        16.373498426913457
+      ],
+      "fit_k_b_ks_bs": [
+        1.0682294431726966,
+        4.963752527622032,
+        0.4121861790343745,
+        16.373498426913457
+      ],
+      "work_sse": 87832973.60649887,
+      "objective": 0.1522896618229204,
+      "prediction_sha256": "30411c75db8d20f40e4ddb9f3e1f833f5b3ca285abbb9ed77ce76fac4742436f"
+    },
+    {
+      "repeat": 1,
+      "solver": "profile_lbfgsb",
+      "start_ks_bs": [
+        0.3,
+        40.0
+      ],
+      "status": "ok",
+      "initial_scale": 0.9463621999759749,
+      "code": 0,
+      "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+      "nfev": 84,
+      "solver_success": true,
+      "endpoint": [
+        0.33993536955195763,
+        0.14789796216524928,
+        0.0
+      ],
+      "fit_k_b_ks_bs": [
+        0.9911980479899459,
+        1.9806108655872947,
+        0.29579592433049856,
+        0.0
+      ],
+      "work_sse": 82764821.12016632,
+      "objective": 0.1435022190606106,
+      "prediction_sha256": "c18893b4b57f4eb981cf5b506abe1541e09bb142b554b3b80adaedcbf81dbe9b"
+    },
+    {
+      "repeat": 1,
+      "solver": "profile_lbfgsb",
+      "start_ks_bs": [
+        0.1,
+        5.0
+      ],
+      "status": "ok",
+      "initial_scale": 0.8298940729869999,
+      "code": 0,
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "nfev": 175,
+      "solver_success": true,
+      "endpoint": [
+        0.33993537029638266,
+        0.1478979658625712,
+        0.0
+      ],
+      "fit_k_b_ks_bs": [
+        0.9911980546829142,
+        1.9806110889147988,
+        0.2957959317251424,
+        0.0
+      ],
+      "work_sse": 82764821.12016633,
+      "objective": 0.1435022190606106,
+      "prediction_sha256": "2490cd3eeb2da4370433c32fda0c2c94816769ca82c867a92e1e3c30dfb8b503"
+    },
+    {
+      "repeat": 1,
+      "solver": "profile_lbfgsb",
+      "start_ks_bs": [
+        0.6,
+        100.0
+      ],
+      "status": "ok",
+      "initial_scale": 0.9342722460199847,
+      "code": 0,
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "nfev": 203,
+      "solver_success": true,
+      "endpoint": [
+        0.3399353725416945,
+        0.1478979635276175,
+        0.0
+      ],
+      "fit_k_b_ks_bs": [
+        0.9911980641953149,
+        1.980611762508346,
+        0.295795927055235,
+        0.0
+      ],
+      "work_sse": 82764821.12016636,
+      "objective": 0.14350221906061064,
+      "prediction_sha256": "49f0b053c2cbc8273b5a9d833808b880bb4acf2f430ec6be79ed8a168f527c65"
+    },
+    {
+      "repeat": 1,
+      "solver": "profile_lbfgsb",
+      "start_ks_bs": [
+        0.1,
+        100.0
+      ],
+      "status": "ok",
+      "initial_scale": 0.8154962163648862,
+      "code": 0,
+      "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+      "nfev": 126,
+      "solver_success": true,
+      "endpoint": [
+        0.339935369935811,
+        0.14789796236363473,
+        0.0
+      ],
+      "fit_k_b_ks_bs": [
+        0.9911980500891368,
+        1.9806109807433074,
+        0.29579592472726945,
+        0.0
+      ],
+      "work_sse": 82764821.12016633,
+      "objective": 0.1435022190606106,
+      "prediction_sha256": "ad174b3e03235799fe7e310c178417d4e9916b89c8dbdd9ce4761c6572c1ea6e"
+    },
+    {
+      "repeat": 1,
+      "solver": "profile_lbfgsb",
+      "start_ks_bs": [
+        0.6,
+        5.0
+      ],
+      "status": "ok",
+      "initial_scale": 0.9278277460292763,
+      "code": 0,
+      "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+      "nfev": 119,
+      "solver_success": true,
+      "endpoint": [
+        0.3399353699040643,
+        0.1478979623303305,
+        0.0
+      ],
+      "fit_k_b_ks_bs": [
+        0.9911980499021498,
+        1.980610971219292,
+        0.295795924660661,
+        0.0
+      ],
+      "work_sse": 82764821.1201663,
+      "objective": 0.14350221906061053,
+      "prediction_sha256": "c2438a4d00e3095af80e740ffbfafe7cd6d7598d57860a73c5b8d193355e6fc8"
+    },
+    {
+      "repeat": 2,
+      "solver": "joint_trf",
+      "start_ks_bs": [
+        0.3,
+        40.0
+      ],
+      "status": "ok",
+      "initial_scale": 0.8603460745337946,
+      "code": 3,
+      "message": "`xtol` termination condition is satisfied.",
+      "nfev": 17,
+      "solver_success": true,
+      "endpoint": [
+        0.9911980531949848,
+        1.980611174766172,
+        0.29579592444588415,
+        1.3521985526962257e-14
+      ],
+      "fit_k_b_ks_bs": [
+        0.9911980531949848,
+        1.980611174766172,
+        0.29579592444588415,
+        1.3521985526962257e-14
+      ],
+      "work_sse": 82764821.12016617,
+      "objective": 0.1435022190606103,
+      "prediction_sha256": "959de9e705bf772a13fb875c0ac56e710d553ed5a85eeaad3ef738e6826d44d0",
+      "repeat_objective_delta": 0.0,
+      "repeat_prediction_distance": 0.0
+    },
+    {
+      "repeat": 2,
+      "solver": "joint_trf",
+      "start_ks_bs": [
+        0.1,
+        5.0
+      ],
+      "status": "ok",
+      "initial_scale": 0.8603460745337946,
+      "code": 2,
+      "message": "`ftol` termination condition is satisfied.",
+      "nfev": 9,
+      "solver_success": true,
+      "endpoint": [
+        0.9911980674166069,
+        1.9806119323279212,
+        0.2957959275898287,
+        2.0005719046801365e-14
+      ],
+      "fit_k_b_ks_bs": [
+        0.9911980674166069,
+        1.9806119323279212,
+        0.2957959275898287,
+        2.0005719046801365e-14
+      ],
+      "work_sse": 82764821.12016618,
+      "objective": 0.14350221906061034,
+      "prediction_sha256": "3998f893515e3d90cca3cb9cebc0d9b45a305fbe233c8f59f88d27f14e33fe6e",
+      "repeat_objective_delta": 0.0,
+      "repeat_prediction_distance": 0.0
+    },
+    {
+      "repeat": 2,
+      "solver": "joint_trf",
+      "start_ks_bs": [
+        0.6,
+        100.0
+      ],
+      "status": "ok",
+      "initial_scale": 0.8603460745337946,
+      "code": 2,
+      "message": "`ftol` termination condition is satisfied.",
+      "nfev": 14,
+      "solver_success": true,
+      "endpoint": [
+        1.0682294515721928,
+        4.9637529638592754,
+        0.41218617828094795,
+        16.373496313001308
+      ],
+      "fit_k_b_ks_bs": [
+        1.0682294515721928,
+        4.9637529638592754,
+        0.41218617828094795,
+        16.373496313001308
+      ],
+      "work_sse": 87832973.60649863,
+      "objective": 0.15228966182291997,
+      "prediction_sha256": "f129f15d779e416696a8d17ecddc03821b34adccee843fdd8fee0145fb83644c",
+      "repeat_objective_delta": 0.0,
+      "repeat_prediction_distance": 0.0
+    },
+    {
+      "repeat": 2,
+      "solver": "joint_trf",
+      "start_ks_bs": [
+        0.1,
+        100.0
+      ],
+      "status": "ok",
+      "initial_scale": 0.8603460745337946,
+      "code": 3,
+      "message": "`xtol` termination condition is satisfied.",
+      "nfev": 19,
+      "solver_success": true,
+      "endpoint": [
+        0.9911980501657703,
+        1.9806110326440791,
+        0.29579592259790877,
+        2.612761682835827e-13
+      ],
+      "fit_k_b_ks_bs": [
+        0.9911980501657703,
+        1.9806110326440791,
+        0.29579592259790877,
+        2.612761682835827e-13
+      ],
+      "work_sse": 82764821.12016633,
+      "objective": 0.1435022190606106,
+      "prediction_sha256": "9c15f48a3bbad6bbae8ecf84ea757dc3ac50c783793dbb31e13c5c0ef6cb2013",
+      "repeat_objective_delta": 0.0,
+      "repeat_prediction_distance": 0.0
+    },
+    {
+      "repeat": 2,
+      "solver": "joint_trf",
+      "start_ks_bs": [
+        0.6,
+        5.0
+      ],
+      "status": "ok",
+      "initial_scale": 0.8603460745337946,
+      "code": 2,
+      "message": "`ftol` termination condition is satisfied.",
+      "nfev": 14,
+      "solver_success": true,
+      "endpoint": [
+        1.0682294431726966,
+        4.963752527622032,
+        0.4121861790343745,
+        16.373498426913457
+      ],
+      "fit_k_b_ks_bs": [
+        1.0682294431726966,
+        4.963752527622032,
+        0.4121861790343745,
+        16.373498426913457
+      ],
+      "work_sse": 87832973.60649887,
+      "objective": 0.1522896618229204,
+      "prediction_sha256": "30411c75db8d20f40e4ddb9f3e1f833f5b3ca285abbb9ed77ce76fac4742436f",
+      "repeat_objective_delta": 0.0,
+      "repeat_prediction_distance": 0.0
+    },
+    {
+      "repeat": 2,
+      "solver": "profile_lbfgsb",
+      "start_ks_bs": [
+        0.3,
+        40.0
+      ],
+      "status": "ok",
+      "initial_scale": 0.9463621999759749,
+      "code": 0,
+      "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+      "nfev": 84,
+      "solver_success": true,
+      "endpoint": [
+        0.33993536955195763,
+        0.14789796216524928,
+        0.0
+      ],
+      "fit_k_b_ks_bs": [
+        0.9911980479899459,
+        1.9806108655872947,
+        0.29579592433049856,
+        0.0
+      ],
+      "work_sse": 82764821.12016632,
+      "objective": 0.1435022190606106,
+      "prediction_sha256": "c18893b4b57f4eb981cf5b506abe1541e09bb142b554b3b80adaedcbf81dbe9b",
+      "repeat_objective_delta": 0.0,
+      "repeat_prediction_distance": 0.0
+    },
+    {
+      "repeat": 2,
+      "solver": "profile_lbfgsb",
+      "start_ks_bs": [
+        0.1,
+        5.0
+      ],
+      "status": "ok",
+      "initial_scale": 0.8298940729869999,
+      "code": 0,
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "nfev": 175,
+      "solver_success": true,
+      "endpoint": [
+        0.33993537029638266,
+        0.1478979658625712,
+        0.0
+      ],
+      "fit_k_b_ks_bs": [
+        0.9911980546829142,
+        1.9806110889147988,
+        0.2957959317251424,
+        0.0
+      ],
+      "work_sse": 82764821.12016633,
+      "objective": 0.1435022190606106,
+      "prediction_sha256": "2490cd3eeb2da4370433c32fda0c2c94816769ca82c867a92e1e3c30dfb8b503",
+      "repeat_objective_delta": 0.0,
+      "repeat_prediction_distance": 0.0
+    },
+    {
+      "repeat": 2,
+      "solver": "profile_lbfgsb",
+      "start_ks_bs": [
+        0.6,
+        100.0
+      ],
+      "status": "ok",
+      "initial_scale": 0.9342722460199847,
+      "code": 0,
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "nfev": 203,
+      "solver_success": true,
+      "endpoint": [
+        0.3399353725416945,
+        0.1478979635276175,
+        0.0
+      ],
+      "fit_k_b_ks_bs": [
+        0.9911980641953149,
+        1.980611762508346,
+        0.295795927055235,
+        0.0
+      ],
+      "work_sse": 82764821.12016636,
+      "objective": 0.14350221906061064,
+      "prediction_sha256": "49f0b053c2cbc8273b5a9d833808b880bb4acf2f430ec6be79ed8a168f527c65",
+      "repeat_objective_delta": 0.0,
+      "repeat_prediction_distance": 0.0
+    },
+    {
+      "repeat": 2,
+      "solver": "profile_lbfgsb",
+      "start_ks_bs": [
+        0.1,
+        100.0
+      ],
+      "status": "ok",
+      "initial_scale": 0.8154962163648862,
+      "code": 0,
+      "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+      "nfev": 126,
+      "solver_success": true,
+      "endpoint": [
+        0.339935369935811,
+        0.14789796236363473,
+        0.0
+      ],
+      "fit_k_b_ks_bs": [
+        0.9911980500891368,
+        1.9806109807433074,
+        0.29579592472726945,
+        0.0
+      ],
+      "work_sse": 82764821.12016633,
+      "objective": 0.1435022190606106,
+      "prediction_sha256": "ad174b3e03235799fe7e310c178417d4e9916b89c8dbdd9ce4761c6572c1ea6e",
+      "repeat_objective_delta": 0.0,
+      "repeat_prediction_distance": 0.0
+    },
+    {
+      "repeat": 2,
+      "solver": "profile_lbfgsb",
+      "start_ks_bs": [
+        0.6,
+        5.0
+      ],
+      "status": "ok",
+      "initial_scale": 0.9278277460292763,
+      "code": 0,
+      "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+      "nfev": 119,
+      "solver_success": true,
+      "endpoint": [
+        0.3399353699040643,
+        0.1478979623303305,
+        0.0
+      ],
+      "fit_k_b_ks_bs": [
+        0.9911980499021498,
+        1.980610971219292,
+        0.295795924660661,
+        0.0
+      ],
+      "work_sse": 82764821.1201663,
+      "objective": 0.14350221906061053,
+      "prediction_sha256": "c2438a4d00e3095af80e740ffbfafe7cd6d7598d57860a73c5b8d193355e6fc8",
+      "repeat_objective_delta": 0.0,
+      "repeat_prediction_distance": 0.0
+    }
+  ],
+  "context": {
+    "sha256": {
+      "scripts/adhoc/solver_stability_2026_12_28.py": "d400ede0edc1254844339b5775f650532168e76a87bbe40fd5c456ff27cd1c44",
+      "scripts/adhoc/fixed_validation_2026_12_26.py": "31c803d049d082dc5652e94c1d2180f2a6b5e26b7a68861fd4be6df256b37151",
+      "scripts/adhoc/fixed_population_2026_12_25.py": "32fff4a5b0959d906669cbbb204a84fc40fcd2aa790c188aa9477ea43e225c42",
+      "scripts/adhoc/observed_reflections_2026_12_24.py": "6884771b5dd2146cb4020a4f572b86eebdce030c4a5fd8e235cf68f18101f934",
+      "scripts/adhoc/native_profiles_2026_12_23.py": "b7e503a7e8bf2cc2992ca195f97f3b97f63e3fd8f107e83236f5ec5cb946fe78",
+      "scripts/phenix_stage3_evaluators.py": "0abfdc46416bcb92e03e4566266cf6a3111a2a68e1b90ff172f3990a1e81806a",
+      "scripts/t03_reflection_retention.py": "fdf2b3650f844d6dd602b0b695586bff2b25a5b9202748b1f1c07b79ff353d4a",
+      "ref/research/solver_stability_plan_2026-12-28.md": "9e6cfa063d6254081d47ef080200dcacc045d11a51c6ae48998c5655064f7492",
+      "uv.lock": "d850e182d7b7b9ff02114b6a5b8d5896737163a3977849feb687ea3095d8e81b"
+    },
+    "versions": {
+      "python": "3.12.11",
+      "architecture": "arm64",
+      "gemmi": "0.7.5",
+      "numpy": "1.26.4",
+      "scipy": "1.17.1"
+    },
+    "executable": "<worktree>/.venv/bin/python",
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "threads": {
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1"
+    },
+    "launch": {
+      "PATH": "/usr/bin:/bin",
+      "LC_ALL": "C",
+      "PYTHONHASHSEED": "0"
+    }
+  },
+  "plan_sha256": "a2136ba34bfaf0a211972c2300f2edfa8683e7dabbf6fdd0b794984115c633f1",
+  "inputs": {
+    "versions": {
+      "python": "3.12.11",
+      "architecture": "arm64",
+      "gemmi": "0.7.5",
+      "numpy": "1.26.4",
+      "scipy": "1.17.1"
+    },
+    "validation_sha256": "9095ff601ba665430f530d4701b0d44b150d18f5b413584fba469cd60dd72d5f",
+    "candidate_sha256": "e00eecdcbb0fba793edb45ab5b442250177d6aa58b1621daf80e3aa3bbe60a6c",
+    "native_report_sha256": "22d8ee1d0b3233e9067df5b436cfda7ecf844bb1f67d192fb9740bf871edac14",
+    "artifacts": {
+      "model-only/model.pdb": {
+        "sha256": "6b34c5d0dec6647df20eae9021ff7d511d6dedc03b4349c0b634d8e5b1f869e4",
+        "bytes": 118588
+      },
+      "data.mtz": {
+        "sha256": "6edbe54b2ec7b815f30b6bd20a7264a7c978721189670e39e20d876d9b4fece7",
+        "bytes": 176592
+      },
+      "model-only/indices.json": {
+        "sha256": "3d6b5a5230fc76cebade0b557e57cacecbb2c7bf65933e995e5f49a6960031cd",
+        "bytes": 218386
+      },
+      "model-only/factors.json": {
+        "sha256": "f927f72f323bf09b99843d0e62652f995dc1f1368b8e1bccefc2ce5fbe2d14ce",
+        "bytes": 522531
+      }
+    },
+    "partitions": {
+      "work": {
+        "count": 6505,
+        "hkl_sha256": "4ff77c602838e7a818c5dee7efbab8c2431b7b043258ae16534db6ccace2072b"
+      },
+      "free": {
+        "count": 723,
+        "hkl_sha256": "02b77609958a986198b366bfafc28576f0cb8d90999c843a21d1c8602b23e36e"
+      }
+    },
+    "eligible_order_sha256": "eeb77faac829682c9429e7529fe302fff05d1bbfbfaef66ead5f6a9e4b0d64bd",
+    "work_order_sha256": "4ff77c602838e7a818c5dee7efbab8c2431b7b043258ae16534db6ccace2072b",
+    "model_atoms": 1498,
+    "space_group": "P 21 21 21",
+    "cell_images": 3
+  },
+  "work_norm": 24015.607770223043,
+  "bounds_k_b_ks_bs": [
+    [
+      0.0,
+      -100.0,
+      0.0,
+      0.0
+    ],
+    [
+      86.03460745337946,
+      200.0,
+      2.0,
+      300.0
+    ]
+  ],
+  "archived_objective": 0.1435022190606105,
+  "consensus": {
+    "best_objective": 0.1435022190606103,
+    "near_best_attempts": [
+      0,
+      1,
+      3,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      13,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "max_prediction_distance": 1.2677018159091542e-08,
+    "most_distant_pair": [
+      3,
+      6
+    ],
+    "reasons": []
+  }
+}

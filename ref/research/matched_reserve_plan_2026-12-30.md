@@ -1,0 +1,7 @@
+# A reserve list for matching whole constructs
+
+Follow-up to the [identical-sequence search](matched_exact_plan_2026-12-29.md) for #2187. The first 52 attempts yielded eight passing pairs. One match is a processed chymotrypsin chain. The remaining family can yield at most one more pair under that plan. To prioritize ten distinct protein constructs, keep the chymotrypsin chain as an additional example and extend the search without changing any molecular, validation or reflection threshold.
+
+Use the **same frozen search response** and the same ranking and tests. Keep the winners from the original exact search. Skip P00766 in the primary set because this search compares one chain at a time. For each remaining family without a winner take distinct partner ranks 6–20, in family order, for at most 60 additional attempts. Stop when ten distinct families with ten distinct pairs pass. Use a single new candidate before running the remainder. Retain the sequence of exclusions and every attempted accession. Preserve any residual shortfall. Describe a domain match as such, even if its full deposited construct matches. No claim about identical full-length gene products, ligands or diffraction experiments follows from a construct match.
+
+This is a second, disclosed expansion after seeing the yields. It increases the selection bias of a teaching panel. It changes no reserved population, calibration rule or study authorization.

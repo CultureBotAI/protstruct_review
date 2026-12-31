@@ -8,26 +8,35 @@ import csv
 import json
 from pathlib import Path
 import unittest
+from unittest.mock import MagicMock, patch
+from tempfile import TemporaryDirectory
 
 import gemmi
 import numpy as np
 
 import matched_exact_2026_12_29 as exact
 import matched_panel_2026_12_29 as screen
-from matched_report_2026_12_30 import check, selected, sequence_check, table
-from matched_sources_2026_12_29 import RESEARCH, xml
+from matched_report_2026_12_30 import check, common_fit, selected, sequence_check, table
+import matched_sources_2026_12_29 as sources
+from matched_sources_2026_12_29 import RESEARCH, digest, xml
 
 DATA = RESEARCH / "data/matched_2026-12-30"
 
 
 def verify(data, cache=None, controls=None):
-    ledger = [json.loads(s) for s in (data / "matched_evidence.jsonl").read_text().splitlines()]
+    source = (data / "matched_evidence.jsonl").read_bytes()
+    ledger = [json.loads(s) for s in source.splitlines()]
     sequences = {r["id"]: r for r in ledger if r["kind"] == "sequence"}
     screens = {name: {"attempts": []} for name in ("screen", "exact", "reserve")}
     for r in ledger:
         if r["kind"] == "attempt":
             screens[r["track"]]["attempts"].append(r)
     chosen = {r["id"]: r for _, r in selected(screens)}
+    tsv, seqs = table(screens, None, None, published=sequences)
+    check(tsv == (data / "matched_panel.tsv").read_bytes(), "published TSV drift")
+    check(seqs == [r for r in ledger if r["kind"] == "sequence"], "sequence evidence drift")
+    check(digest(source) == "19fdaf324aaa671f9383750f4aac39d0cc2afcbe7dee5e3a26ccd33421f2e6c4",
+          "changed historical record")
     with (data / "matched_panel.tsv").open() as f:
         rows = list(csv.DictReader(f, delimiter="\t"))
     check(len(rows) == len(chosen) == len(sequences) == 10, "panel size")
@@ -37,19 +46,6 @@ def verify(data, cache=None, controls=None):
         pid = line["partner"]
         r = chosen[pid]
         seq = sequences[pid]
-        check(seq["ref"] == r["ref"] == line["reference"] and
-              seq["group"] == line["set"] and line["uniprot"] == r["uniprot"], "identity")
-        check(r["match"]["aligned"] == r["match"]["identical"] == int(line["aligned"])
-              and r["match"]["aligned"] >= max(40, .8 * max(r["match"]["lengths"]))
-              and float(line["rmsd_A"]) == r["match"]["rmsd"] <= 3, "alignment")
-        check(0 < float(line["ref_A"]) == r["reference"]["resolution"] <= 1
-              and 1.1 <= float(line["partner_A"]) == r["partner"]["resolution"] <= 3.5,
-              "limits")
-        check(r["flags"]["residue"] == line["residue"] and
-              r["flags"]["percentiles"][line["lowest_metric"]] == float(line["percentile"]) <= 25,
-              "validation")
-        for k in ("work", "free"):
-            check(r["reflections"][k] == int(line[k]) > 0, k)
         if cache is None:
             continue
         check(sequence_check(r, controls, cache) == seq["chains"], "complete chain evidence")
@@ -68,6 +64,53 @@ def verify(data, cache=None, controls=None):
 
 
 class Invariants(unittest.TestCase):
+    def test_adjacent_omissions(self):
+        def observed(missing):
+            return {i: (None, "G", [float(i), 0., 0.], i)
+                    for i in range(1, 43) if i != missing}
+        both = common_fit("G" * 42, observed(1), observed(2))
+        self.assertEqual((both["count"], both["rmsd"]), (40, 0.))
+        with self.assertRaises(ValueError):
+            common_fit("A" * 42, observed(1), observed(2))
+
+    def test_public_drift(self):
+        original = (DATA / "matched_panel.tsv").read_bytes()
+        evidence = (DATA / "matched_evidence.jsonl").read_bytes()
+        with TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            for field, old, new in (("tsv", b"-110", b"0"), ("tsv", b"1500", b"1390"),
+                                    ("tsv", b"files.rcsb", b"other.rcsb"),
+                                    ("jsonl", b'"chains":[{', b'"chains":[],"extra":[{')):
+                (d / "matched_panel.tsv").write_bytes(
+                    original.replace(old, new) if field == "tsv" else original)
+                (d / "matched_evidence.jsonl").write_bytes(
+                    evidence.replace(old, new) if field == "jsonl" else evidence)
+                with self.assertRaises(ValueError):
+                    verify(d)
+
+    def test_bad_download_does_not_poison_cache(self):
+        listing = MagicMock(stdout=b"{}", returncode=0)
+        missing = MagicMock(stdout=b"", stderr=b"missing", returncode=1)
+        response = MagicMock(status=200)
+        response.read.return_value = b"data_1ABC\n_entry.id 1ABC\n"
+        with TemporaryDirectory() as tmp, patch.object(sources, "catalog",
+                side_effect=[listing, missing]), patch.object(sources, "urlopen") as url:
+            url.return_value.__enter__.return_value = response
+            path = Path(tmp)
+            with self.assertRaises(ValueError):
+                sources.source(path, next(sources.files("9XYZ")), True)
+            self.assertFalse((path / "9XYZ.cif").exists())
+            self.assertFalse((path / "9XYZ.cif.provenance.json").exists())
+
+    def test_reserve_excludes_processed_winner(self):
+        pools = {u: [] for u in exact.ACCESSIONS}
+        pools["P00974"] = [dict(ref="1CBW", id="9XYZ")]
+        used = [dict(ref="5R43", id="1CBW", uniprot="P00766")]
+        with patch.object(exact, "evaluate") as evaluate:
+            rows = exact.run(None, None, pools, 1, False, used)
+        evaluate.assert_not_called()
+        self.assertEqual(rows[0]["status"], "already paired")
+
     def test_sequence_includes_unmodeled_monomers(self):
         block = gemmi.cif.read_string("""data_X
 _entity_poly.entity_id 1

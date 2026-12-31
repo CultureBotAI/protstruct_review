@@ -11,6 +11,9 @@ import json
 from pathlib import Path
 
 import gemmi
+import numpy as np
+
+from matched_panel_2026_12_29 import fit, mapped, residues
 
 from matched_exact_2026_12_29 import full_sequence, related
 from matched_sources_2026_12_29 import CONTROLS, EXCLUDE, digest, files, response, save
@@ -37,6 +40,45 @@ def selected(screens):
                     yield "primary", r
 
 
+def common_fit(seq, a, b):
+    """Independently fit the intersection of label_seq_id, without string alignment."""
+    arrays = []
+    for points in (a, b):
+        ids = {}
+        for _, letter, xyz, index in points.values():
+            check(index and 1 <= index <= len(seq) and seq[index - 1] == letter
+                  and index not in ids, "ambiguous or inconsistent observed sequence")
+            ids[index] = xyz
+        arrays.append(ids)
+    shared = sorted(arrays[0].keys() & arrays[1].keys())
+    check(len(shared) >= max(40, .8 * max(len(a), len(b))), "insufficient common positions")
+    xyz = [np.array([coords[i] for i in shared]) for coords in arrays]
+    return {"count": len(shared), "rmsd": round(fit(*xyz), 5),
+            "positions_sha256": digest(",".join(map(str, shared)).encode())}
+
+
+def chain_evidence(block, pid, unp, chain):
+    mapped_ids = mapped(block, unp)
+    check(chain in mapped_ids, "missing target mapping")
+    chains = {i: full_sequence(block, i) for i in sorted(mapped_ids)}
+    if pid in ("5R43", "1CBW"):
+        # The identical 13-residue peptide carries a different cross-reference.
+        groups = {"5R43": [("A",), ("B",), ("C",)],
+                  "1CBW": [("A", "F"), ("B", "G"), ("C", "H")]}[pid]
+        target = groups if pid == "5R43" else groups[1:]
+        check(unp == "P00766" and mapped_ids == set().union(*target), "processed target mapping")
+        if pid == "1CBW":
+            check(mapped(block, "P00767") == set(groups[0]), "short peptide mapping")
+        for copies in groups:
+            check(len({full_sequence(block, c) for c in copies}) == 1,
+                  "inconsistent processed copies")
+    else:
+        check(len(set(chains.values())) == 1, "mixed mapped constructs")
+    structure = gemmi.make_structure_from_block(block)
+    structure.merge_chain_parts()
+    return residues(structure[0][chain])
+
+
 def sequence_check(row, controls, cache):
     ref, pid = row["ref"], row["id"]
     blocks = []
@@ -51,6 +93,8 @@ def sequence_check(row, controls, cache):
     a, b = blocks
     check(pid not in related(a) and ref not in related(b), "linked deposits")
     ca, cb = row["match"]["chains"]
+    points = [chain_evidence(block, code, row["uniprot"], chain)
+              for block, code, chain in ((a, ref, ca), (b, pid, cb))]
     # A and B are extra sequence checks only. C supplied the scored geometry.
     pairs = [("A", "A"), ("B", "B"), ("C", "C")] if pid == "1CBW" else [(ca, cb)]
     records = []
@@ -60,12 +104,15 @@ def sequence_check(row, controls, cache):
         sha = digest(seq.encode())
         if (left, right) == (ca, cb) and "sequence_sha256" in row:
             check(sha == row["sequence_sha256"], "PDBe sequence mismatch")
-        records.append(dict(chains=[left, right], length=len(seq), sha256=sha))
+        item = dict(chains=[left, right], length=len(seq), sha256=sha)
+        if (left, right) == (ca, cb):
+            item["common"] = common_fit(seq, *points)
+        records.append(item)
     check([ca, cb] in [r["chains"] for r in records], "missing scored chain")
     return records
 
 
-def table(screens, controls, cache):
+def table(screens, controls, cache, published=None):
     out = io.StringIO()
     writer = csv.writer(out, delimiter="\t", lineterminator="\n")
     writer.writerow(FIELDS)
@@ -77,10 +124,20 @@ def table(screens, controls, cache):
               and pid not in EXCLUDE and protein not in proteins, "reused or reserved")
         used.update([ref, pid])
         proteins.add(protein)
-        seqs = sequence_check(r, controls, cache)
+        seqs = (sequence_check(r, controls, cache) if published is None
+                else published[pid]["chains"])
         evidence.append(dict(kind="sequence", ref=ref, id=pid, group=group, chains=seqs))
         m, f, sf = r["match"], r["flags"], r["reflections"]
         ca, cb = m["chains"]
+        expected = [["A", "A"], ["B", "B"], ["C", "C"]] if pid == "1CBW" else [[ca, cb]]
+        check([s["chains"] for s in seqs] == expected, "missing sequences")
+        scored = next(s for s in seqs if s["chains"] == [ca, cb])
+        if pid != "5HJE":
+            check(scored["sha256"] == r["sequence_sha256"] and scored["length"] == r["length"],
+                  "metadata sequence")
+        common = scored["common"]
+        check(common["count"] == m["aligned"] and common["rmsd"] == m["rmsd"],
+              f"{pid} position fit and observed alignment differ: {common} vs {m}")
         high, low = r["reference"]["resolution"], r["partner"]["resolution"]
         metric = min(f["percentiles"], key=f["percentiles"].get)
         check(0 < high <= 1 and 1.1 <= low <= 3.5, "resolution")
@@ -92,6 +149,8 @@ def table(screens, controls, cache):
         check(sf["work"] > 0 and sf["free"] > 0, "observations")
         header = r["partner"]["header_free_count"]
         model, factors, report = files(pid)
+        check(sf["delta"] == (None if header is None else sf["free"] - header),
+              "free count discrepancy")
         writer.writerow([group, r["protein"], protein, ref, ca, high, pid, cb, low,
                          round(low - high, 4), "+".join(str(x["length"]) for x in seqs),
                          m["aligned"], m["identical"], *m["lengths"], m["rmsd"], metric,

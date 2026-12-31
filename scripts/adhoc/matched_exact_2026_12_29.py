@@ -128,6 +128,7 @@ def evaluate(cache, controls, item, row, acquire):
 
 def run(cache, controls, pools, limit, acquire, initial=()):
     used = {i[k] for i in initial for k in ('ref', 'id')}
+    count = sum(i["uniprot"] != "P00766" for i in initial)
     attempts = []
     for unp in ACCESSIONS:
         for item in pools[unp]:
@@ -138,11 +139,12 @@ def run(cache, controls, pools, limit, acquire, initial=()):
                 evaluate(cache, controls, item, row, acquire)
                 row["status"] = "selected"
                 used.update(ids)
+                count += 1
             except Excluded as exc:
                 row["status"] = str(exc)
             attempts.append(row)
-            print(row["ref"], row["id"], row["status"], len(used) // 2, flush=True)
-            if len(attempts) == limit or len(used) == 20:
+            print(row["ref"], row["id"], row["status"], count, flush=True)
+            if len(attempts) == limit or count == 10:
                 return attempts
             if row["status"] == "selected":
                 break
@@ -165,7 +167,7 @@ def main():
     initial = []
     if args.reserve:
         previous = run(args.cache, args.controls, pools, 60, False)
-        initial = [i for i in previous if i["status"] == "selected" and i["uniprot"] != "P00766"]
+        initial = [i for i in previous if i["status"] == "selected"]
         skip = {"P00766"} | {i["uniprot"] for i in initial}
         pools = {u: [] if u in skip else list(shortlist(docs, u, 20))[5:] for u in ACCESSIONS}
     if args.plan:

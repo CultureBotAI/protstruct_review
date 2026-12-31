@@ -172,6 +172,7 @@ def source(cache, descriptor, acquire):
                 raw = response.read(LIMIT + 1)
                 if len(raw) > LIMIT or response.status != 200:
                     raise ValueError("Unexpected size or HTTP response")
+            inspect(name, raw)
             search = url.startswith(SEARCH)
             now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
             params = ({"query": EXACT["q"] if name == EXACT_FILE[0] else QUERY, "format": "json", "limit": "10000"}

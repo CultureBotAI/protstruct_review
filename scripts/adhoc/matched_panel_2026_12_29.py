@@ -57,7 +57,8 @@ def residues(chain):
             pos = (str(residue.seqid.num), residue.seqid.icode.strip())
             choice = (-atom.occ, atom.altloc, residue.name)
             if pos not in points or choice < points[pos][0]:
-                points[pos] = (choice, aa.one_letter_code.upper(), list(atom.pos))
+                points[pos] = (choice, aa.one_letter_code.upper(), list(atom.pos),
+                               residue.label_seq)
     return points
 
 

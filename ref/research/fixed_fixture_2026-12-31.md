@@ -12,7 +12,7 @@ The historical control replaced only the fixture builder with the copy from the 
 
 ## Reproduction
 
-Follow the [registered plan](fixed_fixture_plan_2026-12-31.md) with the locked Python 3.12 benchmark environment. On M5 each version ran once, then 199 times in a second process. Each iteration used fresh test objects in the same interpreter. The registered comparison used nine tests on the original fixture and ten on the first revision. The final version has eleven tests. Test results across these repeated calls may be correlated.
+Follow the [registered plan](fixed_fixture_plan_2026-12-31.md) with the locked Python 3.12 benchmark environment. On M5 each version ran once, then 199 times in a second process. Each iteration used fresh test objects in the same interpreter. The registered comparison used nine tests on the original fixture and ten on the first revision. The diagnostics checks brought the suite to eleven tests and the residual control brought it to twelve. Test results across these repeated calls may be correlated.
 
 Use a fresh output directory for each version. To repeat the original screen, use a separate worktree at `824c9580b186105e9681ee5e2ab1105cfa6e9df9` with copies of the runner and `fixed_fixture_diagnostics_2026_12_31.py` from this change in its scripts/adhoc directory. The pinned control below runs from the updated checkout and needs that historical commit locally. It rejects any other input digest before loading the test module.
 
@@ -40,3 +40,11 @@ The second review found that a malformed diagnostic could obscure an intact repo
 A further review found that the controls would accept empty fitted parameters (#2203) and that the preflight stderr example never included a real path (#2204). The controls now verify both parameter vectors and the expected stage. Moving the synthetic input triggers a path-bearing preflight error. Its message must include the replacement text and omit the real directory.
 
 Each of the three review revisions passed a separate 200-iteration confirmation on M5. These additional checks fall outside the registered comparison and provide no evidence about the original incident's cause. Leave #2188 open for the next occurrence.
+
+## Hosted macOS residual check
+
+A [later macOS run](https://github.com/CultureBotAI/protstruct_review/actions/runs/53097044012/job/164421277507) failed at a different assertion (#2205). The test compared the objective with a second evaluation of the forward model. Thirteen of 40 residuals differed, with a maximum absolute difference of 1.78 × 10⁻¹⁵. The log establishes where this comparison failed. It does not explain the two earlier incidents in #2188.
+
+For each of the three alternate fits the test now checks the parameters, spacings and factors passed to the forward model, captures its prediction and verifies the subtraction against the saved work amplitudes. All those comparisons remain exact. The control rejects both a wrong mask and a residual shifted by one floating-point step. The independent fixture calculation, precision check and exact repeat checks remain in place.
+
+One M5 run of the twelve tests produced a complete passing record. The next 199 iterations also passed. This additional check falls outside the registered comparison.

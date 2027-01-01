@@ -254,6 +254,43 @@ class TestBundle(unittest.TestCase):
             self.fail(msg.replace(str(self.root), "<fixture>"))
         return report
 
+    def assert_work_objective(self, objective, start, s, fc, fm, amplitude):
+        # Verify the inputs and subtraction exactly, using the prediction from
+        # this call. A second forward evaluation can differ in the last bits.
+        forward = check.candidate.predict
+        expected = [np.copy(x) for x in (start, s, fc, fm)]
+        work = amplitude.copy()
+        predictions = []
+
+        def capture(params, spacing, atomic, mask):
+            for got, target in zip((params, spacing, atomic, mask), expected, strict=True):
+                np.testing.assert_array_equal(got, target)
+            values = forward(params, spacing, atomic, mask)
+            predictions.append(values.copy())
+            return values
+
+        with patch.object(check.candidate, "predict", new=capture):
+            residual = objective(start)
+        self.assertEqual(len(predictions), 1)
+        np.testing.assert_array_equal(residual, predictions[0] - work)
+
+    def test_objective_check_rejects_incorrect_inputs_and_one_step_drift(self):
+        start = [1., 0., 0.3, 40.]
+        s = np.array([.05, .02])
+        fc, fm = np.array([2j, 3j]), np.array([1j, -1j])
+        work = np.array([0., 1.])
+
+        def shifted(p):
+            residual = check.candidate.predict(p, s, fc, fm) - work
+            return np.nextafter(residual, np.inf)
+
+        def wrong_mask(p):
+            return check.candidate.predict(p, s, fc, -fm) - work
+
+        for invalid in (shifted, wrong_mask):
+            with self.assertRaisesRegex(AssertionError, "Arrays are not equal"):
+                self.assert_work_objective(invalid, start, s, fc, fm, work)
+
     def test_default_only_preflights_and_fresh_outputs_are_deterministic(self):
         work = self.bundle_fixture(cif=True)
         # A directory in place of the private score file makes any read fail.
@@ -282,7 +319,7 @@ class TestBundle(unittest.TestCase):
             self.assertEqual(start, [np.linalg.norm(amplitude)/np.linalg.norm(fc), 0., ks, bs])
             self.assertEqual(call.kwargs, {"bounds": ([0., -100., 0., lower], np.inf),
                                            "max_nfev": 200, "x_scale": "jac"})
-            np.testing.assert_array_equal(objective(start), check.candidate.predict(start, s, fc, fm) - amplitude)
+            self.assert_work_objective(objective, start, s, fc, fm, amplitude)
         self.assertEqual(report, self.invoke("repeat"))
         self.assertEqual(report, self.invoke("first", expected=1))
         self.assertEqual(report["work_order_sha256"], check.audit.fingerprint(work))

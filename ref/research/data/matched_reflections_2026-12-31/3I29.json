@@ -1,0 +1,86 @@
+{
+  "by_usability": {
+    "f": {
+      "usable": 581
+    },
+    "o": {
+      "usable": 11305
+    }
+  },
+  "gap": {
+    "header": 581,
+    "raw_minus_header": 0,
+    "usable_minus_header": 0,
+    "usable_minus_raw": 0
+  },
+  "id": "3I29",
+  "independent_columns": {},
+  "inputs": {
+    "3I29-sf.cif": "fdc7ef27113ffd3a4ec370cb7a6123c43f7b1aa555ed86a7a21a7c6742d2525d",
+    "3I29.cif": "8e0de4408dc8d6943e2515a41df3c5df9b795b1419afe89d466bc40c82de6d6a"
+  },
+  "membership_crosscheck": "matched",
+  "model_free_fields": {
+    "_refine.ls_number_reflns_R_free": [
+      "581"
+    ],
+    "_refine_ls_shell.number_reflns_R_free": [
+      "109"
+    ]
+  },
+  "model_free_percent": "4.9",
+  "model_high_A": 2.4,
+  "model_low_A": 9.99,
+  "model_refine_observed": 11886.0,
+  "observation": "F_meas_au",
+  "partitions": {
+    "free": {
+      "amplitude_signs": {
+        "positive": 581
+      },
+      "count": 581,
+      "d": {
+        "above_low_A": 0,
+        "below_high_A": 0,
+        "max_A": 9.237059,
+        "min_A": 2.404933
+      },
+      "raw_count": 581,
+      "raw_sha256": "a313fbecd784fb335afa3a0a582e787d1bf3f90b13f42950210e942085a15b6e",
+      "usable_sha256": "a313fbecd784fb335afa3a0a582e787d1bf3f90b13f42950210e942085a15b6e"
+    },
+    "work": {
+      "amplitude_signs": {
+        "positive": 11305
+      },
+      "count": 11305,
+      "d": {
+        "above_low_A": 1,
+        "below_high_A": 0,
+        "max_A": 9.993235,
+        "min_A": 2.40057
+      },
+      "raw_count": 11305,
+      "raw_sha256": "185c4660414ee90efa6d4071803ce1065443640205c477fb1c645283a5a9b443",
+      "usable_sha256": "185c4660414ee90efa6d4071803ce1065443640205c477fb1c645283a5a9b443"
+    }
+  },
+  "raw_origin_rows": 0,
+  "raw_repeat_rows": 0,
+  "raw_work_free_overlap": 0,
+  "rejected_free": [],
+  "rows": 11886,
+  "selection": "RANDOM",
+  "sf_free_fields": {},
+  "shell_free_rows": [
+    [
+      "2.40",
+      "2.55",
+      "109"
+    ]
+  ],
+  "status_counts": {
+    "f": 581,
+    "o": 11305
+  }
+}

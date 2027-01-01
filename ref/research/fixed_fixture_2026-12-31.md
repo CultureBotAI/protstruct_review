@@ -28,3 +28,11 @@ git show 824c9580b186105e9681ee5e2ab1105cfa6e9df9:scripts/test_fixed_validation.
 ```
 
 The runner returns a nonzero exit if any iteration fails. Keep its JSONL files for diagnosis. On another incident, compare the reported stage, target and recovered parameters before deciding whether the scientific solver needs a separate investigation.
+
+## Review and recheck
+
+The first review of #2195 found that failed subtests bypassed the failure recorder (#2197) and that assertion messages disappeared from the saved events (#2198). Several intentionally failing calls also accepted the right exit code at the wrong stage until a later assertion (#2199). The path-redaction assertion had never received an error containing a path (#2200).
+
+The runner now captures failing subtests, assertion text and the original stage before cleanup. A malformed diagnostic file is marked unreadable. The test names the intended failure stage and injects a mask failure containing the temporary directory. The guard command also checks that both an ordinary assertion and a failing subtest survive cleanup with the path redacted. The existing-output check still reads the original completed report because the second invocation must preserve it.
+
+After review, a separate confirmation run of 200 updated suite iterations also passed on M5. This additional run checked the diagnostics changes. It was outside the registered comparison and provides no evidence about the original incident's cause. Leave #2188 open for the next occurrence.

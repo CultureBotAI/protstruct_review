@@ -308,6 +308,11 @@ class TestBundle(unittest.TestCase):
                 self.invoke(output, expected=expected, failure_stage=stage)
             self.assertNotIn(str(self.root), str(caught.exception))
 
+        with patch.object(check, "mask_factors", side_effect=RuntimeError(str(self.root))):
+            with self.assertRaisesRegex(AssertionError, "failure=<fixture>") as caught:
+                self.invoke("mask_error")
+        self.assertNotIn(str(self.root), str(caught.exception))
+
     def test_input_identity_order_and_membership_fail_before_computation(self):
         self.bundle_fixture()
         paths = [*self.receipt["artifacts"], "candidate.json"]
@@ -316,7 +321,7 @@ class TestBundle(unittest.TestCase):
                 path = self.bundle / name
                 original = path.read_bytes()
                 path.write_bytes(original + b" ")
-                report = self.invoke(f"identity-{i}", expected=1)
+                report = self.invoke(f"identity-{i}", expected=1, failure_stage="preflight")
                 self.assertEqual((report["status"], report["stage"]), ("failed", "preflight"))
                 path.write_bytes(original)
         for name in ("indices", "factors"):
@@ -327,26 +332,26 @@ class TestBundle(unittest.TestCase):
             check.write_json(path, obj)
             self.receipt["artifacts"]["model-only/" + path.name] = check.audit.profiles.digest(path)
             self.publish()
-            self.assertEqual(self.invoke(name, expected=1)["stage"], "preflight")
+            self.assertEqual(self.invoke(name, expected=1, failure_stage="preflight")["stage"], "preflight")
             self.bundle_fixture()
         for part in ("work", "free"):
             self.receipt["partitions"][part]["hkl_sha256"] = "0"*64
             self.publish()
-            self.assertEqual(self.invoke(part, expected=1)["stage"], "preflight")
+            self.assertEqual(self.invoke(part, expected=1, failure_stage="preflight")["stage"], "preflight")
             self.bundle_fixture()
 
     def test_baseline_and_execution_failures_preserve_completed_checks(self):
         self.bundle_fixture()
         self.receipt["fit_k_b_ks_bs"][0] += 1.
         self.publish()
-        report = self.invoke("baseline", expected=1)
+        report = self.invoke("baseline", expected=1, failure_stage="original")
         self.assertEqual(report["stage"], "original")
         self.assertEqual(report["fits"]["original"]["status"], "failed")
         self.assertIs(report["fits"]["original"]["reproduces_candidate"], False)
         self.assertEqual(report["fits"]["low_start"]["status"], "not_run")
         self.assertTrue(all(v["status"] == "ok" for v in report["comparisons"].values()))
         with patch.object(check, "mask_factors", side_effect=RuntimeError(str(self.root))):
-            failed = self.invoke("partial", expected=1)
+            failed = self.invoke("partial", expected=1, failure_stage="mask_long_0.6")
         self.assertEqual(failed["stage"], "mask_long_0.6")
         self.assertEqual(failed["comparisons"]["atomic_long"]["status"], "ok")
         self.assertEqual(failed["comparisons"]["mask_long_0.4"]["status"], "not_run")

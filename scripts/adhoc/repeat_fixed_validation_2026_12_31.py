@@ -21,23 +21,37 @@ class Diagnostics(unittest.TestResult):
         super().__init__()
         self.events = []
 
-    def record(self, test, error):
-        event = {"test": test.id(), "error": error[0].__name__}
+    def record(self, test, error, label=None):
+        root = getattr(test, "root", None)
+
+        def redact(value):
+            return str(value).replace(str(root), "<fixture>") if root else str(value)
+
+        event = {"test": redact(label or test.id()), "error": error[0].__name__,
+                 "message": redact(error[1]), "outputs": {}}
         self.events.append(event)
-        if not isinstance(test, suite.TestBundle) or not hasattr(test, "root"):
+        if not isinstance(test, suite.TestBundle) or root is None:
             return
         event["expected"] = getattr(test, "receipt", {}).get("fit_k_b_ks_bs")
-        for path in sorted(test.root.glob("*/report.json")):
-            report = json.loads(path.read_bytes())
-            original = report.get("fits", {}).get("original", {})
-            detail = path.with_name("diagnostics.json")
-            private = json.loads(detail.read_bytes()) if detail.exists() else {}
-            event[path.parent.name] = {
-                "stage": report["stage"], "status": report["status"],
-                "original": original.get("fit_k_b_ks_bs"),
-                "reproduces": original.get("reproduces_candidate"),
-                "failure": str(private.get("failure", "")).replace(str(test.root), "<fixture>"),
-            }
+        for path in sorted(root.glob("*/report.json")):
+            try:
+                report = json.loads(path.read_bytes())
+                original = report.get("fits", {}).get("original", {})
+                detail = path.with_name("diagnostics.json")
+                private = json.loads(detail.read_bytes()) if detail.exists() else {}
+                output = {"stage": redact(report["stage"]), "status": redact(report["status"]),
+                          "original": original.get("fit_k_b_ks_bs"),
+                          "reproduces": original.get("reproduces_candidate"),
+                          "failure": redact(private.get("failure", ""))}
+            except (OSError, ValueError, KeyError, AttributeError, TypeError) as exc:
+                # A damaged diagnostic must not obscure the underlying assertion.
+                output = {"unreadable": type(exc).__name__}
+            event["outputs"][path.parent.name] = output
+
+    def addSubTest(self, test, subtest, err):
+        if err is not None:
+            self.record(test, err, subtest.id())
+        super().addSubTest(test, subtest, err)
 
     def addFailure(self, test, err):
         self.record(test, err)
@@ -63,9 +77,39 @@ def historical_guard():
     message = result.failures[0][1]
     if "assert_array_equal(amplitude, expected.astype" not in message or "Arrays are not equal" not in message:
         raise AssertionError(message)
-    if result.events[0]["first"]["status"] != "complete":
+    if result.events[0]["outputs"]["first"]["status"] != "complete":
         raise AssertionError("failure before the comparison")
     print("Old fixture rejected at the forward-amplitude assertion after successful original fit")
+
+
+def diagnostic_guard():
+    """Deliberate failures must survive cleanup with their context and no local path."""
+    class Probe(suite.TestBundle):
+        def runTest(self):
+            out = self.root / "probe"
+            out.mkdir()
+            (out / "report.json").write_text('{"status":"failed","stage":"original"}')
+            (out / "diagnostics.json").write_text(json.dumps({"failure": str(self.root)}))
+            with self.subTest(case="success"):
+                pass
+            with self.subTest(case="identity"):
+                self.fail("bad input " + str(self.root))
+            (out / "diagnostics.json").write_text("{")
+            self.fail("repeat mismatch " + str(self.root))
+
+    case = Probe()
+    result = Diagnostics()
+    case.run(result)
+    if case.root.exists() or len(result.failures) != 2 or len(result.events) != 2:
+        raise AssertionError("missing failure or cleanup")
+    sub, ordinary = json.loads(json.dumps(result.events, allow_nan=False))
+    if (str(case.root) in json.dumps(result.events) or "identity" not in sub["test"]
+            or sub["message"] != "bad input <fixture>"
+            or sub["outputs"]["probe"]["failure"] != "<fixture>"
+            or ordinary["message"] != "repeat mismatch <fixture>"
+            or "unreadable" not in ordinary["outputs"]["probe"]):
+        raise AssertionError("incomplete failure context or path leak")
+    print("Both negative controls preserved redacted evidence across cleanup")
 
 
 def main():
@@ -78,6 +122,7 @@ def main():
     if args.check_guard:
         if args.output or args.plan:
             parser.error("use --check-guard alone")
+        diagnostic_guard()
         historical_guard()
         return 0
     if not args.output or not 1 <= args.count <= 200 or args.output.exists() or not args.output.parent.is_dir():

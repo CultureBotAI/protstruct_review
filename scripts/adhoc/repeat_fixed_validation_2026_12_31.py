@@ -1,0 +1,108 @@
+"""Diagnose #2188 with the synthetic test module, 2026-12-31.
+
+Run the existing suite repeatedly in-process. Write a fresh JSONL stream with
+the fixture digest and diagnostics for failures before temporary files expire.
+Never read the real study data or change the driver's numerical contract.
+"""
+import argparse
+from hashlib import sha256
+import json
+from pathlib import Path
+import sys
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import test_fixed_validation as suite  # noqa: E402
+
+
+class Diagnostics(unittest.TestResult):
+    def __init__(self):
+        super().__init__()
+        self.events = []
+
+    def record(self, test, error):
+        event = {"test": test.id(), "error": error[0].__name__}
+        self.events.append(event)
+        if not isinstance(test, suite.TestBundle) or not hasattr(test, "root"):
+            return
+        event["expected"] = getattr(test, "receipt", {}).get("fit_k_b_ks_bs")
+        for path in sorted(test.root.glob("*/report.json")):
+            report = json.loads(path.read_bytes())
+            original = report.get("fits", {}).get("original", {})
+            detail = path.with_name("diagnostics.json")
+            private = json.loads(detail.read_bytes()) if detail.exists() else {}
+            event[path.parent.name] = {
+                "stage": report["stage"], "status": report["status"],
+                "original": original.get("fit_k_b_ks_bs"),
+                "reproduces": original.get("reproduces_candidate"),
+                "failure": str(private.get("failure", "")).replace(str(test.root), "<fixture>"),
+            }
+
+    def addFailure(self, test, err):
+        self.record(test, err)
+        super().addFailure(test, err)
+
+    def addError(self, test, err):
+        self.record(test, err)
+        super().addError(test, err)
+
+
+def historical_guard():
+    """Read the pinned test module on stdin and exercise the new assertion."""
+    source = sys.stdin.buffer.read()
+    if sha256(source).hexdigest() != "ff0a68a5a999371757bdee4e27efeee2c69d82f936e0ce5f35e511da18c1b1b3":
+        raise ValueError("supply the unmodified #2188 baseline")
+    ns = {"__name__": "historical", "__file__": suite.__file__}
+    exec(compile(source, "historical_fixture", "exec"), ns)
+    result = Diagnostics()
+    with patch.object(suite.TestBundle, "bundle_fixture", ns["TestBundle"].bundle_fixture):
+        suite.TestBundle("test_default_only_preflights_and_fresh_outputs_are_deterministic").run(result)
+    if result.errors or len(result.failures) != 1:
+        raise AssertionError("expected exactly one assertion failure")
+    message = result.failures[0][1]
+    if "assert_array_equal(amplitude, expected.astype" not in message or "Arrays are not equal" not in message:
+        raise AssertionError(message)
+    if result.events[0]["first"]["status"] != "complete":
+        raise AssertionError("failure before the comparison")
+    print("Old fixture rejected at the forward-amplitude assertion after successful original fit")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--count", type=int, default=1)
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--check-guard", action="store_true")
+    parser.add_argument("--plan", action="store_true")
+    args = parser.parse_args()
+    if args.check_guard:
+        if args.output or args.plan:
+            parser.error("use --check-guard alone")
+        historical_guard()
+        return 0
+    if not args.output or not 1 <= args.count <= 200 or args.output.exists() or not args.output.parent.is_dir():
+        parser.error("use 1–200 repetitions and a new output in an existing directory")
+    source = sha256(Path(suite.__file__).read_bytes()).hexdigest()
+    print(source, args.count, args.output.name)
+    if args.plan:
+        return 0
+    failed = 0
+    with args.output.open("x") as out:
+        for i in range(args.count):
+            result = Diagnostics()
+            unittest.defaultTestLoader.loadTestsFromModule(suite).run(result)
+            if not result.testsRun or result.skipped:
+                raise RuntimeError("incomplete test suite")
+            row = dict(iteration=i + 1, tests=result.testsRun, failures=result.events,
+                       passed=result.wasSuccessful(), fixture_sha256=source)
+            print(json.dumps(row, sort_keys=True, allow_nan=False), file=out, flush=True)
+            failed += int(not row["passed"])
+    records = [json.loads(line) for line in args.output.read_text().splitlines()]
+    if len(records) != args.count or sum(not r["passed"] for r in records) != failed:
+        raise ValueError("incomplete result stream")
+    print(len(records), "iterations,", failed, "failed")
+    return int(failed > 0)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

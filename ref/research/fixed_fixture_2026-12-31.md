@@ -1,0 +1,30 @@
+# What the intermittent validation failure tells us
+
+The two incidents in #2188 remain unexplained. M5 passed all 200 suite repetitions with the original fixture and all 200 with the corrected fixture. These observations cannot show a reduction in the failure rate. The earlier M5 incident reported a failed original fit during an alternate solver failure test. In [the hosted incident](https://github.com/CultureBotAI/protstruct_review/actions/runs/52894740203/job/163755068239), the repeat invocation returned an unexpected exit code. The available trace does not establish a common cause.
+
+## What changed
+
+The synthetic bundle had an internal inconsistency. It generated amplitudes with a solvent contribution, then zeroed the saved mask below 3 Å. It also forced one work observation to zero while retaining its nonzero factors. The updated fixture applies the cutoff and sets both factors to zero at (3, 0, 0) before computing amplitudes. A scalar forward calculation now generates the data. The test checks exact agreement with the vectorized prediction after conversion to MTZ single precision.
+
+The reverse order, zero work amplitude, free code zero, free-only perturbation, constrained boundary test and exact repeat assertions remain. Unexpected exits or failure stages now expose the stage, error and original versus target parameters in the test failure. Two deliberate baseline mismatches check that explanation. The optional stress runner records failed invocations before the temporary directories disappear. No evaluator code, solver setting, real input or published tolerance changed.
+
+The historical control replaced only the fixture builder with the copy from the previous main commit. The validation run completed, then the new forward-amplitude assertion failed as expected. This reproduces the fixture defect. It leaves the cause of the earlier intermittent failures open.
+
+## Reproduction
+
+Follow the [registered plan](fixed_fixture_plan_2026-12-31.md) with the locked Python 3.12 benchmark environment. On M5 each version ran once, then 199 times in a second process. Each iteration used fresh test objects in the same interpreter. The original suite had nine tests and the updated one has ten. Test results across these repeated calls may be correlated.
+
+Use a fresh output directory for each version. To repeat the original screen, use a separate worktree at `824c9580b186105e9681ee5e2ab1105cfa6e9df9` with a copy of the runner from this change in its scripts/adhoc directory. The pinned control below runs from the updated checkout and needs that historical commit locally. It rejects any other input digest before loading the test module.
+
+```sh
+P=.venv/bin/python
+R=scripts/adhoc/repeat_fixed_validation_2026_12_31.py
+"$P" "$R" --count 1 --output "$D/one.jsonl" --plan
+"$P" "$R" --count 1 --output "$D/one.jsonl"
+jq -e '.passed and .iteration == 1 and .tests > 0' "$D/one.jsonl"
+"$P" "$R" --count 199 --output "$D/rest.jsonl"
+jq -s 'group_by(.fixture_sha256) | map([length, .[0].tests, ([.[] | select(.passed == false)] | length)])' "$D/one.jsonl" "$D/rest.jsonl"
+git show 824c9580b186105e9681ee5e2ab1105cfa6e9df9:scripts/test_fixed_validation.py | "$P" "$R" --check-guard
+```
+
+The runner returns a nonzero exit if any iteration fails. Keep its JSONL files for diagnosis. On another incident, compare the reported stage, target and recovered parameters before deciding whether the scientific solver needs a separate investigation.

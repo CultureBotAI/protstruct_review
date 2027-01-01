@@ -17,6 +17,20 @@ import test_fixed_validation as suite  # noqa: E402
 from adhoc.fixed_fixture_diagnostics_2026_12_31 import checkpoint  # noqa: E402
 
 
+def redact(value, root):
+    """Replace fixture paths in decoded fields before JSON can escape them."""
+    if isinstance(value, dict):
+        return {redact(k, root): redact(v, root) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [redact(item, root) for item in value]
+    if isinstance(value, str):
+        # Exceptions may already contain a quoted filename.
+        for spelling in (root, repr(root)[1:-1], ascii(root)[1:-1],
+                         json.dumps(root, ensure_ascii=False)[1:-1], json.dumps(root)[1:-1]):
+            value = value.replace(spelling, "<fixture>")
+    return value
+
+
 class Diagnostics(unittest.TestResult):
     def __init__(self):
         super().__init__()
@@ -25,20 +39,16 @@ class Diagnostics(unittest.TestResult):
     def record(self, test, error, label=None):
         root = getattr(test, "root", None)
 
-        def redact(value):
-            return str(value).replace(str(root), "<fixture>") if root else str(value)
-
-        event = {"test": redact(label or test.id()), "error": error[0].__name__,
-                 "message": redact(error[1]), "outputs": {}}
-        self.events.append(event)
-        if not isinstance(test, suite.TestBundle) or root is None:
-            return
-        event["expected"] = getattr(test, "receipt", {}).get("fit_k_b_ks_bs")
-        paths = {p.parent for name in ("report.json", "diagnostics.json")
-                 for p in root.glob("*/" + name)}
-        for path in sorted(paths):
-            _, summary = checkpoint(path)
-            event["outputs"][path.name] = json.loads(redact(json.dumps(summary)))
+        event = {"test": label or test.id(), "error": error[0].__name__,
+                 "message": str(error[1]), "outputs": {}}
+        if isinstance(test, suite.TestBundle) and root is not None:
+            event["expected"] = getattr(test, "receipt", {}).get("fit_k_b_ks_bs")
+            paths = {p.parent for name in ("report.json", "diagnostics.json")
+                     for p in root.glob("*/" + name)}
+            for path in sorted(paths):
+                _, summary = checkpoint(path)
+                event["outputs"][path.name] = summary
+        self.events.append(redact(event, str(root)) if root else event)
 
     def addSubTest(self, test, subtest, err):
         if err is not None:
@@ -78,6 +88,9 @@ def diagnostic_guard():
     """Deliberate failures must survive cleanup with their context and no local path."""
     class Probe(suite.TestBundle):
         def runTest(self):
+            # Exercise both Unicode and characters that JSON must escape (#2207).
+            self.root = self.root / 'café"\\probe'
+            self.root.mkdir()
             out = self.root / "probe"
             out.mkdir()
             self.receipt = {"fit_k_b_ks_bs": [2., 4., .32, 24.]}
@@ -93,7 +106,7 @@ def diagnostic_guard():
             other = self.root / "partial"
             other.mkdir()
             (other / "diagnostics.json").write_text(json.dumps({"failure": "saved"}))
-            self.fail("repeat mismatch " + str(self.root))
+            self.fail("repeat mismatch " + repr(str(self.root)))
 
     case = Probe()
     result = Diagnostics()
@@ -101,10 +114,22 @@ def diagnostic_guard():
     if case.root.exists() or len(result.failures) != 2 or len(result.events) != 2:
         raise AssertionError("missing failure or cleanup")
     sub, ordinary = json.loads(json.dumps(result.events, allow_nan=False))
-    if (str(case.root) in json.dumps(result.events) or "identity" not in sub["test"]
+
+    # Search decoded strings so JSON escapes cannot conceal a leaked path.
+    def strings(value):
+        if isinstance(value, dict):
+            yield from value.keys()
+            yield from strings(list(value.values()))
+        elif isinstance(value, list):
+            for item in value:
+                yield from strings(item)
+        elif isinstance(value, str):
+            yield value
+
+    if (any(str(case.root) in s for s in strings([sub, ordinary])) or "identity" not in sub["test"]
             or sub["message"] != "bad input <fixture>"
             or sub["outputs"]["probe"]["failure"] != "<fixture>"
-            or ordinary["message"] != "repeat mismatch <fixture>"
+            or ordinary["message"] != "repeat mismatch " + repr("<fixture>")
             or ordinary["outputs"]["probe"]["stage"] != "original"
             or ordinary["outputs"]["probe"]["unreadable"] != {"diagnostics.json": "JSONDecodeError"}
             or ordinary["outputs"]["partial"]["failure"] != "saved"

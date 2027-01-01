@@ -56,3 +56,7 @@ The macOS [first attempt](https://github.com/CultureBotAI/protstruct_review/acti
 The test now reconstructs the expected 38 work rows directly from the fixture. It checks the shape, type and bytes of amplitudes, spacings and both factor arrays before each call to the real solver. It also checks that each evaluation reports the parameters of its one fit. Separate assertions compare the original with an unchanged repeat and with the perturbed run. They still require exact parameters, prediction hashes and work metrics. Changing one work amplitude must change the fit.
 
 M5 passed the original targeted test and the instrumented version. These checks cannot diagnose the earlier runner environment. Keep #2206 open for evidence from a recurrence. The additional observations concern a synthetic candidate test. They establish no PHENIX behavior and make no change to the candidate or its withholding challenge.
+
+## Diagnostic paths
+
+The review in #2207 identified a failure when JSON escaped part of a fixture path before the runner tried to replace it. A probe using an accented letter, a double quote and a backslash reproduced the problem on M5. The runner now redacts decoded fields before writing the record. The guard checks decoded strings after a JSON round trip and verifies both the failure text and the fitted vectors. It passed, as did one iteration and a further 199 iterations of the twelve fixed-validation tests with the updated recorder. Only the deliberate failures exercise redaction.

@@ -1,0 +1,87 @@
+{
+  "by_usability": {
+    "f": {
+      "usable": 1166
+    },
+    "o": {
+      "usable": 21572
+    }
+  },
+  "gap": {
+    "header": 1166,
+    "raw_minus_header": 0,
+    "usable_minus_header": 0,
+    "usable_minus_raw": 0
+  },
+  "id": "4DJ5",
+  "independent_columns": {},
+  "inputs": {
+    "4DJ5-sf.cif": "514b4a784377dd8c117d0844a880c6f24713b0f4a262307a9ad848e39708c52d",
+    "4DJ5.cif": "0658355fce98715ec57d6f890b9542ed16f5e16aad69bceae6d07c3c827f100a"
+  },
+  "membership_crosscheck": "matched",
+  "model_free_fields": {
+    "_refine.ls_number_reflns_R_free": [
+      "1166"
+    ],
+    "_refine_ls_shell.number_reflns_R_free": [
+      "100"
+    ]
+  },
+  "model_free_percent": "5.1000",
+  "model_high_A": 1.8,
+  "model_low_A": 48.05,
+  "model_refine_observed": 22707.0,
+  "observation": "F_meas_au",
+  "partitions": {
+    "free": {
+      "amplitude_signs": {
+        "positive": 1166
+      },
+      "count": 1166,
+      "d": {
+        "above_low_A": 0,
+        "below_high_A": 0,
+        "max_A": 13.133306,
+        "min_A": 1.800347
+      },
+      "raw_count": 1166,
+      "raw_sha256": "9173e0bf841b32528cfc643266504533593fb0b8ebd5b02a0cc04debc4dee868",
+      "usable_sha256": "9173e0bf841b32528cfc643266504533593fb0b8ebd5b02a0cc04debc4dee868"
+    },
+    "work": {
+      "amplitude_signs": {
+        "positive": 21541,
+        "zero": 31
+      },
+      "count": 21572,
+      "d": {
+        "above_low_A": 0,
+        "below_high_A": 0,
+        "max_A": 24.053949,
+        "min_A": 1.800051
+      },
+      "raw_count": 21572,
+      "raw_sha256": "d135f1bd62b43163b19a3537c1ac9b3f60134073935672f36628bfc40cbb4687",
+      "usable_sha256": "d135f1bd62b43163b19a3537c1ac9b3f60134073935672f36628bfc40cbb4687"
+    }
+  },
+  "raw_origin_rows": 0,
+  "raw_repeat_rows": 0,
+  "raw_work_free_overlap": 0,
+  "rejected_free": [],
+  "rows": 22738,
+  "selection": "RANDOM",
+  "sf_free_fields": {},
+  "shell_free_rows": [
+    [
+      "1.8000",
+      "1.8470",
+      "100"
+    ]
+  ],
+  "status_counts": {
+    "f": 1166,
+    "o": 21572
+  }
+}

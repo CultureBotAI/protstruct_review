@@ -1,0 +1,90 @@
+{
+  "by_usability": {
+    "f": {
+      "nonpositive_sigma": 1,
+      "usable": 1390
+    },
+    "o": {
+      "usable": 26389
+    }
+  },
+  "gap": {
+    "header": 1500,
+    "raw_minus_header": -109,
+    "usable_minus_header": -110,
+    "usable_minus_raw": -1
+  },
+  "id": "3KOI",
+  "independent_columns": {},
+  "inputs": {
+    "3KOI-sf.cif": "57d05ef1c4808c0528214673c67f937d34596847c30de07d84e298c0b06785c9",
+    "3KOI.cif": "2569f180904aae47fc2e967e9498d0d31defabba3157d2e5efb68c6c694880df"
+  },
+  "membership_crosscheck": "matched",
+  "model_free_fields": {
+    "_refine.ls_number_reflns_R_free": [
+      "1500"
+    ]
+  },
+  "model_free_percent": null,
+  "model_high_A": 1.64,
+  "model_low_A": 50.0,
+  "model_refine_observed": 29472.0,
+  "observation": "F_meas_au",
+  "partitions": {
+    "free": {
+      "amplitude_signs": {
+        "positive": 1390
+      },
+      "count": 1390,
+      "d": {
+        "above_low_A": 0,
+        "below_high_A": 0,
+        "max_A": 18.327567,
+        "min_A": 1.644896
+      },
+      "raw_count": 1391,
+      "raw_sha256": "57ff6f299d5ad63c6e165d9a01281418fe37b1b0b0e4385335f10dbe2b4774b4",
+      "usable_sha256": "92e527c283131cc551f71ece84c79d4d77f048d5f4d546e15618878d5714e8fc"
+    },
+    "work": {
+      "amplitude_signs": {
+        "positive": 26389
+      },
+      "count": 26389,
+      "d": {
+        "above_low_A": 0,
+        "below_high_A": 0,
+        "max_A": 20.25172,
+        "min_A": 1.640145
+      },
+      "raw_count": 26389,
+      "raw_sha256": "ca274dacf4b5d780a203a339290eb4b66926d42eb5dd7b97b131415a33e9eb8c",
+      "usable_sha256": "ca274dacf4b5d780a203a339290eb4b66926d42eb5dd7b97b131415a33e9eb8c"
+    }
+  },
+  "raw_origin_rows": 1,
+  "raw_repeat_rows": 0,
+  "raw_work_free_overlap": 0,
+  "rejected_free": [
+    {
+      "F": "0.00",
+      "hkl": [
+        0,
+        0,
+        0
+      ],
+      "reason": "nonpositive_sigma",
+      "row": 27780,
+      "sigma": "0.00"
+    }
+  ],
+  "rows": 27780,
+  "selection": "RANDOM",
+  "sf_free_fields": {},
+  "shell_free_rows": [],
+  "status_counts": {
+    "f": 1391,
+    "o": 26389
+  }
+}

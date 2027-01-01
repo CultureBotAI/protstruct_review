@@ -1,0 +1,86 @@
+{
+  "by_usability": {
+    "f": {
+      "usable": 3221
+    },
+    "o": {
+      "usable": 29023
+    }
+  },
+  "gap": {
+    "header": null,
+    "raw_minus_header": null,
+    "usable_minus_header": null,
+    "usable_minus_raw": 0
+  },
+  "id": "1CBW",
+  "independent_columns": {},
+  "inputs": {
+    "1CBW-sf.cif": "504bd4a4ff03d157b2285a2a2d95a99c899d1e7ed7940e74e4e4ad4b6910d85e",
+    "1CBW.cif": "8f6ca07d70ac4bfba3e147e22e9681280c9a22861f866819d94e70e74244350c"
+  },
+  "membership_crosscheck": "matched",
+  "model_free_fields": {
+    "_refine.ls_number_reflns_R_free": [
+      "?"
+    ],
+    "_refine_ls_shell.number_reflns_R_free": [
+      "261"
+    ]
+  },
+  "model_free_percent": "10.0",
+  "model_high_A": 2.6,
+  "model_low_A": 10.0,
+  "model_refine_observed": 32244.0,
+  "observation": "F_meas_au",
+  "partitions": {
+    "free": {
+      "amplitude_signs": {
+        "positive": 3221
+      },
+      "count": 3221,
+      "d": {
+        "above_low_A": 0,
+        "below_high_A": 0,
+        "max_A": 9.977057,
+        "min_A": 2.60008
+      },
+      "raw_count": 3221,
+      "raw_sha256": "cf9a7921997e415d859fa4e0e4f70bfecea371576f3f07ab708099e6de9de4d5",
+      "usable_sha256": "cf9a7921997e415d859fa4e0e4f70bfecea371576f3f07ab708099e6de9de4d5"
+    },
+    "work": {
+      "amplitude_signs": {
+        "positive": 29023
+      },
+      "count": 29023,
+      "d": {
+        "above_low_A": 0,
+        "below_high_A": 0,
+        "max_A": 9.990573,
+        "min_A": 2.60008
+      },
+      "raw_count": 29023,
+      "raw_sha256": "09772457a74b326a52670218c7ee5604114fe7a6f50f38179fc8373f55d34386",
+      "usable_sha256": "09772457a74b326a52670218c7ee5604114fe7a6f50f38179fc8373f55d34386"
+    }
+  },
+  "raw_origin_rows": 0,
+  "raw_repeat_rows": 0,
+  "raw_work_free_overlap": 0,
+  "rejected_free": [],
+  "rows": 32244,
+  "selection": "RANDOM",
+  "sf_free_fields": {},
+  "shell_free_rows": [
+    [
+      "2.6",
+      "2.69",
+      "261"
+    ]
+  ],
+  "status_counts": {
+    "f": 3221,
+    "o": 29023
+  }
+}

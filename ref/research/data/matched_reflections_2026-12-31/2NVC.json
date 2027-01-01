@@ -1,0 +1,77 @@
+{
+  "by_usability": {
+    "f": {
+      "usable": 1596
+    },
+    "o": {
+      "usable": 30631
+    }
+  },
+  "gap": {
+    "header": 1596,
+    "raw_minus_header": 0,
+    "usable_minus_header": 0,
+    "usable_minus_raw": 0
+  },
+  "id": "2NVC",
+  "independent_columns": {},
+  "inputs": {
+    "2NVC-sf.cif": "ea693932c4ff798c62ada1407589611a4fedef3b0eb4e9a07717f1b3e0a1929c",
+    "2NVC.cif": "34b5e0cd1ad4927515341ffbeb7bd0d72b37e6e3c865a23a7296fbea991925d1"
+  },
+  "membership_crosscheck": "matched",
+  "model_free_fields": {
+    "_refine.ls_number_reflns_R_free": [
+      "1596"
+    ]
+  },
+  "model_free_percent": "5.2",
+  "model_high_A": 1.65,
+  "model_low_A": 19.55,
+  "model_refine_observed": 32227.0,
+  "observation": "F_meas_au",
+  "partitions": {
+    "free": {
+      "amplitude_signs": {
+        "positive": 1596
+      },
+      "count": 1596,
+      "d": {
+        "above_low_A": 0,
+        "below_high_A": 2,
+        "max_A": 18.027055,
+        "min_A": 1.647581
+      },
+      "raw_count": 1596,
+      "raw_sha256": "b1d2b600fa745e62d47abe9ee5e0a477d1e49b56e815753b5658fe7a673c91c0",
+      "usable_sha256": "b1d2b600fa745e62d47abe9ee5e0a477d1e49b56e815753b5658fe7a673c91c0"
+    },
+    "work": {
+      "amplitude_signs": {
+        "positive": 30631
+      },
+      "count": 30631,
+      "d": {
+        "above_low_A": 0,
+        "below_high_A": 34,
+        "max_A": 19.549729,
+        "min_A": 1.647275
+      },
+      "raw_count": 30631,
+      "raw_sha256": "7c856053c96651e296b236c1286019d991d5c89ff6560b0fa5312cabfffecf23",
+      "usable_sha256": "7c856053c96651e296b236c1286019d991d5c89ff6560b0fa5312cabfffecf23"
+    }
+  },
+  "raw_origin_rows": 0,
+  "raw_repeat_rows": 0,
+  "raw_work_free_overlap": 0,
+  "rejected_free": [],
+  "rows": 32227,
+  "selection": "RANDOM",
+  "sf_free_fields": {},
+  "shell_free_rows": [],
+  "status_counts": {
+    "f": 1596,
+    "o": 30631
+  }
+}

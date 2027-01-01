@@ -1,0 +1,86 @@
+{
+  "by_usability": {
+    "f": {
+      "usable": 4053
+    },
+    "o": {
+      "usable": 40617
+    }
+  },
+  "gap": {
+    "header": 4053,
+    "raw_minus_header": 0,
+    "usable_minus_header": 0,
+    "usable_minus_raw": 0
+  },
+  "id": "3ECV",
+  "independent_columns": {},
+  "inputs": {
+    "3ECV-sf.cif": "1b5977a77208fc31632f98b8c105f47a774d31583ff94b9e0da755f0006ecbab",
+    "3ECV.cif": "4e8259e5c85a4ae85e5b7446ce9dc1304133fbce476c31eced164175e5a6e104"
+  },
+  "membership_crosscheck": "matched",
+  "model_free_fields": {
+    "_refine.ls_number_reflns_R_free": [
+      "4053"
+    ],
+    "_refine_ls_shell.number_reflns_R_free": [
+      "234"
+    ]
+  },
+  "model_free_percent": "9.1",
+  "model_high_A": 1.9,
+  "model_low_A": 38.95,
+  "model_refine_observed": 40616.0,
+  "observation": "F_meas_au",
+  "partitions": {
+    "free": {
+      "amplitude_signs": {
+        "positive": 4053
+      },
+      "count": 4053,
+      "d": {
+        "above_low_A": 0,
+        "below_high_A": 0,
+        "max_A": 21.787534,
+        "min_A": 1.900105
+      },
+      "raw_count": 4053,
+      "raw_sha256": "583a28254d5b0f51bdc42100b16d725b43a7b955737bf079d41259e999da214e",
+      "usable_sha256": "583a28254d5b0f51bdc42100b16d725b43a7b955737bf079d41259e999da214e"
+    },
+    "work": {
+      "amplitude_signs": {
+        "positive": 40617
+      },
+      "count": 40617,
+      "d": {
+        "above_low_A": 0,
+        "below_high_A": 2,
+        "max_A": 38.943948,
+        "min_A": 1.899957
+      },
+      "raw_count": 40617,
+      "raw_sha256": "8fd6e938d181543286c1047f769e48d59cc58bf89dfc641c2f865828be38bd55",
+      "usable_sha256": "8fd6e938d181543286c1047f769e48d59cc58bf89dfc641c2f865828be38bd55"
+    }
+  },
+  "raw_origin_rows": 0,
+  "raw_repeat_rows": 0,
+  "raw_work_free_overlap": 0,
+  "rejected_free": [],
+  "rows": 44670,
+  "selection": "RANDOM",
+  "sf_free_fields": {},
+  "shell_free_rows": [
+    [
+      "1.900",
+      "1.949",
+      "234"
+    ]
+  ],
+  "status_counts": {
+    "f": 4053,
+    "o": 40617
+  }
+}

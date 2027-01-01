@@ -14,7 +14,7 @@ import gemmi
 import numpy as np
 
 from adhoc import fixed_validation_2026_12_26 as check
-from adhoc.fixed_fixture_diagnostics_2026_12_31 import checkpoint
+from adhoc.fixed_fixture_diagnostics_2026_12_31 import checkpoint, redact
 from test_fixed_population import artificial
 
 
@@ -251,7 +251,7 @@ class TestBundle(unittest.TestCase):
                    f"target={getattr(self, 'receipt', {}).get('fit_k_b_ks_bs')} "
                    f"original={info.get('original')} unreadable={info.get('unreadable')} "
                    f"stderr={stderr.getvalue().strip()}")
-            self.fail(msg.replace(str(self.root), "<fixture>"))
+            self.fail(redact(msg, str(self.root)))
         return report
 
     def assert_work_objective(self, objective, start, s, fc, fm, amplitude):
@@ -369,10 +369,15 @@ class TestBundle(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, "stage=finished .*JSONDecodeError") as caught:
             self.invoke("intact", expected=1)
         self.assertNotIn(str(self.root), str(caught.exception))
+        # A real missing-file exception uses the quoted spelling of this path.
+        self.root = self.root / 'café"\\probe'
+        self.root.mkdir()
+        self.bundle = self.bundle.rename(self.root / "bundle")
         (self.bundle / "candidate.json").rename(self.bundle / "moved.json")
         with self.assertRaisesRegex(AssertionError, "stderr=Preflight failed .*<fixture>") as caught:
             self.invoke()
         self.assertNotIn(str(self.root), str(caught.exception))
+        self.assertNotIn(repr(str(self.root))[1:-1], str(caught.exception))
 
     def test_input_identity_order_and_membership_fail_before_computation(self):
         self.bundle_fixture()

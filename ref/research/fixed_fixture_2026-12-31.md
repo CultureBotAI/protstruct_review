@@ -65,7 +65,7 @@ The review in #2207 identified a failure when JSON escaped part of a fixture pat
 
 A [macOS replay](https://github.com/CultureBotAI/protstruct_review/actions/runs/53118943496/job/164489573947) failed while comparing the 20 work fits before and after a change to the free amplitudes (#2208). The first attempt differed and the log truncated the rest of the comparison. The test now captures the ordered work indices and the type, shape and bytes of the four work arrays before either solver starts. It compares each attempt separately and keeps exact equality for the complete records and consensus.
 
-The [solver protocol](solver_stability_plan_2026-12-28.md) calls for four thread limits at process launch. The replay test previously set the variables during setup, after importing the numerical libraries. The scheduler now sets and records them before starting each of the three synthetic fit suites. For direct runs, use the same launch context for each script.
+The [solver protocol](solver_stability_plan_2026-12-28.md) calls for four thread limits at process launch. The scheduler now sets and records those limits before starting each of the three synthetic fit suites. The replay test still patches its environment during setup, after importing the numerical libraries (#2210). That patch lets the test exercise the driver's context checks. A passing direct test cannot establish which values the libraries saw at startup. For direct runs, use the same launch context for each script.
 
 ```sh
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 MKL_NUM_THREADS=1 \
@@ -73,3 +73,7 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 MKL_NUM_THREAD
 ```
 
 On M5 the scheduler control started with each value set to three. Only the three named test children received ones. The parent and an unrelated child kept threes. The scheduled solver suite passed all twelve tests and recorded the four overrides. The scheduled fixed-validation and fixed-population suites passed twelve and four tests respectively, with the same overrides. The settings constrain the requested environment. They do not measure library thread counts or establish the cause of any prior difference. Keep #2208 open.
+
+In a [subsequent macOS run](https://github.com/CultureBotAI/protstruct_review/actions/runs/53135474748/job/164541219311), the work keys and the four arrays matched at construction. Attempts 2, 8, 9, 10, 11, 12, 18 and 19 differed, as did the consensus record. These zero-based indices include both solvers. The assertions reached the consensus comparison after both runs completed successfully. The thread settings alone did not prevent the discrepancy. The log truncated all nine differences, so the full numerical differences remain unknown. The replay test now prints the full differences (#2209). Exact comparisons remain in force.
+
+A separate control reproduced the quoted-path failure in the direct test message (#2211). It moves the synthetic bundle under a directory containing a backslash and triggers an actual missing-file error. The direct assertion and the saved event now share the path redactor. The control passed on M5. The twelve fixed-validation tests also passed one run and a further 199 iterations after this change.

@@ -282,6 +282,8 @@ class ReplayTests(unittest.TestCase):
         self.assertEqual(check.context()["sha256"], expected)
 
     def test_pinned_bundle_and_result_free_plan(self):
+        # Keep the entire failing attempt and consensus diff in CI (#2209).
+        self.maxDiff = None
         f = self.fixture
         retained = f.root / "1SAR-c2"
         f.bundle.rename(retained)

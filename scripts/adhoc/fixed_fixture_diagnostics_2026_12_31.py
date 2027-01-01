@@ -6,6 +6,20 @@ No study files are read. The caller redacts the test directory before logging.
 import json
 
 
+def redact(value, root):
+    """Replace fixture paths in decoded fields before JSON can escape them."""
+    if isinstance(value, dict):
+        return {redact(k, root): redact(v, root) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [redact(item, root) for item in value]
+    if isinstance(value, str):
+        # Exceptions may already contain a quoted filename.
+        for spelling in (root, repr(root)[1:-1], ascii(root)[1:-1],
+                         json.dumps(root, ensure_ascii=False)[1:-1], json.dumps(root)[1:-1]):
+            value = value.replace(spelling, "<fixture>")
+    return value
+
+
 def read_object(path, errors):
     try:
         data = json.loads(path.read_bytes())

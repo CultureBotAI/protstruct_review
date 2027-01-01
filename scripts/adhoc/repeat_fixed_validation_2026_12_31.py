@@ -14,21 +14,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import test_fixed_validation as suite  # noqa: E402
-from adhoc.fixed_fixture_diagnostics_2026_12_31 import checkpoint  # noqa: E402
-
-
-def redact(value, root):
-    """Replace fixture paths in decoded fields before JSON can escape them."""
-    if isinstance(value, dict):
-        return {redact(k, root): redact(v, root) for k, v in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [redact(item, root) for item in value]
-    if isinstance(value, str):
-        # Exceptions may already contain a quoted filename.
-        for spelling in (root, repr(root)[1:-1], ascii(root)[1:-1],
-                         json.dumps(root, ensure_ascii=False)[1:-1], json.dumps(root)[1:-1]):
-            value = value.replace(spelling, "<fixture>")
-    return value
+from adhoc.fixed_fixture_diagnostics_2026_12_31 import checkpoint, redact  # noqa: E402
 
 
 class Diagnostics(unittest.TestResult):

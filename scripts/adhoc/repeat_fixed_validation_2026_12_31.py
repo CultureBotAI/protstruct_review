@@ -72,6 +72,13 @@ def historical_guard():
 
 def diagnostic_guard():
     """Deliberate failures must survive cleanup with their context and no local path."""
+    for root in ("o'brien", "tail\\", 'café"\\probe', "o'brien\\café"):
+        source = json.dumps({"p": root})
+        target = json.dumps({"p": "<fixture>"})
+        if (redact(repr(source), root) != repr(target)
+                or redact(repr(root), root) != repr(root)[0] + "<fixture>" + repr(root)[-1]):
+            raise AssertionError("quoted path survived redaction")
+
     class Probe(suite.TestBundle):
         def runTest(self):
             # Exercise both Unicode and characters that JSON must escape (#2207).

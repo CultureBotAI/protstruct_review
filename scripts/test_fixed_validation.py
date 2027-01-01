@@ -292,7 +292,19 @@ class TestBundle(unittest.TestCase):
                 self.assert_work_objective(invalid, start, s, fc, fm, work)
 
     def test_default_only_preflights_and_fresh_outputs_are_deterministic(self):
-        work = self.bundle_fixture(cif=True)
+        # Compare the data seen by the real fits before interpreting any
+        # receipt drift. Record strides and alignment offsets, never addresses.
+        fit = check.candidate.fit
+        snapshots, layouts = [], []
+
+        def observe(*arrays):
+            snapshots.append([(a.dtype, a.shape, a.tobytes()) for a in arrays])
+            layouts.append([(a.strides, a.ctypes.data % 64) for a in arrays])
+            return fit(*arrays)
+
+        with patch.object(check.candidate, "fit", new=observe):
+            work = self.bundle_fixture(cif=True)
+        self.assertEqual(len(snapshots), 1)
         # A directory in place of the private score file makes any read fail.
         (self.bundle / "private.json").mkdir()
         with patch.object(check, "atomic_factors", side_effect=AssertionError), \
@@ -300,10 +312,14 @@ class TestBundle(unittest.TestCase):
                 patch.object(check.candidate, "fit", side_effect=AssertionError), \
                 patch.object(check, "least_squares", side_effect=AssertionError):
             self.invoke()
-        with patch.object(check.candidate, "fit", wraps=check.candidate.fit) as original, \
+        with patch.object(check.candidate, "fit", wraps=observe) as original, \
                 patch.object(check, "least_squares", wraps=check.least_squares) as alternates:
             report = self.invoke("first")
+        original.assert_called_once()
         amplitude, s, fc, fm = original.call_args.args
+        context = (f"NumPy {np.__version__}, SciPy {check.scipy.__version__}, "
+                   f"receipt and replay (strides, address modulo 64) {layouts}")
+        self.assertEqual(snapshots[0], snapshots[1], context)
         cell, _, factors = artificial()
         self.assertIn((3, 0, 0), work)
         self.assertEqual(amplitude[work.index((3, 0, 0))], 0.)
@@ -324,7 +340,7 @@ class TestBundle(unittest.TestCase):
         self.assertEqual(report, self.invoke("first", expected=1))
         self.assertEqual(report["work_order_sha256"], check.audit.fingerprint(work))
         self.assertTrue(report["saved_mask_cutoff"]["all_short_zero"])
-        self.assertEqual(report["fits"]["original"]["fit_k_b_ks_bs"], self.receipt["fit_k_b_ks_bs"])
+        self.assertEqual(report["fits"]["original"]["fit_k_b_ks_bs"], self.receipt["fit_k_b_ks_bs"], context)
         self.assertTrue(all(v["status"] == "ok" for v in report["fits"].values()))
         self.assertTrue(all(v["status"] == "ok" for v in report["comparisons"].values()))
         for text in (str(self.root), "sampled_factors", '"work_sum_squares"', '"r"', "private.json"):

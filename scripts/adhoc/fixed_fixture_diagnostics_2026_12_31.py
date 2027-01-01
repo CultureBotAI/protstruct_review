@@ -13,9 +13,15 @@ def redact(value, root):
     if isinstance(value, (list, tuple)):
         return [redact(item, root) for item in value]
     if isinstance(value, str):
-        # Exceptions may already contain a quoted filename.
-        for spelling in (root, repr(root)[1:-1], ascii(root)[1:-1],
-                         json.dumps(root, ensure_ascii=False)[1:-1], json.dumps(root)[1:-1]):
+        # unittest can quote a JSON message again. The surrounding message
+        # can also force single quotes even when repr(root) uses double quotes.
+        forms = {root, json.dumps(root, ensure_ascii=False)[1:-1], json.dumps(root)[1:-1]}
+        spellings = set(forms)
+        for form in forms:
+            for render in (repr, ascii):
+                spellings.add(render(form)[1:-1])
+                spellings.add(render(form + '"')[1:-2])
+        for spelling in sorted(spellings, key=len, reverse=True):
             value = value.replace(spelling, "<fixture>")
     return value
 

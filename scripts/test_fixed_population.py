@@ -3,6 +3,7 @@ from copy import deepcopy
 import json
 import math
 import unittest
+from unittest.mock import patch
 
 import gemmi
 import numpy as np
@@ -36,22 +37,59 @@ class TestFixedCandidate(unittest.TestCase):
     def test_exact_artificial_recovery_and_holdouts(self):
         cell, rows, factors = artificial()
         held = [(1, 0, 0), (7, 0, 0)]
-        a = candidate.evaluate(rows, factors, cell, held)
+        # Check the solver boundary before interpreting any drift (#2206).
+        # Compute the expected work arrays independently of the partition helper.
+        keys = [h for h in rows if not rows[h][2] and h not in held]
+        self.assertEqual(len(keys), 38)
+        work = np.array([rows[h][0] for h in keys])
+        spacing = np.array([cell.calculate_1_d2(h) / 4 for h in keys])
+        atomic = np.array([factors[h][0] for h in keys])
+        mask = np.array([factors[h][1] for h in keys])
+        fit = candidate.fit
+
+        def checked_evaluation(label, inputs, expected_work):
+            fitted = []
+
+            def observe(amplitude, s, fc, fm):
+                for name, actual, expected in (
+                    ("work", amplitude, expected_work), ("spacing", s, spacing),
+                    ("atomic", fc, atomic), ("mask", fm, mask),
+                ):
+                    where = f"{label} fit input {name}"
+                    self.assertEqual(actual.shape, expected.shape, where)
+                    self.assertEqual(actual.dtype, expected.dtype, where)
+                    self.assertEqual(actual.tobytes(), expected.tobytes(), where)
+                params = fit(amplitude, s, fc, fm)
+                fitted.append(params.copy())
+                return params
+
+            with patch.object(candidate, "fit", new=observe):
+                result = candidate.evaluate(inputs, factors, cell, held)
+            self.assertEqual(fitted, [result["parameters"]], f"{label} fit count or output")
+            return result
+
+        a = checked_evaluation("original", rows, work)
         np.testing.assert_allclose(a["parameters"], [1.25, 4., 0.32, 24.], rtol=1e-6)
         for group, size in (("work", 38), ("free", 5), ("sleep", 2)):
             self.assertEqual(a["metrics"][group]["count"], size)
             self.assertLess(a["metrics"][group]["r"], 1e-8)
         changed = {k: (f + 50 if free or k in held else f, s, free)
                    for k, (f, s, free) in rows.items()}
-        b = candidate.evaluate(changed, factors, cell, held)
-        for field in ("parameters", "predictions_sha256"):
-            self.assertEqual(a[field], b[field])
-        self.assertEqual(a["metrics"]["work"], b["metrics"]["work"])
+        b = checked_evaluation("perturbed", changed, work)
+        repeat = checked_evaluation("unchanged repeat", rows, work)
+        for label, result in (("unchanged repeat", repeat), ("perturbed", b)):
+            for field in ("parameters", "predictions_sha256"):
+                with self.subTest(evaluation=label, field=field):
+                    self.assertEqual(a[field], result[field], "identical work inputs at fit entry")
+            with self.subTest(evaluation=label, field="work metrics"):
+                self.assertEqual(a["metrics"]["work"], result["metrics"]["work"])
         for group in ("free", "sleep"):
             self.assertGreater(b["metrics"][group]["r"], 0.5)
             self.assertEqual(b["metrics"][group]["hkl_sha256"], a["metrics"][group]["hkl_sha256"])
         changed[2, 0, 0] = (0., 1., False)
-        c = candidate.evaluate(changed, factors, cell, held)
+        changed_work = work.copy()
+        changed_work[keys.index((2, 0, 0))] = 0.
+        c = checked_evaluation("changed work", changed, changed_work)
         self.assertNotEqual(c["parameters"], a["parameters"])
         self.assertEqual(c["metrics"]["work"]["hkl_sha256"], a["metrics"]["work"]["hkl_sha256"])
 

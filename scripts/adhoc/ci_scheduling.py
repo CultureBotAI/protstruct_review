@@ -1196,7 +1196,16 @@ def _stage4(source, module, output, metadata, *, render_ids,
     return report
 
 
+def _suite_environment(name, environment):
+    # The solver protocol requires these limits at process startup (#2208).
+    if name in {"test_fixed_population", "test_fixed_validation", "test_solver_stability"}:
+        limits = ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "MKL_NUM_THREADS")
+        return {**(environment or {}), **dict.fromkeys(limits, "1")}
+    return environment
+
+
 def _suite(output, name, command, metadata, attempt_role, *, environment=None):
+    environment = _suite_environment(name, environment)
     custody_proof = _live_custody()
     output = _fresh_output(output)
     identity = {"run_id": str(uuid.uuid4()), "suite": name, "attempt_role": attempt_role,
@@ -1436,6 +1445,7 @@ def _verify_stage4(directory, current, suite, *, absence_probe=False, custody_pr
 
 
 def _verify_thin(directory, current, name, command, original, *, environment=None):
+    environment = _suite_environment(name, environment)
     report = _read_success(directory)
     _matching_metadata(report["metadata"], current, "remainder")
     _expect_output(report, original)

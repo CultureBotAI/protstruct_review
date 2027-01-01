@@ -14,6 +14,7 @@ import gemmi
 import numpy as np
 
 from adhoc import fixed_validation_2026_12_26 as check
+from adhoc.fixed_fixture_diagnostics_2026_12_31 import checkpoint, redact
 from test_fixed_population import artificial
 
 
@@ -185,9 +186,22 @@ class TestBundle(unittest.TestCase):
         labels = ["F", "SIGF", "Free"]
         for label, kind in zip(labels, "FQI", strict=True):
             mtz.add_column(label, kind, dataset_id=ds.id)
-        # Reverse MTZ order, keep a zero in work and use free code zero.
+        # Apply the saved mask cutoff before generating the observations. Keep
+        # one zero work amplitude with zero factors. Use the scalar formula
+        # independently of the driver's vectorized forward model.
+        for h, (_, sigma, free) in rows.items():
+            fc, fm = factors[h]
+            if st.cell.calculate_d(h) < 3.:
+                fm = 0j
+            if h == (3, 0, 0):
+                fc = fm = 0j
+            factors[h] = (fc, fm)
+            s = st.cell.calculate_1_d2(h) / 4
+            f = 1.25 * math.exp(-4*s) * abs(fc + 0.32 * math.exp(-24*s) * fm)
+            rows[h] = (f, sigma, free)
+        # Reverse MTZ order and use free code zero.
         ordered = dict(reversed(list(rows.items())))
-        table = [[*h, (f+free_change if free else (0. if h[0] == 3 else f)), sigma, int(not free)]
+        table = [[*h, (f+free_change if free else f), sigma, int(not free)]
                  for h, (f, sigma, free) in ordered.items()]
         mtz.set_data(np.array(table, dtype=np.float32))
         mtz.update_reso()
@@ -199,9 +213,6 @@ class TestBundle(unittest.TestCase):
         factor_rows = []
         for h in ordered:
             fc, fm = factors[h]
-            if st.cell.calculate_d(h) < 3.:
-                fm = 0j
-            factors[h] = (fc, fm)
             factor_rows.append([*h, fc.real, fc.imag, fm.real, fm.imag])
         check.write_json(self.bundle / saved, {"factors": factor_rows, "mask": [1.1, 0.9, 3.],
                          "atoms": 1, "cell": st.cell.parameters, "table": "wk1995", "operations": ["x,y,z"]})
@@ -224,18 +235,81 @@ class TestBundle(unittest.TestCase):
         (self.bundle / "candidate.json").write_bytes(self.published.read_bytes())
         check.PINS["1SAR"] = check.audit.profiles.digest(self.published)["sha256"]
 
-    def invoke(self, output=None, expected=0):
+    def invoke(self, output=None, expected=0, failure_stage=None):
         opts = ["--case", "1SAR", "--bundle", str(self.bundle)]
         if output:
             opts += ["--output", str(self.root / output)]
-        with contextlib.redirect_stdout(io.StringIO()) as stdout, contextlib.redirect_stderr(io.StringIO()):
-            self.assertEqual(check.main(opts), expected)
+        stderr = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()) as stdout, contextlib.redirect_stderr(stderr):
+            code = check.main(opts)
         self.assertNotIn(str(self.root), stdout.getvalue())
-        if output:
-            return json.loads((self.root / output / "report.json").read_text())
+        report, info = checkpoint(self.root / output) if output else (None, {})
+        if (code != expected or info.get("unreadable") or
+                (failure_stage is not None and info.get("stage") != failure_stage)):
+            msg = (f"{output}: exit={code} expected={expected} stage={info.get('stage')} "
+                   f"expected_stage={failure_stage} failure={info.get('failure')} "
+                   f"target={getattr(self, 'receipt', {}).get('fit_k_b_ks_bs')} "
+                   f"original={info.get('original')} unreadable={info.get('unreadable')} "
+                   f"stderr={stderr.getvalue().strip()}")
+            self.fail(redact(msg, str(self.root)))
+        return report
+
+    def assert_work_objective(self, objective, start, s, fc, fm, amplitude):
+        # Verify the inputs and subtraction exactly, using the prediction from
+        # this call. A second forward evaluation can differ in the last bits.
+        forward = check.candidate.predict
+        expected = [np.copy(x) for x in (start, s, fc, fm)]
+        work = amplitude.copy()
+        predictions = []
+
+        def capture(params, spacing, atomic, mask):
+            for got, target in zip((params, spacing, atomic, mask), expected, strict=True):
+                np.testing.assert_array_equal(got, target)
+            values = forward(params, spacing, atomic, mask)
+            predictions.append(values.copy())
+            return values
+
+        with patch.object(check.candidate, "predict", new=capture):
+            residual = objective(start)
+        self.assertEqual(len(predictions), 1)
+        np.testing.assert_array_equal(residual, predictions[0] - work)
+
+    def test_objective_check_rejects_incorrect_inputs_and_one_step_drift(self):
+        start = [1., 0., 0.3, 40.]
+        s = np.array([.05, .02])
+        fc, fm = np.array([2j, 3j]), np.array([1j, -1j])
+        work = np.array([0., 1.])
+
+        def shifted(p):
+            residual = check.candidate.predict(p, s, fc, fm) - work
+            return np.nextafter(residual, np.inf)
+
+        def wrong_mask(p):
+            return check.candidate.predict(p, s, fc, -fm) - work
+
+        for invalid in (shifted, wrong_mask):
+            with self.assertRaisesRegex(AssertionError, "Arrays are not equal"):
+                self.assert_work_objective(invalid, start, s, fc, fm, work)
 
     def test_default_only_preflights_and_fresh_outputs_are_deterministic(self):
-        work = self.bundle_fixture(cif=True)
+        # Compare the data seen by the real fits before interpreting any
+        # receipt drift. Record strides and alignment offsets, never addresses.
+        fit = check.candidate.fit
+        snapshots, layouts = [], []
+
+        def observe(*arrays):
+            snapshots.append([(a.dtype, a.shape, a.tobytes()) for a in arrays])
+            layouts.append([(a.strides, a.ctypes.data % 64) for a in arrays])
+            return fit(*arrays)
+
+        def fit_context():
+            same = snapshots[0] == snapshots[1] if len(snapshots) == 2 else "unavailable"
+            return (f"same_fit_inputs={same} NumPy {np.__version__}, SciPy {check.scipy.__version__}, "
+                    f"receipt and replay (strides, address modulo 64) {layouts}")
+
+        with patch.object(check.candidate, "fit", new=observe):
+            work = self.bundle_fixture(cif=True)
+        self.assertEqual(len(snapshots), 1)
         # A directory in place of the private score file makes any read fail.
         (self.bundle / "private.json").mkdir()
         with patch.object(check, "atomic_factors", side_effect=AssertionError), \
@@ -243,12 +317,22 @@ class TestBundle(unittest.TestCase):
                 patch.object(check.candidate, "fit", side_effect=AssertionError), \
                 patch.object(check, "least_squares", side_effect=AssertionError):
             self.invoke()
-        with patch.object(check.candidate, "fit", wraps=check.candidate.fit) as original, \
+        with patch.object(check.candidate, "fit", wraps=observe) as original, \
                 patch.object(check, "least_squares", wraps=check.least_squares) as alternates:
-            report = self.invoke("first")
+            try:
+                report = self.invoke("first")
+            except AssertionError as exc:
+                self.fail(f"{exc} {fit_context()}")
+        original.assert_called_once()
         amplitude, s, fc, fm = original.call_args.args
-        cell, rows, factors = artificial()
-        np.testing.assert_array_equal(amplitude, [np.float32(0. if h[0] == 3 else rows[h][0]) for h in work])
+        context = fit_context()
+        self.assertEqual(snapshots[0], snapshots[1], context)
+        cell, _, factors = artificial()
+        self.assertIn((3, 0, 0), work)
+        self.assertEqual(amplitude[work.index((3, 0, 0))], 0.)
+        factors[(3, 0, 0)] = (0j, 0j)
+        expected = check.candidate.predict([1.25, 4., 0.32, 24.], s, fc, fm)
+        np.testing.assert_array_equal(amplitude, expected.astype(np.float32))
         np.testing.assert_array_equal(s, [cell.calculate_1_d2(h)/4 for h in work])
         np.testing.assert_array_equal(fc, [factors[h][0] for h in work])
         np.testing.assert_array_equal(fm, [factors[h][1] if cell.calculate_d(h) >= 3. else 0j for h in work])
@@ -258,12 +342,12 @@ class TestBundle(unittest.TestCase):
             self.assertEqual(start, [np.linalg.norm(amplitude)/np.linalg.norm(fc), 0., ks, bs])
             self.assertEqual(call.kwargs, {"bounds": ([0., -100., 0., lower], np.inf),
                                            "max_nfev": 200, "x_scale": "jac"})
-            np.testing.assert_array_equal(objective(start), check.candidate.predict(start, s, fc, fm) - amplitude)
+            self.assert_work_objective(objective, start, s, fc, fm, amplitude)
         self.assertEqual(report, self.invoke("repeat"))
         self.assertEqual(report, self.invoke("first", expected=1))
         self.assertEqual(report["work_order_sha256"], check.audit.fingerprint(work))
         self.assertTrue(report["saved_mask_cutoff"]["all_short_zero"])
-        self.assertEqual(report["fits"]["original"]["fit_k_b_ks_bs"], self.receipt["fit_k_b_ks_bs"])
+        self.assertEqual(report["fits"]["original"]["fit_k_b_ks_bs"], self.receipt["fit_k_b_ks_bs"], context)
         self.assertTrue(all(v["status"] == "ok" for v in report["fits"].values()))
         self.assertTrue(all(v["status"] == "ok" for v in report["comparisons"].values()))
         for text in (str(self.root), "sampled_factors", '"work_sum_squares"', '"r"', "private.json"):
@@ -274,6 +358,50 @@ class TestBundle(unittest.TestCase):
         for k in ("fits", "comparisons", "partitions", "work_order_sha256", "saved_mask_cutoff"):
             self.assertEqual(report[k], altered[k])
 
+    def test_unexpected_baseline_failure_identifies_the_fit(self):
+        self.bundle_fixture()
+        self.receipt["fit_k_b_ks_bs"][0] += 1.
+        self.publish()
+        for output, expected, stage in (("unexpected", 0, None), ("wrong-stage", 1, "low_start")):
+            with self.assertRaises(AssertionError) as caught:
+                self.invoke(output, expected=expected, failure_stage=stage)
+            text = str(caught.exception)
+            report = json.loads((self.root / output / "report.json").read_bytes())
+            fitted = report["fits"]["original"]["fit_k_b_ks_bs"]
+            target = self.receipt["fit_k_b_ks_bs"]
+            self.assertEqual(len(fitted), len(target))
+            self.assertNotEqual(fitted, target)
+            self.assertIn(f"stage=original expected_stage={stage} ", text)
+            self.assertIn(f"target={target} original={fitted} ", text)
+            self.assertNotIn(str(self.root), text)
+
+        with patch.object(check, "mask_factors", side_effect=RuntimeError(str(self.root))):
+            with self.assertRaisesRegex(AssertionError, "failure=<fixture>") as caught:
+                self.invoke("mask_error")
+        self.assertNotIn(str(self.root), str(caught.exception))
+
+    def test_incomplete_checkpoints_preserve_available_diagnostics(self):
+        self.bundle_fixture()
+        with self.assertRaisesRegex(AssertionError, "stderr=Cannot create a fresh output") as caught:
+            self.invoke("missing/out")
+        self.assertNotIn(str(self.root), str(caught.exception))
+        with patch.object(check, "main", return_value=1):
+            self.assertRaisesRegex(AssertionError, "exit=1 expected=0", self.invoke)
+        self.invoke("intact")
+        (self.root / "intact" / "diagnostics.json").write_text("{")
+        with self.assertRaisesRegex(AssertionError, "stage=finished .*JSONDecodeError") as caught:
+            self.invoke("intact", expected=1)
+        self.assertNotIn(str(self.root), str(caught.exception))
+        # A real missing-file exception uses the quoted spelling of this path.
+        self.root = self.root / 'café"\\probe'
+        self.root.mkdir()
+        self.bundle = self.bundle.rename(self.root / "bundle")
+        (self.bundle / "candidate.json").rename(self.bundle / "moved.json")
+        with self.assertRaisesRegex(AssertionError, "stderr=Preflight failed .*<fixture>") as caught:
+            self.invoke()
+        self.assertNotIn(str(self.root), str(caught.exception))
+        self.assertNotIn(repr(str(self.root))[1:-1], str(caught.exception))
+
     def test_input_identity_order_and_membership_fail_before_computation(self):
         self.bundle_fixture()
         paths = [*self.receipt["artifacts"], "candidate.json"]
@@ -282,7 +410,7 @@ class TestBundle(unittest.TestCase):
                 path = self.bundle / name
                 original = path.read_bytes()
                 path.write_bytes(original + b" ")
-                report = self.invoke(f"identity-{i}", expected=1)
+                report = self.invoke(f"identity-{i}", expected=1, failure_stage="preflight")
                 self.assertEqual((report["status"], report["stage"]), ("failed", "preflight"))
                 path.write_bytes(original)
         for name in ("indices", "factors"):
@@ -293,26 +421,26 @@ class TestBundle(unittest.TestCase):
             check.write_json(path, obj)
             self.receipt["artifacts"]["model-only/" + path.name] = check.audit.profiles.digest(path)
             self.publish()
-            self.assertEqual(self.invoke(name, expected=1)["stage"], "preflight")
+            self.assertEqual(self.invoke(name, expected=1, failure_stage="preflight")["stage"], "preflight")
             self.bundle_fixture()
         for part in ("work", "free"):
             self.receipt["partitions"][part]["hkl_sha256"] = "0"*64
             self.publish()
-            self.assertEqual(self.invoke(part, expected=1)["stage"], "preflight")
+            self.assertEqual(self.invoke(part, expected=1, failure_stage="preflight")["stage"], "preflight")
             self.bundle_fixture()
 
     def test_baseline_and_execution_failures_preserve_completed_checks(self):
         self.bundle_fixture()
         self.receipt["fit_k_b_ks_bs"][0] += 1.
         self.publish()
-        report = self.invoke("baseline", expected=1)
+        report = self.invoke("baseline", expected=1, failure_stage="original")
         self.assertEqual(report["stage"], "original")
         self.assertEqual(report["fits"]["original"]["status"], "failed")
         self.assertIs(report["fits"]["original"]["reproduces_candidate"], False)
         self.assertEqual(report["fits"]["low_start"]["status"], "not_run")
         self.assertTrue(all(v["status"] == "ok" for v in report["comparisons"].values()))
         with patch.object(check, "mask_factors", side_effect=RuntimeError(str(self.root))):
-            failed = self.invoke("partial", expected=1)
+            failed = self.invoke("partial", expected=1, failure_stage="mask_long_0.6")
         self.assertEqual(failed["stage"], "mask_long_0.6")
         self.assertEqual(failed["comparisons"]["atomic_long"]["status"], "ok")
         self.assertEqual(failed["comparisons"]["mask_long_0.4"]["status"], "not_run")
@@ -325,7 +453,7 @@ class TestBundle(unittest.TestCase):
         exhausted = SimpleNamespace(x=np.array([1., 0., 0.1, 5.]), success=False, status=0,
                                     nfev=200, message="Evaluation limit reached")
         with patch.object(check, "least_squares", return_value=exhausted):
-            failed = self.invoke("exhausted", expected=1)
+            failed = self.invoke("exhausted", expected=1, failure_stage="low_start")
         self.assertEqual(failed["fits"]["original"]["status"], "ok")
         self.assertEqual(failed["fits"]["low_start"]["status"], "failed")
         self.assertEqual(failed["fits"]["high_start"]["status"], "not_run")

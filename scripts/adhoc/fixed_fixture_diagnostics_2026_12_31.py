@@ -13,14 +13,21 @@ def redact(value, root):
     if isinstance(value, (list, tuple)):
         return [redact(item, root) for item in value]
     if isinstance(value, str):
-        # unittest can quote a JSON message again. The surrounding message
-        # can also force single quotes even when repr(root) uses double quotes.
-        forms = {root, json.dumps(root, ensure_ascii=False)[1:-1], json.dumps(root)[1:-1]}
-        spellings = set(forms)
-        for form in forms:
-            for render in (repr, ascii):
-                spellings.add(render(form)[1:-1])
-                spellings.add(render(form + '"')[1:-2])
+        # At most three layers here: a filename in an exception, an optional
+        # JSON record, and the assertion's representation of either one.
+        spellings = pending = {root}
+        for _ in range(3):
+            quoted = set()
+            for form in pending:
+                quoted.update(json.dumps(form, ensure_ascii=flag)[1:-1] for flag in (True, False))
+                for render in (repr, ascii):
+                    quoted.add(render(form)[1:-1])
+                    # An enclosing double quote can force single-quoted repr.
+                    quoted.add(render(form + '"')[1:-2])
+            pending = quoted - spellings
+            if not pending:
+                break
+            spellings = spellings | pending
         for spelling in sorted(spellings, key=len, reverse=True):
             value = value.replace(spelling, "<fixture>")
     return value

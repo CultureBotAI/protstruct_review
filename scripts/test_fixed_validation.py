@@ -302,6 +302,11 @@ class TestBundle(unittest.TestCase):
             layouts.append([(a.strides, a.ctypes.data % 64) for a in arrays])
             return fit(*arrays)
 
+        def fit_context():
+            same = snapshots[0] == snapshots[1] if len(snapshots) == 2 else "unavailable"
+            return (f"same_fit_inputs={same} NumPy {np.__version__}, SciPy {check.scipy.__version__}, "
+                    f"receipt and replay (strides, address modulo 64) {layouts}")
+
         with patch.object(check.candidate, "fit", new=observe):
             work = self.bundle_fixture(cif=True)
         self.assertEqual(len(snapshots), 1)
@@ -314,11 +319,13 @@ class TestBundle(unittest.TestCase):
             self.invoke()
         with patch.object(check.candidate, "fit", wraps=observe) as original, \
                 patch.object(check, "least_squares", wraps=check.least_squares) as alternates:
-            report = self.invoke("first")
+            try:
+                report = self.invoke("first")
+            except AssertionError as exc:
+                self.fail(f"{exc} {fit_context()}")
         original.assert_called_once()
         amplitude, s, fc, fm = original.call_args.args
-        context = (f"NumPy {np.__version__}, SciPy {check.scipy.__version__}, "
-                   f"receipt and replay (strides, address modulo 64) {layouts}")
+        context = fit_context()
         self.assertEqual(snapshots[0], snapshots[1], context)
         cell, _, factors = artificial()
         self.assertIn((3, 0, 0), work)

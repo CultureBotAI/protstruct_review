@@ -70,11 +70,46 @@ def historical_guard():
     print("Old fixture rejected at the forward-amplitude assertion after successful original fit")
 
 
+def early_exit_guard():
+    """The driver's own rejection must retain both snapshots (#2215)."""
+    real = suite.check.candidate.fit
+    calls = 0
+
+    def mismatch(*args):
+        nonlocal calls
+        params = real(*args)
+        calls += 1
+        if calls == 2:
+            params[0] += 1.
+        return params
+
+    result = Diagnostics()
+    with patch.object(suite.check.candidate, "fit", new=mismatch):
+        suite.TestBundle("test_default_only_preflights_and_fresh_outputs_are_deterministic").run(result)
+    if calls != 2 or result.errors or len(result.failures) != 1 or len(result.events) != 1:
+        raise AssertionError("expected exactly one original-fit rejection")
+    event, = result.events
+    report = event["outputs"]["first"]
+    target, actual = event["expected"], report["original"]
+    if (report["stage"] != "original" or not target or not actual
+            or len(target) != 4 or len(actual) != 4 or target == actual
+            or not all(s in event["message"] for s in (
+                "stage=original", f"target={target} original={actual}", "same_fit_inputs=True",
+                f"NumPy {suite.np.__version__}", f"SciPy {suite.check.scipy.__version__}",
+                "strides, address modulo 64) [[", "], [("))):
+        raise AssertionError("lost fit context on early exit")
+    print("An early rejection kept the input comparison and fit context")
+
+
 def diagnostic_guard():
     """Deliberate failures must survive cleanup with their context and no local path."""
     for root in ("o'brien", "tail\\", 'café"\\probe', "o'brien\\café"):
         source = json.dumps({"p": root})
         target = json.dumps({"p": "<fixture>"})
+        error = str(FileNotFoundError(2, "missing", root + "/x"))
+        for render in (repr, json.dumps, lambda v: repr(json.dumps(v))):
+            if "<fixture>/x" not in redact(render(error), root):
+                raise AssertionError("nested file error leaked a quoted path")
         if (redact(repr(source), root) != repr(target)
                 or redact(repr(root), root) != repr(root)[0] + "<fixture>" + repr(root)[-1]):
             raise AssertionError("quoted path survived redaction")
@@ -147,6 +182,7 @@ def main():
         if args.output or args.plan:
             parser.error("use --check-guard alone")
         diagnostic_guard()
+        early_exit_guard()
         historical_guard()
         return 0
     if not args.output or not 1 <= args.count <= 200 or args.output.exists() or not args.output.parent.is_dir():

@@ -14,6 +14,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import test_fixed_validation as suite  # noqa: E402
+from adhoc.fixed_fixture_diagnostics_2026_12_31 import checkpoint  # noqa: E402
 
 
 class Diagnostics(unittest.TestResult):
@@ -33,20 +34,11 @@ class Diagnostics(unittest.TestResult):
         if not isinstance(test, suite.TestBundle) or root is None:
             return
         event["expected"] = getattr(test, "receipt", {}).get("fit_k_b_ks_bs")
-        for path in sorted(root.glob("*/report.json")):
-            try:
-                report = json.loads(path.read_bytes())
-                original = report.get("fits", {}).get("original", {})
-                detail = path.with_name("diagnostics.json")
-                private = json.loads(detail.read_bytes()) if detail.exists() else {}
-                output = {"stage": redact(report["stage"]), "status": redact(report["status"]),
-                          "original": original.get("fit_k_b_ks_bs"),
-                          "reproduces": original.get("reproduces_candidate"),
-                          "failure": redact(private.get("failure", ""))}
-            except (OSError, ValueError, KeyError, AttributeError, TypeError) as exc:
-                # A damaged diagnostic must not obscure the underlying assertion.
-                output = {"unreadable": type(exc).__name__}
-            event["outputs"][path.parent.name] = output
+        paths = {p.parent for name in ("report.json", "diagnostics.json")
+                 for p in root.glob("*/" + name)}
+        for path in sorted(paths):
+            _, summary = checkpoint(path)
+            event["outputs"][path.name] = json.loads(redact(json.dumps(summary)))
 
     def addSubTest(self, test, subtest, err):
         if err is not None:
@@ -95,6 +87,9 @@ def diagnostic_guard():
             with self.subTest(case="identity"):
                 self.fail("bad input " + str(self.root))
             (out / "diagnostics.json").write_text("{")
+            other = self.root / "partial"
+            other.mkdir()
+            (other / "diagnostics.json").write_text(json.dumps({"failure": "saved"}))
             self.fail("repeat mismatch " + str(self.root))
 
     case = Probe()
@@ -107,7 +102,10 @@ def diagnostic_guard():
             or sub["message"] != "bad input <fixture>"
             or sub["outputs"]["probe"]["failure"] != "<fixture>"
             or ordinary["message"] != "repeat mismatch <fixture>"
-            or "unreadable" not in ordinary["outputs"]["probe"]):
+            or ordinary["outputs"]["probe"]["stage"] != "original"
+            or ordinary["outputs"]["probe"]["unreadable"] != {"diagnostics.json": "JSONDecodeError"}
+            or ordinary["outputs"]["partial"]["failure"] != "saved"
+            or ordinary["outputs"]["partial"]["unreadable"] != {"report.json": "FileNotFoundError"}):
         raise AssertionError("incomplete failure context or path leak")
     print("Both negative controls preserved redacted evidence across cleanup")
 

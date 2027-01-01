@@ -12,9 +12,9 @@ The historical control replaced only the fixture builder with the copy from the 
 
 ## Reproduction
 
-Follow the [registered plan](fixed_fixture_plan_2026-12-31.md) with the locked Python 3.12 benchmark environment. On M5 each version ran once, then 199 times in a second process. Each iteration used fresh test objects in the same interpreter. The original suite had nine tests and the updated one has ten. Test results across these repeated calls may be correlated.
+Follow the [registered plan](fixed_fixture_plan_2026-12-31.md) with the locked Python 3.12 benchmark environment. On M5 each version ran once, then 199 times in a second process. Each iteration used fresh test objects in the same interpreter. The registered comparison used nine tests on the original fixture and ten on the first revision. The final version has eleven tests. Test results across these repeated calls may be correlated.
 
-Use a fresh output directory for each version. To repeat the original screen, use a separate worktree at `824c9580b186105e9681ee5e2ab1105cfa6e9df9` with a copy of the runner from this change in its scripts/adhoc directory. The pinned control below runs from the updated checkout and needs that historical commit locally. It rejects any other input digest before loading the test module.
+Use a fresh output directory for each version. To repeat the original screen, use a separate worktree at `824c9580b186105e9681ee5e2ab1105cfa6e9df9` with copies of the runner and `fixed_fixture_diagnostics_2026_12_31.py` from this change in its scripts/adhoc directory. The pinned control below runs from the updated checkout and needs that historical commit locally. It rejects any other input digest before loading the test module.
 
 ```sh
 P=.venv/bin/python
@@ -35,4 +35,6 @@ The first review of #2195 found that failed subtests bypassed the failure record
 
 The runner now captures failing subtests, assertion text and the original stage before cleanup. A malformed diagnostic file is marked unreadable. The test names the intended failure stage and injects a mask failure containing the temporary directory. The guard command also checks that both an ordinary assertion and a failing subtest survive cleanup with the path redacted. The existing-output check still reads the original completed report because the second invocation must preserve it.
 
-After review, a separate confirmation run of 200 updated suite iterations also passed on M5. This additional run checked the diagnostics changes. It was outside the registered comparison and provides no evidence about the original incident's cause. Leave #2188 open for the next occurrence.
+The second review found that a malformed diagnostic could obscure an intact report (#2201) and a pre-checkpoint failure could hide the driver's error (#2202). The test and runner now read each file independently. The failure message includes redacted standard error. The controls cover the missing output directory, failed preflight, damaged diagnostics with an intact report and missing report with intact diagnostics.
+
+Each of the two review revisions passed a separate 200-iteration confirmation on M5. These additional checks fall outside the registered comparison and provide no evidence about the original incident's cause. Leave #2188 open for the next occurrence.

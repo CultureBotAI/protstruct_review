@@ -14,6 +14,7 @@ import gemmi
 import numpy as np
 
 from adhoc import fixed_validation_2026_12_26 as check
+from adhoc.fixed_fixture_diagnostics_2026_12_31 import checkpoint
 from test_fixed_population import artificial
 
 
@@ -238,21 +239,19 @@ class TestBundle(unittest.TestCase):
         opts = ["--case", "1SAR", "--bundle", str(self.bundle)]
         if output:
             opts += ["--output", str(self.root / output)]
-        with contextlib.redirect_stdout(io.StringIO()) as stdout, contextlib.redirect_stderr(io.StringIO()):
+        stderr = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()) as stdout, contextlib.redirect_stderr(stderr):
             code = check.main(opts)
         self.assertNotIn(str(self.root), stdout.getvalue())
-        if not output:
-            self.assertEqual(code, expected)
-            return None
-        path = self.root / output
-        report = json.loads((path / "report.json").read_text())
-        if code != expected or (failure_stage is not None and report["stage"] != failure_stage):
-            detail = json.loads((path / "diagnostics.json").read_text())
-            failure = str(detail.get("failure", "")).replace(str(self.root), "<fixture>")
-            self.fail(f"{output}: exit={code} expected={expected} stage={report['stage']} "
-                      f"expected_stage={failure_stage} failure={failure} "
-                      f"target={self.receipt['fit_k_b_ks_bs']} "
-                      f"original={report.get('fits', {}).get('original')}")
+        report, info = checkpoint(self.root / output) if output else (None, {})
+        if (code != expected or info.get("unreadable") or
+                (failure_stage is not None and info.get("stage") != failure_stage)):
+            msg = (f"{output}: exit={code} expected={expected} stage={info.get('stage')} "
+                   f"expected_stage={failure_stage} failure={info.get('failure')} "
+                   f"target={getattr(self, 'receipt', {}).get('fit_k_b_ks_bs')} "
+                   f"original={info.get('original')} unreadable={info.get('unreadable')} "
+                   f"stderr={stderr.getvalue().strip()}")
+            self.fail(msg.replace(str(self.root), "<fixture>"))
         return report
 
     def test_default_only_preflights_and_fresh_outputs_are_deterministic(self):
@@ -311,6 +310,23 @@ class TestBundle(unittest.TestCase):
         with patch.object(check, "mask_factors", side_effect=RuntimeError(str(self.root))):
             with self.assertRaisesRegex(AssertionError, "failure=<fixture>") as caught:
                 self.invoke("mask_error")
+        self.assertNotIn(str(self.root), str(caught.exception))
+
+    def test_incomplete_checkpoints_preserve_available_diagnostics(self):
+        self.bundle_fixture()
+        with self.assertRaisesRegex(AssertionError, "stderr=Cannot create a fresh output") as caught:
+            self.invoke("missing/out")
+        self.assertNotIn(str(self.root), str(caught.exception))
+        with patch.object(check, "main", return_value=1):
+            self.assertRaisesRegex(AssertionError, "exit=1 expected=0", self.invoke)
+        self.invoke("intact")
+        (self.root / "intact" / "diagnostics.json").write_text("{")
+        with self.assertRaisesRegex(AssertionError, "stage=finished .*JSONDecodeError") as caught:
+            self.invoke("intact", expected=1)
+        self.assertNotIn(str(self.root), str(caught.exception))
+        (self.bundle / "candidate.json").write_text("{")
+        with self.assertRaisesRegex(AssertionError, "stderr=Preflight failed") as caught:
+            self.invoke()
         self.assertNotIn(str(self.root), str(caught.exception))
 
     def test_input_identity_order_and_membership_fail_before_computation(self):

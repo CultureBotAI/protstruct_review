@@ -310,7 +310,24 @@ class ReplayTests(unittest.TestCase):
         self.assertNotIn("fit_k_b_ks_bs", original.decode())
         self.assertEqual(self.invoke("--plan"), 1)
         self.assertEqual(original, plan_path.read_bytes())
-        self.assertEqual(self.invoke("--run", "1SAR"), 0)
+        def run_with_inputs(root):
+            # Observe the real Work object before either solver starts (#2208).
+            build = check.Work
+            captured = []
+
+            def observe(inputs):
+                work = build(inputs)
+                arrays = (work.y, *work.factors)
+                captured.append((list(inputs.work), [(a.dtype, a.shape, a.tobytes()) for a in arrays]))
+                return work
+
+            with patch.object(check, "Work", new=observe):
+                self.assertEqual(self.invoke("--run", "1SAR", root=root), 0)
+            (keys, values), = captured
+            self.assertEqual(keys, work_keys)
+            return values
+
+        original_work = run_with_inputs("run")
         report_path = f.root / "run/1SAR/report.json"
         report = json.loads(report_path.read_bytes())
         self.assertEqual(report["inputs"], identity)
@@ -334,10 +351,17 @@ class ReplayTests(unittest.TestCase):
         check.prior.write_json(old, expected)
         check.RECEIPTS["1SAR"] = check.sha256(old.read_bytes()).hexdigest()
         self.assertEqual(self.invoke("--plan", root="free"), 0)
-        self.assertEqual(self.invoke("--run", "1SAR", root="free"), 0)
+        changed_work = run_with_inputs("free")
+        for name, before, after in zip(("amplitudes", "spacings", "atomic", "mask"),
+                                       original_work, changed_work, strict=True):
+            self.assertEqual(before, after, f"work input changed: {name}")
         changed = json.loads((f.root / "free/1SAR/report.json").read_bytes())
         self.assertNotEqual(changed["inputs"]["artifacts"]["data.mtz"], identity["artifacts"]["data.mtz"])
-        self.assertEqual(changed["attempts"], report["attempts"])
+        self.assertEqual(len(report["attempts"]), len(check.schedule()))
+        self.assertEqual(len(changed["attempts"]), len(report["attempts"]))
+        for index, (before, after) in enumerate(zip(report["attempts"], changed["attempts"], strict=True)):
+            with self.subTest(attempt=index, solver=before["solver"]):
+                self.assertEqual(before, after)
         self.assertEqual(changed["consensus"], report["consensus"])
 
     def test_case_order_and_launch_context(self):

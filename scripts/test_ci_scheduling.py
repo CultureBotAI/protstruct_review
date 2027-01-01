@@ -1372,6 +1372,23 @@ def test_one(self): pass""",
                 self.assertEqual(records[1]["cleanup"]["signals"], [])
                 self.assertNotIn("stopped_after_failure", records[1])
 
+    def test_fit_suites_set_thread_limits_only_in_scheduled_children(self):
+        keys = ["OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "MKL_NUM_THREADS"]
+        command = [sys.executable, "-c",
+                   "import json, os, sys\nprint(json.dumps({k: os.environ[k] for k in sys.argv[1:]}))", *keys]
+        inherited = dict.fromkeys(keys, "3")
+        limits = dict.fromkeys(keys, "1")
+        with mock.patch.dict(os.environ, inherited):
+            for name in ("test_fixed_population", "test_fixed_validation", "test_solver_stability", "other"):
+                out = self.root / name
+                with contextlib.redirect_stdout(io.StringIO()):
+                    report = scheduling._suite(out, name, command, self.metadata, "primary")
+                self.assertTrue(report["success"], report["error"])
+                self.assertEqual(report["identity"]["environment_overrides"], {} if name == "other" else limits)
+                self.assertEqual(json.loads((out / "output.log").read_bytes()),
+                                 inherited if name == "other" else limits)
+                self.assertEqual({k: os.environ[k] for k in keys}, inherited)
+
     def test_thin_suite_records_exact_command_exit_and_diagnostic_role(self):
         command = [sys.executable, "-c", "print('owned suite output'); raise SystemExit(7)"]
         captured = io.StringIO()

@@ -60,3 +60,16 @@ M5 passed the original targeted test and the instrumented version. These checks 
 ## Diagnostic paths
 
 The review in #2207 identified a failure when JSON escaped part of a fixture path before the runner tried to replace it. A probe using an accented letter, a double quote and a backslash reproduced the problem on M5. The runner now redacts decoded fields before writing the record. The guard checks decoded strings after a JSON round trip and verifies both the failure text and the fitted vectors. It passed, as did one iteration and a further 199 iterations of the twelve fixed-validation tests with the updated recorder. Only the deliberate failures exercise redaction.
+
+## Solver replay and thread settings
+
+A [macOS replay](https://github.com/CultureBotAI/protstruct_review/actions/runs/53118943496/job/164489573947) failed while comparing the 20 work fits before and after a change to the free amplitudes (#2208). The first attempt differed and the log truncated the rest of the comparison. The test now captures the ordered work indices and the type, shape and bytes of the four work arrays before either solver starts. It compares each attempt separately and keeps exact equality for the complete records and consensus.
+
+The [solver protocol](solver_stability_plan_2026-12-28.md) calls for four thread limits at process launch. The replay test previously set the variables during setup, after importing the numerical libraries. The scheduler now sets and records them before starting each of the three synthetic fit suites. For direct runs, use the same launch context for each script.
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 MKL_NUM_THREADS=1 \
+    uv run --locked --extra benchmark -- python scripts/test_solver_stability.py
+```
+
+On M5 the scheduler control started with each value set to three. Only the three named test children received ones. The parent and an unrelated child kept threes. The scheduled solver suite passed all twelve tests and recorded the four overrides. The scheduled fixed-validation and fixed-population suites passed twelve and four tests respectively, with the same overrides. The settings constrain the requested environment. They do not measure library thread counts or establish the cause of any prior difference. Keep #2208 open.

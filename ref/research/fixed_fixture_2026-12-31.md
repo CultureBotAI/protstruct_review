@@ -48,3 +48,11 @@ A [later macOS run](https://github.com/CultureBotAI/protstruct_review/actions/ru
 For each of the three alternate fits the test now checks the parameters, spacings and factors passed to the forward model, captures its prediction and verifies the subtraction against the saved work amplitudes. All those comparisons remain exact. The control rejects both a wrong mask and a residual shifted by one floating-point step. The independent fixture calculation, precision check and exact repeat checks remain in place.
 
 One M5 run of the twelve tests produced a complete passing record. The next 199 iterations also passed. This additional check falls outside the registered comparison.
+
+## A separate holdout failure
+
+The macOS [first attempt](https://github.com/CultureBotAI/protstruct_review/actions/runs/53106985138/job/164452273877) and [retry](https://github.com/CultureBotAI/protstruct_review/actions/runs/53106985138/job/164467130575) stopped in the unchanged [fixed-population test](../../scripts/test_fixed_population.py) at the comparison of fitted parameters (#2206). The original fit had identical parameter values in both logs. After changing five free and two withheld observations, the second fit differed from the first on each attempt and differed across attempts. Neither log captured the inputs at the solver boundary.
+
+The test now reconstructs the expected 38 work rows directly from the fixture. It checks the shape, type and bytes of amplitudes, spacings and both factor arrays before each call to the real solver. It also checks that each evaluation reports the parameters of its one fit. Separate assertions compare the original with an unchanged repeat and with the perturbed run. They still require exact parameters, prediction hashes and work metrics. Changing one work amplitude must change the fit.
+
+M5 passed the original targeted test and the instrumented version. These checks cannot diagnose the earlier runner environment. Keep #2206 open for evidence from a recurrence. The additional observations concern a synthetic candidate test. They establish no PHENIX behavior and make no change to the candidate or its withholding challenge.

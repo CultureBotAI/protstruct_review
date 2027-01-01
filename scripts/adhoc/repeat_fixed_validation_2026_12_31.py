@@ -80,7 +80,10 @@ def diagnostic_guard():
         def runTest(self):
             out = self.root / "probe"
             out.mkdir()
-            (out / "report.json").write_text('{"status":"failed","stage":"original"}')
+            self.receipt = {"fit_k_b_ks_bs": [2., 4., .32, 24.]}
+            original = {"fit_k_b_ks_bs": [1., 4., .32, 24.], "reproduces_candidate": False}
+            (out / "report.json").write_text(json.dumps({
+                "status": "failed", "stage": "original", "fits": {"original": original}}))
             (out / "diagnostics.json").write_text(json.dumps({"failure": str(self.root)}))
             with self.subTest(case="success"):
                 pass
@@ -107,6 +110,11 @@ def diagnostic_guard():
             or ordinary["outputs"]["partial"]["failure"] != "saved"
             or ordinary["outputs"]["partial"]["unreadable"] != {"report.json": "FileNotFoundError"}):
         raise AssertionError("incomplete failure context or path leak")
+    for entry in (sub, ordinary):
+        probe = entry["outputs"]["probe"]
+        if (entry["expected"] != [2., 4., .32, 24.] or probe["original"] != [1., 4., .32, 24.]
+                or probe["reproduces"] is not False):
+            raise AssertionError("incorrect solver evidence")
     print("Both negative controls preserved redacted evidence across cleanup")
 
 

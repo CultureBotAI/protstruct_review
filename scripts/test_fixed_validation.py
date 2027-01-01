@@ -303,9 +303,17 @@ class TestBundle(unittest.TestCase):
         self.receipt["fit_k_b_ks_bs"][0] += 1.
         self.publish()
         for output, expected, stage in (("unexpected", 0, None), ("wrong-stage", 1, "low_start")):
-            with self.assertRaisesRegex(AssertionError, "stage=original .*target=.*original=") as caught:
+            with self.assertRaises(AssertionError) as caught:
                 self.invoke(output, expected=expected, failure_stage=stage)
-            self.assertNotIn(str(self.root), str(caught.exception))
+            text = str(caught.exception)
+            report = json.loads((self.root / output / "report.json").read_bytes())
+            fitted = report["fits"]["original"]["fit_k_b_ks_bs"]
+            target = self.receipt["fit_k_b_ks_bs"]
+            self.assertEqual(len(fitted), len(target))
+            self.assertNotEqual(fitted, target)
+            self.assertIn(f"stage=original expected_stage={stage} ", text)
+            self.assertIn(f"target={target} original={fitted} ", text)
+            self.assertNotIn(str(self.root), text)
 
         with patch.object(check, "mask_factors", side_effect=RuntimeError(str(self.root))):
             with self.assertRaisesRegex(AssertionError, "failure=<fixture>") as caught:
@@ -324,8 +332,8 @@ class TestBundle(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, "stage=finished .*JSONDecodeError") as caught:
             self.invoke("intact", expected=1)
         self.assertNotIn(str(self.root), str(caught.exception))
-        (self.bundle / "candidate.json").write_text("{")
-        with self.assertRaisesRegex(AssertionError, "stderr=Preflight failed") as caught:
+        (self.bundle / "candidate.json").rename(self.bundle / "moved.json")
+        with self.assertRaisesRegex(AssertionError, "stderr=Preflight failed .*<fixture>") as caught:
             self.invoke()
         self.assertNotIn(str(self.root), str(caught.exception))
 

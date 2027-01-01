@@ -37,4 +37,6 @@ The runner now captures failing subtests, assertion text and the original stage 
 
 The second review found that a malformed diagnostic could obscure an intact report (#2201) and a pre-checkpoint failure could hide the driver's error (#2202). The test and runner now read each file independently. The failure message includes redacted standard error. The controls cover the missing output directory, failed preflight, damaged diagnostics with an intact report and missing report with intact diagnostics.
 
-Each of the two review revisions passed a separate 200-iteration confirmation on M5. These additional checks fall outside the registered comparison and provide no evidence about the original incident's cause. Leave #2188 open for the next occurrence.
+A further review found that the controls would accept empty fitted parameters (#2203) and that the preflight stderr example never included a real path (#2204). The controls now verify both parameter vectors and the expected stage. Moving the synthetic input triggers a path-bearing preflight error. Its message must include the replacement text and omit the real directory.
+
+Each of the three review revisions passed a separate 200-iteration confirmation on M5. These additional checks fall outside the registered comparison and provide no evidence about the original incident's cause. Leave #2188 open for the next occurrence.

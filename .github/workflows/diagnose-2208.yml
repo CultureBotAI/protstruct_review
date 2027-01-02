@@ -1,11 +1,11 @@
-name: Trace synthetic fit differences 2208
+name: Repeat identical work inputs 2206
 
 on:
   push:
     branches: [test/2208-first-numeric-difference]
     paths:
       - .github/workflows/diagnose-2208.yml
-      - scripts/adhoc/fit_trace_2027_01_01.py
+      - scripts/adhoc/fit_repeat_2027_01_01.py
 
 permissions:
   contents: read
@@ -28,28 +28,33 @@ jobs:
           version: "0.6.13"
           enable-cache: false
       - run: uv sync --locked --extra benchmark
-      - name: Run and verify one paired observation
+      - name: Run one work-only block
         shell: bash
         run: |
           set -euo pipefail
-          uv run --locked --extra benchmark -- python scripts/adhoc/fit_trace_2027_01_01.py --output "$RUNNER_TEMP/one.jsonl" --plan
-          uv run --locked --extra benchmark -- python scripts/adhoc/fit_trace_2027_01_01.py --output "$RUNNER_TEMP/one.jsonl"
-          test -s "$RUNNER_TEMP/one.jsonl"
-          uv run --locked --extra benchmark -- python scripts/adhoc/fit_trace_2027_01_01.py --summarize "$RUNNER_TEMP/one.jsonl" | jq -ce 'select(.observations==1 and .pairs.changed_work.work==1 and (.pairs.free|add)==20)'
-      - name: Run the remaining nineteen observations on this worker
+          uv run --locked --extra benchmark -- python scripts/adhoc/fit_repeat_2027_01_01.py --plan --output "$RUNNER_TEMP/repeat-one.json"
+          uv run --locked --extra benchmark -- python scripts/adhoc/fit_repeat_2027_01_01.py --output "$RUNNER_TEMP/repeat-one.json"
+      - name: Verify the first block from disk
         shell: bash
         run: |
           set -euo pipefail
-          uv run --locked --extra benchmark -- python scripts/adhoc/fit_trace_2027_01_01.py --canary "$RUNNER_TEMP/one.jsonl" --output "$RUNNER_TEMP/rest.jsonl" --plan
-          uv run --locked --extra benchmark -- python scripts/adhoc/fit_trace_2027_01_01.py --canary "$RUNNER_TEMP/one.jsonl" --output "$RUNNER_TEMP/rest.jsonl"
-          uv run --locked --extra benchmark -- python scripts/adhoc/fit_trace_2027_01_01.py --summarize "$RUNNER_TEMP/one.jsonl" "$RUNNER_TEMP/rest.jsonl" | tee "$RUNNER_TEMP/summary.json" | jq -ce 'select(.observations==20 and .pairs.changed_work.work==20 and (.pairs.free|add)==400)'
-      - name: Keep measured outcomes, including partial observations
+          test -s "$RUNNER_TEMP/repeat-one.json"
+          uv run --locked --extra benchmark -- python scripts/adhoc/fit_repeat_2027_01_01.py --summarize "$RUNNER_TEMP/repeat-one.json" | jq -ce 'select(.blocks==1)'
+          jq -ce 'select(.inputs|length==4)|.blocks' "$RUNNER_TEMP/repeat-one.json"
+      - name: Run the 127 remaining blocks in a separate process
+        shell: bash
+        run: |
+          set -euo pipefail
+          uv run --locked --extra benchmark -- python scripts/adhoc/fit_repeat_2027_01_01.py --plan --canary "$RUNNER_TEMP/repeat-one.json" --output "$RUNNER_TEMP/repeat-rest.json"
+          uv run --locked --extra benchmark -- python scripts/adhoc/fit_repeat_2027_01_01.py --canary "$RUNNER_TEMP/repeat-one.json" --output "$RUNNER_TEMP/repeat-rest.json"
+          uv run --locked --extra benchmark -- python scripts/adhoc/fit_repeat_2027_01_01.py --summarize "$RUNNER_TEMP/repeat-rest.json" | jq -ce 'select(.blocks==127)'
+          test "$(shasum -a 256 "$RUNNER_TEMP/repeat-one.json" | cut -d' ' -f1)" = "$(jq -r .canary "$RUNNER_TEMP/repeat-rest.json")"
+      - name: Retain synthetic measurements
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: trace-2208-${{ github.run_id }}-${{ github.run_attempt }}
+          name: repeat-2206-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
-            ${{ runner.temp }}/one.jsonl
-            ${{ runner.temp }}/rest.jsonl
-            ${{ runner.temp }}/summary.json
+            ${{ runner.temp }}/repeat-one.json
+            ${{ runner.temp }}/repeat-rest.json
           if-no-files-found: error

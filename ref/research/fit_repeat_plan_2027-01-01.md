@@ -14,4 +14,8 @@ Use the same locked environment and four requested thread limits as the first tr
 
 ## Limits
 
-One initial block must produce a readable record and pass the identity checks before the remaining 127. Use one M5 process and one hosted macOS process for their respective series. Budget less than 15 minutes per worker for 256 short fits plus the reference and holdout tests. At an independent 2% event rate the chance of observing at least one event in 128 blocks would be about 92%. Shared processes and address patterns may correlate the outcomes. This is a search for a reproducible counterexample. No difference leaves the question open. Keep both negative and positive observations. Retain all original scientific checks, data and tolerances.
+One initial block must produce a readable record and pass the identity checks before the remaining 127. On each host launch one process for the first block, verify its artifact separately and launch a fresh process for the remaining 127. Each process makes its own reference. Compare the same array objects only within one process. Keep both sets of reference hashes. Budget less than 15 minutes per worker for 256 short fits plus two references and holdout tests. At an independent 2% event rate the chance of observing at least one event in 128 blocks would be about 92%. Shared processes and address patterns may correlate the outcomes. This is a search for a reproducible counterexample. No difference leaves the question open. Keep both negative and positive observations. Retain all original scientific checks, data and tolerances.
+
+## Amendment before data collection
+
+The original single-process launch was refused by automatic approval review before it ran. The separate canary and continuation above supersede that launch. Offsets and the total number of blocks are unchanged.

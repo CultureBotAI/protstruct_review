@@ -69,6 +69,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import chdir
 from decimal import Decimal
 from fractions import Fraction
 from pathlib import Path
@@ -31595,6 +31596,366 @@ class TestRefmacCollectorFirstSlice(unittest.TestCase):
             finally:
                 real_close(sentinel_fd)
 
+    def test_scan_overlong_child_name_retains_parent_and_lookup_error(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            parent = Path(tmp).resolve(strict=True)
+            name_max = os.pathconf(parent, "PC_NAME_MAX")
+            if name_max == -1:
+                self.skipTest("The fixture filesystem has no finite name length limit")
+            child = parent / ("x" * (name_max + 1))
+            parent_stat = parent.stat()
+            caught = []
+            scan_causes = []
+            real_lstat = os.lstat
+            lookup_errors = []
+
+            def capture_child_lstat(path, *args, **kwargs):
+                try:
+                    return real_lstat(path, *args, **kwargs)
+                except OSError as exc:
+                    self.assertEqual(os.fspath(path), str(child))
+                    lookup_errors.append(exc)
+                    raise
+
+            with patch.object(os, "lstat", capture_child_lstat):
+                result = onesar_refmac._scan_refmac_directory_entries(
+                    child, known_paths={}, caught_exceptions=caught, scandir_cause_out=scan_causes
+                )
+
+            (cause,) = lookup_errors
+            (caught_cause,) = caught
+            (scan_cause,) = scan_causes
+            self.assertIs(caught_cause, cause)
+            self.assertIs(scan_cause, cause)
+            self.assertEqual(cause.errno, errno.ENAMETOOLONG)
+            self.assertEqual(cause.filename, str(child))
+            refusal = result["scandir_error"]
+            self.assertEqual(result["inspection_errors"], [refusal])
+            self.assertEqual(refusal["path"], str(child))
+            self.assertEqual(refusal["failure_phase"], "refmac_dir_lstat")
+            self.assertEqual(refusal["errno"], cause.errno)
+            self.assertIs(refusal["lookup_attempted"], True)
+            self.assertIs(refusal["lookup_succeeded"], False)
+            for key in ("exists", "is_directory", "is_regular_file", "is_symlink", "dev", "ino"):
+                self.assertIsNone(refusal[key], key)
+            observed_parent = refusal["parent_observation"]
+            self.assertIs(observed_parent["verified"], True)
+            self.assertEqual(observed_parent["resolved_path"], str(parent))
+            self.assertEqual(
+                (observed_parent["dev"], observed_parent["ino"]),
+                (parent_stat.st_dev, parent_stat.st_ino),
+            )
+
+    def test_scan_embedded_nul_child_retains_parent_and_value_error(self) -> None:
+        root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve(strict=True)
+        parent = root / "target"
+        nested = parent / "nested"
+        nested.mkdir(parents=True)
+        link = root / "link"
+        link.symlink_to(nested, target_is_directory=True)
+        child = link / ".." / "bad\x00leaf"
+        parent_stat = parent.stat()
+        root_stat = root.stat()
+        self.assertNotEqual(
+            (parent_stat.st_dev, parent_stat.st_ino), (root_stat.st_dev, root_stat.st_ino)
+        )
+        real_lstat = os.lstat
+        lookup_errors = []
+
+        def capture_child_lstat(path, *args, **kwargs):
+            try:
+                return real_lstat(path, *args, **kwargs)
+            except ValueError as exc:
+                self.assertEqual(os.fspath(path), str(child))
+                lookup_errors.append(exc)
+                raise
+
+        caught = []
+        scan_causes = []
+        with patch.object(os, "lstat", capture_child_lstat):
+            result = onesar_refmac._scan_refmac_directory_entries(
+                child, known_paths={}, caught_exceptions=caught, scandir_cause_out=scan_causes
+            )
+
+        (cause,) = lookup_errors
+        (caught_cause,) = caught
+        (scan_cause,) = scan_causes
+        self.assertIsInstance(cause, ValueError)
+        self.assertIs(caught_cause, cause)
+        self.assertIs(scan_cause, cause)
+        refusal = result["scandir_error"]
+        self.assertEqual(result["inspection_errors"], [refusal])
+        self.assertEqual(result["additional_files"], {})
+        self.assertEqual(result["unexpected_symlinks"], [])
+        self.assertEqual(refusal["path"], str(child))
+        self.assertEqual(refusal["failure_phase"], "refmac_dir_lstat")
+        self.assertEqual(refusal["exception_type"], "ValueError")
+        self.assertEqual(refusal["exception_message"], str(cause))
+        self.assertIsNone(refusal["errno"])
+        self.assertIs(refusal["lookup_attempted"], True)
+        self.assertIs(refusal["lookup_succeeded"], False)
+        self.assertIs(refusal["identity_verified"], False)
+        for key in (
+            "exists", "is_directory", "is_regular_file", "is_symlink", "resolved_path",
+            "symlink_target", "size_bytes", "dev", "ino", "mode",
+        ):
+            self.assertIsNone(refusal[key], key)
+        observed_parent = refusal["parent_observation"]
+        self.assertEqual(refusal["parent_lookup"], observed_parent)
+        self.assertIs(observed_parent["verified"], True)
+        self.assertEqual(
+            (observed_parent["dev"], observed_parent["ino"], observed_parent["mode"]),
+            (parent_stat.st_dev, parent_stat.st_ino, stat.S_IMODE(parent_stat.st_mode)),
+        )
+        self.assertEqual(observed_parent["resolved_path"], str(parent))
+
+    def test_scan_symlink_dotdot_opens_and_inventories_the_observed_directory(self) -> None:
+        root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve(strict=True)
+        nested = root / "t" / "nested"
+        nested.mkdir(parents=True)
+        near = root / "r"
+        near.mkdir()
+        (near / "link").symlink_to(nested, target_is_directory=True)
+        supplied = near / "link" / ".." / "box" / "refmac"
+        actual = nested.parent / "box" / "refmac"
+        decoy = near / "box" / "refmac"
+        actual.mkdir(parents=True)
+        (actual / "log").write_bytes(b"known by supplied path")
+        (actual / "output").write_bytes(b"known by canonical path")
+        (actual / "extra").write_bytes(b"observed bytes")
+        (actual / "alias").symlink_to("extra")
+        directory_alias = root / "directory-alias"
+        directory_alias.symlink_to(actual, target_is_directory=True)
+        known = {
+            "log": supplied / "log",
+            "output": actual / "output",
+            "alias": directory_alias / "alias",
+            "foreign": decoy / "extra",
+        }
+        root_stat = actual.stat()
+        extra_stat = (actual / "extra").stat()
+        for has_decoy in (False, True):
+            with self.subTest(has_decoy=has_decoy):
+                if has_decoy:
+                    decoy.mkdir(parents=True)
+                    (decoy / "extra").write_bytes(b"decoy bytes")
+                    (decoy / "decoy-only").touch()
+                    self.assertFalse(os.path.samestat(root_stat, decoy.stat()))
+                with patch.object(os, "open", wraps=os.open) as opened:
+                    result = onesar_refmac._scan_refmac_directory_entries(
+                        supplied, known_paths=known
+                    )
+                self.assertIsNone(result["scandir_error"])
+                self.assertEqual(opened.call_args_list[0].args[0], supplied)
+                opened_leaves = set()
+                for call in opened.call_args_list:
+                    self.assertTrue(call.args[1] & os.O_NOFOLLOW)
+                    if call.kwargs.get("dir_fd") is None:
+                        self.assertEqual(call.args[0], supplied)
+                    else:
+                        opened_leaves.add(call.args[0])
+                self.assertEqual(opened_leaves, {"extra", "log", "output"})
+                self.assertEqual(set(result["additional_files"]), {"extra"})
+                extra = result["additional_files"]["extra"]
+                self.assertEqual(extra["sha256"], _sha256_bytes(b"observed bytes"))
+                self.assertEqual(extra["resolved_path"], str(actual / "extra"))
+                self.assertEqual(extra["root_lookup"]["resolved_path"], str(actual))
+                for key in ("root_lookup", "root_descriptor"):
+                    self.assertEqual(
+                        (extra[key]["dev"], extra[key]["ino"]), (root_stat.st_dev, root_stat.st_ino)
+                    )
+                self.assertEqual(
+                    (extra["leaf_lookup_dev"], extra["leaf_lookup_ino"]),
+                    (extra_stat.st_dev, extra_stat.st_ino),
+                )
+                (alias,) = result["inspection_errors"]
+                self.assertEqual(alias["entry_name"], "alias")
+                self.assertEqual(alias["path"], str(supplied / "alias"))
+                self.assertIs(alias["exists"], True)
+                self.assertIs(alias["is_symlink"], True)
+                self.assertIs(alias["is_regular_file"], False)
+                self.assertIsNone(alias["sha256"])
+                self.assertEqual(result["unexpected_symlinks"], [str(supplied / "alias")])
+
+        # The admitted verifier uses its existing normalized path and baseline.
+        baseline = onesar_refmac._capture_directory_identity_baseline(decoy, evidence_root=near)
+        admitted = onesar_refmac._scan_refmac_directory_entries(
+            supplied, known_paths={"extra": decoy / "extra"}, expected_root_identity=baseline
+        )
+        self.assertIsNone(admitted["scandir_error"])
+        self.assertEqual(admitted["inspection_errors"], [])
+        self.assertEqual(set(admitted["additional_files"]), {"decoy-only"})
+        descriptor = admitted["additional_files"]["decoy-only"]["root_descriptor"]
+        decoy_stat = decoy.stat()
+        self.assertEqual(
+            (descriptor["dev"], descriptor["ino"]), (decoy_stat.st_dev, decoy_stat.st_ino)
+        )
+
+        for path, phase in ((actual, "refmac_dir_symlink"), (actual.parent, "parent_dir_symlink")):
+            with self.subTest(refusal=phase):
+                parked = path.rename(path.with_name(path.name + "-parked"))
+                path.symlink_to(parked.name, target_is_directory=True)
+                link_stat = path.lstat()
+                with patch.object(os, "open", wraps=os.open) as opened:
+                    result = onesar_refmac._scan_refmac_directory_entries(supplied, known_paths=known)
+                opened.assert_not_called()
+                refusal = result["scandir_error"]
+                self.assertEqual(refusal["failure_phase"], phase)
+                self.assertIsNone(refusal["exception_type"])
+                observation = refusal if path == actual else refusal["parent_observation"]
+                self.assertIs(observation["is_symlink"], True)
+                self.assertEqual(
+                    (observation["dev"], observation["ino"]), (link_stat.st_dev, link_stat.st_ino)
+                )
+
+    def test_scan_refuses_retargeted_lookup_at_open_and_at_entry_inspection(self) -> None:
+        root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve(strict=True)
+        for tree in ("first", "second"):
+            (root / tree / "nested").mkdir(parents=True)
+            (root / tree / "refmac").mkdir()
+            (root / tree / "refmac" / "entry").write_text(tree)
+        first = (root / "first" / "refmac").stat()
+        second = (root / "second" / "refmac").stat()
+        self.assertFalse(os.path.samestat(first, second))
+        for boundary, owner, method, retarget_on_call in (
+            ("scan_open", os, "open", 1),
+            ("entry_lookup", onesar_refmac, "_inspect_output_artifact", 1),
+            ("entry_open", os, "open", 2),  # The inspector reopens the enumerated root.
+        ):
+            with self.subTest(boundary=boundary):
+                link = root / boundary
+                link.symlink_to(root / "first" / "nested", target_is_directory=True)
+                supplied = link / ".." / "refmac"
+                original = getattr(owner, method)
+                calls = 0
+
+                def retarget_then_call(*args, **kwargs):
+                    nonlocal calls
+                    calls += 1
+                    if calls == retarget_on_call:
+                        link.unlink()
+                        link.symlink_to(root / "second" / "nested", target_is_directory=True)
+                    return original(*args, **kwargs)
+
+                caught = []
+                entry_causes = {}
+                with (
+                    patch.object(owner, method, retarget_then_call),
+                    patch.object(os, "stat", wraps=os.stat) as looked_up,
+                ):
+                    result = onesar_refmac._scan_refmac_directory_entries(
+                        supplied, known_paths={}, caught_exceptions=caught,
+                        additional_file_causes_out=entry_causes,
+                    )
+                (error,) = result["inspection_errors"]
+                (cause,) = caught
+                self.assertIsInstance(cause, ValueError)
+                self.assertEqual(error["exception_type"], "ValueError")
+                self.assertEqual(error["exception_message"], str(cause))
+                self.assertIn(f"expected (dev={first.st_dev}, ino={first.st_ino})", error["error"])
+                self.assertIn(f"observed (dev={second.st_dev}, ino={second.st_ino})", error["error"])
+                self.assertFalse(any(c.args[0] == "entry" for c in looked_up.call_args_list))
+                self.assertEqual(result["unexpected_symlinks"], [])
+                if boundary == "scan_open":
+                    self.assertEqual(error["failure_phase"], "scan_dir_fstat_verify")
+                    self.assertEqual(error["observed_entry_names"], [])
+                    self.assertEqual(result["additional_files"], {})
+                else:
+                    self.assertIsNone(result["scandir_error"])
+                    entry = result["additional_files"]["entry"]
+                    self.assertIs(entry_causes["entry"], cause)
+                    self.assertEqual(error, {"entry_name": "entry", **entry})
+                    self.assertEqual(entry["path"], str(supplied / "entry"))
+                    for key in (
+                        "exists", "is_symlink", "is_regular_file", "within_refmac_dir",
+                        "resolved_path", "size_bytes", "sha256",
+                    ):
+                        self.assertIsNone(entry[key], key)
+                    self.assertIs(entry["leaf_existence_known"], False)
+                    for key in ("leaf_lookup", "leaf_lookup_dev", "leaf_lookup_ino"):
+                        self.assertIsNone(entry.get(key), key)
+                    if boundary == "entry_open":
+                        self.assertEqual(entry["root_lookup"]["ino"], first.st_ino)
+                        self.assertEqual(entry["root_descriptor"]["ino"], second.st_ino)
+                        self.assertIs(entry["root_descriptor"]["close_succeeded"], True)
+
+        first_dir = root / "first" / "refmac"
+        baseline = onesar_refmac._capture_directory_identity_baseline(
+            first_dir, evidence_root=first_dir.parent
+        )
+        first_dir.rename(root / "parked")
+        (root / "second" / "refmac").rename(first_dir)
+        admitted = onesar_refmac._inspect_output_artifact(
+            first_dir / "entry", root=first_dir, expected_root_identity=baseline
+        )
+        self.assertIn(f"observed (dev={second.st_dev}, ino={second.st_ino})", admitted["error"])
+        for key in ("exists", "is_symlink", "is_regular_file", "within_refmac_dir"):
+            self.assertIs(admitted[key], False)
+        self.assertNotIn("leaf_existence_known", admitted)
+
+    def test_scan_relative_lookup_fits_path_max_before_cwd_is_prepended(self) -> None:
+        tmp = self.enterContext(tempfile.TemporaryDirectory())
+        root = Path(tmp).resolve(strict=True) / "relative-lookup-fixture"
+        root.mkdir()
+        with chdir(root):
+            Path("d").mkdir()
+            Path("refmac").mkdir()
+            extra = Path("refmac/extra")
+            extra.write_bytes(b"relative entry")
+            path_max = os.pathconf(".", "PC_PATH_MAX")
+            if path_max == -1:
+                self.skipTest("The fixture filesystem has no finite path length limit")
+            parent = Path("d/../" * ((path_max - len("refmac/extra") - 1) // len("d/../")))
+            supplied = parent / "refmac"
+            self.assertLess(len(os.fsencode(supplied / "extra")), path_max)
+            self.assertGreaterEqual(len(os.fsencode(parent.absolute())), path_max)
+            self.assertTrue(os.path.samestat(os.lstat(supplied), Path("refmac").stat()))
+            with (
+                patch.object(os, "lstat", wraps=os.lstat) as looked_up,
+                patch.object(os, "open", wraps=os.open) as opened,
+            ):
+                result = onesar_refmac._scan_refmac_directory_entries(supplied, known_paths={})
+            self.assertEqual(looked_up.call_args_list[0].args, (parent,))
+            looked_up.assert_any_call(supplied)
+            self.assertIsNone(result["scandir_error"])
+            self.assertEqual(opened.call_args_list[0].args[0], supplied)
+            self.assertEqual(result["inspection_errors"], [])
+            observed = result["additional_files"]["extra"]
+            self.assertEqual(observed["sha256"], _sha256_bytes(b"relative entry"))
+            self.assertEqual(observed["resolved_path"], str(root / extra))
+            expected = extra.stat()
+            self.assertEqual(
+                (observed["leaf_lookup_dev"], observed["leaf_lookup_ino"]),
+                (expected.st_dev, expected.st_ino),
+            )
+
+    def test_scan_child_lookup_propagates_unrelated_errors_and_interrupts(self) -> None:
+        child = self.repo_root / "refmac"
+        real_lstat = os.lstat
+        for exc in (RuntimeError("unrelated error"), KeyboardInterrupt()):
+            with self.subTest(exception=type(exc).__name__):
+
+                def fail_child_lookup(path, *args, error=exc, **kwargs):
+                    if path == child:
+                        raise error
+                    return real_lstat(path, *args, **kwargs)
+
+                caught = []
+                scan_causes = []
+                with (
+                    patch.object(os, "lstat", fail_child_lookup),
+                    self.assertRaises(type(exc)) as ctx,
+                ):
+                    onesar_refmac._scan_refmac_directory_entries(
+                        child,
+                        known_paths={},
+                        caught_exceptions=caught,
+                        scandir_cause_out=scan_causes,
+                    )
+                self.assertIs(ctx.exception, exc)
+                self.assertEqual(caught, [])
+                self.assertEqual(scan_causes, [])
+
     def test_scan_refmac_directory_entries_no_baseline_observations(
         self,
     ) -> None:
@@ -35972,6 +36333,37 @@ class TestRefmacCollectorFirstSlice(unittest.TestCase):
                                 except OSError:
                                     pass
                         real_close(sentinel_fd)
+
+    def test_direct_text_writer_finishes_short_write_on_the_original_inode(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve(strict=True)
+            path = root / "refmac_keywords.txt"
+            parked = root / "original"
+            foreign = root / "replacement"
+            foreign.write_bytes(b"foreign marker")
+            foreign_stat = foreign.stat()
+            real_write = os.write
+            written_inodes = []
+            content = "keyword fixture\n"
+
+            def rebind_after_prefix(fd, data):
+                written_inodes.append(os.fstat(fd).st_ino)
+                if len(written_inodes) == 1:
+                    written = real_write(fd, data[:3])
+                    path.rename(parked)
+                    foreign.rename(path)
+                    return written
+                return real_write(fd, data)
+
+            with patch.object(os, "write", rebind_after_prefix):
+                with self.assertRaisesRegex(ValueError, "Written file digest mismatch"):
+                    onesar_refmac._write_new_regular_file_text(path, content, root=root)
+
+            self.assertGreaterEqual(len(written_inodes), 2)
+            self.assertEqual(set(written_inodes), {parked.stat().st_ino})
+            self.assertEqual(parked.read_bytes(), content.encode())
+            self.assertTrue(os.path.samestat(path.stat(), foreign_stat))
+            self.assertEqual(path.read_bytes(), b"foreign marker")
 
     def test_direct_text_writer_retains_owned_and_foreign_entries(self) -> None:
         """Direct text writer (_write_new_regular_file_text) retains owned partial/created and foreign entries across failures (#1045)."""
